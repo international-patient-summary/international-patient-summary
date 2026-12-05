@@ -32,6 +32,7 @@ footer:
   label: Site footer
   notMedicalDevice: This is a viewing tool, not a medical device. Check clinical decisions against the source record.
   privacy: Documents are read and exported in your browser only. Nothing is uploaded, stored, or shared.
+  servicePrivacy: Documents opened here stay in memory only and are sent only to the service you signed in to.
   standards: 'Supports HL7 FHIR International Patient Summary {$version} (FHIR R4). Built with the Lily Design System.'
 
 nav:
@@ -215,7 +216,8 @@ patient:
   dangerLabel: Allergies and alerts
   allergies: Allergies and intolerances
   alerts: Alerts
-  noActiveAlerts: No active alerts in the document
+  noActiveAllergies: No active allergies listed in this section
+  noActiveAlerts: No active alerts listed in this section
   more: |-
     .input {$count :number}
     .match $count
@@ -597,6 +599,8 @@ tour:
     openNamed: 'Open {$title}'
     delete: Delete
     deleteNamed: 'Delete {$title}'
+    confirmDelete: Confirm delete
+    cancelDelete: Cancel
     empty: No summaries are stored. Reset the tour to restore the examples.
     reset: Reset the tour
   view:
@@ -632,6 +636,8 @@ service:
     openNamed: 'Open {$title}'
     delete: Delete
     deleteNamed: 'Delete {$title}'
+    confirmDelete: Confirm delete
+    cancelDelete: Cancel
     refresh: Refresh
   view:
     back: Back to the stored summaries

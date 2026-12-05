@@ -13,8 +13,9 @@ edit and a test edit in the same commit, and updates `tasks.md`.
   `gradle/libs.versions.toml`.
 - AGP 9 built-in Kotlin: do not apply `org.jetbrains.kotlin.android`. Keep
   the Compose compiler plugin at the Kotlin version.
-- The core, `app/src/main/kotlin/.../app/ips/`, imports no `android.*` or
-  `androidx.*`: Kotlin, `java.*` and kotlinx-serialization only. Every rule
+- The core, `app/src/main/kotlin/.../app/ips/`, imports no Android UI/Context
+  or `androidx.*` (only `android.icu.*` in `Format.kt` for localized age
+  units): Kotlin, `java.*` and kotlinx-serialization. Every rule
   that decides what a document says lives there and has a JVM unit test.
   Screens in `ui/` only lay out what `SummaryReader` returns.
 - The check (`ips/Check.kt`) mirrors the service's S-API-2
@@ -27,7 +28,7 @@ edit and a test edit in the same commit, and updates `tasks.md`.
   neither; Android-only matters go in `spec/android.md`.
 - No network: never add `INTERNET` or any network permission, and no
   library that brings one (`ManifestTest` checks the merged manifest).
-- Patient data is saved only in the encrypted store (spec M-STORE-1..4):
+- Patient data is saved only in the encrypted store (spec M-STORE-1..5):
   `EncryptedStore`, AES-256-GCM files in `noBackupFilesDir/store/` under a
   non-exportable Android Keystore key (`KeystoreKeys`), using only
   `javax.crypto` and `android.security.keystore` (no `androidx.security` or

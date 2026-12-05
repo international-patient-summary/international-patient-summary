@@ -16,23 +16,27 @@ URLs come from locales/<code>/sitemap.xml when present; for a locale without
 one they are derived from the locale's content directories. Translations are
 matched through the shared .locale-peer-id files, falling back to an identical
 path under another locale. Each URL lists all its translations as hreflang
-alternates (including itself), plus x-default pointing at the en-us page.
+alternates (including itself), plus x-default pointing at the en-001 page.
 """
 import collections
-import glob
 import html
 import os
 import re
 import sys
 import urllib.parse
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.environ.get("SITEMAP_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.environ.get("SITEMAP_OUT") or ROOT
 LOCALES = os.path.join(ROOT, "locales")
-DEFAULT_LOCALE = "en-us"
+DEFAULT_LOCALE = "en-001"
 MAX_URLS, MAX_BYTES = 50000, 50 * 1024 * 1024
 LOC = re.compile(r"<loc>\s*([^<]*?)\s*</loc>")
+
+
+def hreflang_of(code):
+    """Map UN M.49 global -001 tags to plain language subtags for hreflang."""
+    return code[:-4] if code.endswith("-001") else code
 
 
 def read_locs(code):
@@ -40,7 +44,8 @@ def read_locs(code):
     path = os.path.join(LOCALES, code, "sitemap.xml")
     if not os.path.exists(path):
         return None
-    return [html.unescape(u) for u in LOC.findall(open(path, encoding="utf-8").read())]
+    with open(path, encoding="utf-8") as fh:
+        return [html.unescape(u) for u in LOC.findall(fh.read())]
 
 
 def derive_pages(code):
@@ -76,19 +81,22 @@ def top_dirs(code):
         for d in os.listdir(base):
             f = os.path.join(base, d, ".locale-peer-id")
             if os.path.exists(f):
-                m[open(f, encoding="utf-8").read().strip()] = d
+                with open(f, encoding="utf-8") as fh:
+                    m[fh.read().strip()] = d
         _top[code] = m
     return _top[code]
 
 
 def real_rel(code, rel):
-    """URLs name a section by its en-us directory (such as topics); the locale's directory may be translated."""
+    """URLs name a section by its default-locale directory (such as topics); the locale's directory may be translated."""
     first, _, rest = rel.partition("/")
     if not first or os.path.isdir(os.path.join(LOCALES, code, first)):
         return rel
     f = os.path.join(LOCALES, DEFAULT_LOCALE, first, ".locale-peer-id")
     if os.path.exists(f):
-        local = top_dirs(code).get(open(f, encoding="utf-8").read().strip())
+        with open(f, encoding="utf-8") as fh:
+            peer = fh.read().strip()
+        local = top_dirs(code).get(peer)
         if local:
             return local + "/" + rest
     return rel
@@ -99,7 +107,8 @@ def peer_key(code, rel):
     p = os.path.join(LOCALES, code, real_rel(code, rel).rstrip("/"))
     for cand in (os.path.join(p, ".locale-peer-id"), p + ".locale-peer-id"):
         if os.path.exists(cand):
-            v = open(cand, encoding="utf-8").read().strip()
+            with open(cand, encoding="utf-8") as fh:
+                v = fh.read().strip()
             if v:
                 return "id:" + v
     return "path:" + rel
@@ -156,9 +165,13 @@ def main():
             # A peer key must name exactly one page per locale, or the alternates would be ambiguous.
             if len(g) > 1 and all(len(v) == 1 for v in g.values()):
                 for ac in sorted(g):
-                    out.append(f'    <xhtml:link rel="alternate" hreflang="{ac}" href="{escape(g[ac][0])}"/>')
+                    out.append(
+                        f'    <xhtml:link rel="alternate" hreflang={quoteattr(hreflang_of(ac))} href={quoteattr(g[ac][0])}/>'
+                    )
                 if DEFAULT_LOCALE in g:
-                    out.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{escape(g[DEFAULT_LOCALE][0])}"/>')
+                    out.append(
+                        f'    <xhtml:link rel="alternate" hreflang="x-default" href={quoteattr(g[DEFAULT_LOCALE][0])}/>'
+                    )
             out.append("  </url>")
         out.append("</urlset>")
         data = ("\n".join(out) + "\n").encode("utf-8")

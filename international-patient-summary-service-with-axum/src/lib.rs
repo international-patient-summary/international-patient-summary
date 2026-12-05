@@ -6,13 +6,14 @@
 //! routes of [`app_routes`], and the server. The specification is `spec/index.md`.
 
 pub mod auth;
+pub mod crypto;
 pub mod ips;
 pub mod routes;
 pub mod store;
 
 use axa::{
     AppContext, Environment, Result,
-    config::{Config, Defaults, MB},
+    config::{Config, Defaults},
     context::Db,
     routes::AppRoutes,
 };
@@ -26,8 +27,8 @@ pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 /// The database name stem: `_development` and `_test` are added outside production.
 pub const DATABASE: &str = "international_patient_summary_service";
 
-/// The largest request body, matching the viewer's input limit (spec §4.1).
-pub const BODY_LIMIT: usize = 10 * MB;
+/// The largest request body (10 MiB), matching the viewer and mobile apps' input limit (spec §4.1).
+pub const BODY_LIMIT: usize = 10 * 1024 * 1024;
 
 /// This service's defaults, which the environment overrides.
 #[must_use]
@@ -35,6 +36,9 @@ pub fn defaults() -> Defaults {
     Defaults {
         database: DATABASE,
         body_limit: BODY_LIMIT,
+        // S-WEB-1: send no CORS headers in any environment until CORS_ALLOWED_ORIGINS lists an origin.
+        cors_origins: Some(&[]),
+        request_timeout_seconds: Some(60),
         ..Defaults::default()
     }
 }
@@ -72,4 +76,18 @@ pub fn context(environment: Environment, pool: Db, config: Config, auth: &Auth) 
 pub fn app(ctx: AppContext, auth: &Auth) -> Result<Router> {
     let http = ctx.config.http.clone();
     axa::middleware::apply(auth.layer(app_routes().into_router(ctx)), &http)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BODY_LIMIT, defaults};
+
+    #[test]
+    fn defaults_match_cross_project_limits_and_cors_policy() {
+        let d = defaults();
+        assert_eq!(BODY_LIMIT, 10_485_760);
+        assert_eq!(d.body_limit, 10_485_760);
+        assert_eq!(d.cors_origins, Some(&[][..]));
+        assert_eq!(d.request_timeout_seconds, Some(60));
+    }
 }

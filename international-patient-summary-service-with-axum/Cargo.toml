@@ -16,10 +16,13 @@ name = "international-patient-summary-service-with-axum"
 path = "src/main.rs"
 
 [dependencies]
-axa = { version = "0.23.0", features = ["postgres-sqlx", "keycloak", "paseto"] }
+axa = { version = "0.23.1", features = ["postgres-sqlx", "keycloak", "paseto"] }
 authentication-verifier = { version = "0.9", default-features = false, features = ["paseto"] }
 axum = "0.8"
-serde_json = "1"
+# The process's TLS provider (spec S-PQC-1, src/crypto.rs): aws-lc-rs, whose first key exchange
+# is the hybrid X25519MLKEM768. Axa otherwise installs ring, which has none.
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "macros", "migrate", "uuid", "json"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tracing = "0.1"

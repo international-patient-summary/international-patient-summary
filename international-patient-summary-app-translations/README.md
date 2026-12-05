@@ -18,6 +18,8 @@ translations.py         source | check | missing | generate (Python 3, standard 
    `app/src/main/res/values/strings.xml` (Android). If both apps show it,
    change both.
 2. `python3 translations.py source` writes `source.json`.
+   It also marks `needs_review` every iOS translation of a changed English
+   string, comparing with the previous `source.json`.
 3. `python3 translations.py missing` lists, per language, the keys that need
    a translation. Add each to `languages/<code>.json`. A changed English
    string needs its translations changed too; `check` cannot see that.

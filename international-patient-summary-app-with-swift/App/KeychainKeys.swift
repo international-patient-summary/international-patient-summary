@@ -24,7 +24,7 @@ nonisolated struct KeychainKeys: StoreKeys {
         let status = SecItemCopyMatching(search as CFDictionary, &item)
         switch status {
         case errSecSuccess:
-            guard let data = item as? Data, data.count == 32 else { throw KeychainError(status: errSecDecode) }
+            guard let data = item as? Data, data.count == 32 else { throw CorruptedStoreKey() }
             return SymmetricKey(data: data)
         case errSecItemNotFound:
             return nil

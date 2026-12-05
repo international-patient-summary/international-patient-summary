@@ -4,7 +4,13 @@
 // absent states in words. Clinical text is escaped so it cannot break a
 // table or inject HTML; narrative XHTML becomes plain text, never HTML.
 import { codesText, identifierText } from '../fhir/format.ts';
-import { sectionModels, stateLabel, type EntryModel, type Field } from '../fhir/models.ts';
+import {
+	scopedAbsentModels,
+	sectionModels,
+	stateLabel,
+	type EntryModel,
+	type Field
+} from '../fhir/models.ts';
 import { narrativeToText } from '../fhir/narrative.ts';
 import { documentSummary, patientSummary } from '../fhir/summary.ts';
 import type { FormatContext, IpsDocument } from '../fhir/types.ts';
@@ -29,7 +35,8 @@ export function escapeMarkdown(text: string): string {
 			.replace(/\bwww\./gi, (w) => `${w.slice(0, 3)}\\.`)
 			.trim()
 			// A list or heading marker only matters at the start of a line.
-			.replace(/^([-+]|\d+\.)(\s)/, '\\$1$2')
+			.replace(/^([-+])(\s)/, '\\$1$2')
+			.replace(/^(\d+)\.(\s)/, '$1\\.$2')
 	);
 }
 
@@ -150,6 +157,9 @@ export function exportMarkdown(
 				''
 			);
 		}
+		// "No known food allergy" beside other entries, in the document's words.
+		const scoped = scopedAbsentModels(section, doc, ctx);
+		if (scoped.length > 0) out.push(...scoped.map((m) => `- ${escapeMarkdown(m.title)}`), '');
 		if (section.unresolved.length > 0)
 			out.push(
 				`> ${escapeMarkdown(t('viewer.unresolvedInline', { count: section.unresolved.length }))}`,

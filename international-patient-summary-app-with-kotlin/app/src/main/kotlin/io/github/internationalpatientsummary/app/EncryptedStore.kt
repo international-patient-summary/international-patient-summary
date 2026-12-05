@@ -25,9 +25,12 @@ import kotlinx.serialization.json.long
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.GeneralSecurityException
+import java.security.ProviderException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -63,6 +66,12 @@ interface SummaryDisk {
     fun clear()
 }
 
+/** Confirmed ciphertext format mismatch (distinct from transient key/provider errors). */
+private class CorruptFormatException : IOException("format")
+
+/** Confirmed permanent key invalidation (distinct from transient Keystore/HAL errors). */
+class KeyInvalidatedException(cause: Throwable? = null) : GeneralSecurityException(cause)
+
 class EncryptedStore(private val dir: File, private val keys: KeyProvider) : SummaryDisk {
     private val summaries = File(dir, "summaries")
     private val indexFile = File(dir, "index.bin")
@@ -70,6 +79,9 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     /** Test seams for a temporary read failure or a failed summary/index write. */
     internal var beforeRead: (File) -> Unit = {}
     internal var beforeWrite: (File) -> Unit = {}
+    internal var atomicMove: (java.nio.file.Path, java.nio.file.Path) -> Unit = { from, to ->
+        Files.move(from, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+    }
 
     /**
      * Read the store (M-STORE-1, M-STORE-3). [open] turns a summary's id and
@@ -91,6 +103,9 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         }
         val key = try {
             keys.key()
+        } catch (_: KeyInvalidatedException) {
+            wipe()
+            return Loaded(StoreIndex.EMPTY, emptyList())
         } catch (error: Exception) {
             throw StoreUnavailable(error)
         }
@@ -104,8 +119,14 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         }
         val plain = try {
             decrypt(key, sealed, INDEX_AAD)
-        } catch (_: GeneralSecurityException) {
+        } catch (_: AEADBadTagException) {
             null
+        } catch (_: CorruptFormatException) {
+            null
+        } catch (error: GeneralSecurityException) {
+            if (error is KeyInvalidatedException || error.cause is KeyInvalidatedException) null else throw StoreUnavailable(error)
+        } catch (error: ProviderException) {
+            throw StoreUnavailable(error)
         }
         val index = try {
             plain?.let(::parseIndex)
@@ -119,6 +140,7 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         }
         val kept = ArrayList<StoreIndex.Entry>()
         val items = ArrayList<T>()
+        val damaged = ArrayList<File>()
         for (entry in index.entries) {
             val item = read(entry.id)?.let { bytes ->
                 try {
@@ -128,13 +150,14 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
                 }
             }
             if (item == null) {
-                fileOf(entry.id).delete()
+                damaged.add(fileOf(entry.id))
             } else {
                 kept.add(entry)
                 items.add(item)
             }
         }
-        // Files the index does not list (a write that stopped half way) go too.
+        // Only remove damaged or orphaned files after every read completed without StoreUnavailable.
+        damaged.forEach { it.delete() }
         val listed = kept.map { fileOf(it.id).name }.toSet()
         summaries.listFiles()?.filter { it.name !in listed }?.forEach { it.delete() }
         val result = index.copy(entries = kept)
@@ -144,15 +167,18 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     }
 
     /**
-     * Save a change (M-STORE-1, M-STORE-4): write the new summaries' files,
-     * delete the removed ones', then write the index. Throws when it cannot
-     * write; what was written before still loads.
+     * Save a change (M-STORE-1, M-STORE-4): write any not-yet-written summaries' files,
+     * write the index, then delete removed ones'. Throws when it cannot write; what
+     * was written before still loads.
      */
     override fun save(index: StoreIndex, added: Map<Long, ByteArray>, removed: Collection<Long>) {
         if (added.isNotEmpty()) {
-            val key = keys.key()
             summaries.mkdirs()
-            added.forEach { (id, bytes) -> write(fileOf(id), encrypt(key, bytes, summaryAad(id))) }
+            val missing = added.filterKeys { !fileOf(it).exists() }
+            if (missing.isNotEmpty()) {
+                val key = keys.key()
+                missing.forEach { (id, bytes) -> write(fileOf(id), encrypt(key, bytes, summaryAad(id))) }
+            }
         }
         saveIndex(index)
         // Only remove files after the new index is durable. Retry can therefore
@@ -194,8 +220,14 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         }
         return try {
             decrypt(key, sealed, summaryAad(id))
-        } catch (_: GeneralSecurityException) {
+        } catch (_: AEADBadTagException) {
             null
+        } catch (_: CorruptFormatException) {
+            null
+        } catch (error: GeneralSecurityException) {
+            throw StoreUnavailable(error)
+        } catch (error: ProviderException) {
+            throw StoreUnavailable(error)
         }
     }
 
@@ -208,7 +240,11 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
             out.write(bytes)
             out.fd.sync()
         }
-        Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+        try {
+            atomicMove(temporary.toPath(), file.toPath())
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 
     companion object {
@@ -232,7 +268,7 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         }
 
         internal fun decrypt(key: SecretKey, file: ByteArray, aad: ByteArray): ByteArray {
-            if (file.size < 1 + NONCE_BYTES + TAG_BITS / 8 || file[0] != FORMAT) throw GeneralSecurityException("format")
+            if (file.size < 1 + NONCE_BYTES + TAG_BITS / 8 || file[0] != FORMAT) throw CorruptFormatException()
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(TAG_BITS, file, 1, NONCE_BYTES))
             cipher.updateAAD(aad)

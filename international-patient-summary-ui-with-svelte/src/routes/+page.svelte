@@ -4,7 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { asset } from '$app/paths';
 	import { page } from '$app/state';
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import Loader from '#lib/components/Loader.svelte';
 	import Viewer from '#lib/components/Viewer.svelte';
 	import { isExampleId } from '#lib/examples.ts';
@@ -15,19 +15,18 @@
 	$effect(() => {
 		const id = page.url.searchParams.get('example');
 		if (!isExampleId(id)) return;
-		// Only the ?example= parameter starts a load; nothing else is tracked.
 		untrack(() => {
-			viewer.busy = true;
-			loadExample(asset(`examples/${id}.json`), t(`examples.${id}.name`))
-				.then((result) => viewer.open(result))
-				.catch((error) => viewer.fail(error))
-				.finally(() => {
-					viewer.busy = false;
-					// The example id is not patient data, but the address stays plain.
-					goto('?', { replace: true, reset: false });
-				});
+			// Consume the link now so a late fetch cannot navigate back to Home.
+			const url = new URL(page.url.href);
+			url.searchParams.delete('example');
+			void goto(url, { replace: true, reset: false });
+			void viewer.load((signal) =>
+				loadExample(asset(`examples/${id}.json`), t(`examples.${id}.name`), fetch, signal)
+			);
 		});
 	});
+
+	onDestroy(() => viewer.cancelLoad());
 </script>
 
 {#if viewer.doc}

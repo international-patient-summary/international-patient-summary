@@ -10,9 +10,9 @@ export function entries() {
 
 export function load({ params }) {
 	const { title, summary, html, headings } = render(readPage(params.locale) ?? '');
-	const languages = locales()
+	const allLocales = locales().sort();
+	const languages = allLocales
 		.filter((code) => code.endsWith('-001'))
-		.sort()
 		.map((code) => ({ code, label: LOCALE_LABELS[code] ?? code }));
-	return { title, summary, html, headings, languages, hero: hero(params.locale) };
+	return { title, summary, html, headings, languages, allLocales, hero: hero(params.locale) };
 }

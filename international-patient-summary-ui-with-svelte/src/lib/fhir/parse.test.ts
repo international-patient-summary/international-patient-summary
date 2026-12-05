@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { LoadError, MAX_INPUT_BYTES, formatFromHint, parseText, positionAt } from './parse.ts';
+import {
+	LoadError,
+	MAX_INPUT_BYTES,
+	assertJsonCompatible,
+	formatFromHint,
+	parseText,
+	positionAt
+} from './parse.ts';
 import { exampleText, fixtureText, IG_FIXTURES } from '../test-helpers.ts';
 
 function error(fn: () => unknown): LoadError {
@@ -117,5 +124,15 @@ describe('parseText errors', () => {
 		const anchors = Array.from({ length: 60 }, () => '*a').join(', ');
 		const e = error(() => parseText(`base: &a [1]\nlist: [${anchors}]\n`, { filename: 'x.yaml' }));
 		expect(e.key).toBe('yamlAliasLimit');
+	});
+
+	it('honors custom maxBytes and refuses deeply nested YAML or non-JSON types', () => {
+		expect(error(() => parseText('{"a":1}', { filename: 'x.json' }, 4)).key).toBe('tooLarge');
+		const deep = '['.repeat(140) + ']'.repeat(140);
+		expect(error(() => parseText(deep, { filename: 'x.yaml' })).key).toBe('invalidYaml');
+		expect(error(() => assertJsonCompatible(new Date())).key).toBe('yamlUnsupportedType');
+		expect(error(() => assertJsonCompatible(new Map())).key).toBe('yamlUnsupportedType');
+		expect(error(() => assertJsonCompatible(new Set())).key).toBe('yamlUnsupportedType');
+		expect(error(() => assertJsonCompatible(1n)).key).toBe('yamlNonFinite');
 	});
 });

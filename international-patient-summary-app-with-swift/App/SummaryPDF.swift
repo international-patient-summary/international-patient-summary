@@ -25,6 +25,8 @@ enum SummaryPDF {
         /// Inside the red "Alerts and allergies" box.
         var boxed = false
         var spaceBefore: CGFloat = 0
+        /// Keep headings attached to the block that follows so headings are never orphaned.
+        var keepWithNext = false
     }
 
     struct Writer {
@@ -63,10 +65,14 @@ enum SummaryPDF {
                 ])
         }
 
+        private func isolate(_ value: String) -> String {
+            rightToLeft ? "\u{2068}\(value)\u{2069}" : value
+        }
+
         /// One entry: its concept in bold, then its details joined with " · " (M-PDF-1).
         private func entry(_ entry: Entry, size: Double, boxed: Bool = false) -> Block {
-            let line = NSMutableAttributedString(attributedString: text(entry.text, size: size, bold: true))
-            let details = entry.details.map { L10n.detail($0.kind, $0.value) }
+            let line = NSMutableAttributedString(attributedString: text(isolate(entry.text), size: size, bold: true))
+            let details = entry.details.map { isolate(L10n.detail($0.kind, $0.value)) }
             if !details.isEmpty { line.append(text("  " + details.joined(separator: " · "), size: size)) }
             return Block(text: line, boxed: boxed, spaceBefore: size * 0.15)
         }
@@ -88,9 +94,9 @@ enum SummaryPDF {
             blocks.append(Block(text: text(document.patientName ?? L10n.text("banner.noName"), size: base + 5, bold: true)))
             var identity: [String] = []
             if let born = formatFHIRDate(document.birthDate) {
-                identity.append(
-                    ageText(birthDate: document.birthDate).map { L10n.text("banner.bornAge", born, $0) }
-                        ?? L10n.text("banner.born", born))
+                let age =
+                    document.isDeceased ? nil : ageText(birthDate: document.birthDate, today: now, timeZone: .current)
+                identity.append(age.map { L10n.text("banner.bornAge", born, $0) } ?? L10n.text("banner.born", born))
             }
             if let gender = document.gender { identity.append(L10n.text("banner.gender", L10n.gender(gender))) }
             if let first = document.identifiers.first {
@@ -99,15 +105,24 @@ enum SummaryPDF {
             if document.patient == nil { identity.append(L10n.text("banner.unknownPatient")) }
             if !identity.isEmpty { blocks.append(Block(text: text(identity.joined(separator: " · "), size: base))) }
 
-            // Alerts and allergies: never trimmed.
+            // Alerts and allergies: never trimmed; Alerts before Allergies (M-PDF-1).
             blocks.append(
                 Block(text: text(L10n.text("pdf.alerts"), size: base + 1, bold: true, color: Self.red), boxed: true,
-                    spaceBefore: base * 0.8))
-            for section in document.sections where section.key == .alerts || section.key == .allergies {
+                    spaceBefore: base * 0.8, keepWithNext: true))
+            let boxSections =
+                document.sections.filter { $0.key == .alerts } + document.sections.filter { $0.key == .allergies }
+            for section in boxSections {
                 if let words = L10n.state(section.state, reason: section.emptyReason) {
                     blocks.append(note("\(sectionTitle(section)): \(words)", size: base, boxed: true))
                 }
-                for item in section.entries where item.resolved { blocks.append(entry(item, size: base, boxed: true)) }
+                for item in section.entries {
+                    if item.resolved {
+                        guard item.absent == nil else { continue }
+                        blocks.append(entry(item, size: base, boxed: true))
+                    } else {
+                        blocks.append(note(L10n.text("entry.unresolved"), size: base, boxed: true))
+                    }
+                }
             }
             if document.allergiesMissing { blocks.append(note(L10n.text("alerts.allergiesMissing"), size: base, boxed: true)) }
 
@@ -116,7 +131,8 @@ enum SummaryPDF {
             for (index, prepared) in sections.enumerated() {
                 let section = prepared.section
                 let title = sectionTitle(section)
-                blocks.append(Block(text: text(title, size: base + 1, bold: true), spaceBefore: base * 0.6))
+                blocks.append(
+                    Block(text: text(title, size: base + 1, bold: true), spaceBefore: base * 0.6, keepWithNext: true))
                 guard let (shown, hidden) = plan.entries(of: prepared, at: index) else {
                     blocks.append(note(L10n.text("pdf.sectionNotShown"), size: base))
                     notShown.append(title)
@@ -125,7 +141,13 @@ enum SummaryPDF {
                 if let words = L10n.state(section.state, reason: section.emptyReason) {
                     blocks.append(note(words, size: base))
                 }
-                for item in shown { blocks.append(entry(item, size: base)) }
+                for item in shown {
+                    if item.resolved {
+                        blocks.append(entry(item, size: base))
+                    } else {
+                        blocks.append(note(L10n.text("entry.unresolved"), size: base))
+                    }
+                }
                 // A section with narrative but no entries prints its narrative (M-VIEW-6).
                 if section.entries.isEmpty, let narrative = section.narrative {
                     blocks.append(Block(text: text(narrative, size: base), spaceBefore: base * 0.15))
@@ -161,6 +183,13 @@ enum SummaryPDF {
             for block in blocks(for: plan) {
                 let height = height(of: block)
                 if used + height > room, !pages[pages.count - 1].isEmpty {
+                    let lastIndex = pages.count - 1
+                    if let trailing = pages[lastIndex].last, trailing.block.keepWithNext, pages[lastIndex].count > 1 {
+                        pages[lastIndex].removeLast()
+                        pages.append([trailing, (block, height)])
+                        used = trailing.height + height
+                        continue
+                    }
                     pages.append([])
                     used = 0
                 }

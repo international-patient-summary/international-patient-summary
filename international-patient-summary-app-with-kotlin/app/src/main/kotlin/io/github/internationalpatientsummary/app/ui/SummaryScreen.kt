@@ -111,8 +111,11 @@ fun SummaryScreen(
         // Lily's lazy summary: the banner and the alert first, then one item per section (spec §9.1). The document's own
         // sections already include a missing required one, in words, so Lily adds none of its own.
         // A section outside the registry gets a key of its own, so each contents entry finds its section.
+        val usedKeys = mutableSetOf<String>()
         val entries = summary.sections.mapIndexed { index, section ->
-            IpsSectionEntry(section.key?.key ?: "other-$index", sectionTitleText(section), lilyStatus(section.state))
+            val baseKey = section.key?.lilyKey ?: "other-$index"
+            val uniqueKey = if (usedKeys.add(baseKey)) baseKey else "$baseKey-$index"
+            IpsSectionEntry(uniqueKey, sectionTitleText(section), lilyStatus(section.state))
         }
         val headings = mapOf(
             "medications" to stringResource(R.string.section_medications),
@@ -184,15 +187,6 @@ private fun ShareMenu(onShare: (ShareFormat) -> Unit) {
     }
 }
 
-@Composable
-private fun Heading(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.semantics { heading() },
-    )
-}
-
 /** M-VIEW-1: words, an icon, and colour only as reinforcement. */
 @Composable
 private fun AlertBox(alert: AllergyAlert) {
@@ -246,7 +240,7 @@ private fun Banner(patient: PatientInfo?, relationship: Relationship) {
             )
             relationshipLine()
             Format.date(patient.birthDate, locale)?.let { born ->
-                val age = Format.ageText(patient.birthDate, LocalDate.now(), locale)
+                val age = if (patient.deceased) null else Format.ageText(patient.birthDate, LocalDate.now(), locale)
                 Text(
                     if (age == null) {
                         stringResource(R.string.patient_born, born)
@@ -294,7 +288,7 @@ private fun SectionCard(section: Section) {
     Card(Modifier.fillMaxWidth()) {
         // Lily's section: the heading, the state in words, then the entries (spec §9.1).
         InternationalPatientSummarySection(
-            section = section.key?.key ?: "other",
+            section = section.key?.lilyKey ?: "other",
             heading = heading,
             modifier = Modifier.padding(vertical = 16.dp),
             status = lilyStatus(section.state),

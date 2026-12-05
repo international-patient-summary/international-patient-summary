@@ -8,7 +8,7 @@ use axa::{
     config::Config,
     logger, postgres_sqlx, server,
 };
-use ips_service::{MIGRATOR, app, auth, context, defaults};
+use ips_service::{MIGRATOR, app, auth, context, crypto, defaults};
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -22,6 +22,8 @@ async fn main() -> ExitCode {
 }
 
 async fn run() -> Result<()> {
+    // S-PQC-1: first, since Axa installs `ring` wherever no provider is installed yet.
+    crypto::install_provider()?;
     let cli = cli::parse(
         env!("CARGO_PKG_NAME"),
         env!("CARGO_PKG_VERSION"),
@@ -32,20 +34,18 @@ async fn run() -> Result<()> {
         .as_deref()
         .map_or_else(Environment::from_env, Environment::parse);
     let defaults = defaults();
-    if matches!(cli.command, Command::Check) {
-        return cli::check(&environment, &defaults);
-    }
-    // `health` asks the server on this machine, for an image with no curl; it connects to nothing else.
-    if let Command::Health { ready, port } = cli.command {
-        return cli::health(&environment, &defaults, ready, port).await;
-    }
-
-    let mut config = Config::from_env(&environment, &defaults)?;
-    config.apply_cli(&cli);
-    logger::init(env!("CARGO_CRATE_NAME"), &config.logger);
-
     match cli.command {
+        Command::Check => {
+            cli::check(&environment, &defaults)?;
+            auth::validate_env(&environment)
+        }
+        // `health` asks the server on this machine, for an image with no curl; it connects to nothing else.
+        Command::Health { ready, port } => cli::health(&environment, &defaults, ready, port).await,
+        Command::Task { .. } => Err(Error::string("this service has no tasks")),
         Command::Start { worker, all, .. } => {
+            let mut config = Config::from_env(&environment, &defaults)?;
+            config.apply_cli(&cli);
+            logger::init(env!("CARGO_CRATE_NAME"), &config.logger);
             if worker || all {
                 return Err(Error::string("this service has no job worker"));
             }
@@ -61,15 +61,13 @@ async fn run() -> Result<()> {
             let router = app(context(environment, pool, config, &auth), &auth)?;
             server::serve(router, &server_config).await
         }
-        Command::Db { command } => {
+        Command::Db { ref command } => {
+            let mut config = Config::from_env(&environment, &defaults)?;
+            config.apply_cli(&cli);
+            logger::init(env!("CARGO_CRATE_NAME"), &config.logger);
             let pool = axa::db::connect(&config.database).await?;
-            database(&pool, &command).await
+            database(&pool, command).await
         }
-        Command::Task { .. } => Err(Error::string("this service has no tasks")),
-        // Both were answered above, before the configuration was read; if one gets here, say so.
-        Command::Check | Command::Health { .. } => Err(Error::string(
-            "a command that is answered before configuration reached it",
-        )),
     }
 }
 

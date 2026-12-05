@@ -33,16 +33,17 @@ pnpm install
 pnpm run dev        # http://localhost:5173
 ```
 
-| Command                    | What it does                                                           |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `pnpm run dev`             | Development server (vendors the Lily themes first)                     |
-| `pnpm run build`           | Static, fully prerendered site in `build/`                             |
-| `pnpm run preview`         | Serve the built site                                                   |
-| `pnpm test`                | Unit, component, locale and export tests (vitest)                      |
-| `pnpm run test:coverage`   | The same tests with a 95% line-coverage gate over `src/lib`            |
-| `pnpm run test:e2e`        | End-to-end, accessibility, privacy and budget tests (Playwright + axe) |
-| `pnpm run check`           | Type-check (svelte-check)                                              |
-| `pnpm run lint` / `format` | Prettier and ESLint                                                    |
+| Command                     | What it does                                                                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `pnpm run dev`              | Development server (vendors the Lily themes first)                                           |
+| `pnpm run build`            | Static, fully prerendered site in `build/`                                                   |
+| `pnpm run preview`          | Serve the built site                                                                         |
+| `pnpm test`                 | Unit, component, locale and export tests (vitest)                                            |
+| `pnpm run test:coverage`    | The same tests with a 95% line-coverage gate over `src/lib`                                  |
+| `pnpm run test:e2e`         | End-to-end, accessibility, privacy and budget tests (Playwright + axe)                       |
+| `pnpm run test:e2e:service` | The viewer against the real service (needs Rust, and `IPS_E2E_DB_URL`, a throwaway database) |
+| `pnpm run check`            | Type-check (svelte-check)                                                                    |
+| `pnpm run lint` / `format`  | Prettier and ESLint                                                                          |
 
 ## What it does
 

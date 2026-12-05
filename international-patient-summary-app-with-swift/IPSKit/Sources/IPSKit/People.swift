@@ -31,7 +31,9 @@ extension Document {
             guard let system = identifier["system"]?.text, let value = identifier["value"]?.text else { return nil }
             return "id\u{1F}\(system)\u{1F}\(value)"
         }
-        if let name = patientName.map(normalizedName), !name.isEmpty, let birthDate {
+        if let name = patientName.map(normalizedName), !name.isEmpty,
+            let birthDate, birthDate.count == 10, FHIRDate(birthDate)?.day != nil
+        {
             keys.append("name\u{1F}\(name)\u{1F}\(birthDate)")
         }
         return keys

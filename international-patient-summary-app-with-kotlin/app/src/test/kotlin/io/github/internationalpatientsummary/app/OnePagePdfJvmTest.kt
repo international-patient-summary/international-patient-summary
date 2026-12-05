@@ -112,4 +112,24 @@ class OnePagePdfJvmTest {
         assertTrue(pdf.pageCount >= 2)
         assertEquals((1..pdf.pageCount).toList(), sink.sizes.map { it.third })
     }
+
+    @Test fun deceasedPatientCodedAbsentStateAndPatientStoryNarrativeRenderCleanly() {
+        val absentEntry = Entry.Resolved("AllergyIntolerance", "No known allergies", emptyList(), SectionState.NONE_KNOWN)
+        val summary = Summary(
+            id = 2,
+            bytes = ByteArray(0),
+            patient = PatientInfo("Deceased Pat", "1945-06-07", "female", emptyList(), deceased = true),
+            document = DocumentInfo("Summary", "2026-01-01", emptyList()),
+            sections = listOf(
+                Section(SectionKey.ALLERGIES, SectionKey.ALLERGIES.loinc, null, SectionState.NONE_KNOWN, listOf(absentEntry), null),
+                Section(SectionKey.MEDICATIONS, SectionKey.MEDICATIONS.loinc, null, SectionState.NOT_RECORDED, emptyList(), null),
+                Section(SectionKey.PROBLEMS, SectionKey.PROBLEMS.loinc, null, SectionState.MISSING, emptyList(), null),
+                Section(SectionKey.PATIENT_STORY, SectionKey.PATIENT_STORY.loinc, null, SectionState.KNOWN, emptyList(), "Patient story narrative"),
+            ),
+            allergyAlert = AllergyAlert(false, emptyList()),
+        )
+        val (pdf, sink) = make("en-GB", summary)
+        assertEquals(1, pdf.pageCount)
+        assertTrue(sink.closed)
+    }
 }

@@ -10,7 +10,7 @@ public struct Document: Sendable, Identifiable {
     public let composition: JSON
     public let patient: JSON?
     public let sections: [Section]
-    let index: [String: JSON]
+    let index: BundleIndex
 
     /// Check `data` (M-CHECK-1, M-CHECK-2) and read it. A summary read back from
     /// the store (M-STORE-3) keeps the ID it was saved with.
@@ -22,42 +22,133 @@ public struct Document: Sendable, Identifiable {
         self.id = id
         self.data = data
         self.bundle = bundle
-        let composition = bundle["entry"]?[0]?["resource"] ?? .null
+        let firstEntry = bundle["entry"]?[0]
+        let composition = firstEntry?["resource"] ?? .null
+        let compositionFullUrl = firstEntry?["fullUrl"]?.text
         self.composition = composition
-        let index = Self.index(bundle)
+        let index = BundleIndex(bundle)
         self.index = index
-        let resolve = { (reference: String?) in Self.resolve(reference, in: index) }
+        let resolve = { (reference: String?) in
+            index.resolve(reference, fromFullUrl: compositionFullUrl, fromResource: composition)
+        }
         patient = resolve(composition["subject"]?["reference"]?.text).flatMap {
             $0["resourceType"]?.string == "Patient" ? $0 : nil
         }
-        sections = Self.sections(of: composition, resolve: resolve)
+        sections = Self.sections(of: composition, index: index, compositionFullUrl: compositionFullUrl)
     }
 
-    /// Resources by `fullUrl` and by `ResourceType/id` (M-READ-1).
-    static func index(_ bundle: JSON) -> [String: JSON] {
-        var index: [String: JSON] = [:]
-        for entry in bundle["entry"]?.items ?? [] {
-            guard let resource = entry["resource"], resource.isObject else { continue }
-            if let fullUrl = entry["fullUrl"]?.text { index[fullUrl] = resource }
-            if let type = resource["resourceType"]?.text, let id = resource["id"]?.text {
-                let key = "\(type)/\(id)"
-                if index[key] == nil { index[key] = resource }
-            }
+    /// Context-aware FHIR R4 Bundle reference index (M-READ-1).
+    struct BundleIndex: Sendable {
+        struct IndexedEntry: Sendable {
+            let resource: JSON
+            let fullUrl: String?
         }
-        return index
-    }
+        let byFullUrl: [String: [IndexedEntry]]
+        let byTypeId: [String: [IndexedEntry]]
 
-    static func resolve(_ reference: String?, in index: [String: JSON]) -> JSON? {
-        guard let reference else { return nil }
-        if let resource = index[reference] { return resource }
-        // An absolute URL whose last two segments are Type/id.
-        let segments = reference.split(separator: "/")
-        guard segments.count >= 2 else { return nil }
-        return index[segments.suffix(2).joined(separator: "/")]
+        init(_ bundle: JSON) {
+            var fullMap: [String: [IndexedEntry]] = [:]
+            var typeMap: [String: [IndexedEntry]] = [:]
+            for entry in bundle["entry"]?.items ?? [] {
+                guard let resource = entry["resource"], resource.isObject else { continue }
+                let fullUrl = entry["fullUrl"]?.text
+                let record = IndexedEntry(resource: resource, fullUrl: fullUrl)
+                if let fullUrl { fullMap[fullUrl, default: []].append(record) }
+                let resourceKey: String? =
+                    if let type = resource["resourceType"]?.text, let id = resource["id"]?.text {
+                        "\(type)/\(id)"
+                    } else { nil }
+                if let resourceKey { typeMap[resourceKey, default: []].append(record) }
+                if let fullUrl, let urlKey = Self.typeId(of: fullUrl), urlKey != resourceKey {
+                    typeMap[urlKey, default: []].append(record)
+                }
+            }
+            byFullUrl = fullMap
+            byTypeId = typeMap
+        }
+
+        func resolveEntry(_ reference: String?, fromFullUrl: String? = nil, fromResource: JSON? = nil) -> IndexedEntry? {
+            guard let reference = reference?.trimmingCharacters(in: .whitespacesAndNewlines),
+                !reference.isEmpty
+            else { return nil }
+            if reference.hasPrefix("#"), reference.count > 1 {
+                let targetId = String(reference.dropFirst())
+                if let hit = (fromResource?["contained"]?.items ?? []).first(where: { $0["id"]?.text == targetId }) {
+                    return IndexedEntry(resource: hit, fullUrl: fromFullUrl)
+                }
+                return nil
+            }
+            let versionId = Self.versionId(of: reference)
+            let unversioned = versionId.map { _ in Self.stripVersion(reference) } ?? reference
+            // At each step: one candidate is the answer, several are no answer
+            // (never the first), and none lets the next step try.
+            let matching = { (list: [IndexedEntry]?) in
+                (list ?? []).filter { Self.matchesVersion($0.resource, versionId) }
+            }
+            let exact = matching(byFullUrl[reference] ?? byFullUrl[unversioned])
+            if !exact.isEmpty { return exact.count == 1 ? exact[0] : nil }
+            if Self.isAbsolute(reference) { return nil }
+            guard let key = Self.typeId(of: reference) else { return nil }
+            if let base = fromFullUrl.flatMap(Self.baseUrl(of:)) {
+                let contextual = matching(byFullUrl["\(base)/\(key)"])
+                if !contextual.isEmpty { return contextual.count == 1 ? contextual[0] : nil }
+            }
+            let candidates = matching(byTypeId[key])
+            return candidates.count == 1 ? candidates[0] : nil
+        }
+
+        func resolve(_ reference: String?, fromFullUrl: String? = nil, fromResource: JSON? = nil) -> JSON? {
+            resolveEntry(reference, fromFullUrl: fromFullUrl, fromResource: fromResource)?.resource
+        }
+
+        private static func isAbsolute(_ ref: String) -> Bool {
+            let lower = ref.lowercased()
+            return lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("urn:")
+        }
+
+        private static func stripVersion(_ ref: String) -> String {
+            guard let range = ref.range(of: "/_history/", options: .backwards) else { return ref }
+            return String(ref[..<range.lowerBound])
+        }
+
+        private static func versionId(of ref: String) -> String? {
+            guard let range = ref.range(of: "/_history/", options: .backwards) else { return nil }
+            let version = ref[range.upperBound...]
+            return version.isEmpty || version.contains("/") ? nil : String(version)
+        }
+
+        private static func typeId(of ref: String) -> String? {
+            let stripped = stripVersion(ref)
+            let segments = stripped.split(separator: "/")
+            guard segments.count >= 2 else { return nil }
+            let type = segments[segments.count - 2]
+            let id = segments[segments.count - 1]
+            guard let first = type.first, first.isUppercase, !id.isEmpty else { return nil }
+            return "\(type)/\(id)"
+        }
+
+        private static func baseUrl(of fullUrl: String) -> String? {
+            let lower = fullUrl.lowercased()
+            guard lower.hasPrefix("http://") || lower.hasPrefix("https://"),
+                let key = typeId(of: fullUrl)
+            else { return nil }
+            let stripped = stripVersion(fullUrl)
+            let suffix = "/\(key)"
+            guard stripped.hasSuffix(suffix) else { return nil }
+            let base = String(stripped.dropLast(suffix.count))
+            return base.isEmpty ? nil : base
+        }
+
+        private static func matchesVersion(_ resource: JSON, _ versionId: String?) -> Bool {
+            guard let versionId else { return true }
+            return resource["meta"]?["versionId"]?.text == versionId
+        }
     }
 
     /// The resource a reference names within this Bundle.
-    public func resolve(_ reference: String?) -> JSON? { Self.resolve(reference, in: index) }
+    public func resolve(_ reference: String?) -> JSON? {
+        index.resolve(reference, fromFullUrl: bundle["entry"]?[0]?["fullUrl"]?.text)
+    }
 
     // MARK: Document details (M-VIEW-2)
 
@@ -66,15 +157,42 @@ public struct Document: Sendable, Identifiable {
 
     /// The authors' names: the reference's display, or the resolved resource's name.
     public var authors: [String] {
-        (composition["author"]?.items ?? []).compactMap { author in
+        let compositionFullUrl = bundle["entry"]?[0]?["fullUrl"]?.text
+        return (composition["author"]?.items ?? []).compactMap { author in
             if let display = author["display"]?.text { return display }
-            guard let resource = resolve(author["reference"]?.text) else { return nil }
-            if let name = resource["name"]?.text { return name }
-            if let name = formatHumanName(resource["name"]) { return name }
-            if let practitioner = resolve(resource["practitioner"]?["reference"]?.text) {
-                return formatHumanName(practitioner["name"])
+            guard
+                let hit = index.resolveEntry(
+                    author["reference"]?.text, fromFullUrl: compositionFullUrl, fromResource: composition)
+            else { return nil }
+            return Self.authorName(of: hit.resource, index: index, fromFullUrl: hit.fullUrl, remainingDepth: 4)
+        }
+    }
+
+    private static func authorName(
+        of resource: JSON, index: BundleIndex, fromFullUrl: String?, remainingDepth: Int
+    ) -> String? {
+        guard remainingDepth > 0 else { return nil }
+        switch resource["resourceType"]?.string {
+        case "Practitioner", "Patient", "RelatedPerson":
+            return formatHumanName(resource["name"])
+        case "Organization":
+            return resource["name"]?.text
+        case "Device":
+            return (resource["deviceName"]?.items ?? []).lazy.compactMap { $0["name"]?.text }.first
+        case "PractitionerRole":
+            for field in ["practitioner", "organization"] {
+                let ref = resource[field]
+                if let hit = index.resolveEntry(ref?["reference"]?.text, fromFullUrl: fromFullUrl, fromResource: resource),
+                    let name = authorName(
+                        of: hit.resource, index: index, fromFullUrl: hit.fullUrl, remainingDepth: remainingDepth - 1)
+                {
+                    return name
+                }
+                if let display = ref?["display"]?.text { return display }
             }
             return nil
+        default:
+            return resource["name"]?.text ?? formatHumanName(resource["name"])
         }
     }
 
@@ -83,6 +201,9 @@ public struct Document: Sendable, Identifiable {
     public var patientName: String? { formatHumanName(patient?["name"]) }
     public var birthDate: String? { patient?["birthDate"]?.text }
     public var gender: String? { patient?["gender"]?.text }
+    public var isDeceased: Bool {
+        patient?["deceasedBoolean"]?.bool == true || patient?["deceasedDateTime"]?.text != nil
+    }
 
     /// Identifiers as (system's short name, value).
     public var identifiers: [(system: String, value: String)] {
@@ -94,9 +215,16 @@ public struct Document: Sendable, Identifiable {
         }
     }
 
-    /// Allergies with criticality high: shown above everything else.
+    /// Active, unrefuted allergies with criticality high: shown above everything else.
     public var highCriticalityAllergies: [String] {
-        sections.filter { $0.key == .allergies }.flatMap(\.entries).filter { $0.criticality == "high" }
+        sections.filter { $0.key == .allergies }.flatMap(\.entries)
+            .filter { entry in
+                guard entry.resolved, entry.absent == nil, entry.criticality == "high" else { return false }
+                let clinical = entry.detail(.status)
+                let verification = entry.detail(.verification)
+                return clinical != "inactive" && clinical != "resolved"
+                    && verification != "refuted" && verification != "entered-in-error"
+            }
             .map(\.text)
     }
 
@@ -107,22 +235,41 @@ public struct Document: Sendable, Identifiable {
 
     // MARK: Sections (M-VIEW-3, M-VIEW-5, M-VIEW-6)
 
-    static func sections(of composition: JSON, resolve: (String?) -> JSON?) -> [Section] {
+    static func sectionCode(of section: JSON) -> (code: String?, isLoincOrBare: Bool) {
+        let codings = section["code"]?["coding"]?.items ?? []
+        if let loinc = codings.first(where: { $0["system"]?.text == "http://loinc.org" && $0["code"]?.text != nil }) {
+            return (loinc["code"]?.text, true)
+        }
+        if let bare = codings.first(where: { $0["system"]?.text == nil && $0["code"]?.text != nil }) {
+            return (bare["code"]?.text, true)
+        }
+        return (codings.lazy.compactMap { $0["code"]?.text }.first, false)
+    }
+
+    static func sections(of composition: JSON, index: BundleIndex, compositionFullUrl: String?) -> [Section] {
         var result: [Section] = (composition["section"]?.items ?? []).map { section in
-            let code = section["code"]?["coding"]?.items.lazy.compactMap { $0["code"]?.text }.first
+            let (code, isLoincOrBare) = sectionCode(of: section)
             let entries = (section["entry"]?.items ?? []).map { reference in
                 let target = reference["reference"]?.text
-                return resolve(target).map { Entry(resource: $0, resolve: resolve) } ?? .unresolved
+                // With the Composition, so that `#id` finds what it contains.
+                guard
+                    let hit = index.resolveEntry(target, fromFullUrl: compositionFullUrl, fromResource: composition)
+                else {
+                    return Entry.unresolved
+                }
+                return Entry(
+                    resource: hit.resource,
+                    resolve: { index.resolve($0, fromFullUrl: hit.fullUrl, fromResource: hit.resource) })
             }
             let narrative = plainText(fromXHTML: section["text"]?["div"]?.string)
-            let key = code.flatMap(SectionKey.init(code:))
+            let key = isLoincOrBare ? code.flatMap(SectionKey.init(code:)) : nil
             let sectionState = state(
                 of: entries, emptyReason: section["emptyReason"], hasNarrative: narrative != nil,
                 narrativeIsContent: key?.expectsEntries != true)
             return Section(
                 key: key, code: code, title: section["title"]?.text,
                 state: sectionState, entries: entries, narrative: narrative,
-                emptyReason: displayOf(section["emptyReason"]))
+                emptyReason: emptyReasonWords(section["emptyReason"]))
         }
         for key in SectionKey.required where !result.contains(where: { $0.key == key }) {
             result.append(
@@ -135,19 +282,20 @@ public struct Document: Sendable, Identifiable {
 }
 
 /// A section's state, in the web viewer's order (`src/lib/fhir/composition.ts`):
-/// any clinical entry makes it known; then entries that state an absence; then
-/// `emptyReason`; then entries that do not resolve; then a narrative that is the
-/// section's content (Patient Story, an unknown section); else not recorded.
+/// any clinical entry makes it known; then entries that do not resolve (so an
+/// unresolved allergy is never masked by "none known"); then entries that state
+/// an absence; then `emptyReason`; then a narrative that is the section's content
+/// (Patient Story, an unknown section); else not recorded.
 func state(of entries: [Entry], emptyReason: JSON?, hasNarrative: Bool, narrativeIsContent: Bool)
     -> SectionState
 {
     let resolved = entries.filter(\.resolved)
     if resolved.contains(where: { $0.absent == nil }) { return .known }
+    if entries.contains(where: { !$0.resolved }) { return .unavailable }
     let absent = Set(resolved.compactMap(\.absent))
     if absent.contains(.noneKnown) { return .noneKnown }
     if absent.contains(.notRecorded) { return .notRecorded }
     if let reason = IPSKit.state(fromEmptyReason: emptyReason) { return reason }
-    if entries.contains(where: { !$0.resolved }) { return .unavailable }
     if hasNarrative, narrativeIsContent { return .known }
     return .notRecorded
 }
@@ -228,10 +376,17 @@ public struct Entry: Sendable {
                 ?? resolve(r["medicationReference"]?["reference"]?.text)?["code"]
         case "Immunization": concept = r["vaccineCode"]
         case "DeviceUseStatement": concept = resolve(r["device"]?["reference"]?.text)?["type"]
+        case "Device": concept = r["type"]
         case "ImmunizationRecommendation": concept = r["recommendation"]?[0]?["vaccineCode"]?[0]
         default: concept = r["code"]
         }
-        absent = absentState(ofConcept: concept)
+        let clinicalCode = statusCode(r["clinicalStatus"])
+        let verificationCode = statusCode(r["verificationStatus"])
+        let inactiveOrRefuted =
+            verificationCode == "refuted" || verificationCode == "entered-in-error"
+            || clinicalCode == "inactive" || clinicalCode == "resolved"
+            || r["status"]?.text == "entered-in-error"
+        absent = inactiveOrRefuted ? nil : absentState(ofConcept: concept)
         text =
             displayOf(concept) ?? r["medicationReference"]?["display"]?.text
             ?? r["device"]?["display"]?.text ?? r["title"]?.text ?? r["description"]?.text
@@ -241,17 +396,18 @@ public struct Entry: Sendable {
         func add(_ kind: DetailKind, _ value: String?) {
             if let value, !value.isEmpty { details.append((kind, value)) }
         }
-        add(.status, statusCode(r["clinicalStatus"]) ?? r["status"]?.text)
-        add(.verification, statusCode(r["verificationStatus"]))
+        add(.status, clinicalCode ?? r["status"]?.text)
+        add(.verification, verificationCode)
         add(.criticality, criticality)
         if type == "AllergyIntolerance" { add(.type, r["type"]?.text) }
         for reaction in r["reaction"]?.items ?? [] {
-            let manifestation = displayOfAny(reaction["manifestation"])
+            let manifestations = (reaction["manifestation"]?.items ?? []).compactMap(displayOf)
+            let manifestation = manifestations.isEmpty ? nil : manifestations.joined(separator: ", ")
             let severity = reaction["severity"]?.text
             add(.reaction, [manifestation, severity.map { "(\($0))" }].compactMap { $0 }.joined(separator: " "))
         }
-        let dosage = r["dosage"]?[0] ?? r["dosageInstruction"]?[0]
-        add(.dosage, dosage?["text"]?.text)
+        let dosages = (r["dosage"]?.items ?? r["dosageInstruction"]?.items ?? []).compactMap { $0["text"]?.text }
+        add(.dosage, dosages.isEmpty ? nil : dosages.joined(separator: "; "))
         add(.onset, formatFHIRDate(r["onsetDateTime"]?.text ?? r["onsetPeriod"]?["start"]?.text) ?? r["onsetString"]?.text)
         add(.abatement, formatFHIRDate(r["abatementDateTime"]?.text) ?? r["abatementString"]?.text)
         add(
@@ -264,10 +420,17 @@ public struct Entry: Sendable {
             formatFHIRDate(
                 r["occurrenceDateTime"]?.text ?? r["performedDateTime"]?.text
                     ?? r["performedPeriod"]?["start"]?.text) ?? r["occurrenceString"]?.text)
-        add(
-            .value,
-            formatQuantity(r["valueQuantity"]) ?? r["valueString"]?.text ?? displayOf(r["valueCodeableConcept"])
-                ?? r["valueBoolean"]?.bool.map { $0 ? "true" : "false" } ?? r["valueInteger"]?.number.map(formatNumber))
+        let directValue = Self.observationValue(of: r)
+        if let directValue {
+            add(.value, directValue)
+        } else {
+            let parts = (r["component"]?.items ?? []).compactMap { component -> String? in
+                guard let value = Self.observationValue(of: component) else { return nil }
+                if let label = displayOf(component["code"]) { return "\(label): \(value)" }
+                return value
+            }
+            if !parts.isEmpty { add(.value, parts.joined(separator: "; ")) }
+        }
         add(.interpretation, displayOfAny(r["interpretation"]))
         let range = r["referenceRange"]?[0]
         add(.referenceRange, range?["text"]?.text ?? range.flatMap(formatRange))
@@ -278,4 +441,19 @@ public struct Entry: Sendable {
 
     /// The value of the first detail of `kind`.
     public func detail(_ kind: DetailKind) -> String? { details.first { $0.kind == kind }?.value }
+
+    private static func observationValue(of node: JSON) -> String? {
+        if let q = formatQuantity(node["valueQuantity"]) { return q }
+        if let s = node["valueString"]?.text { return s }
+        if let c = displayOf(node["valueCodeableConcept"]) { return c }
+        if let b = node["valueBoolean"]?.bool { return b ? "true" : "false" }
+        if let i = node["valueInteger"]?.number { return formatNumber(i) }
+        if let range = node["valueRange"].flatMap(formatRange) { return range }
+        if let ratio = node["valueRatio"] {
+            let num = formatQuantity(ratio["numerator"])
+            let den = formatQuantity(ratio["denominator"])
+            if let num, let den { return "\(num) / \(den)" }
+        }
+        return displayOf(node["dataAbsentReason"])
+    }
 }

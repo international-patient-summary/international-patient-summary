@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EXAMPLES } from '../examples.ts';
-import { checkIps, isServiceId, REFUSALS, ServiceError } from './service.ts';
+import { checkIps, isServiceId, listingOf, REFUSALS, ServiceError } from './service.ts';
 import { TourService } from './tour-service.ts';
 
 const EXAMPLES_DIR = join(import.meta.dirname, '..', '..', '..', 'static', 'examples');
@@ -46,6 +46,42 @@ describe('checkIps mirrors the backend check', () => {
 			reference: ' '
 		};
 		expect(checkIps(anonymous)).toBe('no_subject');
+		const scalarSubject = minimal();
+		(scalarSubject.entry as { resource: { subject: unknown } }[])[0].resource.subject = 'Patient/1';
+		expect(checkIps(scalarSubject)).toBe('no_subject');
+	});
+
+	it('handles edge-case bundles in listingOf', () => {
+		expect(listingOf('id-1', {})).toEqual({
+			id: 'id-1',
+			title: undefined,
+			date: undefined,
+			patient: undefined
+		});
+		expect(
+			listingOf('id-2', {
+				resourceType: 'Bundle',
+				entry: [
+					{
+						fullUrl: 'https://a.example/fhir/Composition/1',
+						resource: {
+							resourceType: 'Composition',
+							title: 'Summary',
+							subject: { reference: 'Practitioner/1' }
+						}
+					},
+					{
+						fullUrl: 'https://a.example/fhir/Practitioner/1',
+						resource: { resourceType: 'Practitioner', name: [{ text: 'Dr A' }] }
+					}
+				]
+			})
+		).toEqual({
+			id: 'id-2',
+			title: 'Summary',
+			date: undefined,
+			patient: undefined
+		});
 	});
 
 	it('names five refusals, each with a pointer', () => {

@@ -34,17 +34,35 @@ function snippet(text, words) {
 	}
 	if (at === -1) return escapeHtml(text.slice(0, 160));
 	const start = Math.max(0, at - 70);
-	let out = escapeHtml(text.slice(start, at + 130));
-	for (const w of words)
-		out = out.replace(
-			new RegExp(escapeHtml(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
-			(m) => `<mark>${m}</mark>`
-		);
+	const slice = text.slice(start, at + 130);
+	// Match all query words in a single pass on plain text before HTML-escaping,
+	// so words like "mark" or "amp" can never corrupt tags or HTML entities.
+	const pattern = [...new Set(words)]
+		.sort((a, b) => b.length - a.length)
+		.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+		.join('|');
+	const re = new RegExp(pattern, 'gi');
+	let out = '';
+	let last = 0;
+	for (const m of slice.matchAll(re)) {
+		out += escapeHtml(slice.slice(last, m.index));
+		out += `<mark>${escapeHtml(m[0])}</mark>`;
+		last = m.index + m[0].length;
+	}
+	out += escapeHtml(slice.slice(last));
 	return (start > 0 ? '… ' : '') + out + ' …';
 }
 
-/** Every word must match; ranked by title, heading then body hits. */
-export function search(index, target, limit = 50) {
+/**
+ * Every word must match. Pages in the reader's languages come first (the pages
+ * without a locale are English), then by title, heading then body hits.
+ */
+export function search(index, target, limit = 50, languages = ['en']) {
+	const wanted = [...languages, 'en'].map((l) => l.split('-')[0].toLowerCase());
+	const rank = (locale) => {
+		const at = wanted.indexOf((locale ?? 'en').split('-')[0].toLowerCase());
+		return at === -1 ? wanted.length : at;
+	};
 	const words = target.toLowerCase().split(/\s+/).filter(Boolean);
 	if (!words.length) return [];
 	const results = [];
@@ -64,8 +82,17 @@ export function search(index, target, limit = 50) {
 			}
 			score += 10 * tc + 4 * hc + xc;
 		}
-		if (ok) results.push({ url: e.u, title: e.t || e.u, score, snippet: snippet(e.x, words) });
+		if (ok)
+			results.push({
+				url: e.u,
+				locale: e.l,
+				title: e.t || e.u,
+				score,
+				snippet: snippet(e.x, words)
+			});
 	}
-	results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
+	results.sort(
+		(a, b) => rank(a.locale) - rank(b.locale) || b.score - a.score || a.title.localeCompare(b.title)
+	);
 	return results.slice(0, limit);
 }

@@ -4,6 +4,7 @@ import {
 	meterOf,
 	modelOf,
 	observationText,
+	scopedAbsentModels,
 	sectionModels,
 	stateLabel,
 	type EntryModel,
@@ -229,6 +230,26 @@ describe('view models', () => {
 		expect(
 			stateLabel({ ...base, state: 'unavailable', absentEntries: [], unresolved: ['x'] }, ctx.t)
 		).toBe('The entries could not be found in the document.');
+		const mixed = {
+			...base,
+			state: 'known' as const,
+			absentEntries: [
+				{
+					reference: 'AllergyIntolerance/no-food',
+					resource: {
+						resourceType: 'AllergyIntolerance',
+						code: { text: 'No known food allergy' },
+						patient: { reference: 'Patient/p' }
+					} as FhirResource
+				}
+			]
+		};
+		expect(sectionModels(mixed, doc, ctx).map((m) => m.title)).not.toContain(
+			'No known food allergy'
+		);
+		expect(scopedAbsentModels(mixed, doc, ctx).map((m) => m.title)).toContain(
+			'No known food allergy'
+		);
 	});
 });
 
@@ -242,9 +263,61 @@ describe('model fallbacks', () => {
 			ctx
 		);
 
-	it('finds the severity on a later reaction when the first has none', () => {
+	it('keeps each reaction with its own severity', () => {
 		const [allergy] = modelsOf('allergies');
 		expect(JSON.stringify(allergy)).toContain('severe');
+		const multiDoc = exampleDoc('bundle-minimal');
+		const allergySection = multiDoc.sections.find((s) => s.key === 'allergies')!;
+		allergySection.entries = [
+			{
+				reference: 'AllergyIntolerance/multi',
+				resource: {
+					resourceType: 'AllergyIntolerance',
+					id: 'multi',
+					patient: { reference: 'Patient/p' },
+					code: { text: 'Peanut' },
+					reaction: [
+						{ manifestation: [{ text: 'Rash' }], severity: 'mild' },
+						{ manifestation: [{ text: 'Anaphylaxis' }], severity: 'severe' }
+					]
+				}
+			}
+		];
+		const [multi] = sectionModels(allergySection, multiDoc, ctx);
+		expect(multi).toMatchObject({
+			kind: 'allergy',
+			reaction: 'Rash (Mild reaction); Anaphylaxis (Severe reaction)'
+		});
+		expect(multi).toMatchObject({ severity: undefined, severityLabel: undefined });
+	});
+
+	it('preserves entered-in-error on panel Observations and resists cyclic hasMember', () => {
+		const doc = exampleDoc('bundle-minimal');
+		const cyclic = {
+			resourceType: 'Observation',
+			id: 'bp',
+			status: 'entered-in-error',
+			code: { text: 'Blood pressure' },
+			component: [{ code: { text: 'Systolic' }, valueQuantity: { value: 120, unit: 'mmHg' } }],
+			hasMember: [{ reference: 'Observation/bp' }]
+		};
+		const custom = {
+			...doc,
+			resolve: (ref: string | undefined) =>
+				ref === 'Observation/bp' ? (cyclic as FhirResource) : undefined
+		};
+		const section = {
+			...doc.sections[0],
+			key: 'vitalSigns' as const,
+			state: 'known' as const,
+			entries: [{ reference: 'Observation/bp', resource: cyclic as FhirResource }]
+		};
+		const [model] = sectionModels(section, custom, ctx);
+		expect(model).toMatchObject({
+			kind: 'observation',
+			status: 'entered-in-error',
+			enteredInError: true
+		});
 	});
 
 	it('writes each ingredient strength of a referenced medication, joined', () => {

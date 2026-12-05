@@ -80,6 +80,14 @@ import Testing
         #expect(people([a, b, c, d]).count == 4)
     }
 
+    @Test func partialBirthDatesDoNotMergePeople() throws {
+        let a = try Self.summary(name: ("Sam", "Lee"), birthDate: "1980")
+        let b = try Self.summary(name: ("Sam", "Lee"), birthDate: "1980")
+        let c = try Self.summary(name: ("Sam", "Lee"), birthDate: "1980-05")
+        let d = try Self.summary(name: ("Sam", "Lee"), birthDate: "1980-05")
+        #expect(people([a, b, c, d]).count == 4)
+    }
+
     @Test func linksAreTransitive() throws {
         // a and c share nothing, but each shares something with b.
         let a = try Self.summary(name: ("Kim", "Ito"), birthDate: "1990-02-03")

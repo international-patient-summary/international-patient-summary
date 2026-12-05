@@ -119,8 +119,9 @@ import Testing
     @Test func sectionStatesFollowTheViewersOrder() {
         let known = Entry(resourceType: "Condition", text: "x", details: [], resolved: true, absent: nil, criticality: nil)
         let none = Entry(resourceType: "AllergyIntolerance", text: "x", details: [], resolved: true, absent: .noneKnown, criticality: nil)
-        let nilKnown = FormatTests.json(#"{"coding":[{"code":"nilknown"}]}"#)
-        #expect(state(of: [none, .unresolved], emptyReason: nil, hasNarrative: false, narrativeIsContent: false) == .noneKnown)
+        let nilKnown = FormatTests.json(
+            #"{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/list-empty-reason","code":"nilknown"}]}"#)
+        #expect(state(of: [none, .unresolved], emptyReason: nil, hasNarrative: false, narrativeIsContent: false) == .unavailable)
         #expect(state(of: [known, .unresolved], emptyReason: nil, hasNarrative: false, narrativeIsContent: false) == .known)
         #expect(state(of: [.unresolved], emptyReason: nil, hasNarrative: true, narrativeIsContent: true) == .unavailable)
         #expect(state(of: [], emptyReason: nilKnown, hasNarrative: false, narrativeIsContent: false) == .noneKnown)
@@ -145,6 +146,279 @@ import Testing
         let document = try Self.open("bundle-ips-all-sections")
         let vitals = try #require(document.sections.first { $0.key == .vitalSigns })
         #expect(vitals.entries.contains { $0.detail(.value) != nil })
+        #expect(vitals.entries.contains { ($0.detail(.value) ?? "").contains("140") && ($0.detail(.value) ?? "").contains("80") })
+    }
+
+    @Test func clinicalSafetyEdgeCases() throws {
+        let json = """
+        {
+          "resourceType": "Bundle",
+          "type": "document",
+          "entry": [
+            {
+              "fullUrl": "urn:uuid:comp",
+              "resource": {
+                "resourceType": "Composition",
+                "type": { "coding": [{ "system": "http://loinc.org", "code": "60591-5" }] },
+                "subject": { "reference": "urn:uuid:pat" },
+                "section": [
+                  {
+                    "code": { "coding": [
+                      { "system": "http://example.org/local", "code": "local-1" },
+                      { "system": "http://loinc.org", "code": "48765-2" }
+                    ] },
+                    "entry": [{ "reference": "urn:uuid:refuted" }]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "10160-0" }] },
+                    "entry": [{ "reference": "urn:uuid:ms" }]
+                  }
+                ]
+              }
+            },
+            { "fullUrl": "urn:uuid:pat", "resource": { "resourceType": "Patient", "birthDate": "1950-01-01", "deceasedBoolean": true } },
+            {
+              "fullUrl": "urn:uuid:refuted",
+              "resource": {
+                "resourceType": "AllergyIntolerance",
+                "criticality": "high",
+                "verificationStatus": { "coding": [{ "code": "refuted" }] },
+                "code": { "text": "Refuted Penicillin" }
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:ms",
+              "resource": {
+                "resourceType": "MedicationStatement",
+                "contained": [{ "resourceType": "Medication", "id": "m1", "code": { "text": "Contained Aspirin" } }],
+                "medicationReference": { "reference": "#m1" }
+              }
+            }
+          ]
+        }
+        """
+        let document = try Document.open(Data(json.utf8)).get()
+        #expect(document.isDeceased)
+        #expect(!document.allergiesMissing)
+        #expect(document.highCriticalityAllergies.isEmpty)
+        let meds = try #require(document.sections.first { $0.key == .medications })
+        #expect(meds.entries.first?.text == "Contained Aspirin")
+
+        let deep = String(repeating: "[", count: 200) + String(repeating: "]", count: 200)
+        #expect(throws: DecodingError.self) { _ = try JSON.parse(Data(deep.utf8)) }
+    }
+
+    @Test func referenceVersionsAuthorsValuesAndPdfLayoutEdgeCases() throws {
+        let json = """
+        {
+          "resourceType": "Bundle",
+          "type": "document",
+          "entry": [
+            {
+              "fullUrl": "https://a.example/fhir/Composition/c1",
+              "resource": {
+                "resourceType": "Composition",
+                "type": { "coding": [{ "system": "http://loinc.org", "code": "60591-5" }] },
+                "subject": { "reference": "Patient/7/_history/2" },
+                "author": [
+                  { "reference": "PractitionerRole/pr1" },
+                  { "reference": "Organization/o1" },
+                  { "reference": "Practitioner/missing" }
+                ],
+                "section": [
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "30954-2" }] },
+                    "entry": [
+                      { "reference": "urn:uuid:obs-ratio" },
+                      { "reference": "urn:uuid:obs-bool" },
+                      { "reference": "urn:uuid:ms-missing" }
+                    ]
+                  },
+                  {
+                    "title": "Story",
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "81338-6" }] },
+                    "text": { "div": "<div>My story</div>" }
+                  },
+                  {
+                    "title": "Custom A",
+                    "code": { "coding": [{ "system": "http://example.org", "code": "x-1" }] },
+                    "text": { "div": "<div>Note A</div>" }
+                  },
+                  {
+                    "title": "Custom B",
+                    "code": { "coding": [{ "system": "http://example.org", "code": "x-2" }] },
+                    "text": { "div": "<div>Note B</div>" }
+                  }
+                ]
+              }
+            },
+            {
+              "fullUrl": "https://a.example/fhir/Patient/7",
+              "resource": { "resourceType": "Patient", "meta": { "versionId": "2" }, "name": [{ "text": "Versioned Pat" }] }
+            },
+            {
+              "fullUrl": "https://a.example/fhir/PractitionerRole/pr1",
+              "resource": { "resourceType": "PractitionerRole", "practitioner": { "display": "Dr Fallback" } }
+            },
+            {
+              "fullUrl": "https://a.example/fhir/Organization/o1",
+              "resource": { "resourceType": "Organization", "name": "City Clinic" }
+            },
+            {
+              "fullUrl": "urn:uuid:obs-ratio",
+              "resource": {
+                "resourceType": "Observation",
+                "code": { "text": "Albumin/Creatinine" },
+                "valueRatio": {
+                  "numerator": { "value": 3, "unit": "mg" },
+                  "denominator": { "value": 1, "unit": "mmol" }
+                }
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:obs-bool",
+              "resource": {
+                "resourceType": "Observation",
+                "code": { "text": "Confirmed" },
+                "valueBoolean": true
+              }
+            },
+            {
+              "fullUrl": "urn:uuid:ms-missing",
+              "resource": {
+                "resourceType": "MedicationStatement",
+                "medicationReference": { "reference": "#not-there", "display": "Fallback Med" }
+              }
+            }
+          ]
+        }
+        """
+        let document = try Document.open(Data(json.utf8)).get()
+        #expect(document.patientName == "Versioned Pat")
+        #expect(document.resolve("Patient/7/_history/99") == nil)
+        #expect(document.resolve("Patient/7/_history/") != nil)
+        #expect(document.authors == ["Dr Fallback", "City Clinic"])
+        let results = try #require(document.sections.first { $0.key == .results })
+        #expect(results.entries.contains { $0.detail(.value) == "3\u{00A0}mg / 1\u{00A0}mmol" })
+        #expect(results.entries.contains { $0.detail(.value) == "true" })
+        #expect(results.entries.contains { $0.text == "Fallback Med" })
+        let pdfSections = PDFLayout.sections(of: document)
+        #expect(pdfSections.contains { $0.section.key == .patientStory })
+        #expect(PDFLayout.plans(pdfSections).contains { $0.caps.values.contains(.omit) })
+    }
+
+    @Test func authorFallbacksObservationEdgeCasesAndNonPatientSubject() throws {
+        let json = """
+        {
+          "resourceType": "Bundle",
+          "type": "document",
+          "entry": [
+            {
+              "fullUrl": "https://Patient/c1",
+              "resource": {
+                "resourceType": "Composition",
+                "type": { "coding": [{ "system": "http://loinc.org", "code": "60591-5" }] },
+                "subject": { "reference": "Practitioner/not-a-patient" },
+                "author": [
+                  { "reference": "PractitionerRole/cycle" },
+                  { "reference": "PractitionerRole/empty" },
+                  { "reference": "Device/dev1" },
+                  { "reference": "RelatedPerson/rp1" },
+                  { "reference": "Location/loc1" },
+                  { "reference": "Person/per1" }
+                ],
+                "section": [
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "48765-2" }] },
+                    "entry": [
+                      { "reference": "urn:uuid:al-sev" },
+                      { "reference": "urn:uuid:al-unknown" }
+                    ]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "10160-0" }] },
+                    "entry": [{ "reference": "urn:uuid:med-nostatus" }]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "46264-8" }] },
+                    "entry": [{ "reference": "urn:uuid:dev-entry" }]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "30954-2" }] },
+                    "entry": [
+                      { "reference": "urn:uuid:obs-comp" },
+                      { "reference": "urn:uuid:obs-false" },
+                      { "reference": "urn:uuid:obs-range" },
+                      { "reference": "urn:uuid:untyped" }
+                    ]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "11450-4" }] },
+                    "entry": [{ "reference": "urn:uuid:cond-noinfo" }]
+                  },
+                  {
+                    "code": { "coding": [{ "system": "http://loinc.org", "code": "47519-4" }] },
+                    "entry": [{ "reference": "urn:uuid:proc-none" }]
+                  },
+                  {
+                    "title": "Codeless Section"
+                  }
+                ]
+              }
+            },
+            { "resource": [] },
+            { "fullUrl": "Practitioner/not-a-patient", "resource": { "resourceType": "Practitioner", "name": [{ "text": "Dr P" }] } },
+            { "fullUrl": "PractitionerRole/cycle", "resource": { "resourceType": "PractitionerRole", "practitioner": { "reference": "PractitionerRole/cycle" } } },
+            { "fullUrl": "PractitionerRole/empty", "resource": { "resourceType": "PractitionerRole" } },
+            { "fullUrl": "Device/dev1", "resource": { "resourceType": "Device", "deviceName": [{ "name": "IPS Emitter" }] } },
+            { "fullUrl": "RelatedPerson/rp1", "resource": { "resourceType": "RelatedPerson", "name": [{ "given": ["Sam"], "family": "Helper" }] } },
+            { "fullUrl": "Location/loc1", "resource": { "resourceType": "Location", "name": "Central Ward" } },
+            { "fullUrl": "Person/per1", "resource": { "resourceType": "Person", "name": [{ "text": "Pat Person" }] } },
+            { "fullUrl": "urn:uuid:al-sev", "resource": { "resourceType": "AllergyIntolerance", "code": { "text": "Pollen" }, "reaction": [{ "severity": "mild" }] } },
+            { "fullUrl": "urn:uuid:al-unknown", "resource": { "resourceType": "AllergyIntolerance", "code": { "coding": [{ "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips", "code": "no-allergy-info" }] } } },
+            { "fullUrl": "urn:uuid:med-nostatus", "resource": { "resourceType": "MedicationStatement", "medicationCodeableConcept": { "text": "Vitamin D" } } },
+            { "fullUrl": "urn:uuid:dev-entry", "resource": { "resourceType": "Device", "type": { "text": "Stent" } } },
+            { "fullUrl": "urn:uuid:obs-comp", "resource": { "resourceType": "Observation", "code": { "text": "Panel" }, "component": [{ "valueQuantity": { "value": 9, "unit": "mg" } }, { "code": { "text": "Empty" } }] } },
+            { "fullUrl": "urn:uuid:obs-false", "resource": { "resourceType": "Observation", "code": { "text": "Flagged" }, "valueBoolean": false } },
+            { "fullUrl": "urn:uuid:obs-range", "resource": { "resourceType": "Observation", "code": { "text": "Span" }, "valueRange": { "low": { "value": 1, "unit": "mg" }, "high": { "value": 5, "unit": "mg" } } } },
+            { "fullUrl": "urn:uuid:untyped", "resource": {} },
+            { "fullUrl": "urn:uuid:cond-noinfo", "resource": { "resourceType": "Condition", "code": { "coding": [{ "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips", "code": "no-problem-info" }] } } },
+            { "fullUrl": "urn:uuid:proc-none", "resource": { "resourceType": "Procedure", "code": { "coding": [{ "system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips", "code": "no-known-procedures" }] } } }
+          ]
+        }
+        """
+        let document = try Document.open(Data(json.utf8)).get()
+        #expect(document.patient == nil)
+        #expect(document.resolve("patient/1") == nil)
+        #expect(document.authors == ["IPS Emitter", "Sam Helper", "Central Ward", "Pat Person"])
+        let devices = try #require(document.sections.first { $0.key == .devices })
+        #expect(devices.entries.first?.text == "Stent")
+        let results = try #require(document.sections.first { $0.key == .results })
+        #expect(results.entries.contains { $0.detail(.value) == "9\u{00A0}mg" })
+        #expect(results.entries.contains { $0.detail(.value) == "false" })
+        #expect(results.entries.contains { $0.detail(.value) == "1\u{00A0}mg–5\u{00A0}mg" })
+        #expect(results.entries.contains { $0.text == "?" })
+        let problems = try #require(document.sections.first { $0.key == .problems })
+        #expect(problems.state == .notRecorded)
+        let procedures = try #require(document.sections.first { $0.key == .procedures })
+        #expect(procedures.state == .noneKnown)
+        _ = PDFLayout.sections(of: document)
+
+        // deceasedDateTime also marks the patient as deceased, and bare Composition/Patient defaults stay empty.
+        let deceasedDateJson = """
+        {"resourceType":"Bundle","type":"document","entry":[
+          {"resource":{"resourceType":"Composition","type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"Patient/d"}}},
+          {"resource":{"resourceType":"Patient","id":"d","deceasedDateTime":"2024-01-01"}}
+        ]}
+        """
+        let deceasedDoc = try Document.open(Data(deceasedDateJson.utf8)).get()
+        #expect(deceasedDoc.isDeceased)
+        #expect(deceasedDoc.authors.isEmpty)
+        #expect(deceasedDoc.identifiers.isEmpty)
+
+        // Composition without type coding is refused as notAPatientSummary.
+        let noType = #"{"resourceType":"Bundle","type":"document","entry":[{"resource":{"resourceType":"Composition","subject":{"reference":"Patient/1"}}}]}"#
+        #expect(check(Data(noType.utf8)) == .failure(.notAPatientSummary))
     }
 
     @Test func bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals() throws {

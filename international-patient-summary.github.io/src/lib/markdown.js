@@ -45,6 +45,8 @@ export function isExternal(href) {
 
 const escapeAttribute = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
+const SAFE_HREF = /^(?:https?:|mailto:|\/|#|\.\.?\/)/i;
+
 /**
  * Render one content file.
  *
@@ -68,8 +70,9 @@ export function render(source) {
 				return `<h${token.depth} id="${id}">${text}</h${token.depth}>\n`;
 			},
 			link(token) {
-				const href = token.href ?? '';
+				const href = (token.href ?? '').trim();
 				const text = this.parser.parseInline(token.tokens);
+				if (href && isExternal(href) && !SAFE_HREF.test(href)) return text;
 				const titleAttribute = token.title ? ` title="${escapeAttribute(token.title)}"` : '';
 				const extra = isExternal(href) ? ' class="external" rel="noopener noreferrer"' : '';
 				return `<a href="${escapeAttribute(href)}"${titleAttribute}${extra}>${text}</a>`;

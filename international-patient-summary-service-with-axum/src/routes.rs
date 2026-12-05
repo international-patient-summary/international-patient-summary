@@ -45,12 +45,16 @@ async fn create(
     Extension(caller): Extension<Caller>,
     Json(mut bundle): Json<Value>,
 ) -> Result<Response> {
+    if ips::contains_nul(&bundle) {
+        return Err(bad_request(
+            "invalid_json",
+            "JSON strings may not contain NUL characters",
+            "body",
+        ));
+    }
     ips::check(&bundle).map_err(refusal)?;
     let id = Uuid::new_v4();
-    if let Some(object) = bundle.as_object_mut() {
-        // `ips::check` has already refused anything but an object.
-        object.insert("id".to_owned(), json!(id.to_string()));
-    }
+    set_bundle_id(&mut bundle, id);
     let mut tx = ctx.db.begin().await?;
     store::insert(&mut tx, id, &bundle).await?;
     store::log_access(
@@ -85,15 +89,24 @@ struct Cursor {
     id: Uuid,
 }
 
+/// The largest microsecond timestamp a cursor accepts: `2^53 - 1` (year 2255),
+/// which stays exact in PostgreSQL's `float8` interval multiplication and cannot
+/// overflow `timestamptz`.
+const MAX_CURSOR_MICROS: i64 = (1_i64 << 53) - 1;
+
 impl Cursor {
-    /// A cursor this service issued, or `None`: digits, `_`, and a v4 id.
+    /// A cursor this service issued, or `None`: digits within range, `_`, and a v4 id.
     fn parse(text: &str) -> Option<Self> {
         let (micros, id) = text.split_once('_')?;
         if micros.is_empty() || !micros.bytes().all(|byte| byte.is_ascii_digit()) {
             return None;
         }
+        let micros = micros.parse::<i64>().ok()?;
+        if micros > MAX_CURSOR_MICROS {
+            return None;
+        }
         Some(Self {
-            micros: micros.parse().ok()?,
+            micros,
             id: parse_id(id)?,
         })
     }
@@ -163,7 +176,7 @@ async fn list(
 ) -> Result<Response> {
     let PageQuery { count, after } = PageQuery::from_query(&query)?;
     // One more than a page, to know whether another follows.
-    let limit = i64::try_from(count.saturating_add(1)).map_err(Error::wrap)?;
+    let limit = page_limit(count)?;
     let after_key = after.map(|cursor| (cursor.micros, cursor.id));
     let mut rows = store::list(&ctx.db, limit, after_key).await?;
     let more = rows.len() > count;
@@ -272,6 +285,21 @@ async fn remove(
     }
 }
 
+/// Write the server-issued `id` into a Bundle JSON object.
+fn set_bundle_id(bundle: &mut Value, id: Uuid) {
+    if let Some(object) = bundle.as_object_mut() {
+        object.insert("id".to_owned(), json!(id.to_string()));
+    }
+}
+
+/// Convert a page size into `count + 1` as an SQL `LIMIT`, refusing overflow.
+fn page_limit(count: usize) -> Result<i64> {
+    count
+        .checked_add(1)
+        .and_then(|value| i64::try_from(value).ok())
+        .ok_or_else(|| Error::string("page limit out of range"))
+}
+
 /// An id this service could have issued. Anything else is a `404`, as an unknown id is.
 fn parse_id(text: &str) -> Option<Uuid> {
     Uuid::try_parse(text)
@@ -310,7 +338,7 @@ mod tests {
 
     use uuid::Uuid;
 
-    use super::{Cursor, DEFAULT_COUNT, MAX_COUNT, PageQuery};
+    use super::{Cursor, DEFAULT_COUNT, MAX_COUNT, PageQuery, page_limit, set_bundle_id};
 
     const ID: &str = "2b39610e-a2d8-4548-9e5f-eaa9ecd0fc08";
 
@@ -342,6 +370,8 @@ mod tests {
             &format!("1 _{ID}"),
             "12_not-a-uuid",
             "12_00000000-0000-0000-0000-000000000000",
+            &format!("9007199254740992_{ID}"),
+            &format!("9223372036854775807_{ID}"),
             &format!("99999999999999999999_{ID}"),
         ] {
             assert_eq!(Cursor::parse(text), None, "{text:?}");
@@ -383,5 +413,19 @@ mod tests {
             PageQuery::url(5, Some(cursor)),
             format!("/fhir/Bundle?_count=5&_cursor=42_{ID}")
         );
+    }
+
+    #[test]
+    fn bundle_id_and_page_limit_handle_edge_cases() {
+        let id = Uuid::try_parse(ID).expect("uuid");
+        let mut obj = serde_json::json!({ "resourceType": "Bundle" });
+        set_bundle_id(&mut obj, id);
+        assert_eq!(obj["id"], ID);
+        let mut non_obj = serde_json::Value::Null;
+        set_bundle_id(&mut non_obj, id);
+        assert!(non_obj.is_null());
+
+        assert_eq!(page_limit(20).expect("fits"), 21);
+        assert!(page_limit(usize::MAX).is_err());
     }
 }

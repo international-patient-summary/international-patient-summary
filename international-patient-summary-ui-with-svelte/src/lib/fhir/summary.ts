@@ -3,6 +3,7 @@ import type { FhirResource, Reference } from 'fhir/r4';
 import {
 	displayOf,
 	formatAge,
+	formatCalendarDate,
 	formatFhirDate,
 	formatHumanName,
 	formatIdentifier,
@@ -51,11 +52,13 @@ export function patientSummary(
 			.filter(Boolean)
 	];
 	const address = p.address?.[0];
+	const birthDate = typeof p.birthDate === 'string' ? p.birthDate : undefined;
+	const birthDateLabel = formatCalendarDate(birthDate, locale);
 	return {
 		name: formatHumanName(p.name),
-		birthDate: p.birthDate,
-		birthDateLabel: formatFhirDate(p.birthDate, locale),
-		ageLabel: deceased ? undefined : formatAge(p.birthDate, t, at),
+		birthDate: birthDateLabel ? birthDate : undefined,
+		birthDateLabel: birthDateLabel ?? birthDate,
+		ageLabel: deceased ? undefined : formatAge(birthDate, t, at),
 		genderLabel: p.gender ? wordOr(t, `gender.${p.gender}`, p.gender) : undefined,
 		identifiers: (p.identifier ?? [])
 			.map((i) => formatIdentifier(i))
@@ -79,8 +82,13 @@ export function patientSummary(
 	};
 }
 
-function nameOfResource(resource: FhirResource | undefined, doc: IpsDocument): string | undefined {
-	if (!resource) return undefined;
+function nameOfResource(
+	resource: FhirResource | undefined,
+	doc: IpsDocument,
+	visited: Set<FhirResource> = new Set()
+): string | undefined {
+	if (!resource || visited.has(resource)) return undefined;
+	visited.add(resource);
 	switch (resource.resourceType) {
 		case 'Practitioner':
 		case 'Patient':
@@ -91,8 +99,16 @@ function nameOfResource(resource: FhirResource | undefined, doc: IpsDocument): s
 		case 'Device':
 			return resource.deviceName?.[0]?.name ?? displayOf(resource.type);
 		case 'PractitionerRole': {
-			const who = nameOfResource(doc.resolve(resource.practitioner?.reference), doc);
-			const org = nameOfResource(doc.resolve(resource.organization?.reference), doc);
+			const who = nameOfResource(
+				doc.resolve(resource.practitioner?.reference, undefined, resource),
+				doc,
+				visited
+			);
+			const org = nameOfResource(
+				doc.resolve(resource.organization?.reference, undefined, resource),
+				doc,
+				visited
+			);
 			const role = resource.code
 				?.map((c) => displayOf(c))
 				.filter(Boolean)
@@ -108,9 +124,14 @@ function nameOfResource(resource: FhirResource | undefined, doc: IpsDocument): s
 	}
 }
 
-export function referenceName(ref: Reference | undefined, doc: IpsDocument): string | undefined {
+export function referenceName(
+	ref: Reference | undefined,
+	doc: IpsDocument,
+	from?: FhirResource
+): string | undefined {
 	if (!ref) return undefined;
-	return nameOfResource(doc.resolve(ref.reference), doc) ?? ref.display ?? ref.reference;
+	const target = doc.resolve(ref.reference, undefined, from);
+	return nameOfResource(target, doc) ?? ref.display ?? ref.reference;
 }
 
 export interface DocumentSummary {
@@ -146,11 +167,11 @@ export function documentSummary(doc: IpsDocument, ctx: FormatContext): DocumentS
 		title: c.title,
 		date: c.date,
 		dateLabel: formatFhirDate(c.date, locale),
-		authors: (c.author ?? []).map((a) => referenceName(a, doc)).filter((s): s is string => !!s),
-		custodian: referenceName(c.custodian, doc),
+		authors: (c.author ?? []).map((a) => referenceName(a, doc, c)).filter((s): s is string => !!s),
+		custodian: referenceName(c.custodian, doc, c),
 		attesters: (c.attester ?? [])
 			.map((a) => {
-				const who = referenceName(a.party, doc);
+				const who = referenceName(a.party, doc, c);
 				const mode = a.mode ? wordOr(t, `attestationMode.${a.mode}`, a.mode) : undefined;
 				const when = formatFhirDate(a.time, locale);
 				return [who, mode ? `(${mode})` : undefined, when].filter(Boolean).join(' ');

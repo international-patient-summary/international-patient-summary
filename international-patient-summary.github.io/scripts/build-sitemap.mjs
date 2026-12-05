@@ -17,7 +17,15 @@ function walk(dir, out = []) {
 	return out;
 }
 
-const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const xml = (s) =>
+	s
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&apos;');
+
+const hreflangOf = (code) => (code.endsWith('-001') ? code.slice(0, -4) : code);
 
 const urls = walk(BUILD)
 	.map(
@@ -33,24 +41,52 @@ const urls = walk(BUILD)
 	.map((rel) => SITE_URL + encodeURI(rel))
 	.sort();
 
-const body = urls.map((u) => `\t<url><loc>${xml(u)}</loc></url>`).join('\n');
+// Per-locale pages share one set of hreflang alternates (with x-default -> en-001).
+const byLocale = new Map();
+const localeRootUrls = [];
+for (const u of urls) {
+	const m = u.slice(SITE_URL.length).match(/^\/([a-z]{2,3}(?:-[a-z0-9]+)+)\/(.*)$/);
+	if (m) {
+		byLocale.set(m[1], [...(byLocale.get(m[1]) ?? []), u]);
+		if (m[2] === '') localeRootUrls.push([m[1], u]);
+	}
+}
+const alternatesXml =
+	localeRootUrls.length > 1
+		? [
+				...localeRootUrls.map(
+					([code, href]) =>
+						`\t\t<xhtml:link rel="alternate" hreflang="${xml(hreflangOf(code))}" href="${xml(href)}" />`
+				),
+				...(byLocale.has('en-001')
+					? [
+							`\t\t<xhtml:link rel="alternate" hreflang="x-default" href="${xml(`${SITE_URL}/en-001/`)}" />`
+						]
+					: [])
+			].join('\n')
+		: '';
+
+const localeRootSet = new Set(localeRootUrls.map(([, href]) => href));
+const urlEntry = (u) =>
+	alternatesXml && localeRootSet.has(u)
+		? `\t<url>\n\t\t<loc>${xml(u)}</loc>\n${alternatesXml}\n\t</url>`
+		: `\t<url><loc>${xml(u)}</loc></url>`;
+
+const URLSET_OPEN =
+	'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
+const body = urls.map(urlEntry).join('\n');
 writeFileSync(
 	join(BUILD, 'sitemap.xml'),
-	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+	`<?xml version="1.0" encoding="UTF-8"?>\n${URLSET_OPEN}\n${body}\n</urlset>\n`
 );
 console.log(`sitemap: ${urls.length} urls`);
 
 // Per-locale sitemaps: build/<locale>/sitemap.xml lists that locale's routes.
-const byLocale = new Map();
-for (const u of urls) {
-	const m = u.slice(SITE_URL.length).match(/^\/([a-z]{2,3}(?:-[a-z0-9]+)+)\//);
-	if (m) byLocale.set(m[1], [...(byLocale.get(m[1]) ?? []), u]);
-}
 for (const [locale, list] of byLocale) {
-	const lbody = list.map((u) => `\t<url><loc>${xml(u)}</loc></url>`).join('\n');
+	const lbody = list.map(urlEntry).join('\n');
 	writeFileSync(
 		join(BUILD, locale, 'sitemap.xml'),
-		`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lbody}\n</urlset>\n`
+		`<?xml version="1.0" encoding="UTF-8"?>\n${URLSET_OPEN}\n${lbody}\n</urlset>\n`
 	);
 }
 console.log(`sitemap: ${byLocale.size} locale sitemaps`);

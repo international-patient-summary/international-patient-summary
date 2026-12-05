@@ -2,6 +2,7 @@
 // (its spec §4), for spec §6.9. Every call carries the bearer token the caller
 // supplies (its §6.1), asks for no caching, and sends no cookies. Patient data
 // goes only to the service the person signed in to, and is kept in memory only.
+import { compactRawJson } from '../export/json.ts';
 import {
 	isServiceId,
 	listingOf,
@@ -28,6 +29,8 @@ export interface HttpServiceOptions {
 	/** Allow `http://localhost` and `http://127.0.0.1` (development only, F-LOAD-3). */
 	allowHttpLoopback?: boolean;
 	fetch?: typeof fetch;
+	/** Optional abort signal cancelled when the session signs out. */
+	signal?: () => AbortSignal | undefined;
 }
 
 type Json = Record<string, unknown>;
@@ -46,27 +49,38 @@ export class HttpService implements IpsService {
 	readonly #root: URL;
 	readonly #token: () => Promise<string | undefined>;
 	readonly #fetch: typeof fetch;
+	readonly #signal?: () => AbortSignal | undefined;
 
 	constructor(options: HttpServiceOptions) {
 		this.#root = serviceRoot(options.base, options.allowHttpLoopback);
 		this.#token = options.token;
 		this.#fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+		this.#signal = options.signal;
 	}
 
-	async create(bundle: unknown): Promise<StoredSummary> {
+	async create(bundle: unknown, rawJson?: string): Promise<StoredSummary> {
 		const response = await this.#call('fhir/Bundle', {
 			method: 'POST',
-			body: JSON.stringify(bundle),
+			body: rawJson ? compactRawJson(rawJson) : JSON.stringify(bundle),
 			headers: { 'content-type': FHIR_JSON }
 		});
-		return stored(await response.json());
+		return stored(await jsonBody(response));
 	}
 
 	async read(id: string): Promise<StoredSummary> {
 		// The service answers any id it never issued with a 404 (its S-API-5); so does this,
 		// without sending anything.
 		if (!isServiceId(id)) throw new ServiceError(404, 'not_found');
-		return stored(await (await this.#call(`fhir/Bundle/${id}`)).json());
+		const response = await this.#call(`fhir/Bundle/${id}`);
+		let rawJson: string;
+		let body: unknown;
+		try {
+			rawJson = await response.text();
+			body = JSON.parse(rawJson);
+		} catch {
+			throw new ServiceError(502, 'not_a_bundle');
+		}
+		return { ...stored(body), rawJson };
 	}
 
 	async remove(id: string): Promise<void> {
@@ -79,7 +93,7 @@ export class HttpService implements IpsService {
 		const out: SummaryListing[] = [];
 		let path: string | undefined = `fhir/Bundle?_count=${PAGE_SIZE}`;
 		for (let page = 0; path && page < MAX_PAGES; page++) {
-			const bundle = (await (await this.#call(path)).json()) as Json;
+			const bundle = (await jsonBody(await this.#call(path))) as Json;
 			for (const entry of Array.isArray(bundle.entry) ? (bundle.entry as Json[]) : []) {
 				const resource = entry.resource as Json | undefined;
 				if (resource && typeof resource.id === 'string') out.push(listingOf(resource.id, resource));
@@ -92,9 +106,11 @@ export class HttpService implements IpsService {
 	/** One request, answered or turned into the service's problem as a ServiceError. */
 	async #call(path: string, init: RequestInit = {}): Promise<Response> {
 		const token = await this.#token();
+		// Never transmit patient data or identifiers unauthenticated when signed out / expired.
+		if (!token) throw new ServiceError(401, 'signed_out');
 		const headers = new Headers(init.headers);
 		headers.set('accept', `${FHIR_JSON}, application/problem+json`);
-		if (token) headers.set('authorization', `Bearer ${token}`);
+		headers.set('authorization', `Bearer ${token}`);
 		let response: Response;
 		try {
 			response = await this.#fetch(new URL(path, this.#root), {
@@ -102,13 +118,23 @@ export class HttpService implements IpsService {
 				headers,
 				cache: 'no-store',
 				credentials: 'omit',
-				redirect: 'error'
+				redirect: 'error',
+				referrerPolicy: 'no-referrer',
+				signal: init.signal ?? this.#signal?.()
 			});
 		} catch {
 			throw new ServiceError(0, 'unreachable');
 		}
 		if (!response.ok) throw await problem(response);
 		return response;
+	}
+}
+
+async function jsonBody(response: Response): Promise<unknown> {
+	try {
+		return await response.json();
+	} catch {
+		throw new ServiceError(502, 'not_a_bundle');
 	}
 }
 
@@ -123,9 +149,19 @@ function nextPath(bundle: Json, root: URL): string | undefined {
 	const links = Array.isArray(bundle.link) ? (bundle.link as Json[]) : [];
 	const url = links.find((l) => l.relation === 'next')?.url;
 	if (typeof url !== 'string') return undefined;
-	const next = new URL(url, root);
-	// Never follow a link off the service the person signed in to.
-	if (next.origin !== root.origin || !next.pathname.startsWith(root.pathname)) return undefined;
+	// The backend emits root-relative `/fhir/Bundle?...`; if mounted behind a
+	// reverse-proxy subpath (e.g. `https://ips.example/api/`), keep it under root.
+	const normalized =
+		root.pathname !== '/' && /^\/fhir\/Bundle(?:\?|$)/.test(url) ? url.slice(1) : url;
+	let next: URL;
+	try {
+		next = new URL(normalized, root);
+	} catch {
+		return undefined;
+	}
+	// Never follow a link off the service or outside its /fhir/Bundle collection.
+	if (next.origin !== root.origin || !next.pathname.startsWith(`${root.pathname}fhir/Bundle`))
+		return undefined;
 	return next.pathname.slice(root.pathname.length) + next.search;
 }
 

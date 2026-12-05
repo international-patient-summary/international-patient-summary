@@ -550,6 +550,11 @@
            Override --lily-focus-ring to retheme; do not reintroduce a
            var(--color-primary) binding here. */
 
+        /* The dark line inside the yellow ring, as GOV.UK draws a focused input: on a white page the
+           yellow alone is 1.2:1, too faint to see (WCAG 1.4.11 asks 3:1), and the dark line is what
+           carries the contrast. Buttons and links keep DHCW's yellow block (tasks.md P22-T10a). */
+        --lily-focus-ring-inner: var(--lily-focus-text);
+
         /* --- Radii --------------------------------------------------------- */
         /* Three tiers of corner rounding. `sm` for chips/badges,
            `md` for inputs/buttons/cards, `lg` for dialogs/heroes. */
@@ -620,6 +625,7 @@
            being lit. */
         outline: 3px solid var(--lily-focus-ring);
         outline-offset: 0;
+        box-shadow: inset 0 0 0 2px var(--lily-focus-ring-inner);
     }
 
     /* Focused *buttons* additionally invert to the yellow block with a dark
@@ -974,6 +980,13 @@
 
     /* Baseline button — primary-coloured pill. Variants override colour or
        shape below. */
+    /* Public component-scoped variables; set them on one .button to restyle it. */
+    :where(.button) {
+        --lily-button-background: var(--lily-brand);
+        --lily-button-color: var(--lily-on-brand);
+        --lily-button-border-radius: var(--lily-radius-md);
+    }
+
     :where(.button, [class$="-button"]:not(.hamburger-menu-button)) {
         appearance: none;
         display: inline-flex;
@@ -990,10 +1003,10 @@
         font-family: var(--lily-font-body);
         font-weight: 700;
         line-height: 1.25;
-        color: var(--color-primary-content);
-        background-color: var(--color-primary);
+        color: var(--lily-button-color, var(--color-primary-content));
+        background-color: var(--lily-button-background, var(--color-primary));
         border: var(--border) solid transparent;
-        border-radius: var(--lily-radius-md);
+        border-radius: var(--lily-button-border-radius, var(--lily-radius-md));
         /* The DHCW 2px "ledge". Not decoration: it is what makes a
            rectangle read as pressable without a gradient or a drop shadow,
            and it survives forced-colours mode where a shadow would not. */
@@ -1175,6 +1188,24 @@
         padding-inline-end: 0.5rem;
     }
 
+    /* The primary half of a split button, and a banner's toggle. Without these they fall back to the browser's grey
+       button under inherited text. */
+    :where(.split-button-primary) {
+        background-color: var(--color-primary);
+        color: var(--color-primary-content);
+    }
+
+    :where(.government-banner-toggle) {
+        background-color: transparent;
+        color: inherit;
+    }
+
+    /* Links on dark government chrome keep the bar's text colour. */
+    .government-banner a,
+    .government-identifier a {
+        color: inherit;
+    }
+
     /* Download button — stacks the action label over a hint (filesize, etc.). */
     :where(.download-button) {
         flex-direction: column;
@@ -1202,10 +1233,7 @@
         background-color: var(--lily-surface-sunken);
         border-radius: 999px;
     }
-    :where(
-        .switch-button[aria-pressed="true"],
-        .switch-button[aria-checked="true"]
-    ) {
+    :where(.switch-button[aria-checked="true"]) {
         background-color: var(--color-primary);
     }
 
@@ -1223,10 +1251,12 @@
         .skip-link,
         .go-to-top,
         .go-to-next-section,
-        .go-to-previous-section
+        .go-to-previous-section,
+        .section-link
     ) {
         background-color: transparent;
-        color: var(--color-primary);
+        /* Primary alone can miss 4.5:1 on the page; a dark theme's did, at 3.39:1. */
+        color: color-mix(in oklab, var(--color-primary) 55%, var(--color-base-content));
         border-color: transparent;
         text-decoration: underline;
         text-underline-offset: 0.2em;
@@ -1665,11 +1695,18 @@
      * (kanban columns, gantt bars, calendar selection).
      * ====================================================================== */
 
+    /* Public component-scoped variables; descendants inherit the table values. */
+    :where(.table) {
+        --lily-table-background: var(--lily-surface);
+        --lily-table-color: var(--lily-text);
+        --lily-table-header-background: var(--lily-surface-alt);
+    }
+
     :where(.table, .data-table, .calendar-table, .kanban-table, .gantt-table) {
         width: 100%;
         border-collapse: collapse; /* shared edges between cells */
-        background-color: var(--lily-surface);
-        color: var(--lily-text);
+        background-color: var(--lily-table-background, var(--lily-surface));
+        color: var(--lily-table-color, var(--lily-text));
         font-family: var(--lily-font-body);
     }
 
@@ -1681,7 +1718,7 @@
         .kanban-table-head,
         .gantt-table-thead
     ) {
-        background-color: var(--lily-surface-alt);
+        background-color: var(--lily-table-header-background, var(--lily-surface-alt));
     }
 
     /* Header cells — bold, slightly tighter padding, with a 2px under-rule. */
@@ -1875,12 +1912,6 @@
     }
 
     /* --- Gantt specifics ---------------------------------------------------- */
-    /* Cells marked as bars are filled with the primary colour to render the
-       schedule bar inline within the grid. */
-    :where(.gantt-table-td[data-state="bar"]) {
-        background-color: var(--color-primary);
-    }
-
     /* Weekend, holiday and time-off shading (Gantt chart and calendar). A weekend
        is tinted; a day marked as a holiday or time off (data-unavailable /
        data-range) is striped as well, so no day is told apart by colour alone;
@@ -1902,6 +1933,14 @@
      * (shadow depth) and accent colour.
      * ====================================================================== */
 
+    /* Public component-scoped variables for the base card only. */
+    :where(.card) {
+        --lily-card-background: var(--lily-surface);
+        --lily-card-color: var(--lily-text);
+        --lily-card-border-color: var(--lily-border);
+        --lily-card-border-radius: var(--lily-radius-lg);
+    }
+
     :where(
         .card,
         .feature-card,
@@ -1914,10 +1953,10 @@
     ) {
         display: block;
         padding: 1rem;
-        background-color: var(--lily-surface);
-        color: var(--lily-text);
-        border: var(--border) solid var(--lily-border);
-        border-radius: var(--lily-radius-lg);
+        background-color: var(--lily-card-background, var(--lily-surface));
+        color: var(--lily-card-color, var(--lily-text));
+        border: var(--border) solid var(--lily-card-border-color, var(--lily-border));
+        border-radius: var(--lily-card-border-radius, var(--lily-radius-lg));
         box-shadow: var(--lily-shadow-sm);
     }
     /* DHCW's card is a bordered white box with a 4px solid ledge under it
@@ -1938,6 +1977,7 @@
     :where(.card, .feature-card, .product-card):focus-within {
         outline: 3px solid var(--lily-focus-ring);
         outline-offset: 0;
+        box-shadow: 0 4px 0 var(--lily-border), inset 0 0 0 2px var(--lily-focus-ring-inner);
     }
 
     /* Feature card — generous padding because it leads the page. */
@@ -1961,17 +2001,17 @@
             var(--lily-surface)
         );
     }
-    /* Care card urgency variants — coloured left rail (urgent/non-urgent/
-       primary). Pattern adapted from the NHS care-card guidance. */
-    :where(.care-card[data-urgency="urgent"]) {
+    /* Care card types — coloured left rail (non-urgent, urgent, immediate), on the
+       data-type the component renders. Pattern adapted from the NHS care-card guidance. */
+    :where(.care-card[data-type="urgent"]) {
         border-color: var(--color-error);
         border-left-width: 0.375rem;
     }
-    :where(.care-card[data-urgency="non-urgent"]) {
+    :where(.care-card[data-type="non-urgent"]) {
         border-color: var(--color-info);
         border-left-width: 0.375rem;
     }
-    :where(.care-card[data-urgency="primary"]) {
+    :where(.care-card[data-type="immediate"]) {
         border-color: var(--color-primary);
         border-left-width: 0.375rem;
     }
@@ -1984,6 +2024,13 @@
      * ====================================================================== */
 
     /* Baseline — alert/banner/callout/notification all share the same frame. */
+    /* Public component-scoped variables; severity still owns the accent rail. */
+    :where(.alert) {
+        --lily-alert-color: var(--lily-text);
+        --lily-alert-border-color: var(--lily-border);
+        --lily-alert-border-radius: var(--lily-radius-md);
+    }
+
     :where(
         .alert,
         .banner,
@@ -2004,15 +2051,15 @@
         gap: 0.75rem;
         padding: 1rem;
         background-color: var(--lily-surface-alt);
-        color: var(--lily-text);
-        border: var(--border) solid var(--lily-border);
+        color: var(--lily-alert-color, var(--lily-text));
+        border: var(--border) solid var(--lily-alert-border-color, var(--lily-border));
         border-inline-start-width: 0.375rem; /* the coloured rail */
-        border-radius: var(--lily-radius-md);
+        border-radius: var(--lily-alert-border-radius, var(--lily-radius-md));
     }
 
     /* Severity variants — rail + faint background tint. */
     :where(
-        .alert[data-severity="info"],
+        .alert[data-type="info"],
         .information-callout,
         .announcement-banner
     ) {
@@ -2023,7 +2070,7 @@
             var(--lily-surface)
         );
     }
-    :where(.alert[data-severity="success"]) {
+    :where(.alert[data-type="success"]) {
         border-inline-start-color: var(--color-success);
         background-color: color-mix(
             in oklch,
@@ -2031,7 +2078,7 @@
             var(--lily-surface)
         );
     }
-    :where(.alert[data-severity="warning"], .phase-banner) {
+    :where(.alert[data-type="warning"], .phase-banner) {
         border-inline-start-color: var(--color-warning);
         background-color: color-mix(
             in oklch,
@@ -2134,7 +2181,7 @@
         padding-top: 1.5rem;
     }
     :where(
-        .alert[data-severity="error"],
+        .alert[data-type="error"],
         .error-message,
         .error-summary,
         .super-banner
@@ -2196,6 +2243,8 @@
     :where(.sticky-promo-banner) {
         position: sticky;
         z-index: 10;
+        background-color: var(--lily-surface-alt);
+        color: var(--lily-text);
     }
 
     :where(.sticky-promo-banner:not([data-position="bottom"])) {
@@ -2444,6 +2493,14 @@
      * ====================================================================== */
 
     /* Native <dialog> + variant types. */
+    /* Public component-scoped variables for the native dialog frame. */
+    :where(.dialog) {
+        --lily-dialog-background: var(--lily-surface);
+        --lily-dialog-color: var(--lily-text);
+        --lily-dialog-border-color: var(--lily-border);
+        --lily-dialog-border-radius: var(--lily-radius-lg);
+    }
+
     :where(
         .dialog,
         .alert-dialog,
@@ -2451,10 +2508,10 @@
         .popconfirm-dialog,
         .file-dialog
     ) {
-        background-color: var(--lily-surface);
-        color: var(--lily-text);
-        border: var(--border) solid var(--lily-border);
-        border-radius: var(--lily-radius-lg);
+        background-color: var(--lily-dialog-background, var(--lily-surface));
+        color: var(--lily-dialog-color, var(--lily-text));
+        border: var(--border) solid var(--lily-dialog-border-color, var(--lily-border));
+        border-radius: var(--lily-dialog-border-radius, var(--lily-radius-lg));
         padding: 1.5rem;
         box-shadow: var(--lily-shadow-lg);
         max-width: min(40rem, 90vw); /* cap on big screens, fit on small */
@@ -2611,8 +2668,7 @@
         .radio-group,
         .dial-group,
         .tag-group,
-        .avatar-group,
-        .mutually-exclusive
+        .avatar-group
     ) {
         display: inline-flex;
         gap: 0.25rem;
@@ -2906,19 +2962,19 @@
         color: oklch(100% 0 0);
     }
     /* Status tags — pre-baked colour for each status. */
-    :where(.status-tag[data-status="success"]) {
+    :where(.status-tag[data-type="success"]) {
         background-color: var(--color-success);
         color: var(--color-success-content);
     }
-    :where(.status-tag[data-status="warning"]) {
+    :where(.status-tag[data-type="warning"]) {
         background-color: var(--color-warning);
         color: var(--color-warning-content);
     }
-    :where(.status-tag[data-status="error"]) {
+    :where(.status-tag[data-type="error"]) {
         background-color: var(--color-error);
         color: var(--color-error-content);
     }
-    :where(.status-tag[data-status="info"]) {
+    :where(.status-tag[data-type="info"]) {
         background-color: var(--color-info);
         color: var(--color-info-content);
     }
@@ -2937,16 +2993,16 @@
         border-radius: 50%;
         background-color: var(--color-neutral);
     }
-    :where(.status-light[data-status="success"])::before {
+    :where(.status-light[data-variant="positive"])::before {
         background-color: var(--color-success);
     }
-    :where(.status-light[data-status="warning"])::before {
+    :where(.status-light[data-variant="notice"])::before {
         background-color: var(--color-warning);
     }
-    :where(.status-light[data-status="error"])::before {
+    :where(.status-light[data-variant="negative"])::before {
         background-color: var(--color-error);
     }
-    :where(.status-light[data-status="info"])::before {
+    :where(.status-light[data-variant="informative"])::before {
         background-color: var(--color-info);
     }
 
@@ -2954,18 +3010,19 @@
      * Pickers, ratings, theme
      * ====================================================================== */
 
-    /* Picker baseline — inline row of selectable chips/buttons. */
+    /* Picker and radio-group baseline — an inline row of choices that wraps on a narrow screen. */
     :where(
-        .color-picker,
-        .five-face-rating-picker,
-        .five-star-rating-picker,
-        .net-promoter-score-picker,
-        .red-amber-green-picker,
-        .red-orange-yellow-green-blue-picker,
-        .emoji-character-picker,
+        .color-radio-group,
+        .five-face-rating-radio-group,
+        .five-star-rating-radio-group,
+        .net-promoter-score-radio-group,
+        .red-amber-green-radio-group,
+        .red-orange-yellow-green-blue-radio-group,
+        .emoji-character-radio-group,
         .calendar-range-picker
     ) {
         display: inline-flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem;
         padding: 0.25rem;
@@ -2973,55 +3030,36 @@
         border: var(--border) solid var(--lily-border);
         border-radius: var(--lily-radius-md);
     }
-    /* Picker buttons — small alt-surface chips. */
-    :where(
-        .color-picker-button,
-        .five-face-rating-picker-button,
-        .five-star-rating-picker-button,
-        .net-promoter-score-picker-button,
-        .red-amber-green-picker-button,
-        .red-orange-yellow-green-blue-picker-button
-    ) {
-        background-color: var(--lily-surface-alt);
-        color: var(--lily-text);
-        border: var(--border) solid var(--lily-border);
-        min-width: 2rem;
-        min-height: 2rem;
-        padding: 0.25rem 0.5rem;
-    }
-    /* Color picker — circular swatch. */
-    :where(.color-picker-button) {
-        width: 1.75rem;
+    /* Colour radio — a circular swatch painted from the input's own colour. */
+    :where(.color-radio-input) {
+        appearance: none;
+        background-color: var(--color-radio-input-color);
+        flex: none;
+        aspect-ratio: 1;
+        width: auto;
         height: 1.75rem;
         padding: 0;
         border-radius: 50%;
     }
-    /* Filled stars — warning (gold) colour for both viewer and pressed state. */
-    :where(
-        .five-star-rating-view,
-        .five-star-rating-picker-button[aria-pressed="true"]
-    ) {
+    :where(.color-radio-input:checked) {
+        box-shadow:
+            0 0 0 2px var(--lily-surface),
+            0 0 0 4px var(--lily-text);
+    }
+    /* Filled stars — warning (gold) colour. */
+    :where(.five-star-rating-view) {
         color: var(--color-warning);
     }
     /* RAG (red/amber/green) — semantic colour per status. */
-    :where(
-        .red-amber-green-view[data-status="red"],
-        .red-amber-green-picker-button[data-status="red"]
-    ) {
+    :where(.red-amber-green-view[data-value="red"]) {
         background-color: var(--color-error);
         color: var(--color-error-content);
     }
-    :where(
-        .red-amber-green-view[data-status="amber"],
-        .red-amber-green-picker-button[data-status="amber"]
-    ) {
+    :where(.red-amber-green-view[data-value="amber"]) {
         background-color: var(--color-warning);
         color: var(--color-warning-content);
     }
-    :where(
-        .red-amber-green-view[data-status="green"],
-        .red-amber-green-picker-button[data-status="green"]
-    ) {
+    :where(.red-amber-green-view[data-value="green"]) {
         background-color: var(--color-success);
         color: var(--color-success-content);
     }
@@ -3313,7 +3351,7 @@
     }
 
     :where(.file-tree [role="treeitem"]:focus-visible) {
-        outline: var(--lily-focus-ring);
+        outline: 2px solid var(--lily-focus-ring);
         outline-offset: -2px;
     }
 
@@ -3743,12 +3781,22 @@
         cursor: pointer;
     }
 
+    /* theme-picker's "Follow this device" option (systemLabel) is set apart from the
+       themes below it by a line: a listbox may hold only options, so the line is
+       this border, not an element. */
+    :where(.theme-picker-list) > :where(.theme-picker-option-system) {
+        border-block-end: 1px solid var(--lily-border);
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+        margin-block-end: var(--lily-space-xs);
+    }
+
     /* data-active is the keyboard cursor (aria-activedescendant); focus
        stays on the listbox, so this is the only visible cue for it. */
     :where(.theme-picker-list, .locale-picker-list, .text-size-picker-list, .time-zone-picker-list, .motion-picker-list)
         > :where([data-active]) {
         background-color: var(--lily-surface-alt);
-        outline: var(--lily-focus-ring);
+        outline: 2px solid var(--lily-focus-ring);
         outline-offset: -2px;
     }
 
@@ -4164,8 +4212,15 @@
     }
     /* Wheel picker — a scrolling listbox that snaps the chosen option to the centre. The selected option is filled with the
        primary colour (aria-selected, not colour alone: it is also the activedescendant and gets a bold weight). */
+    /* Five rows show at once, and two rows of block padding let the first and last options rest in the centre too
+       (spec/detent-lessons, P26-T2). The row is at least 44px, the coarse-pointer target. The list is positioned so an
+       option's offsetTop, which the component uses to centre it, is measured from the list. */
     :where(.wheel-picker-list) {
-        max-block-size: 10em;
+        --lily-wheel-picker-row: max(2.75em, 44px);
+        position: relative;
+        box-sizing: border-box;
+        block-size: calc(var(--lily-wheel-picker-row) * 5);
+        padding-block: calc(var(--lily-wheel-picker-row) * 2);
         overflow-y: auto;
         overscroll-behavior: contain;
         scroll-snap-type: y mandatory;
@@ -4177,7 +4232,11 @@
         outline-offset: 2px;
     }
     :where(.wheel-picker-option) {
-        padding: 0.5rem 1rem;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        min-block-size: var(--lily-wheel-picker-row);
+        padding: 0.25rem 1rem;
         scroll-snap-align: center;
         cursor: pointer;
     }
@@ -4189,6 +4248,51 @@
     :where(.wheel-picker-option[aria-disabled="true"]) {
         opacity: 0.5;
         cursor: not-allowed;
+    }
+    /* Horizontal (aria-orientation="horizontal"): one row of options that snaps along the inline axis; a spacer at each end
+       lets the first and last options rest in the centre. The drum below is for vertical wheels only. */
+    :where(.wheel-picker-list[aria-orientation="horizontal"]) {
+        display: flex;
+        block-size: auto;
+        padding-block: 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+    }
+    :where(.wheel-picker-list[aria-orientation="horizontal"])::before,
+    :where(.wheel-picker-list[aria-orientation="horizontal"])::after {
+        content: "";
+        flex: 0 0 50%;
+    }
+    :where(.wheel-picker-list[aria-orientation="horizontal"] .wheel-picker-option) {
+        flex: none;
+        justify-content: center;
+        white-space: nowrap;
+    }
+    /* Drum (opt-in: add the class wheel-picker-drum to the root). Each option turns with its distance from the centre, on
+       a CSS scroll-driven animation: no script, and nothing at all without animation-timeline support or with reduced
+       motion. Only transform changes, never opacity, so every option keeps its text contrast (spec/detent-lessons, P26-T5). */
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            :where(.wheel-picker-drum .wheel-picker-list[aria-orientation="vertical"]) {
+                perspective: 30em;
+            }
+            :where(.wheel-picker-drum .wheel-picker-list[aria-orientation="vertical"] .wheel-picker-option) {
+                animation: lily-wheel-picker-drum linear both;
+                animation-timeline: view(block);
+            }
+        }
+    }
+    @keyframes lily-wheel-picker-drum {
+        from {
+            transform: rotateX(-55deg);
+        }
+        50% {
+            transform: none;
+        }
+        to {
+            transform: rotateX(55deg);
+        }
     }
 
     /* ==========================================================================
@@ -4419,7 +4523,12 @@
         color: var(--color-primary);
     }
     /* Watermark — diagonal repeating-line pattern at 8% opacity behind content. */
+    /* The root wraps the content; only the overlay is faded and laid over it. */
     :where(.watermark) {
+        position: relative;
+    }
+
+    :where(.watermark-overlay) {
         position: absolute;
         inset: 0;
         pointer-events: none;
@@ -4880,6 +4989,23 @@
 }
 
 /* ============================================================================
+ * Group fieldsets — shared verbatim by all themes (tasks.md P10-T14).
+ *
+ * RadioGroup and CheckboxGroup keep their native fieldset semantics, but the
+ * dedicated Fieldset component owns the visible border and padded grouping cue.
+ * Reset the user-agent box so a nested group does not draw a second,
+ * browser-dependent border or force intrinsic-width overflow. :where() keeps
+ * specificity at zero, so a consumer can deliberately add a treatment.
+ * ========================================================================= */
+
+:where(.radio-group, .checkbox-group) {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* ============================================================================
  * WCAG 2.2 target-size (minimum) floor — 2.5.8
  *
  * Every interactive Lily hook offers a >=24x24 CSS-pixel target. Links
@@ -4959,6 +5085,76 @@
 }
 
 /* ============================================================================
+ * Link colour — shared verbatim by all themes (tasks.md P42-T4).
+ *
+ * --color-primary is a fill, not a text colour: a pale primary (a yellow or a pink) is unreadable as a link on the page, and
+ * a link inside a primary banner is the banner's own colour. --lily-link is the colour for a link in the adopter's own CSS
+ * (a { color: var(--lily-link) }): the primary mixed toward the body text colour until it reads on the page and on the card
+ * surface. bin/check-theme --contrast reports it against both surfaces, and gates it for the light and dark themes. At 20 percent
+ * every theme reaches 4.5:1 on both; the colour is then close to the text colour, so a link keeps its underline (WCAG 1.4.1).
+ * ========================================================================== */
+
+:where(:root) {
+    --lily-link: color-mix(in oklch, var(--color-primary) 20%, var(--color-base-content));
+}
+
+/* ============================================================================
+ * Hero content — shared verbatim by all themes (tasks.md P42-T2, P42-T3).
+ *
+ * .hero is a banner filled with the primary colour. A link or a heading inside it takes the banner's text colour, never the
+ * page's link colour (which can be the banner's own fill), and a child with a maximum width is centred with the text. The rules
+ * are in :where(), so an adopter's own rule wins.
+ * ========================================================================== */
+
+@layer lily {
+    :where(.hero) :where(a, h1, h2, h3, h4, h5, h6) {
+        color: inherit;
+    }
+
+    :where(.hero) :where(a) {
+        text-decoration: underline;
+    }
+
+    :where(.hero) > :where(*) {
+        margin-inline: auto;
+    }
+}
+
+/* ============================================================================
+ * Whole-card link — shared verbatim by all themes (tasks.md P22-T11).
+ *
+ * One link, in the card's heading, makes the whole card its target: the link
+ * carries data-lily-card-link and its ::after covers the card. Other links,
+ * buttons and fields inside the card stay above it and keep their own
+ * targets. The card draws the link's focus ring, because the link's own
+ * outline would surround only the heading. Recipe:
+ * recipes/card/whole-card-link.html.
+ * ========================================================================== */
+
+@layer lily {
+    :where(.card:has([data-lily-card-link])) {
+        position: relative;
+    }
+
+    :where([data-lily-card-link])::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    :where(.card:has([data-lily-card-link]))
+        :where(a, button, input, select, textarea, summary, [tabindex]):not([data-lily-card-link]) {
+        position: relative;
+        z-index: 1;
+    }
+
+    :where(.card:has([data-lily-card-link]:focus-visible)) {
+        outline: 2px solid var(--lily-focus-ring);
+        outline-offset: 2px;
+    }
+}
+
+/* ============================================================================
  * Logo slot — shared verbatim by all themes (spec/visual-identity, P21-T4).
  *
  * The adopter's logo link carries data-lily-logo: an <a href="/"> holding the
@@ -5009,6 +5205,14 @@
 
 :where(a, code) {
     overflow-wrap: anywhere;
+}
+
+/* A header cell keeps whole words (2026-11-21). overflow-wrap: anywhere also lowers a cell's min-content width to one
+   letter, so a table that sizes its own columns split one-word headers ("Patie/nt"). break-word still wraps a word too
+   long for its cell, but keeps the header, and so its column, at least as wide as its longest word. Data cells keep
+   anywhere, so a long identifier or address still wraps at a narrow width (WCAG 1.4.10). */
+:where(th, th a, th code) {
+    overflow-wrap: break-word;
 }
 
 /* ============================================================================
@@ -5108,6 +5312,18 @@
     .colombia-cedula-de-ciudadania-view,
     .australia-tax-file-number-view,
     .nigeria-national-identification-number-view,
+    .peru-documento-nacional-de-identidad-view,
+    .republica-dominicana-cedula-de-identidad-y-electoral-view,
+    .costa-rica-cedula-de-identidad-view,
+    .guatemala-codigo-unico-de-identificacion-view,
+    .mauritius-national-identity-card-number-view,
+    .ghana-card-personal-identification-number-view,
+    .ityopya-fayda-identification-number-view,
+    .sri-lanka-national-identity-card-view,
+    .bangladesh-national-identity-card-view,
+    .qazaqstan-zheke-saikestendiru-nomiri-view,
+    .ozbekiston-jismoniy-shaxsning-shaxsiy-identifikatsion-raqami-view,
+    .al-imarat-raqm-al-huwiyah-view,
     .misr-al-raqm-al-qawmi-view
 ) {
     overflow-wrap: anywhere;

@@ -13,6 +13,7 @@
 		Loading
 	} from '@lilydesignsystem/svelte-headless';
 	import { onMount } from 'svelte';
+	import ErrorList from '#lib/components/ErrorList.svelte';
 	import Viewer from '#lib/components/Viewer.svelte';
 	import { formatFhirDate } from '#lib/fhir/format.ts';
 	import { currentLocale, t } from '#lib/i18n.ts';
@@ -41,6 +42,13 @@
 	function store(files: FileList | null | undefined) {
 		const file = files?.[0];
 		if (file) void remote.store(file);
+	}
+
+	let confirmingDelete = $state<string | undefined>(undefined);
+
+	async function confirmRemove(id: string) {
+		confirmingDelete = undefined;
+		await remote.remove(id);
 	}
 
 	// Only a document this page opened: one open on Home stays Home's.
@@ -72,6 +80,8 @@
 	{#if remote.error}
 		<p class="tour-error" role="alert">{t(`service.errors.${remote.error}`)}</p>
 	{/if}
+
+	<ErrorList errors={remote.openErrors} />
 
 	{#if remote.config && !remote.signedIn}
 		<Button disabled={remote.busy} onclick={signIn}>{t('service.signIn')}</Button>
@@ -127,14 +137,27 @@
 									>
 										{t('service.summaries.open')}
 									</Button>
-									<Button
-										class="tour-delete"
-										label={t('service.summaries.deleteNamed', { title: name })}
-										disabled={remote.busy}
-										onclick={() => remote.remove(summary.id)}
-									>
-										{t('service.summaries.delete')}
-									</Button>
+									{#if confirmingDelete === summary.id}
+										<Button
+											class="tour-delete"
+											disabled={remote.busy}
+											onclick={() => confirmRemove(summary.id)}
+										>
+											{t('service.summaries.confirmDelete')}
+										</Button>
+										<Button disabled={remote.busy} onclick={() => (confirmingDelete = undefined)}>
+											{t('service.summaries.cancelDelete')}
+										</Button>
+									{:else}
+										<Button
+											class="tour-delete"
+											label={t('service.summaries.deleteNamed', { title: name })}
+											disabled={remote.busy}
+											onclick={() => (confirmingDelete = summary.id)}
+										>
+											{t('service.summaries.delete')}
+										</Button>
+									{/if}
 								</div>
 							</DocumentListItem>
 						{/each}

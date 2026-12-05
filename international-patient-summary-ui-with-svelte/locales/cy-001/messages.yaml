@@ -33,6 +33,7 @@ footer:
   label: Troedyn y wefan
   notMedicalDevice: Offeryn gweld yw hwn, nid dyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.
   privacy: Caiff dogfennau eu darllen a'u hallforio yn eich porwr yn unig. Nid oes dim yn cael ei lanlwytho, ei storio na'i rannu.
+  servicePrivacy: Mae dogfennau a agorir yma yn aros mewn cof yn unig ac yn cael eu hanfon dim ond at y gwasanaeth y gwnaethoch fewngofnodi iddo.
   standards: 'Yn cefnogi Crynodeb Cleifion Rhyngwladol HL7 FHIR {$version} (FHIR R4). Wedi''i adeiladu gyda''r Lily Design System.'
 
 nav:
@@ -229,7 +230,8 @@ patient:
   dangerLabel: Alergeddau a rhybuddion
   allergies: Alergeddau ac anoddefiadau
   alerts: Rhybuddion
-  noActiveAlerts: Dim rhybuddion gweithredol yn y ddogfen
+  noActiveAllergies: Ni restrir unrhyw alergeddau gweithredol yn yr adran hon
+  noActiveAlerts: Ni restrir unrhyw rybuddion gweithredol yn yr adran hon
   more: |-
     .input {$count :number}
     .match $count
@@ -671,6 +673,8 @@ tour:
     openNamed: 'Agor {$title}'
     delete: Dileu
     deleteNamed: 'Dileu {$title}'
+    confirmDelete: Cadarnhau dileu
+    cancelDelete: Canslo
     empty: Nid oes crynodebau wedi'u storio. Ailosodwch y daith i adfer yr enghreifftiau.
     reset: Ailosod y daith
   view:
@@ -706,6 +710,8 @@ service:
     openNamed: 'Agor {$title}'
     delete: Dileu
     deleteNamed: 'Dileu {$title}'
+    confirmDelete: Cadarnhau dileu
+    cancelDelete: Canslo
     refresh: Adnewyddu
   view:
     back: Yn ôl i'r crynodebau wedi'u storio

@@ -38,6 +38,27 @@ describe('formatters', () => {
 		expect(formatFhirDate('not a date', 'en-GB')).toBe('not a date');
 	});
 
+	it.each([
+		'2025-02-30',
+		'1900-02-29',
+		'2024-04-31',
+		'2025-00',
+		'2025-13',
+		'2025-01-00',
+		'0000-01-01',
+		'3/4/2025',
+		'2025-02-30T23:30:00-05:00'
+	])('keeps the supplied text for invalid calendar date %s', (value) => {
+		expect(formatFhirDate(value, 'en-GB')).toBe(value);
+		expect(formatAge(value, t, new Date('2026-01-01T00:00:00Z'))).toBeUndefined();
+	});
+
+	it('accepts leap days and keeps early years in their own century', () => {
+		expect(formatFhirDate('2000-02-29', 'en-GB')).toBe('29 Feb 2000');
+		expect(formatFhirDate('0096-02-29', 'en-GB')).toBe('29 Feb 96');
+		expect(formatAge('2000-02-29', t, new Date('2024-02-29T12:00:00Z'))).toBe('24 years');
+	});
+
 	it('writes quantities the ISMP way and keeps the comparator', () => {
 		expect(formatQuantityValue({ value: 5, unit: 'mg' }, 'en-US')).toBe('5 mg');
 		expect(formatQuantityValue({ value: 0.5, unit: 'mg' }, 'en-US')).toBe('0.5 mg');
@@ -63,9 +84,45 @@ describe('formatters', () => {
 		expect(formatHumanName([{ text: 'Dr Ann Lee' }])).toBe('Dr Ann Lee');
 	});
 
-	it('gives an age in words, never for a partial birth date', () => {
+	it('uses the first readable official name, even after a title-only official name', () => {
+		expect(
+			formatHumanName([
+				{ use: 'usual', text: 'Usual name' },
+				{ use: 'official', text: ' ', prefix: ['Dr'], suffix: ['PhD'] },
+				{ use: 'official', given: ['  明  ', ' '], family: ' 林 ' },
+				{ use: 'official', text: 'Later official name' }
+			])
+		).toBe('明 林');
+	});
+
+	it('prefers usable current names to historical names and falls back in source order', () => {
+		const historical = { use: 'maiden', text: '  Previous  name  ' } as const;
+		expect(
+			formatHumanName([
+				historical,
+				{ use: 'official' },
+				{ family: 'Current' },
+				{ use: 'usual', given: ['Usual'] }
+			])
+		).toBe('Usual');
+		expect(
+			formatHumanName([
+				historical,
+				{ use: 'usual', given: [' '] },
+				{ prefix: ['Dr'], family: 'Current', suffix: ['III'] }
+			])
+		).toBe('Dr Current III');
+		expect(
+			formatHumanName([{ use: 'old', prefix: ['Dr'] }, historical, { use: 'old', family: 'Later' }])
+		).toBe('Previous  name');
+		expect(formatHumanName([{ prefix: ['Dr'], suffix: ['III'] }])).toBeUndefined();
+	});
+
+	it('gives an age in words, never for a partial birth date, and never invents hours for newborns', () => {
 		expect(formatAge('1980-03-15', t, new Date('2026-11-15T00:00:00Z'))).toBe('46 years');
 		expect(formatAge('2026-10-01', t, new Date('2026-11-15T00:00:00Z'))).toMatch(/weeks?/);
+		expect(formatAge('2026-11-15', t, new Date('2026-11-15T14:30:00Z'))).toBe('0 days');
+		expect(formatAge('2026-11-14', t, new Date('2026-11-15T14:30:00Z'))).toBe('1 day');
 		expect(formatAge('1980', t)).toBeUndefined();
 	});
 

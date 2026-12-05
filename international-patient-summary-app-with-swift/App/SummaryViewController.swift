@@ -80,13 +80,16 @@ struct SummarySection: Equatable {
         self.banner = banner
 
         // M-VIEW-3: Composition order, then the missing required sections.
+        var usedKeys: Set<String> = []
         sections = document.sections.enumerated().map { index, section in
             // M-VIEW-3: the app's name for a known section; the document's own title beneath it.
             let heading = section.key.map { L10n.sectionTitle($0) } ?? section.title ?? L10n.sectionTitle(nil)
             var built = rows(section, index)
             if section.key != nil, let title = section.title, title != heading { built.lead.insert(.note(title), at: 0) }
+            let baseKey = section.key?.lilyKey ?? "other-\(index)"
+            let uniqueKey = usedKeys.insert(baseKey).inserted ? baseKey : "\(baseKey)-\(index)"
             return SummarySection(
-                key: section.key?.lilyKey ?? "other-\(index)", heading: heading, status: built.status,
+                key: uniqueKey, heading: heading, status: built.status,
                 statusLabel: built.statusLabel, lead: built.lead, entries: built.entries, trail: built.trail)
         }
     }
@@ -99,9 +102,8 @@ struct SummarySection: Equatable {
             lines.append(L10n.text("banner.relationship", L10n.relationship(store.relationship(of: person))))
         }
         if let born = formatFHIRDate(document.birthDate) {
-            lines.append(
-                ageText(birthDate: document.birthDate).map { L10n.text("banner.bornAge", born, $0) }
-                    ?? L10n.text("banner.born", born))
+            let age = document.isDeceased ? nil : ageText(birthDate: document.birthDate, timeZone: .current)
+            lines.append(age.map { L10n.text("banner.bornAge", born, $0) } ?? L10n.text("banner.born", born))
         }
         if let gender = document.gender { lines.append(L10n.text("banner.gender", L10n.gender(gender))) }
         var rows: [SummaryRow] = [
@@ -210,6 +212,21 @@ struct SummaryView: View {
                 details: { EmptyView() })
             {
                 summary.padding()
+            } else {
+                // Fallback if Lily's summary wrapper refuses unusual section input: never render blank.
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(Array(model.banner.enumerated()), id: \.offset) { _, block in card(block.header, block.rows) }
+                    ForEach(model.sections, id: \.key) { section in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(verbatim: section.heading).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                            rows(section.lead)
+                            rows(section.entries)
+                            rows(section.trail)
+                        }
+                        .id(section.key)
+                    }
+                }
+                .padding()
             }
         }
         }

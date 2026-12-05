@@ -75,11 +75,29 @@ class MainActivityTest {
         }
     }
 
+    @Test fun aViewContentUriIntentOpensTheDocument() {
+        val uri = android.net.Uri.parse("content://example.test/doc.json")
+        shadowOf(context.contentResolver).registerInputStream(uri, Fixtures.bytes("bundle-minimal").inputStream())
+        val viewIntent = Intent(context, MainActivity::class.java)
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "application/json")
+        ActivityScenario.launch<MainActivity>(viewIntent).use {
+            waitFor(hasText(text(R.string.patient_heading)), 1)
+        }
+    }
+
     @Test fun keyboardShortcutsRunTheButtonsActions() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 assertTrue(activity.onKeyShortcut(KeyEvent.KEYCODE_V, ctrl(KeyEvent.KEYCODE_V)))
+            }
+            waitFor(hasText(text(R.string.problem_empty_clipboard)), 1)
+            scenario.onActivity { activity ->
                 assertTrue(activity.onKeyShortcut(KeyEvent.KEYCODE_O, ctrl(KeyEvent.KEYCODE_O)))
+            }
+            shadowOf(Looper.getMainLooper()).idle()
+            compose.waitForIdle()
+            scenario.onActivity { activity ->
                 // Nothing is open, so Delete does nothing and the key goes on.
                 assertFalse(activity.onKeyShortcut(KeyEvent.KEYCODE_DEL, ctrl(KeyEvent.KEYCODE_DEL)))
                 // Not a shortcut of the app's.

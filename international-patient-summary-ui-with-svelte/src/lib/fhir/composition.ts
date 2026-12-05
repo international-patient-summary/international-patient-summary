@@ -47,12 +47,14 @@ export function ipsVersionFromProfiles(profiles: string[]): {
 	return { declaresIps, version };
 }
 
-function sectionCode(section: CompositionSection): string {
-	return (
-		section.code?.coding?.find((c) => c.system === 'http://loinc.org' && c.code)?.code ??
-		section.code?.coding?.find((c) => c.code)?.code ??
-		''
-	);
+function sectionCodeInfo(section: CompositionSection): { code: string; isLoincOrBare: boolean } {
+	const codings = section.code?.coding ?? [];
+	const loinc = codings.find((c) => c.system === 'http://loinc.org' && c.code);
+	if (loinc?.code) return { code: loinc.code, isLoincOrBare: true };
+	const bare = codings.find((c) => !c.system && c.code);
+	if (bare?.code) return { code: bare.code, isLoincOrBare: true };
+	const any = codings.find((c) => c.code);
+	return { code: any?.code ?? '', isLoincOrBare: false };
 }
 
 function slug(value: string): string {
@@ -94,11 +96,21 @@ export function buildDocument(data: unknown): IpsDocument {
 		throw new DocumentError(errors);
 	}
 	const composition = first as Composition;
+	const compositionFullUrl =
+		typeof entries[0]?.fullUrl === 'string' ? entries[0].fullUrl : undefined;
 	const index = indexBundle(bundle);
-	const resolve = (reference: string | undefined): FhirResource | undefined =>
-		index.resolve(reference)?.resource;
+	const resolve = (
+		reference: string | undefined,
+		fromFullUrl?: string,
+		fromResource?: FhirResource
+	): FhirResource | undefined =>
+		index.resolve(
+			reference,
+			fromFullUrl ?? (fromResource && index.fullUrlOf(fromResource)) ?? compositionFullUrl,
+			fromResource
+		)?.resource;
 
-	const subject = resolve(composition.subject?.reference);
+	const subject = resolve(composition.subject?.reference, compositionFullUrl, composition);
 	if (!composition.subject?.reference) errors.push({ severity: 'error', key: 'noSubject' });
 	else if (!subject || subject.resourceType !== 'Patient')
 		errors.push({
@@ -129,8 +141,8 @@ export function buildDocument(data: unknown): IpsDocument {
 
 	for (const section of rawSections) {
 		if (!section || typeof section !== 'object') continue;
-		const code = sectionCode(section);
-		const definition = sectionByCode(code);
+		const { code, isLoincOrBare } = sectionCodeInfo(section);
+		const definition = isLoincOrBare ? sectionByCode(code) : undefined;
 		const key: SectionKey = definition?.key ?? 'generic';
 		if (!definition)
 			checks.push({
@@ -149,13 +161,16 @@ export function buildDocument(data: unknown): IpsDocument {
 		const absentKinds = new Set<string>();
 		for (const ref of Array.isArray(section.entry) ? section.entry : []) {
 			const reference = ref?.reference;
-			const hit = index.resolve(reference);
+			// With the Composition, so that `#id` finds what it contains.
+			const hit = index.resolve(reference, compositionFullUrl, composition);
 			if (!reference || !hit) {
 				unresolved.push(reference ?? ref?.display ?? '');
 				continue;
 			}
-			const entry: ResolvedEntry = { reference, resource: hit.resource, fullUrl: hit.fullUrl };
-			const kind = absentKindOfResource(hit.resource, resolve);
+			// A contained resource has no fullUrl of its own.
+			const fullUrl = reference.startsWith('#') ? undefined : hit.fullUrl;
+			const entry: ResolvedEntry = { reference, resource: hit.resource, fullUrl };
+			const kind = absentKindOfResource(hit.resource, (r) => resolve(r, hit.fullUrl, hit.resource));
 			if (kind) {
 				absent.push(entry);
 				absentKinds.add(kind);
@@ -176,11 +191,11 @@ export function buildDocument(data: unknown): IpsDocument {
 		let state: SectionState;
 		let narrativeOnly = false;
 		if (resolved.length > 0) state = 'known';
+		else if (unresolved.length > 0) state = 'unavailable';
 		else if (absentKinds.has('none-known')) state = 'none-known';
 		else if (absentKinds.has('not-recorded')) state = 'not-recorded';
 		else if (section.emptyReason)
 			state = stateFromEmptyReason(section.emptyReason) ?? 'unavailable';
-		else if (unresolved.length > 0) state = 'unavailable';
 		else if (hasNarrative && narrativeIsContent) state = 'known';
 		else {
 			state = 'not-recorded';

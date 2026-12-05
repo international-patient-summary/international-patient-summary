@@ -11,7 +11,7 @@ delete is written to an access log. With no authenticator configured, `start`
 refuses to run outside `development` and `test`.
 
 Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
-0.19, **sqlx** 0.9, and **Postgres**.
+0.23, **sqlx** 0.9, and **Postgres**.
 
 - Specification: [spec/index.md](spec/index.md)
 - Plan: [plans.md](plans.md) · Checklist: [tasks.md](tasks.md)
@@ -63,6 +63,33 @@ start without an authenticator (spec S-SAFE-1). In production it also needs
 TLS to Postgres (`sslmode=require` or stronger, which Axa demands), `DB_URL_FILE`
 for the secret, an `https` Keycloak or a PASETO key set, and the
 `CORS_ALLOWED_ORIGINS` of the deployed viewer.
+
+For a real deployment (database roles, authentication, TLS, migrations, backup and
+restore), follow [deployment.md](deployment.md).
+
+## Key exchange
+
+What each connection of a deployment negotiates (spec §6.3). Nothing here says a
+deployment is safe against a quantum computer.
+
+- **Client to your proxy, and proxy to service.** The service listens in plain
+  HTTP, so TLS is the proxy's: use TLS 1.3 with `X25519MLKEM768` preferred, on
+  every hop that leaves a host.
+- **Service to Keycloak.** The service offers the hybrid; Keycloak's Java (or the
+  proxy before it) has to support it.
+- **Service to Postgres.** The service does **not** offer the hybrid yet
+  (S-PQC-3). Where that matters, keep the connection on a host or network you
+  trust, or tunnel it through something that negotiates the hybrid.
+- **Other Postgres clients** (`psql`, `pg_dump`, replication). Postgres 18 sets
+  `ssl_groups` to `X25519:prime256v1`, so the server offers no hybrid until, with
+  OpenSSL 3.5 or later, you set
+  `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. Test each client.
+
+Check a TLS server with OpenSSL 3.5 or later; it prints the group or fails:
+
+```sh
+openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -i group
+```
 
 ## Authentication
 
@@ -155,6 +182,7 @@ viewer's dev server can read answers. The viewer's URL loader accepts only
 
 - `src/main.rs`: the command line, `start` and `db`.
 - `src/lib.rs`: defaults, routes, context, and the app behind its guard.
+- `src/crypto.rs`: the TLS provider, installed first (spec §6.3).
 - `src/auth.rs`: Keycloak and PASETO, the production refusal; `src/policy.json`: the access policy.
 - `src/routes.rs`: handlers. `src/ips.rs`: the IPS check. `src/store.rs`: SQL.
 - `migrations/`: sqlx reversible migrations.

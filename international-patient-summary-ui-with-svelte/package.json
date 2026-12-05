@@ -21,6 +21,7 @@
 		"test:coverage": "vitest run --coverage",
 		"test:watch": "vitest",
 		"test:e2e": "playwright test",
+		"test:e2e:service": "playwright test --config playwright.service.config.ts",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},

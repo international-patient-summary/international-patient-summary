@@ -16,6 +16,27 @@ import java.util.UUID
 /** What Share sends (M-SHARE-1). */
 enum class ShareFormat { FILE, PDF }
 
+/**
+ * The shares whose choosers are still open. Their results carry no identity,
+ * but arrive last started first, as the activities are stacked.
+ */
+class ActiveShares {
+    private val open = ArrayList<ShareFiles.Prepared>()
+
+    fun started(share: ShareFiles.Prepared) {
+        open.add(share)
+    }
+
+    /** The chooser on top closed: remove its file, and no other (M-PRIV-1). */
+    fun finished() {
+        open.removeLastOrNull()?.remove()
+    }
+
+    fun removeAll() {
+        while (open.isNotEmpty()) finished()
+    }
+}
+
 object ShareFiles {
     /** Never the patient's name or identifiers in a file name. */
     const val FILE_NAME = "international-patient-summary.json"
@@ -46,12 +67,14 @@ object ShareFiles {
     fun intent(context: Context, bytes: ByteArray, chooserTitle: CharSequence): Prepared =
         chooser(context, FILE_NAME, MIME_TYPE, bytes, chooserTitle)
 
+    internal var pdfSink: (() -> PdfSink)? = null
+
     /**
      * Make the one-page PDF (M-PDF-1) in [context]'s language, write it for
      * sharing, and answer the chooser intent. Slow: call off the main thread.
      */
     fun pdfIntent(context: Context, summary: Summary, chooserTitle: CharSequence): Prepared {
-        val pdf = OnePagePdf(context, summary).make()
+        val pdf = (pdfSink?.let { OnePagePdf(context, summary, sink = it) } ?: OnePagePdf(context, summary)).make()
         return chooser(context, pdf.fileName, PdfFile.MIME_TYPE, pdf.bytes, chooserTitle)
     }
 

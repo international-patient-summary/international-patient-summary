@@ -31,7 +31,7 @@ IPSKit/                    Swift package, no UIKit (spec §3, §4.2 readers)
     Format.swift           M-VIEW-7: displayOf, names, dates, ages, quantities, narrative
     DocumentFile.swift     readDocumentFile: size first, then bytes (Import and drop)
     People.swift           M-PEOPLE-1, M-PEOPLE-3: people(_:), Person, Relationship, Relationships
-    EncryptedStore.swift   M-STORE-1..4: sealed summary files and index, StoreKeys
+    EncryptedStore.swift   M-STORE-1..5: sealed summary files and index, StoreKeys
     PDFPlan.swift          M-PDF-1/2: sections in priority order, the plans tried, fit(_:pageCount:)
   Tests/IPSKitTests/       Swift Testing suites + the five fixtures
 App/                       the app, SwiftUI and UIKit (file-system-synchronized group)
@@ -129,7 +129,7 @@ IPSApp.xcodeproj           project (objectVersion 77, synchronized folders)
   Arabic, Hebrew, Persian and Urdu. The document info's title is the file
   name. The file goes in `tmp/share/` like the JSON, written with complete
   protection, and is removed when the sheet closes and at launch.
-- **Encrypted store** (M-STORE-1..4): `EncryptedStore` (IPSKit) keeps
+- **Encrypted store** (M-STORE-1..5): `EncryptedStore` (IPSKit) keeps
   `Application Support/Store/` with one `<UUID>.sealed` file per summary and
   `index.sealed` (JSON: the summaries newest first, with their
   relationships). Each is a CryptoKit `AES.GCM` combined box (nonce,

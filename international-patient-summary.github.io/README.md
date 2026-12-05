@@ -66,7 +66,7 @@ src/lib/locales.js       locale labels and browser-language matching
 src/lib/i18n.js          interface strings, with English fallback
 src/lib/markdown.js      Markdown -> HTML with heading ids
 src/lib/server/          content access (server-only, build time)
-src/lib/SearchGate.svelte  search results for /?<query>
+src/lib/SearchGate.svelte  search results for /?<query>, over every language's introduction
 src/routes/              home, /<locale>/, /about/, error page
 static/assets/style.css  the site's own styling; Lily ships none
 static/assets/themes/    vendored Lily themes
@@ -77,7 +77,7 @@ static/assets/themes/    vendored Lily themes
 This folder lives inside the main repository, which is the source of truth. It is published to its own repository, `international-patient-summary/international-patient-summary.github.io`, as a `git subtree split`:
 
 - **By hand:** `make publish` (or `../bin/publish`). Add `--dry-run` to check first.
-- **Automatically:** the main repository's `.github/workflows/publish-site.yml` runs the same split on every push to `main` that changes this folder.
+- **Automatically:** the main repository's `.github/workflows/publish-site.yml` runs the same split on every push to `main` that changes this folder or `locales/`, after the `site-check` checks pass.
 
 The site repository's `.github/workflows/pages.yml` then lints, type-checks, builds, and deploys to GitHub Pages. In that repository's settings, set **Pages → Source** to **GitHub Actions**. Pull requests run the same checks without deploying.
 

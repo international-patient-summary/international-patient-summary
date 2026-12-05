@@ -4,7 +4,6 @@ import { join, sep } from 'node:path';
 
 const BUILD = process.argv[2] ?? 'build';
 const MAX_TEXT = 20000;
-const DEFAULTS = ['en-001'];
 const LOCALE = /^[a-z]{2,3}(-[a-z0-9]{2,8})+$/i;
 
 function walk(dir, out = []) {
@@ -63,19 +62,16 @@ for (const file of walk(BUILD)) {
 	pages.push({ url, locale: localeOf(url), title, headings, text: strip(main).slice(0, MAX_TEXT) });
 }
 
-const locales = new Set(pages.map((p) => p.locale).filter(Boolean));
-// argv[3]: a locale slug to index, or 'none' when the unprefixed pages are the default locale.
-const defaultLocale =
-	process.argv[3] === 'none'
-		? null
-		: (process.argv[3] ?? DEFAULTS.find((l) => locales.has(l)) ?? null);
+// Every introduction is searchable, in its own language. Regional pages often repeat
+// the general one word for word, so one copy of each text is kept: the "-001" page
+// where there is one.
+const preference = (p) => (!p.locale ? 0 : p.locale.endsWith('-001') ? 1 : 2);
+const seen = new Set();
 const entries = pages
-	.filter((p) => !p.locale || p.locale === defaultLocale)
-	.map((p) => ({ u: p.url, t: p.title, h: p.headings.join(' | '), x: p.text }))
-	.filter((e) => e.t || e.x)
+	.sort((a, b) => preference(a) - preference(b) || (a.url < b.url ? -1 : 1))
+	.filter((p) => (p.title || p.text) && !seen.has(p.text) && seen.add(p.text))
+	.map((p) => ({ u: p.url, l: p.locale, t: p.title, h: p.headings.join(' | '), x: p.text }))
 	.sort((a, b) => (a.u < b.u ? -1 : 1));
 
 writeFileSync(join(BUILD, 'search-index.json'), JSON.stringify(entries));
-console.log(
-	`search index: ${entries.length} pages (default locale: ${defaultLocale ?? 'none'}), ${locales.size} locales skipped/merged`
-);
+console.log(`search index: ${entries.length} of ${pages.length} pages (repeated texts left out)`);

@@ -1,0 +1,101 @@
+name: CodeQL
+
+# Static security analysis of every language in the repository. This is CodeQL's
+# "advanced setup": leave "default setup" off in the repository's settings, or the
+# two refuse each other's results.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Read without a build.
+  source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python, rust]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  # Kotlin is analysed only as it compiles.
+  kotlin:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: LilyDesignSystem/lily-design-system
+          # Pinned as in ios-check and android-check; move all three together.
+          ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
+          path: lily
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: manual
+      # No build cache: a task restored from it compiles nothing for CodeQL to see.
+      - run: ./gradlew --no-daemon --no-build-cache -Plily.dir=$GITHUB_WORKSPACE/lily/lily-design-system-kotlin :app:assembleDebug
+        working-directory: international-patient-summary-app-with-kotlin
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:java-kotlin
+
+  # Swift too, and only on macOS.
+  swift:
+    runs-on: macos-26
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: LilyDesignSystem/lily-design-system
+          # Pinned as in ios-check and android-check; move all three together.
+          ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
+          path: lily
+      - name: Link Lily where Package.swift expects it
+        run: |
+          mkdir -p ../../lilydesignsystem
+          ln -s "$PWD/lily" ../../lilydesignsystem/lily-design-system
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: swift
+          build-mode: manual
+      - name: Build the app
+        working-directory: international-patient-summary-app-with-swift
+        run: |
+          xcodebuild build -project IPSApp.xcodeproj -scheme IPSApp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:swift

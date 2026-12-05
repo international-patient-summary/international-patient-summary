@@ -58,6 +58,7 @@ public enum JSON: Sendable, Equatable {
 /// A small RFC 8259 parser that keeps number lexemes. Foundation's numeric
 /// decoders turn them into Double and lose trailing zeroes and precision.
 private struct Parser {
+    private static let maxDepth = 128
     private let bytes: [UInt8]
     private var at = 0
 
@@ -65,40 +66,43 @@ private struct Parser {
 
     mutating func parse() throws -> JSON {
         space()
-        let value = try value()
+        let value = try value(depth: 0)
         space()
         guard at == bytes.count else { throw error() }
         return value
     }
 
-    private mutating func value() throws -> JSON {
+    private mutating func value(depth: Int) throws -> JSON {
+        guard depth <= Self.maxDepth else { throw error() }
         guard let byte = peek else { throw error() }
         switch byte {
         case 0x6E: try word("null"); return .null
         case 0x74: try word("true"); return .bool(true)
         case 0x66: try word("false"); return .bool(false)
         case 0x22: return .string(try string())
-        case 0x5B: return try array()
-        case 0x7B: return try object()
+        case 0x5B: return try array(depth: depth + 1)
+        case 0x7B: return try object(depth: depth + 1)
         default: return .number(try number())
         }
     }
 
-    private mutating func array() throws -> JSON {
+    private mutating func array(depth: Int) throws -> JSON {
+        guard depth <= Self.maxDepth else { throw error() }
         at += 1
         space()
         var values: [JSON] = []
         if take(0x5D) { return .array(values) }
         while true {
             space()
-            values.append(try value())
+            values.append(try value(depth: depth))
             space()
             if take(0x5D) { return .array(values) }
             guard take(0x2C) else { throw error() }
         }
     }
 
-    private mutating func object() throws -> JSON {
+    private mutating func object(depth: Int) throws -> JSON {
+        guard depth <= Self.maxDepth else { throw error() }
         at += 1
         space()
         var values: [String: JSON] = [:]
@@ -110,7 +114,7 @@ private struct Parser {
             space()
             guard take(0x3A) else { throw error() }
             space()
-            values[key] = try value()
+            values[key] = try value(depth: depth)
             space()
             if take(0x7D) { return .object(values) }
             guard take(0x2C) else { throw error() }

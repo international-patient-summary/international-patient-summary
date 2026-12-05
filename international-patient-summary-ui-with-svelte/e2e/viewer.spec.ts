@@ -45,6 +45,43 @@ test.describe('loading and rendering', () => {
 		await expect(page.locator('.patient-name')).toContainText(family('bundle-minimal'));
 	});
 
+	test('a late file read cannot replace the patient selected by a later paste', async ({
+		page
+	}) => {
+		await page.goto('/?lang=en-US');
+		await page.locator('input[type=file]').waitFor({ state: 'attached' });
+		// Hold the first file read until the second fictional patient is on screen.
+		await page.evaluate(
+			(contents) => {
+				File.prototype.text = () =>
+					new Promise<string>((resolve) => {
+						document.addEventListener('finish-file-read', () => resolve(contents), { once: true });
+					});
+			},
+			readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8')
+		);
+		await page.locator('input[type=file]').setInputFiles(join(EXAMPLES_DIR, 'bundle-minimal.json'));
+		await expect(page.locator('.loader-busy')).toBeVisible();
+
+		await page.getByRole('tab', { name: 'Paste' }).click();
+		const later = {
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{ resource: { resourceType: 'Composition', subject: { reference: 'Patient/later' } } },
+				{
+					resource: { resourceType: 'Patient', id: 'later', name: [{ text: 'Later Test Patient' }] }
+				}
+			]
+		};
+		await page.getByLabel('Paste a FHIR Bundle').fill(JSON.stringify(later));
+		await page.getByRole('button', { name: 'Open pasted document' }).click();
+		const patient = page.locator('.patient-name');
+		await expect(patient).toHaveText('Later Test Patient');
+		await page.evaluate(() => document.dispatchEvent(new Event('finish-file-read')));
+		await expect(patient).toHaveText('Later Test Patient');
+	});
+
 	test('a broken paste moves focus to the error summary', async ({ page }) => {
 		await page.goto('/?lang=en-US');
 		await page.getByRole('tab', { name: 'Paste' }).click();
@@ -60,6 +97,34 @@ test.describe('loading and rendering', () => {
 		await page.getByLabel('Web address of a FHIR Bundle').fill('http://example.org/ips.json');
 		await page.getByRole('button', { name: 'Fetch and open' }).click();
 		await expect(page.locator('.error-summary')).toContainText('https://');
+	});
+
+	test('leaving Home aborts a pending example link', async ({ page }) => {
+		await page.addInitScript(() => {
+			const fetch = window.fetch.bind(window);
+			window.fetch = (input, init) => {
+				if (!String(input).endsWith('/examples/bundle-minimal.json')) return fetch(input, init);
+				return new Promise<Response>((_resolve, reject) => {
+					init?.signal?.addEventListener(
+						'abort',
+						() => {
+							document.documentElement.dataset.exampleAborted = 'true';
+							reject(new DOMException('Aborted', 'AbortError'));
+						},
+						{ once: true }
+					);
+				});
+			};
+		});
+		await page.goto('/?lang=en-US&example=bundle-minimal');
+		await expect(page.locator('.loader-busy')).toBeVisible();
+		await expect(page).toHaveURL(/\?lang=en-US$/);
+		await page.locator('.site-nav').getByRole('link', { name: 'Examples' }).click();
+		await expect(page.locator('html')).toHaveAttribute('data-example-aborted', 'true');
+		await expect(page).toHaveURL(/\/examples\/$/);
+		await page.locator('.site-nav').getByRole('link', { name: 'Home' }).click();
+		await expect(page.locator('.loader')).toBeVisible();
+		await expect(page.locator('.error-summary')).toHaveCount(0);
 	});
 
 	test('the examples page opens each example', async ({ page }) => {
@@ -143,4 +208,38 @@ test.describe('keyboard and print', () => {
 		await expect(page.locator('.print-header')).toBeVisible();
 		await expect(page.locator('.print-header')).toContainText(family('IPS-examples-Bundle-01'));
 	});
+});
+
+test('the banner keeps each reaction severity and a scoped "no known"', async ({ page }) => {
+	const bundle = JSON.parse(readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8'));
+	const section = bundle.entry[0].resource.section.find(
+		(s: { code: { coding: { code: string }[] } }) => s.code.coding[0].code === '48765-2'
+	);
+	const allergy = bundle.entry.find(
+		(e: { resource: { resourceType: string } }) => e.resource.resourceType === 'AllergyIntolerance'
+	);
+	allergy.resource.reaction = [
+		{ manifestation: [{ text: 'Test hives' }], severity: 'severe' },
+		{ manifestation: [{ text: 'Test itch' }], severity: 'mild' }
+	];
+	const fullUrl = 'urn:uuid:00000000-0000-4000-8000-0000000000f0';
+	section.entry.push({ reference: fullUrl });
+	bundle.entry.push({
+		fullUrl,
+		resource: {
+			resourceType: 'AllergyIntolerance',
+			code: {
+				coding: [
+					{ system: 'http://snomed.info/sct', code: '429625007', display: 'No known food allergy' }
+				]
+			}
+		}
+	});
+	await page.goto('/?lang=en-US');
+	await page.getByRole('tab', { name: 'Paste' }).click();
+	await page.getByLabel('Paste a FHIR Bundle').fill(JSON.stringify(bundle));
+	await page.getByRole('button', { name: 'Open pasted document' }).click();
+	const banner = page.locator('.patient-danger');
+	await expect(banner).toContainText('Test hives (Severe reaction); Test itch (Mild reaction)');
+	await expect(banner).toContainText('No known food allergy');
 });

@@ -188,6 +188,38 @@ class SummaryReaderTest {
         assertEquals(SectionState.KNOWN, generic.state)
     }
 
+    @Test fun aLoincCodingAfterALocalOneNamesTheSection() {
+        val summary = SummaryReader.open(
+            Fixtures.bundle(
+                """{"code":{"coding":[{"system":"urn:local","code":"11450-4"},{"system":"http://loinc.org","code":"48765-2"}]}}""",
+            ),
+            1,
+        )
+        assertEquals(SectionKey.ALLERGIES, summary.sections.first().key)
+    }
+
+    @Test fun eachReactionKeepsItsSeverityAndAScopedNoKnownStays() {
+        val summary = SummaryReader.open(
+            Fixtures.bundle(
+                """{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},"entry":[{"reference":"urn:uuid:a"},{"reference":"urn:uuid:n"}]}""",
+                """{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","code":{"text":"Test peanut"},
+                    "reaction":[{"manifestation":[{"text":"Test hives"}],"severity":"severe"},
+                    {"manifestation":[{"text":"Test itch"}],"severity":"mild"}]}}""",
+                """{"fullUrl":"urn:uuid:n","resource":{"resourceType":"AllergyIntolerance",
+                    "code":{"coding":[{"system":"http://snomed.info/sct","code":"429625007","display":"No known food allergy"}]}}}""",
+            ),
+            1,
+        )
+        val section = summary.sections.first()
+        assertEquals(SectionState.KNOWN, section.state)
+        val entries = section.entries.map { it as Entry.Resolved }
+        assertEquals(listOf("Test peanut", "No known food allergy"), entries.map { it.text })
+        assertEquals(
+            "Test hives (severe); Test itch (mild)",
+            entries.first().details.first { it.kind == DetailKind.REACTIONS }.value,
+        )
+    }
+
     @Test fun wrongJsonTypesReadAsAbsent() {
         val summary = SummaryReader.open(
             Fixtures.bundle(""""oops",{"code":5,"entry":"x"}""", """{"fullUrl":7,"resource":[]}"""),
@@ -195,5 +227,135 @@ class SummaryReaderTest {
         )
         assertEquals("Pat Example", summary.patient?.name)
         assertEquals(SectionState.NOT_RECORDED, summary.sections.first().state)
+    }
+
+    @Test fun bloodPressureComponentsAreRead() {
+        val summary = Fixtures.open("bundle-ips-all-sections")
+        val vitals = summary.sections.first { it.key == SectionKey.VITAL_SIGNS }
+        val values = vitals.entries.filterIsInstance<Entry.Resolved>()
+            .flatMap { it.details }.filter { it.kind == DetailKind.VALUE }.map { it.value }
+        assertTrue(values.toString(), values.any { it.contains("140") && it.contains("80") })
+    }
+
+    @Test fun clinicalSafetyEdgeCases() {
+        val bytes = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"fullUrl":"urn:uuid:c","resource":{
+                "resourceType":"Composition",
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "subject":{"reference":"urn:uuid:p"},
+                "section":[
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},
+                   "entry":[{"reference":"urn:uuid:refuted"},{"reference":"urn:uuid:none"},{"reference":"AllergyIntolerance/missing"}]},
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"10160-0"}]},
+                   "entry":[{"reference":"urn:uuid:ms"}]}
+                ]
+              }},
+              {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","birthDate":"1950-01-01","deceasedBoolean":true}},
+              {"fullUrl":"urn:uuid:refuted","resource":{
+                "resourceType":"AllergyIntolerance","criticality":"high",
+                "verificationStatus":{"coding":[{"code":"refuted"}]},
+                "code":{"text":"Refuted Penicillin"}
+              }},
+              {"fullUrl":"urn:uuid:none","resource":{
+                "resourceType":"AllergyIntolerance",
+                "code":{"coding":[{"system":"http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips","code":"no-known-allergies"}]}
+              }},
+              {"fullUrl":"urn:uuid:ms","resource":{
+                "resourceType":"MedicationStatement",
+                "contained":[{"resourceType":"Medication","id":"m1","code":{"text":"Contained Aspirin"}}],
+                "medicationReference":{"reference":"#m1"}
+              }}
+            ]}
+        """.trimIndent().toByteArray()
+        val summary = SummaryReader.open(bytes, 1)
+        assertTrue(summary.patient!!.deceased)
+        assertTrue(summary.allergyAlert.highCriticality.isEmpty())
+        val meds = summary.sections.first { it.key == SectionKey.MEDICATIONS }.entries.single() as Entry.Resolved
+        assertEquals("Contained Aspirin", meds.text)
+
+        val unresolvedPlusNone = SummaryReader.open(
+            Fixtures.bundle(
+                """{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},"entry":[{"reference":"urn:uuid:none"},{"reference":"AllergyIntolerance/missing"}]}""",
+                """{"fullUrl":"urn:uuid:none","resource":{"resourceType":"AllergyIntolerance","code":{"coding":[{"system":"http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips","code":"no-known-allergies"}]}}}""",
+            ),
+            2,
+        )
+        assertEquals(SectionState.UNAVAILABLE, unresolvedPlusNone.sections.first().state)
+    }
+
+    @Test fun entryReaderCoversReactionsRecommendationsRangesRatiosAndLilyKeys() {
+        val bytes = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"fullUrl":"urn:uuid:c","resource":{
+                "resourceType":"Composition",
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "subject":{"reference":"urn:uuid:p"},
+                "section":[
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},
+                   "entry":[{"reference":"urn:uuid:al"}]},
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"18776-5"}]},
+                   "entry":[{"reference":"urn:uuid:ir"}]},
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"30954-2"}]},
+                   "entry":[
+                     {"reference":"urn:uuid:r-both"},
+                     {"reference":"urn:uuid:r-low"},
+                     {"reference":"urn:uuid:r-high"},
+                     {"reference":"urn:uuid:r-empty"},
+                     {"reference":"urn:uuid:ratio"}
+                   ]}
+                ]
+              }},
+              {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient"}},
+              {"fullUrl":"urn:uuid:al","resource":{
+                "resourceType":"AllergyIntolerance",
+                "code":{"text":"Peanut"},
+                "reaction":[{"manifestation":[{"text":"Hives"},{"text":"Swelling"}],"severity":"severe"}]
+              }},
+              {"fullUrl":"urn:uuid:ir","resource":{
+                "resourceType":"ImmunizationRecommendation",
+                "recommendation":[{"vaccineCode":[{"text":"Influenza"}]}]
+              }},
+              {"fullUrl":"urn:uuid:r-both","resource":{
+                "resourceType":"Observation","code":{"text":"Range both"},
+                "valueRange":{"low":{"value":1,"unit":"mg"},"high":{"value":5,"unit":"mg"}}
+              }},
+              {"fullUrl":"urn:uuid:r-low","resource":{
+                "resourceType":"Observation","code":{"text":"Range low"},
+                "valueRange":{"low":{"value":2,"unit":"mg"}}
+              }},
+              {"fullUrl":"urn:uuid:r-high","resource":{
+                "resourceType":"Observation","code":{"text":"Range high"},
+                "valueRange":{"high":{"value":9,"unit":"mg"}}
+              }},
+              {"fullUrl":"urn:uuid:r-empty","resource":{
+                "resourceType":"Observation","code":{"text":"Range empty"},
+                "valueRange":{}
+              }},
+              {"fullUrl":"urn:uuid:ratio","resource":{
+                "resourceType":"Observation","code":{"text":"Ratio"},
+                "valueRatio":{"numerator":{"value":3,"unit":"mg"},"denominator":{"value":1,"unit":"mmol"}}
+              }}
+            ]}
+        """.trimIndent().toByteArray()
+        val summary = SummaryReader.open(bytes, 1)
+        val allergy = summary.sections.first { it.key == SectionKey.ALLERGIES }.entries.single() as Entry.Resolved
+        assertTrue(allergy.details.any { it.kind == DetailKind.REACTIONS && it.value == "Hives, Swelling (severe)" })
+        val plan = summary.sections.first { it.key == SectionKey.PLAN_OF_CARE }.entries.single() as Entry.Resolved
+        assertEquals("Influenza", plan.text)
+        val values = summary.sections.first { it.key == SectionKey.RESULTS }.entries
+            .filterIsInstance<Entry.Resolved>().flatMap { it.details }
+            .filter { it.kind == DetailKind.VALUE }.map { it.value }
+        assertTrue(values.any { it.contains("1\u00a0mg – 5\u00a0mg") })
+        assertTrue(values.any { it.contains("≥ 2\u00a0mg") })
+        assertTrue(values.any { it.contains("≤ 9\u00a0mg") })
+        assertTrue(values.any { it.contains("3\u00a0mg / 1\u00a0mmol") })
+        assertEquals(
+            setOf("vital-signs", "past-illness", "functional-status", "plan-of-care", "social-history", "advance-directives", "patient-story"),
+            listOf(
+                SectionKey.VITAL_SIGNS, SectionKey.PAST_ILLNESS, SectionKey.FUNCTIONAL,
+                SectionKey.PLAN_OF_CARE, SectionKey.SOCIAL_HISTORY, SectionKey.ADVANCE_DIRECTIVES, SectionKey.PATIENT_STORY,
+            ).map { it.lilyKey }.toSet(),
+        )
     }
 }

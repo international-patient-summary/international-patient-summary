@@ -38,7 +38,14 @@ public let loincSystem = "http://loinc.org"
 /// Check that `data` is an IPS document, in the service's order.
 public func check(_ data: Data) -> Result<JSON, Refusal> {
     guard data.count <= maximumDocumentBytes else { return .failure(.tooLarge) }
-    guard let json = try? JSON.parse(data) else { return .failure(.notJSON) }
+    // Strip a leading UTF-8 BOM for parity with the viewer and Android (Document.data keeps exact bytes).
+    let payload: Data =
+        if data.count >= 3, data.starts(with: [0xEF, 0xBB, 0xBF]) {
+            data.dropFirst(3)
+        } else {
+            data
+        }
+    guard let json = try? JSON.parse(payload) else { return .failure(.notJSON) }
     if let refusal = checkIPS(json) { return .failure(refusal) }
     return .success(json)
 }

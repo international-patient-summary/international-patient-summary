@@ -104,7 +104,8 @@ fixtures (§9).
   drag-and-drop), pasted JSON or YAML text, a URL, or one of the bundled
   example fixtures (§6.1).
 - Parse and index the Bundle; resolve Composition section entry
-  references (`urn:uuid:` full URLs and relative `Type/id` references).
+  references (`urn:uuid:` full URLs, relative `Type/id` references, and `#id`
+  of what the Composition contains).
 - Render the patient header, document metadata, and every present
   section in the Composition's own order, with the three required
   sections always shown, even when empty.
@@ -363,12 +364,18 @@ Principles:
   CORS or network failures in plain language. While the development server
   is running, also accept `http://` only for the literal loopback hosts
   `localhost` and `127.0.0.1`, so a local service needs no local
-  certificate. Production still accepts HTTPS only.
+  certificate. Production still accepts HTTPS only. Fetch patient documents
+  with the HTTP cache disabled (`cache: 'no-store'`), credentials omitted
+  and no referrer. A connection lost while reading the body is a network
+  failure.
 - **F-LOAD-4** Offer the bundled IG example fixtures (§2.2).
 - **F-LOAD-5** Reject input over a configurable size (default 10 MB),
   and input that is neither valid JSON nor valid YAML, with an
   `ErrorSummary` naming the problem and, where available, the line and
-  column.
+  column. For URL imports, check the advertised length before reading,
+  count body bytes after HTTP decompression, and cancel the stream as
+  soon as the count exceeds the limit. A response exactly at the limit
+  is accepted.
 - **F-LOAD-6 Format detection.** By file extension or MIME type first;
   for pasted text or ambiguous files, try JSON, then YAML. The detected
   format is shown ("Loaded as YAML") so a mis-detection is visible.
@@ -383,7 +390,18 @@ Principles:
   `2024-01-01` stays a string in the core schema; `.inf`, `.nan` are
   rejected) are covered by tests.
 
+- **F-LOAD-8 Import selection.** On Home, only the latest file, paste, URL
+  or bundled example selection may show a document or a loading error.
+  Opening another document, closing the document or leaving Home cancels
+  pending imports, including in-flight fetches.
+
 ### 6.2 Structural checks
+
+A reference resolves to an exact `fullUrl`, then `Type/id` under the referring
+resource's own base, then a `Type/id` anywhere; a `/_history/{version}` must
+equal `meta.versionId`, and an absolute reference only matches exactly. When
+the first of these steps that matches finds more than one entry, the reference
+is **unresolved**, so that entry order never chooses a patient.
 
 The viewer reports, but tolerates where it can:
 
@@ -403,7 +421,17 @@ Errors block rendering; warnings and info render in a collapsible
 - **F-VIEW-1 Patient banner.** Name, birth date and age, administrative
   gender, identifiers (with system shown), and any contact; rendered
   with `MedicalBanner`. Allergies with high criticality and active
-  Alerts (Flag) surface in a danger box in the banner.
+  Alerts (Flag) surface in a danger box in the banner. Include every
+  allergy and alert section. When a known section has only historical or
+  filtered entries, say that the section lists no active entries.
+  For patient and author names, use the first readable official name, then
+  usual, then any other current use, then old or maiden. Display nonblank
+  name text as supplied, trimming outer whitespace. When constructing a
+  name from parts, require a given or family name and include any prefix
+  and suffix. Apply the same selection to listings and display exports.
+  Preserve the precision of partial birth dates. Display an invalid birth
+  date as supplied in the banner and exports. Derive age only from a valid,
+  complete birth date for a living patient whose birth date has passed or is today.
 - **F-VIEW-2 Document metadata.** Composition title, date, author(s),
   custodian, attester(s), confidentiality, language, IPS version inferred
   from `meta.profile`.
@@ -414,7 +442,9 @@ Errors block rendering; warnings and info render in a collapsible
   - Medications: medication (code/text or referenced Medication), status,
     dosage text/timing/route, effective period.
   - Allergies: substance, type, category, criticality, clinical and
-    verification status, reactions (manifestation, severity), onset.
+    verification status, reactions (manifestation, severity), onset. Where the
+    reactions' severities differ, each is written with its own manifestations
+    ("Hives (Severe reaction); Itch (Mild reaction)") and no single severity stands for the entry.
   - Problems / Past illness: condition, clinical and verification status,
     severity, onset, abatement.
   - Immunizations: vaccine, date, dose number, status, lot, performer.
@@ -431,6 +461,18 @@ Errors block rendering; warnings and info render in a collapsible
 - **F-VIEW-7 Codes.** Display prefers `coding.display`, then
   `CodeableConcept.text`, then `system|code`. A toggle reveals code
   systems and codes (SNOMED CT, LOINC, ATC, etc.).
+- **F-VIEW-8 Laboratory result precision.** Always keep laboratory result
+  precision and always display the full precision. An Observation's value,
+  integer, range, ratio, components and reference range show every digit the
+  document wrote (`4.00` is never `4`, and a long decimal is never shortened),
+  with the locale's grouping and decimal sign; a number written with an
+  exponent is shown as written. This holds on screen, in an entry's source,
+  Markdown, PDF and both data exports, for documents from a file, pasted
+  text, a web address, the tour or the service (`src/lib/fhir/decimals.ts`).
+  A comparison, a meter or a calculation may read the number; what a person
+  reads is the written one. Medication doses are different: they keep the
+  medication-safety rule (no trailing zero, so `1.0 mg` is never misread as
+  `10 mg`; always a leading zero).
 
 ### 6.4 Absent, unknown, and empty data
 
@@ -447,6 +489,10 @@ Implementation: the viewer uses the five statuses of the Lily record lists,
 which split state 2 in two, as the Lily healthcare pattern recommends
 (`src/lib/fhir/absent.ts`):
 
+A scoped statement of absence ("No known food allergy") beside other entries is
+kept, in the document's words, wherever the section's entries are shown: the
+section, the patient banner, Markdown and the one-page PDF.
+
 | Lily status    | From                                                                       | Words (en-US)                    |
 | -------------- | -------------------------------------------------------------------------- | -------------------------------- |
 | `known`        | resolved clinical entries                                                  | (the entries)                    |
@@ -454,6 +500,11 @@ which split state 2 in two, as the Lily healthcare pattern recommends
 | `not-recorded` | `emptyReason` `notasked`, `notstarted`; IPS `no-…-info`; no entries at all | Not recorded                     |
 | `unavailable`  | `emptyReason` `unavailable`, `withheld`, `closed`; unresolvable entries    | Information unavailable — reason |
 | `omitted`      | a required section missing from the Composition                            | Section missing from document    |
+
+An `emptyReason` code counts only from
+`http://terminology.hl7.org/CodeSystem/list-empty-reason`, wherever it sits
+among the codings. A reason with no such coding is `unavailable`, worded with
+the document's own text or display, and never "None known".
 
 A section that takes entries but has only a narrative reads "No
 structured entries. See the narrative from the document.", with the
@@ -495,6 +546,10 @@ are data conversions, not summaries, so a JSON→YAML→JSON round trip must
 equal the original. YAML output quotes any string that YAML would
 otherwise read as another type. A YAML file starts with a comment
 naming the source and noting that YAML is not an official FHIR format.
+A number keeps the digits it was written with (`1.2300`,
+`0.12345678901234567890`) in both exports, whether loaded from JSON, YAML or
+the service or the public tour, and when uploaded or saved to the service.
+What the on-screen view, Markdown and PDF write is F-VIEW-8.
 
 **F-EXP-2 Markdown.** GitHub-flavoured Markdown:
 
@@ -533,8 +588,10 @@ over or printing:
   "+N more not shown" line; then replace whole low-priority sections with
   "Section present — not shown on this one-page summary". Every trimmed
   or omitted section is listed in a "Not shown on this page" line.
+  Apply each limit to the individual Composition section, including when
+  several sections have the same code.
 - **Must-show content is never trimmed**: patient identity, alerts,
-  allergies and intolerances, and active medications. If must-show
+  allergies and intolerances, and active medications across all sections. If must-show
   content alone cannot fit on one page at 8 pt, the export still
   includes all of it on a second page, with "CONTINUED — this summary
   exceeds one page" on both pages, and the export UI warns before
@@ -589,7 +646,9 @@ viewer will work with the backend service, without needing it.
   (non-modal, closed with Escape or "Hide the guide", reopened with "Show
   the guide") explains the current step as "Name (step n of 3)".
 - **F-TOUR-4 Summaries.** A Lily `DocumentList` of stored documents, newest
-  first, each with the subject's name, the Composition title and date, and
+  first, each with the subject's name (none when the subject reference is
+  ambiguous, §6.2; a versioned one names only that `meta.versionId`, as the
+  service's list does), the Composition title and date, and
   Open and Delete buttons whose accessible names include the document.
   "Reset the tour" restores the five examples.
 - **F-TOUR-5 Viewing.** Open shows the ordinary viewer (§6.3–§6.7) with
@@ -658,6 +717,9 @@ that has a service.
   read as F-LOAD-1, checked by the service), the stored summaries newest
   first (as F-TOUR-4) with Open and Delete, and Refresh. Open shows the
   ordinary viewer with source "service", and "Back to the stored summaries".
+  A stored summary the viewer cannot show (the service checks less than
+  §6.2) is explained on this page with the same error summary as a load, and
+  nowhere else.
 - **F-SIGN-7 Save to service.** While the tab is signed in, the viewer
   offers "Save to service" for a document it did not open from the service;
   it stores the document as loaded and confirms "Saved to the service." The
@@ -730,7 +792,7 @@ lossless.
   banner, the three absent states, the loader error paths.
 - **Coverage**: `pnpm run test:coverage` measures every TypeScript and Svelte
   source under `src/lib` (excluding tests, declarations and test helpers) and
-  fails below 95% line coverage.
+  fails below 100% line coverage (and 99% statement and function coverage).
 - **Parsing**: YAML and JSON forms of every fixture parse to deep-equal
   objects; YAML edge cases (`no`, `on`, `0123`, `1.10`, dates, `.inf`,
   duplicate keys, aliases bomb, multi-document stream).
@@ -748,6 +810,12 @@ lossless.
   and `src/lib/service/config.test.ts` (F-SIGN-4…6), and `e2e/service.spec.ts`
   (the whole flow against a stand-in provider and service, nothing stored,
   no request elsewhere, axe).
+- **Against the real service**: `pnpm run test:e2e:service`
+  (`e2e-service/`, with `IPS_E2E_DB_URL` naming a throwaway Postgres database)
+  starts the backend from its sibling folder and holds the two to each other:
+  CORS, real PASETO tokens (accepted, refused, read-only), store, list, open
+  with the written digits, and delete. Only the identity provider is stood in
+  for.
 - **Service client**: `src/lib/service/http-service.test.ts` holds
   `HttpService` to F-HTTP-1…4 against a fake of the backend's HTTP API.
 - **Tour**: `src/lib/service/service.test.ts` holds the service to the

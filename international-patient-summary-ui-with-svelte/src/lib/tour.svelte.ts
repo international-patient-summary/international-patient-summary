@@ -24,7 +24,7 @@ class TourSession {
 
 	get step(): TourStep {
 		if (!this.email) return 'signIn';
-		return viewer.doc ? 'view' : 'summaries';
+		return viewer.doc && viewer.loaded?.source.kind === 'tour' ? 'view' : 'summaries';
 	}
 
 	/**
@@ -56,18 +56,20 @@ class TourSession {
 			for (const id of EXAMPLES) {
 				const response = await fetchImpl(exampleHref(id));
 				if (!response.ok) throw new Error(`example ${id}: ${response.status}`);
-				await service.create(await response.json());
+				const text = await response.text();
+				await service.create(JSON.parse(text), text);
 			}
 		});
 	}
 
 	async open(listing: SummaryListing): Promise<void> {
 		await this.#run(async () => {
-			const { bundle } = await this.#require().read(listing.id);
+			const { bundle, rawJson } = await this.#require().read(listing.id);
 			viewer.open({
 				data: bundle,
+				rawJson,
 				format: 'json',
-				source: { kind: 'service', name: listing.title ?? listing.id }
+				source: { kind: 'tour', name: listing.title ?? listing.id }
 			});
 		});
 	}

@@ -48,7 +48,8 @@ PLATFORM = {
 }
 
 # Android plural quantities per language (CLDR cardinal categories); default one/other.
-PLURALS = json.load(open(os.path.join(HERE, "plurals.json")))
+with open(os.path.join(HERE, "plurals.json"), encoding="utf-8") as _f:
+    PLURALS = json.load(_f)
 CATEGORIES = ["zero", "one", "two", "few", "many", "other"]
 PLACEHOLDER = re.compile(r"%(?:\d+\$)?(?:@|ld|d|s)")
 
@@ -72,11 +73,18 @@ NOTES = {
 
 
 def english():
-    catalog = json.load(open(CATALOG))
+    with open(CATALOG, encoding="utf-8") as f:
+        catalog = json.load(f)
     ios = {k: v["localizations"]["en"]["stringUnit"]["value"] for k, v in catalog["strings"].items()}
     strings, plurals = {}, {}
     for e in ET.parse(os.path.join(RES, "values/strings.xml")).getroot():
-        unescape = lambda s: s.replace("\\'", "'").replace('\\"', '"')
+        unescape = lambda s: (
+            s.replace("\\'", "'")
+            .replace('\\"', '"')
+            .replace("\\@", "@")
+            .replace("\\?", "?")
+            .replace("\\\\", "\\")
+        )
         if e.tag == "string":
             strings[e.get("name")] = unescape(e.text)
         elif e.tag == "plurals":
@@ -89,7 +97,8 @@ def codes():
 
 
 def load(code):
-    return json.load(open(os.path.join(LANGUAGES, f"{code}.json")))
+    with open(os.path.join(LANGUAGES, f"{code}.json"), encoding="utf-8") as f:
+        return json.load(f)
 
 
 def problems(src, code, t):
@@ -100,6 +109,8 @@ def problems(src, code, t):
             out.append(f"{path}: missing")
         elif sorted(PLACEHOLDER.findall(en)) != sorted(PLACEHOLDER.findall(tr)):
             out.append(f"{path}: placeholders {PLACEHOLDER.findall(en)} != {PLACEHOLDER.findall(tr)}")
+        elif "%" in PLACEHOLDER.sub("", tr.replace("%%", "")):
+            out.append(f"{path}: stray unescaped % in translation")
         elif "..." in tr:
             out.append(f"{path}: use … not ...")
 
@@ -119,7 +130,8 @@ def problems(src, code, t):
 
 
 def check():
-    src = json.load(open(SOURCE))
+    with open(SOURCE, encoding="utf-8") as f:
+        src = json.load(f)
     if src != english():
         print("source.json is out of date with the apps' English: run `source` first")
         return 1
@@ -130,12 +142,18 @@ def check():
 
 def missing():
     """After an English change: what each language needs, as one list to translate."""
-    src = json.load(open(SOURCE))
+    with open(SOURCE, encoding="utf-8") as f:
+        src = json.load(f)
     todo = {}
     for c in codes():
         t = load(c)
-        need = [k for k, en in src["ios"].items() if not t["ios"].get(k)]
-        need += [k for k in src["android"]["strings"] if not t["android"]["strings"].get(k)]
+        need = [k for k, en in src["ios"].items() if not t.get("ios", {}).get(k)]
+        need += [k for k in src["android"]["strings"] if not t.get("android", {}).get("strings", {}).get(k)]
+        for k in src["android"]["plurals"]:
+            forms = t.get("android", {}).get("plurals", {}).get(k, {})
+            for cat in CATEGORIES:
+                if not forms.get(cat):
+                    need.append(f"plural:{k}[{cat}]")
         if need:
             todo[c] = need
     print(json.dumps(todo, ensure_ascii=False, indent=1) if todo else "nothing missing")
@@ -148,7 +166,7 @@ def android_escape(text):
 
 
 def write_catalog(path, catalog):
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(catalog, f, ensure_ascii=False, indent=2, separators=(",", " : "))
         f.write("\n")
 
@@ -156,12 +174,14 @@ def write_catalog(path, catalog):
 def generate():
     if check():
         return 1
-    src = json.load(open(SOURCE))
+    with open(SOURCE, encoding="utf-8") as f:
+        src = json.load(f)
     langs = {c: load(c) for c in codes()}
 
-    # iOS: one catalog. A string keeps its review state while its value is
-    # unchanged; a new or changed translation is `needs_review`.
-    catalog = json.load(open(CATALOG))
+    # iOS: one catalog. A translation keeps its review state while its value is
+    # unchanged; `source` has already reset those whose English changed.
+    with open(CATALOG, encoding="utf-8") as f:
+        catalog = json.load(f)
     for key, entry in catalog["strings"].items():
         old = entry.get("localizations", {})
         new = {"en": old["en"]}
@@ -177,28 +197,34 @@ def generate():
     # iOS: the home-screen name (CFBundleDisplayName) is app.name in each language.
     info = {"sourceLanguage": "en", "version": "1.0", "strings": {}}
     if os.path.exists(INFO_PLIST_CATALOG):
-        info = json.load(open(INFO_PLIST_CATALOG))
+        with open(INFO_PLIST_CATALOG, encoding="utf-8") as f:
+            info = json.load(f)
     for key in ("CFBundleDisplayName", "CFBundleName"):
         entry = info["strings"].setdefault(key, {})
         entry["comment"] = "The app's name on the home screen (spec M-I18N-2); from app.name."
         entry["extractionState"] = "manual"
         old = entry.get("localizations", {})
+        old_en = old.get("en", {}).get("stringUnit", {}).get("value")
+        en_changed = old_en is not None and old_en != src["ios"]["app.name"]
         names = {"en": src["ios"]["app.name"]} | {PLATFORM.get(c, (c, c))[0]: t["ios"]["app.name"] for c, t in langs.items()}
         entry["localizations"] = {}
         for ios, value in sorted(names.items()):
             before = old.get(ios, {}).get("stringUnit", {})
-            state = "translated" if ios == "en" else (before.get("state", "needs_review") if before.get("value") == value else "needs_review")
+            unchanged = not en_changed and before.get("value") == value
+            state = "translated" if ios == "en" else (before.get("state", "needs_review") if unchanged else "needs_review")
             entry["localizations"][ios] = {"stringUnit": {"state": state, "value": value}}
     info["strings"] = dict(sorted(info["strings"].items()))
     write_catalog(INFO_PLIST_CATALOG, info)
 
     # iOS: the project's knownRegions.
     project = os.path.join(REPO, "international-patient-summary-app-with-swift/IPSApp.xcodeproj/project.pbxproj")
-    text = open(project).read()
+    with open(project, encoding="utf-8") as f:
+        text = f.read()
     regions = sorted(["en"] + [PLATFORM.get(c, (c, c))[0] for c in langs]) + ["Base"]
     quote = lambda r: r if re.fullmatch(r"[A-Za-z0-9]+", r) else f'"{r}"'
     body = "".join(f"\t\t\t\t{quote(r)},\n" for r in regions)
-    open(project, "w").write(re.sub(r"knownRegions = \(\n.*?\t\t\t\);", "knownRegions = (\n" + body + "\t\t\t);", text, flags=re.S))
+    with open(project, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"knownRegions = \(\n.*?\t\t\t\);", "knownRegions = (\n" + body + "\t\t\t);", text, flags=re.S))
 
     # Android: values-<qualifier>/strings.xml in values/ order.
     order = list(src["android"]["strings"])
@@ -221,14 +247,40 @@ def generate():
         lines.append("</resources>")
         folder = os.path.join(RES, "values-" + PLATFORM.get(c, (c, c))[1])
         os.makedirs(folder, exist_ok=True)
-        open(os.path.join(folder, "strings.xml"), "w").write("\n".join(lines) + "\n")
+        with open(os.path.join(folder, "strings.xml"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
     print(f"wrote {len(langs)} languages into both apps")
     return 0
 
 
+def mark_changed_english(source_path, catalog_path, now):
+    """Mark `needs_review` every iOS translation of a string whose English changed.
+
+    English lives in the iOS catalog itself, so only the last `source.json` still
+    says what the translations were made from: call this before replacing it.
+    """
+    if not os.path.exists(source_path):
+        return
+    with open(source_path, encoding="utf-8") as f:
+        before = json.load(f)["ios"]
+    changed = [k for k, en in now.items() if k in before and before[k] != en]
+    if not changed:
+        return
+    with open(catalog_path, encoding="utf-8") as f:
+        catalog = json.load(f)
+    for key in changed:
+        for language, localization in catalog["strings"][key]["localizations"].items():
+            if language != "en":
+                localization["stringUnit"]["state"] = "needs_review"
+    write_catalog(catalog_path, catalog)
+    print(f"English changed, translations need review: {', '.join(changed)}")
+
+
 def source():
-    with open(SOURCE, "w") as f:
-        json.dump(english(), f, ensure_ascii=False, indent=1)
+    now = english()
+    mark_changed_english(SOURCE, CATALOG, now["ios"])
+    with open(SOURCE, "w", encoding="utf-8") as f:
+        json.dump(now, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print("source.json written")
     return 0

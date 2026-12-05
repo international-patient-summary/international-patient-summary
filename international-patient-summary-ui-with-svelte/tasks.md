@@ -114,7 +114,9 @@ Rules for the executing agent:
 - [x] **P2-T3b Loader (`load.ts`).** File, text, and safe web URL →
       `parse.ts`; HTTPS everywhere and literal loopback HTTP in development
       only; size limit (default 10 MB); typed errors (§6.1).
-      Verify: unit tests for each path and each error.
+      Verify: unit tests for each path and each error, including an
+      interrupted response, cache settings, and exact-limit and oversized
+      streams with missing or understated lengths.
 
 - [x] **P2-T4 Bundle index and reference resolver (`bundle.ts`).**
       Index entries by `fullUrl` and `Type/id`; resolve `urn:uuid:` and
@@ -136,7 +138,11 @@ Rules for the executing agent:
       CodeableConcept (display → text → system|code), Quantity, Range,
       Ratio, Period, Dosage, HumanName, Identifier, age from birthDate.
       Dates/numbers formatted through Sveltia `date()`/`number()`.
-      Verify: unit tests, including `en-US` vs `en-GB` date order.
+      Verify: unit tests cover locale date order, partial dates, leap years and
+      impossible dates. Check that the banner and extracted PDF preserve the
+      supplied invalid birth date and omit the age. Verify that the banner,
+      Markdown and PDF show a readable name when a preferred entry is blank
+      or contains only a title.
 
 - [x] **P2-T8 Narrative sanitiser (`narrative.ts`).**
       DOMPurify with a FHIR-narrative allowlist.
@@ -154,6 +160,8 @@ Rules for the executing agent:
       `.yaml`, `.yml`; paste box accepts JSON or YAML; show "Loaded as
       JSON/YAML"; `Loading` state.
       Verify: component tests for each tab with both a JSON and a YAML fixture.
+      A browser test delays a file read until a different patient is open.
+      State tests cover stale failures, cancellation and the loading indicator.
 
 - [x] **P3-T2 Error handling.** `ErrorSummary` for load and
       structural errors; focus moves to it; messages localized.
@@ -273,7 +281,10 @@ Rules for the executing agent:
       trimmed; overflow → 2 pages with "CONTINUED" on both and a UI warning.
       Verify: every IG fixture → exactly 1 page; synthetic 80-allergy fixture
       → 2 pages with all 80 allergies and the warning; "Not shown" line
-      matches the trimmed set exactly.
+      matches the trimmed set exactly. Component and extracted-PDF tests cover
+      repeated allergy and alert sections. The overflow test also verifies
+      that omitting a historical medication section preserves the current medicine
+      in another section.
 
 - [x] **P6-T8 `ExportMenu.svelte`.** Lily radio group for JSON / YAML /
       Markdown / PDF, per-format options in `Details`, download button,
@@ -387,3 +398,11 @@ Rules for the executing agent:
       `/service/`, and signing in again asks for the password.
 - [ ] **P9-T9 Translation review** of the new `service.*` strings in cy-001
       and zh-cn (part of P7-T4).
+
+- [x] **P5-T16 Laboratory result precision** (F-VIEW-8): written digits kept beside the
+      parsed document and shown in full everywhere; `src/lib/fhir/decimals.test.ts`.
+- [x] **P5-T17 Reaction severity and scoped negation** (F-VIEW-4, §6.4): per-reaction
+      severity; "No known …" kept in the banner, Markdown and PDF. Wording awaits a
+      clinical reviewer.
+- [x] **P9-T13 Against the real service**: `pnpm run test:e2e:service` and the root
+      `viewer-service-check` workflow. Passed locally 2026-12-04; not yet run on GitHub.

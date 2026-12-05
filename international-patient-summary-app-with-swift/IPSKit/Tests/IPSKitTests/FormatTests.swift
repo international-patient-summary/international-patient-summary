@@ -58,6 +58,14 @@ import Testing
 
     @Test func ages() {
         let today = ISO8601DateFormatter().date(from: "2026-11-16T12:00:00Z")!
+        let locale = Locale(identifier: "en_GB")
+        #expect(ageText(birthDate: "2026-11-06", today: today, locale: locale) == "10 days")
+        #expect(ageText(birthDate: "2026-10-12", today: today, locale: locale) == "5 weeks")
+        #expect(ageText(birthDate: "2025-05-16", today: today, locale: locale) == "18 months")
+        #expect(ageText(birthDate: "2020-08-16", today: today, locale: locale) == "6 years 3 months")
+        #expect(ageText(birthDate: "1972-05-01", today: today, locale: locale) == "54 years")
+        #expect(ageText(birthDate: "1972-05", today: today, locale: locale) == nil)
+        #expect(ageText(birthDate: "2027-01-01", today: today, locale: locale) == nil)
     }
 
     @Test func quantities() {
@@ -83,9 +91,9 @@ import Testing
     }
 
     @Test func absentStates() {
-        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"code":"nilknown"}]}"#)) == .noneKnown)
-        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"code":"notasked"}]}"#)) == .notRecorded)
-        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"code":"withheld"}]}"#)) == .unavailable)
+        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/list-empty-reason","code":"nilknown"}]}"#)) == .noneKnown)
+        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/list-empty-reason","code":"notasked"}]}"#)) == .notRecorded)
+        #expect(state(fromEmptyReason: Self.json(#"{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/list-empty-reason","code":"withheld"}]}"#)) == .unavailable)
         #expect(state(fromEmptyReason: Self.json(#"{"text":"?"}"#)) == .unavailable)
         let ips = absentUnknownSystem
         #expect(absentState(ofConcept: Self.json(#"{"coding":[{"system":"\#(ips)","code":"no-known-allergies"}]}"#)) == .noneKnown)

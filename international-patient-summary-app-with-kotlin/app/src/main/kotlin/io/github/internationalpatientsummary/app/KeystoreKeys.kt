@@ -4,6 +4,7 @@
 package io.github.internationalpatientsummary.app
 
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import java.security.KeyStore
 import javax.crypto.KeyGenerator
@@ -15,7 +16,11 @@ class KeystoreKeys(private val alias: String = ALIAS) : KeyProvider {
     private fun keyStore(): KeyStore = KeyStore.getInstance(PROVIDER).apply { load(null) }
 
     @Synchronized
-    override fun key(): SecretKey = cached ?: find().also { cached = it }
+    override fun key(): SecretKey = cached ?: try {
+        find().also { cached = it }
+    } catch (error: KeyPermanentlyInvalidatedException) {
+        throw KeyInvalidatedException(error)
+    }
 
     private fun find(): SecretKey {
         (keyStore().getKey(alias, null) as? SecretKey)?.let { return it }

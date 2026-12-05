@@ -118,5 +118,6 @@ saved on the device, encrypted.
   saved store cannot temporarily be read, it is not overwritten: summaries
   opened meanwhile remain in memory. Try again first reads the saved
   summaries, puts those opened meanwhile above them, then saves the combined
-  state. Storage errors and patient data are never logged (M-PRIV-4).
+  state. None opened meanwhile is dropped unless it is the same document as a
+  saved one; the one on screen stays on screen. Storage errors and patient data are never logged (M-PRIV-4).
 

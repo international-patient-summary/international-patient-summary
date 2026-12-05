@@ -11,6 +11,7 @@
 package io.github.internationalpatientsummary.app.ips
 
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
 
 /** The state of a section, in the four words of M-VIEW-5 plus "known". */
 enum class SectionState { KNOWN, NONE_KNOWN, NOT_RECORDED, UNAVAILABLE, MISSING }
@@ -29,10 +30,18 @@ object Absent {
         "160245001", // No current problems or disability
     )
 
-    /** The state an emptyReason names; an unknown code reads as UNAVAILABLE. */
+    private const val LIST_EMPTY_REASON = "http://terminology.hl7.org/CodeSystem/list-empty-reason"
+
+    /**
+     * The state an emptyReason names. Only a list-empty-reason code can say why a
+     * list is empty; anything else reads as UNAVAILABLE.
+     */
     fun stateFromEmptyReason(reason: JsonElement?): SectionState? {
         if (reason == null) return null
-        return when (reason.list("coding").firstNotNullOfOrNull { it.string("code") }) {
+        val code = reason.list("coding")
+            .filter { it.string("system") == LIST_EMPTY_REASON }
+            .firstNotNullOfOrNull { it.string("code") }
+        return when (code) {
             "nilknown" -> SectionState.NONE_KNOWN
             "notasked", "notstarted" -> SectionState.NOT_RECORDED
             else -> SectionState.UNAVAILABLE
@@ -53,19 +62,29 @@ object Absent {
         return null
     }
 
+    private fun isInactiveOrRefuted(resource: JsonElement): Boolean {
+        val verification = Format.statusCode(resource.field("verificationStatus"))
+        if (verification == "refuted" || verification == "entered-in-error") return true
+        val clinical = Format.statusCode(resource.field("clinicalStatus"))
+        if (clinical == "inactive" || clinical == "resolved") return true
+        return resource.text("status") == "entered-in-error"
+    }
+
     /**
      * Whether a resource is an explicit statement of absence, such as an
      * AllergyIntolerance coded "no-known-allergies". Device use statements
      * carry the code on the referenced Device, so the index is passed in.
      */
-    fun kindOfResource(resource: JsonElement, index: BundleIndex): SectionState? {
+    fun kindOfResource(resource: JsonElement, index: BundleIndex, fullUrl: String? = null): SectionState? {
+        val owner = resource as? JsonObject
+        if (isInactiveOrRefuted(resource)) return null
         return when (resource.string("resourceType")) {
             "DeviceUseStatement" -> {
-                val device = index.resolve(resource.field("device"))
+                val device = index.resolve(resource.field("device"), fullUrl, owner)
                 if (device?.string("resourceType") == "Device") kindOfConcept(device.field("type")) else null
             }
             "MedicationStatement", "MedicationRequest" -> {
-                val medication = resource.field("medicationReference")?.let { index.resolve(it) }
+                val medication = resource.field("medicationReference")?.let { index.resolve(it, fullUrl, owner) }
                 if (medication?.string("resourceType") == "Medication") {
                     kindOfConcept(medication.field("code"))
                 } else {

@@ -72,16 +72,25 @@ import Testing
         #expect(identifiers[2].system == "")
     }
 
-    @Test func aReferenceResolvesByTheLastTwoSegmentsOfAnAbsoluteUrl() throws {
-        let document = try Self.document(
+    @Test func aRelativeReferenceResolvesByTheLastTwoSegmentsOfAnAbsoluteFullUrl() throws {
+        let matched = try Self.document(
+            """
+            {"resourceType":"Bundle","type":"document","entry":[
+             {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},"section":[]}},
+             {"fullUrl":"https://h.example/fhir/Patient/p","resource":{"resourceType":"Patient","id":"p"}}]}
+            """)
+        #expect(matched.patient != nil)
+        #expect(matched.resolve(nil) == nil)
+        #expect(matched.resolve("lonely") == nil)
+
+        // An absolute URL reference never falls back to an entry without that fullUrl (FHIR R4 §2.36.4.1).
+        let unmatched = try Self.document(
             """
             {"resourceType":"Bundle","type":"document","entry":[
              {"resource":{"resourceType":"Composition","subject":{"reference":"https://h.example/fhir/Patient/p"},"section":[]}},
              {"resource":{"resourceType":"Patient","id":"p"}}]}
             """)
-        #expect(document.patient != nil)
-        #expect(document.resolve(nil) == nil)
-        #expect(document.resolve("lonely") == nil)
+        #expect(unmatched.patient == nil)
     }
 }
 

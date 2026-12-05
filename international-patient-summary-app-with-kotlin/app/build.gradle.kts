@@ -103,4 +103,6 @@ dependencies {
 // ManifestTest reads the merged manifest (M-PRIV-1), so make sure it exists.
 tasks.withType<Test>().configureEach {
     dependsOn("processDebugMainManifest")
+    // SharedFixturesTest reads these from outside the project; a change must rerun it.
+    inputs.file(rootProject.file("../spec/fixtures/readers.json")).withPathSensitivity(PathSensitivity.NONE)
 }

@@ -8,6 +8,6 @@
 		"resolveJsonModule": true,
 		"types": ["$app/types", "node", "vitest/globals"]
 	},
-	"include": ["src", "e2e", "bin", "*.ts"],
+	"include": ["src", "e2e", "e2e-service", "bin", "*.ts"],
 	"exclude": ["node_modules", "build"]
 }

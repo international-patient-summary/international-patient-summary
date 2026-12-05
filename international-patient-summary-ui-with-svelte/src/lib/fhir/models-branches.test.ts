@@ -401,6 +401,52 @@ describe('sparse and unusual resources', () => {
 		).toContain('three');
 	});
 
+	it('resolves immunization performers through Organization and PractitionerRole', () => {
+		const byRole = as(
+			model(
+				{
+					resourceType: 'Immunization',
+					status: 'completed',
+					patient: { reference: 'Patient/1' },
+					vaccineCode: { text: 'Flu' },
+					performer: [{ actor: { reference: 'PractitionerRole/pr1' } }]
+				} as FhirResource,
+				{
+					'PractitionerRole/pr1': {
+						resourceType: 'PractitionerRole',
+						practitioner: { reference: 'Practitioner/p1' }
+					} as FhirResource,
+					'Practitioner/p1': {
+						resourceType: 'Practitioner',
+						name: [{ text: 'Dr Maya Lin' }]
+					} as FhirResource
+				}
+			),
+			'immunization'
+		);
+		expect(byRole.performer).toBe('Dr Maya Lin');
+
+		const byOrg = as(
+			model(
+				{
+					resourceType: 'Immunization',
+					status: 'completed',
+					patient: { reference: 'Patient/1' },
+					vaccineCode: { text: 'Flu' },
+					performer: [{ actor: { reference: 'Organization/o1' } }]
+				} as FhirResource,
+				{
+					'Organization/o1': {
+						resourceType: 'Organization',
+						name: 'City Clinic'
+					} as FhirResource
+				}
+			),
+			'immunization'
+		);
+		expect(byOrg.performer).toBe('City Clinic');
+	});
+
 	it('dates a procedure by its period or its own words', () => {
 		const procedure = (extra: Record<string, unknown>) =>
 			as(

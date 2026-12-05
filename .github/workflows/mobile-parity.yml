@@ -25,6 +25,8 @@ jobs:
           for section in purpose scope documents screens sharing-and-privacy accessibility-and-language fixtures; do
             diff -u "international-patient-summary-app-with-swift/spec/$section.md" "international-patient-summary-app-with-kotlin/spec/$section.md"
           done
+      - name: Test the translation script
+        run: python3 -m unittest discover -s international-patient-summary-app-translations
       - name: Verify generated translations match the shared source
         run: |
           python3 international-patient-summary-app-translations/translations.py generate

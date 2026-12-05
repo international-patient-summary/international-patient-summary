@@ -2,7 +2,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { browserPdfDeps, containsCjk, exportPdf, paperFor, type PdfDeps } from './pdf.ts';
-import { context, exampleDoc, fixtureDoc, IG_FIXTURES } from '../test-helpers.ts';
+import {
+	context,
+	exampleDoc,
+	fixtureDoc,
+	IG_FIXTURES,
+	repeatedSectionsDoc,
+	scopedSafetyDoc
+} from '../test-helpers.ts';
+import { buildDocument } from '../fhir/composition.ts';
 import { sectionModels } from '../fhir/models.ts';
 import type { IpsDocument } from '../fhir/types.ts';
 
@@ -31,8 +39,8 @@ function mustShow(doc: IpsDocument, locale = 'en-US'): string[] {
 	const ctx = context(locale);
 	const out: string[] = [];
 	for (const key of ['allergies', 'alerts']) {
-		const s = doc.sections.find((x) => x.key === key);
-		if (s?.state === 'known') out.push(...sectionModels(s, doc, ctx).map((m) => m.title));
+		for (const section of doc.sections.filter((s) => s.key === key && s.state === 'known'))
+			out.push(...sectionModels(section, doc, ctx).map((m) => m.title));
 	}
 	return out;
 }
@@ -58,6 +66,133 @@ describe('one-page PDF', () => {
 		expect(text).toContain('Not a medical device');
 		expect(text).toContain('Page 1 of 1');
 		expect(result.cjk).toBe(false);
+	});
+
+	it('prints the readable patient name when the first official name is empty', async () => {
+		const doc = exampleDoc('bundle-minimal');
+		doc.patient!.name = [
+			{ use: 'official' },
+			{ use: 'official', family: 'Rivera', given: ['Sam'] }
+		];
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		expect((await pdfText(result.bytes)).text).toContain('Sam Rivera');
+	});
+
+	it('prints an impossible birth date as supplied without an age', async () => {
+		const doc = exampleDoc('bundle-minimal');
+		doc.patient!.birthDate = '2025-02-30';
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { text } = await pdfText(result.bytes);
+		expect(text).toMatch(/Date of birth:\s*2025-02-30\s*Gender:/);
+	});
+
+	it('excludes refuted and inactive allergies from the danger box', async () => {
+		const doc = exampleDoc('bundle-minimal');
+		const allergies = doc.sections.find((s) => s.key === 'allergies')!;
+		allergies.entries = [
+			...allergies.entries,
+			{
+				reference: 'AllergyIntolerance/refuted-1',
+				resource: {
+					resourceType: 'AllergyIntolerance',
+					id: 'refuted-1',
+					criticality: 'high',
+					verificationStatus: { coding: [{ code: 'refuted' }] },
+					code: { text: 'Refuted Latex Allergy' },
+					patient: { reference: 'Patient/p' }
+				}
+			},
+			{
+				reference: 'AllergyIntolerance/inactive-1',
+				resource: {
+					resourceType: 'AllergyIntolerance',
+					id: 'inactive-1',
+					criticality: 'high',
+					clinicalStatus: { coding: [{ code: 'inactive' }] },
+					code: { text: 'Inactive Shellfish Allergy' },
+					patient: { reference: 'Patient/p' }
+				}
+			}
+		];
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { text } = await pdfText(result.bytes);
+		expect(text).toContain('Substance with penicillin structure');
+		expect(text).not.toContain('Refuted Latex Allergy');
+		expect(text).not.toContain('Inactive Shellfish Allergy');
+	});
+
+	it('keeps repeated safety sections and current medicines when another medication section is omitted', async () => {
+		const result = await exportPdf(
+			repeatedSectionsDoc(80),
+			context(),
+			{ title: 'x.pdf', now: NOW },
+			await deps()
+		);
+		const { pages, text } = await pdfText(result.bytes);
+		expect(result.overflow).toBe(true);
+		expect(pages).toBeGreaterThan(1);
+		for (const entry of [
+			'Test pollen',
+			'Test resin',
+			'Test alert alpha',
+			'Test alert beta',
+			'Current test medicine'
+		])
+			expect(text).toContain(entry);
+		expect(text).not.toContain('Historical test medicine');
+		expect(result.notShown).toEqual(['medications']);
+		expect(text).toContain('Not shown on this page');
+		expect(text.match(/CONTINUED/g)?.length).toBe(pages);
+	});
+
+	it('shows a patient and an allergy contained in the Composition', async () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					fullUrl: 'urn:uuid:c',
+					resource: {
+						resourceType: 'Composition',
+						type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+						subject: { reference: '#p' },
+						contained: [
+							{ resourceType: 'Patient', id: 'p', name: [{ family: 'Inside' }] },
+							{
+								resourceType: 'AllergyIntolerance',
+								id: 'a',
+								criticality: 'high',
+								code: { text: 'Test penicillin' }
+							}
+						],
+						section: [
+							{
+								code: { coding: [{ system: 'http://loinc.org', code: '48765-2' }] },
+								entry: [{ reference: '#a' }]
+							}
+						]
+					}
+				}
+			]
+		});
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { text } = await pdfText(result.bytes);
+		expect(text).toContain('Inside');
+		expect(text).toContain('Test penicillin');
+	});
+
+	it('keeps each reaction severity and a scoped "no known" beside the allergy', async () => {
+		const result = await exportPdf(
+			scopedSafetyDoc(),
+			context('en-US'),
+			{ title: 'x.pdf', now: NOW },
+			await deps()
+		);
+		const { text } = await pdfText(result.bytes);
+		expect(squash(text)).toContain(
+			squash('Test hives (Severe reaction); Test itch (Mild reaction)')
+		);
+		expect(squash(text)).toContain(squash('No known food allergy'));
 	});
 
 	it('runs to two pages, never dropping an allergy, when must-show content cannot fit', async () => {

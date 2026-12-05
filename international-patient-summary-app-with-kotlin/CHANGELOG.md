@@ -2,6 +2,12 @@
 
 ## 0.1.0 — unreleased
 
+- Starting another share no longer removes the file an earlier one is still reading.
+- A summary opened while saved ones could not be read is no longer lost on retry,
+  and an impossible birth date no longer groups namesakes.
+- An ambiguous reference now resolves to nothing, never to the first match; the
+  Composition's own `#id` references resolve; and an `emptyReason` counts only
+  from `list-empty-reason`.
 - Contents (M-VIEW-8): Lily's list of the summary's sections after the banner,
   "Contents" in every language; choosing one scrolls to it. A section outside the
   registry gets its own key (`other-N`), as on iOS.

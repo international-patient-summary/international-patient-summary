@@ -275,13 +275,64 @@ describe('tokens', () => {
 		expect(currentToken(undefined)).toBeUndefined();
 	});
 
-	it('reads a username for display, or none from a token it cannot read', () => {
+	it('reads a UTF-8 username for display, or none from a token it cannot read', () => {
 		expect(usernameOf('only-one-part')).toBeUndefined();
 		expect(usernameOf('a.%%%.c')).toBeUndefined();
 		expect(usernameOf(`a.${btoa('{"sub":"x"}')}.c`)).toBeUndefined();
+		const utf8 = base64url(
+			new TextEncoder().encode(JSON.stringify({ preferred_username: 'Siân 李' }))
+		);
+		expect(usernameOf(`a.${utf8}.c`)).toBe('Siân 李');
 	});
 
-	it('is not a sign-in return without a state', () => {
+	it('refuses insecure HTTP, malformed, or non-string discovery endpoints outside dev loopback', async () => {
+		for (const badBody of [
+			{
+				issuer: ISSUER,
+				authorization_endpoint: 'http://evil.example/auth',
+				token_endpoint: `${ISSUER}/token`
+			},
+			{
+				issuer: ISSUER,
+				authorization_endpoint: 'not a url',
+				token_endpoint: `${ISSUER}/token`
+			},
+			{
+				issuer: ISSUER,
+				authorization_endpoint: 42,
+				token_endpoint: `${ISSUER}/token`
+			},
+			{
+				issuer: ISSUER,
+				authorization_endpoint: `${ISSUER}/auth`,
+				token_endpoint: `${ISSUER}/token`,
+				end_session_endpoint: 'http://evil.example/logout'
+			}
+		]) {
+			const bad = (async () => json(badBody)) as typeof fetch;
+			await expect(discover(ISSUER, bad)).rejects.toThrow(OidcError);
+		}
+		const ok = (async () => json(discovery)) as typeof fetch;
+		await expect(discover('http://evil.example/realms/ips', ok)).rejects.toThrow(OidcError);
+	});
+
+	it('treats corrupted pending sign-in storage as stale and stateless error returns as failed', async () => {
+		const { fetch } = provider();
+		const d = deps(fetch);
+		d.storage.setItem(PENDING_KEY, '{not-json');
+		await expect(
+			finishSignIn(config, new URL(`${config.redirectUri}?code=abc&state=x`), d)
+		).rejects.toMatchObject({ key: 'signInStale' });
+
+		await expect(
+			finishSignIn(config, new URL(`${config.redirectUri}?error=access_denied`), d)
+		).rejects.toMatchObject({ key: 'signInFailed' });
+	});
+
+	it('is not a sign-in return without a state, unless returning an error', () => {
 		expect(isSignInReturn(new URL('https://viewer.example/service/?code=abc'))).toBe(false);
+		expect(isSignInReturn(new URL('https://viewer.example/service/?error=access_denied'))).toBe(
+			true
+		);
 	});
 });

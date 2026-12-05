@@ -229,4 +229,20 @@ class OnePageTest {
         val garbage = "not a pdf".toByteArray()
         assertTrue(PdfInfo.withTitle(garbage, "x").contentEquals(garbage))
     }
+
+    @Test fun freeTextDatesDoNotDisplaceRecentIsoDates() {
+        val undated = Entry.Resolved("Condition", "Undated problem", emptyList(), null)
+        val mixed = OnePage.of(
+            summary(
+                section(
+                    SectionKey.PROBLEMS,
+                    listOf(undated, condition("Old free text", "spring"), condition("Recent dated", "2026-11-30")),
+                ),
+            ),
+        )
+        assertEquals(
+            listOf("Recent dated", "Undated problem", "Old free text"),
+            mixed.sections.single().others.map { ((it as PdfRow.Item).entry as Entry.Resolved).text },
+        )
+    }
 }

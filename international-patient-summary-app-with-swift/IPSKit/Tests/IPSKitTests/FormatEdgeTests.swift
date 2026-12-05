@@ -32,6 +32,12 @@ import Testing
 
     @Test func ageNeedsAFullDateAndABirthInThePast() {
         let today = Date(timeIntervalSince1970: 1_700_000_000)  // 2023-11-14
+        let locale = Locale(identifier: "en_US")
+        #expect(ageText(birthDate: nil, today: today, locale: locale) == nil)
+        #expect(ageText(birthDate: "1990", today: today, locale: locale) == nil)
+        #expect(ageText(birthDate: "1990-05", today: today, locale: locale) == nil)
+        #expect(ageText(birthDate: "2023-11-15", today: today, locale: locale) == nil)
+        #expect(ageText(birthDate: "2023-11-14", today: today, locale: locale) == "0 days")
     }
 
     @Test func rangesMayBeOneSided() {
@@ -41,6 +47,7 @@ import Testing
         #expect(formatRange(Self.json("{}")) == nil)
         #expect(formatRange(nil) == nil)
         #expect(formatQuantity(Self.json(#"{"comparator":"<","value":3,"code":"g"}"#)) == "<3\u{00A0}g")
+        #expect(formatQuantity(Self.json(#"{"comparator":"ad","value":3,"code":"g"}"#)) == "3\u{00A0}g")
     }
 
     @Test func plainTextOfNothingIsNil() {

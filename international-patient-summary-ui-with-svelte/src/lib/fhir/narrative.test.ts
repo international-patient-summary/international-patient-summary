@@ -20,6 +20,7 @@ describe('narrative', () => {
 	});
 
 	it('converts narrative to plain text', () => {
+		expect(narrativeToText(undefined)).toBe('');
 		expect(
 			narrativeToText(
 				'<div><p>One</p><p>Two <b>three</b></p><table><tr><td>a</td><td>b</td></tr></table></div>'
@@ -32,7 +33,7 @@ describe('narrative', () => {
 		try {
 			expect(
 				narrativeToText(
-					'<div><p>One &amp; two<br/>three &lt;4&gt;</p><ul><li>a</li><li>b</li></ul></div>'
+					'<div><script>alert(1)</script><style>.a{}</style><p>One &amp; two<br/>three &lt;4&gt;</p><ul><li>a</li><li>b</li></ul></div>'
 				)
 			).toBe('One & two\nthree <4>\na\nb');
 		} finally {
@@ -42,15 +43,20 @@ describe('narrative', () => {
 });
 
 describe('narrative links and images', () => {
-	it('keeps in-page links without a rel, drops unsafe links and images, and leaves bare anchors alone', () => {
+	it('keeps in-page links without a rel, drops unsafe links and images, prefixes names, and rewrites intra-narrative anchors', () => {
 		const out = sanitizeNarrative(
 			'<div xmlns="http://www.w3.org/1999/xhtml"><a href="#top">in page</a>' +
+				'<a href="#note1">see note</a><p id="note1">Detail</p>' +
 				'<a href="javascript:alert(1)">bad</a><a name="x">bare</a>' +
-				'<img src="javascript:alert(1)" alt="bad"/><img src="data:image/png;base64,AAAA" alt="ok"/></div>'
+				'<img src="javascript:alert(1)" alt="bad"/><img src="https://tracker.example/p.gif" alt="remote"/>' +
+				'<img src="data:image/png;base64,AAAA" alt="ok"/></div>'
 		);
 		expect(out).toContain('href="#top"');
+		expect(out).toContain('href="#narrative-note1"');
+		expect(out).toContain('id="narrative-note1"');
 		expect(out).not.toMatch(/javascript:/i);
-		expect(out).toContain('name="x"');
+		expect(out).not.toContain('tracker.example');
+		expect(out).toContain('name="narrative-x"');
 		expect(out).toContain('alt="bad"');
 	});
 });

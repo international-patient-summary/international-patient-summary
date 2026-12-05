@@ -227,6 +227,53 @@ pub fn from_lookup(
     Ok(auth)
 }
 
+/// Validate the authentication environment variables without spawning background key fetches,
+/// for `check` (S-AUTH-2, S-SAFE-1).
+///
+/// # Errors
+///
+/// A malformed configuration, a non-Unicode variable, or no authenticator outside
+/// development and test.
+pub fn validate_env(environment: &Environment) -> axa::Result<()> {
+    validate_vars(environment, &|name| std::env::var(name))
+}
+
+/// [`validate_env`] over a variable source that distinguishes unset from non-Unicode.
+///
+/// # Errors
+///
+/// A malformed configuration, a non-Unicode variable, or no authenticator outside
+/// development and test.
+pub fn validate_vars(
+    environment: &Environment,
+    var: &dyn Fn(&str) -> Result<String, std::env::VarError>,
+) -> axa::Result<()> {
+    let not_text = std::cell::RefCell::new(None::<String>);
+    let lookup = |name: &str| match var(name) {
+        Ok(value) => Some(value),
+        Err(std::env::VarError::NotPresent) => None,
+        Err(std::env::VarError::NotUnicode(_)) => {
+            not_text.borrow_mut().get_or_insert_with(|| name.to_owned());
+            None
+        }
+    };
+    let paseto = paseto_from_lookup(&lookup);
+    let keycloak = keycloak_from_lookup(&lookup);
+    if let Some(name) = not_text.into_inner() {
+        return Err(config_error(format!("{name} is set but is not valid text")));
+    }
+    let has_paseto = paseto?.is_some();
+    let has_keycloak = keycloak?.is_some();
+    if !has_paseto && !has_keycloak && environment.is_production_like() {
+        return Err(axa::Error::string(
+            "this service stores patient data and refuses to serve without authentication \
+             outside development and test: set IPS_KEYCLOAK_URL or IPS_PASETO_KEYS_FILE \
+             (spec §6)",
+        ));
+    }
+    Ok(())
+}
+
 /// [`from_lookup`] over the process environment.
 ///
 /// # Errors
@@ -266,6 +313,14 @@ pub fn from_vars(
 /// Lets the Keycloak guard accept PASETO tokens too, under the same policy.
 struct PasetoForKeycloak(Arc<ReloadableVerifier>);
 
+/// Convert serialized PASETO claims into Keycloak claims under the shared contract.
+fn convert_paseto_claims(
+    value: serde_json::Value,
+) -> Result<keycloak::Claims, keycloak::VerifyError> {
+    serde_json::from_value(value)
+        .map_err(|error| keycloak::VerifyError::Claim(format!("paseto claims: {error}")))
+}
+
 impl keycloak::PasetoVerifier for PasetoForKeycloak {
     fn verify(&self, token: &str) -> Result<keycloak::Claims, keycloak::VerifyError> {
         let claims = self
@@ -274,9 +329,7 @@ impl keycloak::PasetoVerifier for PasetoForKeycloak {
             .verify(token)
             .map_err(|error| keycloak::VerifyError::Keycloak(format!("paseto: {error}")))?;
         // The two crates' claims are the same contract, field for field.
-        serde_json::to_value(claims)
-            .and_then(serde_json::from_value)
-            .map_err(|error| keycloak::VerifyError::Claim(format!("paseto claims: {error}")))
+        convert_paseto_claims(serde_json::to_value(claims).unwrap_or(serde_json::Value::Null))
     }
 }
 
@@ -446,5 +499,11 @@ mod tests {
             .expect("valid")
             .expect("configured");
         assert_eq!(settings.role_map.keys().collect::<Vec<_>>(), ["clinician"]);
+    }
+
+    #[test]
+    fn malformed_paseto_claims_become_a_claim_error() {
+        let err = convert_paseto_claims(serde_json::Value::Null).expect_err("invalid claims");
+        assert!(matches!(err, keycloak::VerifyError::Claim(_)));
     }
 }

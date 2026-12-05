@@ -51,11 +51,11 @@ fn paseto_lookup(path: String) -> impl Fn(&str) -> Option<String> {
 }
 
 fn paseto_auth(keys: &TestKeys, name: &str) -> Auth {
-    auth::from_lookup(
-        &Environment::Production,
-        &paseto_lookup(key_file(keys, name)),
-    )
-    .expect("PASETO auth")
+    let path = key_file(keys, name);
+    let auth = auth::from_lookup(&Environment::Production, &paseto_lookup(path.clone()))
+        .expect("PASETO auth");
+    std::fs::remove_file(&path).ok();
+    auth
 }
 
 fn token(keys: &TestKeys, subject: &str, access: &[&str]) -> String {

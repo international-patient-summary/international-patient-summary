@@ -1,4 +1,5 @@
 <script>
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { targetFromSearch, search } from '#lib/search.js';
@@ -12,7 +13,11 @@
 	/** @type {Promise<any[]> | null} */
 	let indexPromise = null;
 
-	const onHome = $derived(page.url.pathname === '/');
+	const homePath = resolve('');
+	const basePrefix = homePath === '/' ? '' : homePath.replace(/\/$/, '');
+	const onHome = $derived(
+		page.url.pathname === homePath || (basePrefix !== '' && page.url.pathname === `${basePrefix}/`)
+	);
 
 	// Client-only: the home page is prerendered, so the query is read here.
 	$effect(() => {
@@ -27,13 +32,13 @@
 			return;
 		}
 		failed = false;
-		indexPromise ??= fetch('/search-index.json').then((r) => {
+		indexPromise ??= fetch(resolve('search-index.json')).then((r) => {
 			if (!r.ok) throw new Error(String(r.status));
 			return r.json();
 		});
 		indexPromise.then(
 			(index) => {
-				if (q === target) results = search(index, q);
+				if (q === target) results = search(index, q, 50, navigator.languages);
 			},
 			() => {
 				indexPromise = null;
@@ -42,10 +47,14 @@
 		);
 	});
 
+	function resultHref(url) {
+		return url.startsWith('/') ? resolve(url.slice(1)) : url;
+	}
+
 	function submit(event) {
 		event.preventDefault();
 		const q = input.trim();
-		goto(q ? `/?${encodeURIComponent(q).replace(/%20/g, '+')}` : '/');
+		goto(q ? `${homePath}?${encodeURIComponent(q).replace(/%20/g, '+')}` : homePath);
 	}
 </script>
 
@@ -65,7 +74,7 @@
 		{:else if results === null}
 			<p>Searching…</p>
 		{:else if results.length === 0}
-			<p>No results for “{target}”. <a href="/">Back to the home page</a></p>
+			<p>No results for “{target}”. <a href={homePath}>Back to the home page</a></p>
 		{:else}
 			<p>
 				{results.length}{results.length === 50 ? '+' : ''} result{results.length === 1 ? '' : 's'}
@@ -73,10 +82,10 @@
 			<ol>
 				{#each results as r (r.url)}
 					<li>
-						<a href={r.url}>{r.title}</a>
+						<a href={resultHref(r.url)} lang={r.locale}>{r.title}</a>
 						<div class="site-search-url">{r.url}</div>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- search.js escapes the text before adding <mark> -->
-						<p>{@html r.snippet}</p>
+						<p lang={r.locale}>{@html r.snippet}</p>
 					</li>
 				{/each}
 			</ol>

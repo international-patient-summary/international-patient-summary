@@ -6,6 +6,7 @@ import { locale, waitLocale } from '@sveltia/i18n';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import PatientBanner from './PatientBanner.svelte';
 import SectionView from './SectionView.svelte';
+import Viewer from './Viewer.svelte';
 import { buildDocument } from '../fhir/composition.ts';
 import { setupI18n } from '../i18n.ts';
 import { viewer } from '../state.svelte.ts';
@@ -111,6 +112,85 @@ describe('SectionView', () => {
 		const code = container.querySelector('.ips-section-code')!;
 		expect(code.hasAttribute('hidden')).toBe(false);
 		expect(text(code)).toContain('11450-4');
+	});
+
+	it('renders scoped absent notes alongside active entries and shows raw code on generic sections', () => {
+		viewer.showCodes = true;
+		const allergyDoc = doc('48765-2', [
+			{
+				resourceType: 'AllergyIntolerance',
+				code: { text: 'Penicillin' }
+			},
+			{
+				resourceType: 'AllergyIntolerance',
+				code: {
+					coding: [
+						{
+							system: 'http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips',
+							code: 'no-known-food-allergies',
+							display: 'No known food allergies'
+						}
+					]
+				}
+			}
+		]);
+		const allergyContainer = renderSection(allergyDoc);
+		expect(text(allergyContainer.querySelector('.ips-section-absent-notes')!)).toContain(
+			'No known food allergies'
+		);
+
+		const genericContainer = renderSection(doc('99999-9', [], {}, 'Custom'));
+		expect(text(genericContainer.querySelector('.ips-section-code')!)).toBe('99999-9');
+	});
+
+	it('renders ResultsTable report metadata and Flag alert details', () => {
+		const reportDoc = doc('30954-2', [
+			{
+				resourceType: 'DiagnosticReport',
+				status: 'final',
+				code: { text: 'CBC Panel' },
+				effectiveDateTime: '2024-05-01',
+				conclusion: 'Within normal limits',
+				result: [{ reference: 'urn:uuid:r1' }]
+			},
+			{
+				resourceType: 'Observation',
+				status: 'final',
+				code: { text: 'Hemoglobin' },
+				valueQuantity: { value: 14, unit: 'g/dL' }
+			}
+		]);
+		const reportContainer = renderSection(reportDoc);
+		expect(text(reportContainer)).toContain('CBC Panel');
+		expect(text(reportContainer)).toContain('Within normal limits');
+
+		const flagDoc = doc('104605-1', [
+			{
+				resourceType: 'Flag',
+				status: 'active',
+				code: { text: 'Falls risk' },
+				category: [{ text: 'Safety' }],
+				period: { start: '2024-01-01', end: '2024-12-31' }
+			}
+		]);
+		const flagContainer = renderSection(flagDoc);
+		expect(text(flagContainer)).toContain('Safety');
+		expect(text(flagContainer)).toContain('2024');
+	});
+});
+
+describe('Viewer', () => {
+	it('displays pasted text source and print header with non-date birthDate', () => {
+		const d = doc('11450-4', [], { name: [{ text: 'Jane Doe' }], birthDate: 'not-a-date' });
+		viewer.open({ data: d.bundle, format: 'yaml', source: { kind: 'text' } });
+		const { container } = render(Viewer, { doc: d });
+		expect(text(container.querySelector('.viewer-loaded')!)).toContain('YAML');
+		expect(text(container.querySelector('.print-header')!)).toContain('Jane Doe');
+		expect(text(container.querySelector('.print-header')!)).toContain('not-a-date');
+
+		viewer.open({ data: d.bundle, format: 'json', source: { kind: 'file' } });
+		const r2 = render(Viewer, { doc: d });
+		expect(text(r2.container.querySelector('.viewer-loaded')!)).toContain('JSON');
 	});
 });
 

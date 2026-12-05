@@ -35,6 +35,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard cover == nil, let window else { return }
         let cover = PrivacyCoverView(frame: window.bounds)
         cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.accessibilityViewIsModal = true
         window.addSubview(cover)
         self.cover = cover
     }
@@ -54,9 +55,13 @@ final class PrivacyCoverView: UIView {
         label.text = L10n.text("app.name")
         label.font = .preferredFont(forTextStyle: .title1)
         label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 0
+        label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(greaterThanOrEqualTo: safeAreaLayoutGuide.leadingAnchor, constant: 24),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: safeAreaLayoutGuide.trailingAnchor, constant: -24),
             label.centerXAnchor.constraint(equalTo: centerXAnchor),
             label.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])

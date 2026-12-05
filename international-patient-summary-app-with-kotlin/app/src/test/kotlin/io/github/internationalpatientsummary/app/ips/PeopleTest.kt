@@ -69,6 +69,13 @@ class PeopleTest {
         assertEquals(4, People.group(listOf(a, b, c, d)).size)
     }
 
+    @Test fun partialBirthDatesDoNotMergeAndFullwidthNamesNormalize() {
+        val a = summary("Pat Example", "1980")
+        val b = summary("Pat Example", "1980")
+        assertEquals(2, People.group(listOf(a, b)).size)
+        assertEquals("pat example", People.nameKey("Ｐａｔ　Ｅｘａｍｐｌｅ"))
+    }
+
     @Test fun aSummaryWithoutAPatientIsAPersonOfItsOwn() {
         val unresolved = summary(null, null).let {
             Summary(it.id, it.bytes, null, it.document, it.sections, it.allergyAlert)

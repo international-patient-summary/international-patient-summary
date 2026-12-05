@@ -39,7 +39,7 @@ describe('tour session', () => {
 		await tour.signIn(TOUR_EMAIL, TOUR_PASSWORD, href, fetchExamples);
 		await tour.open(tour.summaries[0]);
 		expect(tour.step).toBe('view');
-		expect(viewer.loaded?.source.kind).toBe('service');
+		expect(viewer.loaded?.source.kind).toBe('tour');
 		viewer.clear();
 		await tour.remove(tour.summaries[0].id);
 		expect(tour.summaries).toHaveLength(EXAMPLES.length - 1);
@@ -81,6 +81,13 @@ describe('tour session', () => {
 		await tour.signIn(TOUR_EMAIL, TOUR_PASSWORD, href, fetchExamples);
 		const [first] = tour.summaries;
 		await tour.open({ ...first, title: undefined });
-		expect(viewer.loaded?.source).toEqual({ kind: 'service', name: first.id });
+		expect(viewer.loaded?.source).toEqual({ kind: 'tour', name: first.id });
+	});
+
+	it('does not treat a Home or service document as a tour document', async () => {
+		await tour.signIn(TOUR_EMAIL, TOUR_PASSWORD, href, fetchExamples);
+		const minimal = JSON.parse(readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8'));
+		viewer.open({ data: minimal, format: 'json', source: { kind: 'file', name: 'real.json' } });
+		expect(tour.step).toBe('summaries');
 	});
 });

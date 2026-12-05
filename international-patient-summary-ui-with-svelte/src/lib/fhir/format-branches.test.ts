@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	codesText,
 	formatAge,
+	formatCalendarDate,
 	formatHumanName,
 	formatIdentifier,
 	identifierText,
@@ -89,8 +90,18 @@ describe('names and identifiers', () => {
 });
 
 describe('ages', () => {
-	it('gives no age for a birth date after the day it is asked', () => {
+	it('gives no age for a birth date after the day it is asked, and keeps raw text on invalid locale', () => {
 		expect(formatAge('2030-01-01', t, new Date('2026-01-01T00:00:00Z'))).toBeUndefined();
+		expect(
+			formatAge(
+				'2000-01-01',
+				() => {
+					throw new Error('formatter failed');
+				},
+				new Date('2026-01-01T00:00:00Z')
+			)
+		).toBeUndefined();
+		expect(formatCalendarDate('2024-01-02', 'invalid_locale_$$$')).toBe('2024-01-02');
 	});
 });
 
@@ -107,6 +118,13 @@ describe('dosages', () => {
 		);
 		expect(s.frequency).toBe('Every morning');
 		expect(s.text).toBe('Once daily; With food');
+		const withWhen = summariseDosage(
+			[{ timing: { repeat: { when: ['MORN', 'EVE'] } }, patientInstruction: 'Take with water' }],
+			'en-US',
+			t
+		);
+		expect(withWhen.frequency).toBe('MORN, EVE');
+		expect(withWhen.text).toBe('Take with water');
 	});
 
 	it('words a dose given as a range, and says when it is as needed', () => {

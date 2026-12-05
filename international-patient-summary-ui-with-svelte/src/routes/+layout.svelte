@@ -141,7 +141,7 @@
 <Footer class="site-footer" label={t('footer.label')}>
 	<div class="site-footer-inner">
 		<p class="site-footer-safety"><strong>{t('footer.notMedicalDevice')}</strong></p>
-		<p>{t('footer.privacy')}</p>
+		<p>{isCurrent(serviceHref) ? t('footer.servicePrivacy') : t('footer.privacy')}</p>
 		<p class="site-footer-note">{t('footer.standards', { version: '2.0.1' })}</p>
 	</div>
 </Footer>

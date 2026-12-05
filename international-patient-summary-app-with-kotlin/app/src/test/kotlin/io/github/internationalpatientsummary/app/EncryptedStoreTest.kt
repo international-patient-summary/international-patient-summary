@@ -79,6 +79,17 @@ class EncryptedStoreTest {
         assertTrue(again.newId() > memory.all().maxOf { it.id })
     }
 
+    @Test fun aRelationshipChangeWritesOnlyTheIndex() {
+        val memory = saved("bundle-minimal", "bundle-ips-all-sections")
+        memory.setRelationship(memory.all().first().id, Relationship.PARENT)
+        val written = ArrayList<String>()
+        val store = newStore()
+        store.beforeWrite = { written.add(it.name) }
+        // The app always offers every summary's bytes, as here.
+        store.save(memory.index(), memory.all().associate { it.id to it.bytes })
+        assertEquals(listOf("index.bin"), written)
+    }
+
     @Test fun nothingSavedLoadsEmpty() {
         val loaded = load()
         assertTrue(loaded.items.isEmpty())
@@ -298,5 +309,85 @@ class EncryptedStoreTest {
         }
         assertEquals(before, dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(dir).path to it.readBytes().toList() })
         assertEquals(2, load().items.size)
+    }
+
+    @Test fun permanentlyInvalidatedKeyWipesWhileProviderExceptionLeavesStoreAlone() {
+        saved("bundle-minimal")
+        val transient = object : KeyProvider {
+            override fun key(): SecretKey = throw java.security.ProviderException("hal busy")
+            override fun delete() = keys.delete()
+        }
+        assertThrows(StoreUnavailable::class.java) { load(newStore(transient)) }
+        assertTrue(dir.exists())
+        assertEquals(0, keys.deletes)
+
+        val invalidated = object : KeyProvider {
+            override fun key(): SecretKey = throw KeyInvalidatedException()
+            override fun delete() = keys.delete()
+        }
+        assertTrue(load(newStore(invalidated)).items.isEmpty())
+        assertFalse(dir.exists())
+        assertEquals(1, keys.deletes)
+    }
+
+    @Test fun truncatedSummaryIsDroppedAndCipherErrorsLeaveStoreAlone() {
+        saved("bundle-minimal", "bundle-ips-all-sections")
+        // A truncated summary file triggers CorruptFormatException in read() and is dropped cleanly.
+        File(dir, "summaries/1.bin").writeBytes(byteArrayOf(1, 2))
+        assertEquals(listOf(2L), load().items.map { it.id })
+
+        // A wrong-length AES key causes GeneralSecurityException inside decrypt() -> StoreUnavailable.
+        val badKey = javax.crypto.spec.SecretKeySpec(ByteArray(3), "AES")
+        val badIndexKey = object : KeyProvider {
+            override fun key(): SecretKey = badKey
+            override fun delete() = keys.delete()
+        }
+        assertThrows(StoreUnavailable::class.java) { load(newStore(badIndexKey)) }
+
+        var calls = 0
+        val badSummaryKey = object : KeyProvider {
+            override fun key(): SecretKey = if (++calls == 1) keys.key() else badKey
+            override fun delete() = keys.delete()
+        }
+        assertThrows(StoreUnavailable::class.java) { load(newStore(badSummaryKey)) }
+
+        val halFailingKey = object : SecretKey {
+            override fun getAlgorithm(): String = "AES"
+            override fun getFormat(): String = "RAW"
+            override fun getEncoded(): ByteArray = throw java.security.ProviderException("hal failed")
+        }
+        val providerIndexFail = object : KeyProvider {
+            override fun key(): SecretKey = halFailingKey
+            override fun delete() = keys.delete()
+        }
+        assertThrows(StoreUnavailable::class.java) { load(newStore(providerIndexFail)) }
+
+        var summaryCalls = 0
+        val providerSummaryFail = object : KeyProvider {
+            override fun key(): SecretKey = if (++summaryCalls == 1) keys.key() else halFailingKey
+            override fun delete() = keys.delete()
+        }
+        assertThrows(StoreUnavailable::class.java) { load(newStore(providerSummaryFail)) }
+        assertEquals(listOf(2L), load().items.map { it.id })
+
+        // KeyInvalidatedException thrown inside decrypt() wipes the store cleanly.
+        val invalidatedDuringDecrypt = object : SecretKey {
+            override fun getAlgorithm(): String = "AES"
+            override fun getFormat(): String = "RAW"
+            override fun getEncoded(): ByteArray = throw KeyInvalidatedException()
+        }
+        val invalidatedProvider = object : KeyProvider {
+            override fun key(): SecretKey = invalidatedDuringDecrypt
+            override fun delete() = keys.delete()
+        }
+        assertTrue(load(newStore(invalidatedProvider)).items.isEmpty())
+        assertFalse(dir.exists())
+
+        // Filesystems without ATOMIC_MOVE fall back to REPLACE_EXISTING.
+        val fallbackStore = newStore()
+        fallbackStore.atomicMove = { from, to -> throw java.nio.file.AtomicMoveNotSupportedException(from.toString(), to.toString(), "unsupported") }
+        val mem = SummaryStore().apply { add(SummaryReader.open(Fixtures.bytes("bundle-minimal"), newId())) }
+        fallbackStore.save(mem.index(), mem.all().associate { it.id to it.bytes })
+        assertEquals(1, load().items.size)
     }
 }

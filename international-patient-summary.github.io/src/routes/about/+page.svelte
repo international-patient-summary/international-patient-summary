@@ -53,8 +53,8 @@
 			The interface is built from the
 			<a href="https://github.com/LilyDesignSystem">Lily Design System</a>: its headless Svelte
 			components and its picker bar for links, search, theme, language, text size, and sharing. All
-			{data.themeCount} Lily default themes are available from the theme picker. Your theme and text size
-			choices are saved in your own browser only.
+			{data.themeCount} Lily default themes are available from the theme picker. Your theme, language,
+			and text size choices are saved in your own browser only.
 		</p>
 
 		<h2>Source</h2>

@@ -38,8 +38,13 @@
 
 	// Links for the header's link picker, the leftmost button.
 	const projectLinks = $derived([
-		{ id: 'home', label: t.navHome, href: homeHref, current: path === homeHref },
-		{ id: 'about', label: t.navAbout, href: '/about/', current: path === '/about/' },
+		{
+			id: 'home',
+			label: t.navHome,
+			href: resolve(homeHref.slice(1)),
+			current: current(homeHref)
+		},
+		{ id: 'about', label: t.navAbout, href: resolve('about/'), current: current('/about/') },
 		// Absolute, so the prerender crawler does not treat this generated file as a route.
 		{ id: 'llms', label: 'llms.txt', href: `${SITE_URL}/llms.txt` },
 		{ id: 'github', label: 'GitHub', href: SOURCE_REPO, newTab: true },
@@ -106,19 +111,24 @@
 		return matchLocale(tags, locales);
 	}
 
+	const rootPath = resolve('');
+	const basePrefix = rootPath === '/' ? '' : rootPath.replace(/\/$/, '');
+
 	function navigateToLocale(next) {
 		const restoring = !restoredOnce;
 		restoredOnce = true;
+		const relPath =
+			basePrefix && path.startsWith(basePrefix) ? path.slice(basePrefix.length) || '/' : path;
 		if (locale) {
-			goto(resolve(path.replace(/^\/[\w-]+/, `/${next}`).slice(1)), { refreshAll: true });
+			goto(resolve(relPath.replace(/^\/[\w-]+/, `/${next}`).slice(1)), { refreshAll: true });
 			return;
 		}
 		// A search (/?<target>) is on the root page: restoring the saved locale
 		// must not navigate away and drop it.
-		if (path === '/' && page.url.search) return;
+		if (relPath === '/' && page.url.search) return;
 		// The first onChange after a full page load is the picker restoring the
 		// saved locale, not a user choice. Only the root page acts on it.
-		if (restoring && path !== '/') return;
+		if (restoring && relPath !== '/') return;
 		// On the root page with nothing saved, stay on the page that introduces
 		// every language unless the browser clearly prefers one.
 		if (restoring && !hadSavedLocale) {
@@ -136,14 +146,14 @@
 
 <SkipLink class="skip-link" href="#main" label={t.skipToContent} />
 
-<Header class="site-header" label="Site">
+<Header class="site-header" label={SITE_TITLE}>
 	<div class="site-header-inner">
 		<a class="site-brand" href={resolve(homeHref.slice(1))}>
 			<span class="site-brand-mark" aria-hidden="true">⚕</span>
 			<span class="site-brand-name">{SITE_TITLE}</span>
 		</a>
 
-		<nav class="site-nav" aria-label="Main">
+		<nav class="site-nav" aria-label={t.pickerLinks}>
 			{#each topLinks as link (link.href)}
 				<a
 					href={resolve(link.href.slice(1))}
@@ -226,13 +236,13 @@
 	</main>
 </div>
 
-<Footer class="site-footer" label="Site">
+<Footer class="site-footer" label={SITE_TITLE}>
 	<div class="site-footer-inner">
 		<p>
 			<strong>{SITE_TITLE}</strong>{t.footerTaglineSuffix}
 		</p>
 		<p class="site-footer-note">{t.footerNote}</p>
-		<nav class="site-footer-links" aria-label="Footer">
+		<nav class="site-footer-links" aria-label={t.footerSourceLink}>
 			<a href={resolve(homeHref.slice(1))}>{t.navHome}</a>
 			<a href={resolve('about/')}>{t.navAbout}</a>
 			<a href={SITE_REPO}>{t.footerSourceLink}</a>

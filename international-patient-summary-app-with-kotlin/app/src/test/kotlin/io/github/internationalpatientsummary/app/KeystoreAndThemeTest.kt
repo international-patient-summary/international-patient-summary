@@ -44,7 +44,10 @@ private class FakeAndroidKeyStore : Provider("AndroidKeyStore", 1.0, "test") {
 }
 
 class FakeKeyStoreSpi : KeyStoreSpi() {
-    override fun engineGetKey(alias: String, password: CharArray?): Key? = entries[alias]
+    override fun engineGetKey(alias: String, password: CharArray?): Key? {
+        failGetKey?.let { throw it() }
+        return entries[alias]
+    }
     override fun engineGetCertificateChain(alias: String): Array<Certificate>? = null
     override fun engineGetCertificate(alias: String): Certificate? = null
     override fun engineGetCreationDate(alias: String): Date? = null
@@ -67,6 +70,7 @@ class FakeKeyStoreSpi : KeyStoreSpi() {
 
     companion object {
         val entries = ConcurrentHashMap<String, Key>()
+        var failGetKey: (() -> Throwable)? = null
     }
 }
 
@@ -88,9 +92,11 @@ class KeystoreKeysTest {
         Security.removeProvider("AndroidKeyStore")
         Security.addProvider(FakeAndroidKeyStore())
         FakeKeyStoreSpi.entries.clear()
+        FakeKeyStoreSpi.failGetKey = null
     }
 
     @After fun remove() {
+        FakeKeyStoreSpi.failGetKey = null
         Security.removeProvider("AndroidKeyStore")
     }
 
@@ -104,6 +110,13 @@ class KeystoreKeysTest {
         keys.delete()
         keys.delete()
         assertNotEquals(first, KeystoreKeys("test-alias").key())
+    }
+
+    @Test fun permanentlyInvalidatedKeyMapsToKeyInvalidatedException() {
+        FakeKeyStoreSpi.failGetKey = { android.security.keystore.KeyPermanentlyInvalidatedException() }
+        org.junit.Assert.assertThrows(KeyInvalidatedException::class.java) {
+            KeystoreKeys("test-alias").key()
+        }
     }
 }
 

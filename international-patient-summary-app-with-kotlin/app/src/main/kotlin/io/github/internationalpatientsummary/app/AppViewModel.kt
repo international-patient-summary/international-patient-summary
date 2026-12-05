@@ -70,6 +70,9 @@ class AppViewModel internal constructor(
     var storageProblemVisible: Boolean by mutableStateOf(false)
         private set
 
+    /** Open shares' temp directories, kept across activity rotation/fold so each is cleaned up. */
+    internal val activeShares = ActiveShares()
+
     /** A keyboard shortcut for the screen to carry out (it holds the file picker and clipboard). */
     var pending: Shortcut? by mutableStateOf(null)
         private set
@@ -114,14 +117,16 @@ class AppViewModel internal constructor(
         // the next change or Retry can complete it rather than only its index.
         val bytes = store.all().associate { it.id to it.bytes }
         writer?.execute {
-            try {
+            val saved = try {
                 disk.save(index, bytes, removed)
-                saving = Saving.SAVED
-                storageProblemVisible = false
+                true
             } catch (_: Exception) {
                 // Nothing is logged (M-PRIV-4); what is open stays in memory.
-                saving = Saving.UNSAVED
-                storageProblemVisible = true
+                false
+            }
+            viewModelScope.launch {
+                saving = if (saved) Saving.SAVED else Saving.UNSAVED
+                storageProblemVisible = !saved
             }
         }
     }
@@ -151,8 +156,10 @@ class AppViewModel internal constructor(
                 null
             }
             if (result != null) {
-                store.reopen(result.index, result.items)
+                val moved = store.reopen(result.index, result.items)
                 refresh()
+                // Stay on the summary that was open, under its new id if it got one.
+                (screen as? Screen.Open)?.let { open -> moved[open.id]?.let { screen = Screen.Open(it) } }
                 saving = Saving.UNSAVED
                 persist()
             }
@@ -161,6 +168,7 @@ class AppViewModel internal constructor(
     }
 
     override fun onCleared() {
+        activeShares.removeAll()
         // Writes already queued still run.
         writer?.shutdown()
     }
@@ -250,10 +258,10 @@ class AppViewModel internal constructor(
             }
             busy = false
             result.onSuccess { summary ->
-                store.add(summary)
+                val added = store.add(summary)
                 refresh()
                 persist()
-                screen = Screen.Open(summary.id)
+                screen = Screen.Open(added.id)
             }.onFailure { error ->
                 problem = if (error is RefusedException) Problem.Refused(error.refusal) else Problem.Unreadable
             }
@@ -278,7 +286,7 @@ class AppViewModel internal constructor(
             }
             busy = false
             // Added in reverse so the first example ends up at the top.
-            opened.reversed().forEach { result -> result.onSuccess(store::add) }
+            opened.reversed().forEach { result -> result.onSuccess { store.add(it) } }
             refresh()
             persist()
             opened.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { error ->

@@ -18,6 +18,7 @@
 	import { yamlBlob } from '#lib/export/yaml.ts';
 	import type { IpsDocument } from '#lib/fhir/types.ts';
 	import { formatContext, t } from '#lib/i18n.ts';
+	import { viewer } from '#lib/state.svelte.ts';
 
 	let { doc }: { doc: IpsDocument } = $props();
 
@@ -57,8 +58,10 @@
 		try {
 			let blob: Blob;
 			const ctx = formatContext();
-			if (format === 'json') blob = jsonBlob(doc.bundle);
-			else if (format === 'yaml') blob = yamlBlob(doc.bundle, plain(t('export.yamlComment')));
+			const rawJson = viewer.doc === doc ? viewer.loaded?.rawJson : undefined;
+			if (format === 'json') blob = jsonBlob(doc.bundle, rawJson);
+			else if (format === 'yaml')
+				blob = yamlBlob(doc.bundle, plain(t('export.yamlComment')), rawJson);
 			else if (format === 'markdown')
 				blob = markdownBlob(doc, ctx, { includeNarrative, includeCodes });
 			else {
@@ -74,8 +77,8 @@
 				}
 			}
 			save(blob, filename);
-		} catch (error) {
-			console.error(error);
+		} catch {
+			// Never log clinical text that an export error might carry (AGENTS.md).
 			failed = true;
 		} finally {
 			busy = false;

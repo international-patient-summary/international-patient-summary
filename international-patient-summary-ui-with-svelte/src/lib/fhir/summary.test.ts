@@ -49,6 +49,14 @@ describe('patient summary', () => {
 		});
 	});
 
+	it('treats a numeric birth date from unvalidated input as missing', () => {
+		const doc = exampleDoc('bundle-minimal');
+		Object.assign(doc.patient!, { birthDate: 2025 });
+		const summary = patientSummary(doc, ctx);
+		expect(summary.birthDateLabel).toBeUndefined();
+		expect(summary.ageLabel).toBeUndefined();
+	});
+
 	it('does not show a current age for deceased patients', () => {
 		const doc = exampleDoc('bundle-minimal');
 		doc.patient = {

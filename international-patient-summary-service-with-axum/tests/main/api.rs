@@ -95,6 +95,19 @@ async fn a_body_that_is_not_json_is_refused() {
 }
 
 #[tokio::test]
+async fn a_body_with_a_nul_character_is_refused() {
+    let server = server(no_database());
+    let response = server
+        .post("/fhir/Bundle")
+        .json(&json!({ "resourceType": "Bundle", "text": "bad\u{0000}null" }))
+        .expect_failure()
+        .await;
+    assert_eq!(response.status_code(), 400);
+    let problem: Value = response.json();
+    assert_eq!(problem["code"], "invalid_json");
+}
+
+#[tokio::test]
 async fn an_id_this_service_never_issues_is_not_found() {
     let server = server(no_database());
     for id in ["not-a-uuid", "00000000-0000-0000-0000-000000000000"] {
@@ -104,6 +117,36 @@ async fn an_id_this_service_never_issues_is_not_found() {
             server.delete(&path).expect_failure().await.status_code(),
             404
         );
+    }
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_number_keeps_the_digits_it_was_sent_with() {
+    // Viewer spec F-EXP-1: FHIR decimals are significant to their last digit.
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    let mut sent = fixture("bundle-minimal.json");
+    sent.as_object_mut()
+        .expect("an object")
+        .insert("total".to_owned(), Value::Null);
+    let digits = "[1.2300,0.12345678901234567890]";
+    let text = sent
+        .to_string()
+        .replace("\"total\":null", &format!("\"total\":{digits}"));
+    let created = server
+        .post("/fhir/Bundle")
+        .bytes(text.into_bytes().into())
+        .content_type("application/fhir+json")
+        .await;
+    assert_eq!(created.status_code(), 201);
+    let location = created
+        .header("location")
+        .to_str()
+        .expect("ascii")
+        .to_owned();
+    for answer in [created.text(), server.get(&location).await.text()] {
+        assert!(answer.contains(digits), "{answer}");
     }
 }
 
@@ -308,9 +351,139 @@ fn assert_is_a_listing_of(entry: &Value, bundle: &Value) {
         .collect();
     assert!(
         keys.iter()
-            .all(|key| ["resourceType", "id", "name"].contains(key)),
+            .all(|key| ["resourceType", "id", "name", "meta"].contains(key)),
         "{keys:?}"
     );
     assert!(listed["entry"].as_array().expect("entries").len() <= 2);
     assert!(!entry.to_string().contains("\"section\""), "no sections");
+}
+
+/// A document whose Composition, under a URN, refers to `reference`, with a Patient entry
+/// for each of `patients`: (server base, family name, version).
+fn with_patients(reference: &str, patients: &[(&str, &str, &str)]) -> Value {
+    let mut entries = vec![json!({
+        "fullUrl": "urn:uuid:2b39610e-a2d8-4548-9e5f-eaa9ecd0fc08",
+        "resource": {
+            "resourceType": "Composition",
+            "type": { "coding": [{ "system": "http://loinc.org", "code": "60591-5" }] },
+            "subject": { "reference": reference }
+        }
+    })];
+    entries.extend(patients.iter().map(|(base, family, version)| {
+        json!({
+            "fullUrl": format!("{base}/Patient/7"),
+            "resource": {
+                "resourceType": "Patient",
+                "id": "7",
+                "meta": { "versionId": version },
+                "name": [{ "family": family }]
+            }
+        })
+    }));
+    json!({ "resourceType": "Bundle", "type": "document", "entry": entries })
+}
+
+/// A Patient entry: (server base, family name, version).
+type Entry = (&'static str, &'static str, &'static str);
+
+/// A subject reference, the Patient entries, and who the list must name, if anyone.
+type Case = (
+    &'static str,
+    [Entry; 2],
+    Option<(&'static str, &'static str)>,
+);
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_list_names_a_patient_only_when_one_entry_is_meant() {
+    // S-API-7: neither entry order nor a version may change who is named.
+    let a = ("https://a.example/fhir", "Alpha", "1");
+    let b = ("https://b.example/fhir", "Beta", "1");
+    let v1 = ("https://a.example/fhir", "Before", "1");
+    let v2 = ("https://a.example/fhir", "After", "2");
+    let cases: [Case; 6] = [
+        ("Patient/7", [a, b], None),
+        ("Patient/7", [b, a], None),
+        (
+            "https://b.example/fhir/Patient/7",
+            [a, b],
+            Some(("Beta", "1")),
+        ),
+        ("Patient/7/_history/2", [v1, v2], Some(("After", "2"))),
+        ("Patient/7/_history/2", [v2, v1], Some(("After", "2"))),
+        ("Patient/7/_history/9", [v1, v2], None),
+    ];
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    for (reference, patients, expected) in cases {
+        let created = server
+            .post("/fhir/Bundle")
+            .json(&with_patients(reference, &patients))
+            .await;
+        assert_eq!(created.status_code(), 201);
+        let page = server.get("/fhir/Bundle?_count=1").await.json::<Value>();
+        let subject = &page["entry"][0]["resource"]["entry"][1]["resource"];
+        let named = subject["name"][0]["family"]
+            .as_str()
+            .zip(subject["meta"]["versionId"].as_str());
+        assert_eq!(named, expected, "{reference} {patients:?}");
+    }
+    db.close().await;
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_list_agrees_with_the_shared_reader_fixtures() {
+    // spec/fixtures, at the repository root: the cases every reader must agree on.
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../spec/fixtures/readers.json");
+    let file: Value =
+        serde_json::from_str(&std::fs::read_to_string(path).expect("fixtures")).expect("JSON");
+    let cases = file["cases"].as_array().expect("cases");
+    assert!(cases.len() >= 14, "the shared cases were read");
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    for case in cases {
+        let name = &case["name"];
+        let created = server.post("/fhir/Bundle").json(&case["bundle"]).await;
+        assert_eq!(created.status_code(), 201, "{name}");
+        let page = server.get("/fhir/Bundle?_count=1").await.json::<Value>();
+        let listed = page["entry"][0]["resource"]["entry"]
+            .as_array()
+            .and_then(|entries| entries.get(1))
+            .map_or(
+                &Value::Null,
+                |entry| &entry["resource"]["name"][0]["family"],
+            );
+        assert_eq!(listed, &case["listed"], "{name}");
+    }
+    db.close().await;
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn the_table_holds_only_a_document_bundle_with_an_entry_array() {
+    // Spec §3: a writer that bypasses the API is held to it too.
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let id = "2b39610e-a2d8-4548-9e5f-eaa9ecd0fc08";
+    let bundle = |entry: Option<Value>| {
+        let mut bundle = json!({ "resourceType": "Bundle", "type": "document", "id": id });
+        if let (Some(entry), Some(object)) = (entry, bundle.as_object_mut()) {
+            object.insert("entry".to_owned(), entry);
+        }
+        bundle
+    };
+    for (entry, accepted) in [
+        (None, false),
+        (Some(Value::Null), false),
+        (Some(json!({})), false),
+        (Some(json!([])), true),
+    ] {
+        let inserted = sqlx::query("INSERT INTO ips_documents (id, bundle) VALUES ($1::uuid, $2)")
+            .bind(id)
+            .bind(sqlx::types::Json(bundle(entry.clone())))
+            .execute(&db.pool)
+            .await;
+        assert_eq!(inserted.is_ok(), accepted, "{entry:?}: {inserted:?}");
+    }
+    db.close().await;
 }

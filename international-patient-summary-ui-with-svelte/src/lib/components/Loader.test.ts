@@ -13,10 +13,7 @@ beforeAll(async () => {
 	await waitLocale();
 });
 
-beforeEach(() => {
-	viewer.clear();
-	viewer.busy = false;
-});
+beforeEach(() => viewer.clear());
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -67,6 +64,35 @@ describe('Loader', () => {
 		await user.click(screen.getByRole('button', { name: 'Fetch and open' }));
 		await waitFor(() => expect(viewer.loaded?.source.kind).toBe('url'));
 		expect(fetchMock).toHaveBeenCalledOnce();
+	});
+
+	it('aborts a pending URL fetch when a paste is selected', async () => {
+		const fetchDocument = vi.fn(
+			(_input: RequestInfo | URL, init?: RequestInit) =>
+				new Promise<Response>((_resolve, reject) =>
+					init?.signal?.addEventListener('abort', () => reject(new Error('aborted')), {
+						once: true
+					})
+				)
+		);
+		vi.stubGlobal('fetch', fetchDocument);
+		const user = userEvent.setup();
+		render(Loader);
+		await user.click(screen.getByRole('tab', { name: 'Web address' }));
+		await fireEvent.input(screen.getByLabelText('Web address of a FHIR Bundle'), {
+			target: { value: 'https://example.test/slow.json' }
+		});
+		await user.click(screen.getByRole('button', { name: 'Fetch and open' }));
+		const signal = fetchDocument.mock.calls[0][1]?.signal;
+		expect(signal?.aborted).toBe(false);
+		await user.click(screen.getByRole('tab', { name: 'Paste' }));
+		await fireEvent.input(screen.getByLabelText('Paste a FHIR Bundle (JSON or YAML)'), {
+			target: { value: exampleText('bundle-minimal') }
+		});
+		await user.click(screen.getByRole('button', { name: 'Open pasted document' }));
+		expect(signal?.aborted).toBe(true);
+		expect(viewer.loaded?.source.kind).toBe('text');
+		expect(viewer.errors).toEqual([]);
 	});
 
 	it('opens a bundled example', async () => {

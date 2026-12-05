@@ -6,5 +6,7 @@ mod api;
 mod auth;
 #[path = "main/binary.rs"]
 mod binary;
+#[path = "main/crypto.rs"]
+mod crypto;
 #[path = "main/units.rs"]
 mod units;

@@ -12,13 +12,37 @@ set -euf
 remote="${SITE_REMOTE:-git@github.com:international-patient-summary/international-patient-summary.github.io.git}"
 prefix="international-patient-summary.github.io"
 dry=""
-test "${1:-}" = "--dry-run" && dry="--dry-run"
+case "${1:-}" in
+    "") ;;
+    --dry-run) dry="--dry-run" ;;
+    *) >&2 echo "Usage: bin/publish [--dry-run]"; exit 2 ;;
+esac
+test "$#" -le 1 || { >&2 echo "Usage: bin/publish [--dry-run]"; exit 2; }
 
 top="$(git rev-parse --show-toplevel)"
 cd "$top"
 
 test -z "$(git status --porcelain -- "$prefix")" \
     || { >&2 echo "Error: uncommitted changes under $prefix/; commit them first."; exit 1; }
+
+## Ensure vendored locale pages under the site match locales/*/index.md.
+find locales -mindepth 2 -maxdepth 2 -name index.md | while IFS= read -r src; do
+    code="$(basename "$(dirname "$src")")"
+    dst="$prefix/content/locales/$code/index.md"
+    if [ ! -f "$dst" ] || ! cmp -s "$src" "$dst"; then
+        >&2 echo "Error: $dst is out of sync with $src; re-vendor locales before publishing."
+        exit 1
+    fi
+done
+
+## And no vendored page may outlive the locale it was copied from.
+find "$prefix/content/locales" -mindepth 2 -maxdepth 2 -name index.md | while IFS= read -r dst; do
+    code="$(basename "$(dirname "$dst")")"
+    if [ ! -f "locales/$code/index.md" ]; then
+        >&2 echo "Error: $dst has no source locales/$code/index.md; re-vendor locales before publishing."
+        exit 1
+    fi
+done
 
 ## git subtree split prints progress with carriage returns; the hash is last.
 sha="$(git subtree split --prefix="$prefix" HEAD 2>/dev/null | tr '\r' '\n' | tail -n 1 | tr -d '[:space:]')"

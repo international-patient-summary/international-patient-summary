@@ -17,8 +17,9 @@
 - dev: `pnpm run dev`
 - build: `pnpm run build`
 - test: `pnpm test`
-- coverage: `pnpm run test:coverage` (95% line minimum over `src/lib`)
+- coverage: `pnpm run test:coverage` (100% line, 99% statement and function minimum over `src/lib`)
 - e2e: `pnpm run test:e2e`
+- e2e against the real service: `IPS_E2E_DB_URL=… pnpm run test:e2e:service`
 - check: `pnpm run check`
 - lint: `pnpm run lint`
 

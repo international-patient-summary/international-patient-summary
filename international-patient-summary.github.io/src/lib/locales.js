@@ -149,7 +149,7 @@ export function localeLabel(code) {
 }
 
 // Browser language tags that name a locale family under a different code.
-const LANGUAGE_ALIASES = { nb: 'no', nn: 'no' };
+const LANGUAGE_ALIASES = { no: 'nb', nn: 'nb' };
 
 /**
  * The available locale code that best matches the browser's language tags

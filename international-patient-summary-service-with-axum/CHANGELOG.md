@@ -4,7 +4,12 @@
 
 First implementation of the specification (spec/index.md).
 
-- Axum 0.8 service on Axa 0.19 with sqlx 0.9 and Postgres (`axa-test` 0.10).
+- The list names a subject only when the reference means one Patient, and honours
+  `_history` against `meta.versionId` (S-API-7). A new migration closes the NULL
+  gap in the entry-array constraint.
+- TLS the service starts uses `aws-lc-rs`, which prefers the hybrid
+  `X25519MLKEM768` (spec §6.3). The Postgres connection is not covered yet.
+- Axum 0.8 service on Axa 0.23 with sqlx 0.9 and Postgres (`axa-test` 0.14).
 - Authentication (spec §6.1): Keycloak access tokens, PASETO `v4.public`
   tokens, or both, on every `/fhir` route; one access policy by role
   (`ips-reader`, `ips-writer`, `ips-admin`), reads included; an

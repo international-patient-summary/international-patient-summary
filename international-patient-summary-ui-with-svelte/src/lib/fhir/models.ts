@@ -2,6 +2,7 @@
 // components take (codes for data-* attributes, words for every status), plus
 // ordered `fields` for the Markdown and PDF exports. Every UI word comes
 // from `t`; clinical content is as supplied. Pure TypeScript, no Svelte.
+import { formatWritten, writtenNumber } from './decimals.ts';
 import type {
 	AllergyIntolerance,
 	CarePlan,
@@ -23,12 +24,14 @@ import type {
 	ObservationComponent,
 	Procedure
 } from 'fhir/r4';
+import { emptyReasonCoding } from './absent.ts';
 import {
 	codeOf,
 	codesOf,
 	displayOf,
 	displayOfAny,
 	formatFhirDate,
+	formatHumanName,
 	formatPeriod,
 	formatQuantityNumber,
 	formatQuantityValue,
@@ -294,15 +297,25 @@ function allergyModel(
 	ctx: FormatContext
 ): AllergyModel {
 	const { t, locale } = ctx;
-	const reaction = r.reaction?.[0];
-	const reactionText = (r.reaction ?? [])
-		.flatMap((x) => (x.manifestation ?? []).map((m) => displayOf(m)))
-		.filter((s): s is string => !!s)
-		.join(', ');
-	const severity = pick(
-		reaction?.severity ?? (r.reaction ?? []).find((x) => x.severity)?.severity,
-		['mild', 'moderate', 'severe'] as const
-	);
+	// One severity for all the reactions is shown as the entry's severity; where
+	// they differ, each stays with its own manifestations (never the highest for all).
+	const reactions = (r.reaction ?? []).map((x) => ({
+		words: (x.manifestation ?? [])
+			.map((m) => displayOf(m))
+			.filter((s): s is string => !!s)
+			.join(', '),
+		severity: pick(x.severity, ['mild', 'moderate', 'severe'] as const)
+	}));
+	const mixed = new Set(reactions.map((x) => x.severity)).size > 1;
+	const severity = mixed ? undefined : reactions[0]?.severity;
+	const reactionText = reactions
+		.map((x) =>
+			mixed && x.severity
+				? [x.words, `(${t(`severity.${x.severity}`)})`].filter(Boolean).join(' ')
+				: x.words
+		)
+		.filter(Boolean)
+		.join(mixed ? '; ' : ', ');
 	const criticality = pick(r.criticality, ['low', 'high', 'unable-to-assess'] as const);
 	const clinical = codeOf(r.clinicalStatus);
 	const verification = codeOf(r.verificationStatus);
@@ -356,7 +369,7 @@ function medicationModel(
 ): MedicationModel {
 	const { t, locale } = ctx;
 	const medication = r.medicationReference
-		? doc.resolve(r.medicationReference.reference)
+		? doc.resolve(r.medicationReference.reference, entry.fullUrl, r)
 		: undefined;
 	const med = medication?.resourceType === 'Medication' ? medication : undefined;
 	const concept = r.medicationCodeableConcept ?? med?.code;
@@ -502,12 +515,25 @@ function immunizationModel(
 				: t('format.dose', { dose: String(doseNumber) })
 			: undefined;
 	const performerRef = r.performer?.[0]?.actor;
-	const performerResource = doc.resolve(performerRef?.reference);
+	const performerResource = doc.resolve(performerRef?.reference, entry.fullUrl, r);
 	const performer =
 		performerRef?.display ??
-		(performerResource && 'name' in performerResource && typeof performerResource.name === 'string'
-			? performerResource.name
-			: undefined);
+		(performerResource?.resourceType === 'Practitioner' ||
+		performerResource?.resourceType === 'Patient' ||
+		performerResource?.resourceType === 'RelatedPerson'
+			? formatHumanName(performerResource.name)
+			: performerResource?.resourceType === 'Organization'
+				? performerResource.name
+				: performerResource?.resourceType === 'PractitionerRole'
+					? (() => {
+							const p = doc.resolve(
+								performerResource.practitioner?.reference,
+								undefined,
+								performerResource
+							);
+							return p?.resourceType === 'Practitioner' ? formatHumanName(p.name) : undefined;
+						})()
+					: undefined);
 	const occurrence = r.occurrenceDateTime;
 	const m: ImmunizationModel = {
 		...base(entry, r, displayOf(r.vaccineCode), t, r.vaccineCode),
@@ -574,7 +600,7 @@ function deviceModel(
 	ctx: FormatContext
 ): DeviceModel {
 	const { t, locale } = ctx;
-	const device = doc.resolve(r.device?.reference);
+	const device = doc.resolve(r.device?.reference, entry.fullUrl, r);
 	const concept = device?.resourceType === 'Device' ? device.type : undefined;
 	const deviceName =
 		(device?.resourceType === 'Device'
@@ -635,16 +661,22 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	if (o.valueQuantity) {
 		const number = formatQuantityNumber(o.valueQuantity, locale);
 		if (number) return { value: number, unit: o.valueQuantity.unit ?? o.valueQuantity.code };
-		return { value: formatQuantityValue(o.valueQuantity, locale) ?? '' };
+		return { value: formatQuantityValue(o.valueQuantity, locale, true) ?? '' };
 	}
 	if (o.valueCodeableConcept) return { value: displayOf(o.valueCodeableConcept) ?? '' };
 	if (typeof o.valueString === 'string') return { value: o.valueString };
 	if (typeof o.valueBoolean === 'boolean')
 		return { value: t(o.valueBoolean ? 'values.yes' : 'values.no') };
-	if (typeof o.valueInteger === 'number')
-		return { value: new Intl.NumberFormat(locale).format(o.valueInteger) };
-	if (o.valueRange) return { value: formatRange(o.valueRange, locale, t) ?? '' };
-	if (o.valueRatio) return { value: formatRatio(o.valueRatio, locale) ?? '' };
+	if (typeof o.valueInteger === 'number') {
+		const spelled = writtenNumber(o, 'valueInteger');
+		return {
+			value: spelled
+				? formatWritten(spelled, locale)
+				: new Intl.NumberFormat(locale).format(o.valueInteger)
+		};
+	}
+	if (o.valueRange) return { value: formatRange(o.valueRange, locale, t, true) ?? '' };
+	if (o.valueRatio) return { value: formatRatio(o.valueRatio, locale, true) ?? '' };
 	if (o.valuePeriod) return { value: formatPeriod(o.valuePeriod, locale, t) ?? '' };
 	if (o.valueDateTime) return { value: formatFhirDate(o.valueDateTime, locale) ?? o.valueDateTime };
 	if (o.valueTime) return { value: o.valueTime };
@@ -710,8 +742,8 @@ function referenceRangeOf(
 	const range = o.referenceRange?.[0];
 	if (!range) return undefined;
 	if (range.text) return range.text;
-	const low = formatQuantityValue(range.low, ctx.locale);
-	const high = formatQuantityValue(range.high, ctx.locale);
+	const low = formatQuantityValue(range.low, ctx.locale, true);
+	const high = formatQuantityValue(range.high, ctx.locale, true);
 	if (low && high) return ctx.t('format.rangeBetween', { low, high });
 	if (low) return ctx.t('format.rangeAtLeast', { low });
 	if (high) return ctx.t('format.rangeAtMost', { high });
@@ -749,8 +781,10 @@ function observationModel(
 	entry: ResolvedEntry,
 	o: Observation,
 	doc: IpsDocument,
-	ctx: FormatContext
+	ctx: FormatContext,
+	visited: Set<FhirResource> = new Set()
 ): ObservationModel {
+	visited.add(o);
 	const { t, locale } = ctx;
 	const parts = observationValue(o, ctx);
 	const interpretation = interpretationOf(o, t);
@@ -787,13 +821,23 @@ function observationModel(
 	});
 	// Members (Observation.hasMember) are listed as components of a panel.
 	for (const member of o.hasMember ?? []) {
-		const hit = doc.resolve(member.reference);
-		if (hit?.resourceType === 'Observation')
+		const hit = doc.resolve(member.reference, entry.fullUrl, o);
+		if (hit?.resourceType === 'Observation' && !visited.has(hit))
 			components.push(
-				observationModel({ reference: member.reference ?? '', resource: hit }, hit, doc, ctx)
+				observationModel(
+					{ reference: member.reference ?? '', resource: hit },
+					hit,
+					doc,
+					ctx,
+					visited
+				)
 			);
 	}
 	const value = parts.value;
+	// A component panel without a top-level value only hides the redundant "final" badge;
+	// entered-in-error, preliminary, amended, cancelled, and masked statuses stay visible.
+	const isPanel = !value && components.length > 0;
+	const panelNormal = isPanel && (status === 'final' || status === 'not-recorded');
 	const m: ObservationModel = {
 		...base(entry, o, displayOf(o.code), t, o.code),
 		kind: 'observation',
@@ -804,8 +848,8 @@ function observationModel(
 			interpretation.code && interpretation.code !== 'N' ? interpretation.label : undefined,
 		range: referenceRangeOf(o, ctx),
 		meter: meterOf(o),
-		status: !value && components.length > 0 && status !== 'masked' ? 'final' : status,
-		statusLabel: !value && components.length > 0 && status !== 'masked' ? undefined : statusLabel,
+		status: panelNormal ? 'final' : status,
+		statusLabel: panelNormal ? undefined : statusLabel,
 		effective: isoDatePart(effective),
 		effectiveLabel: o.effectivePeriod
 			? formatPeriod(o.effectivePeriod, locale, t)
@@ -850,7 +894,7 @@ function reportModel(
 	const effective = r.effectiveDateTime ?? r.effectivePeriod?.start ?? r.issued;
 	const results: ObservationModel[] = [];
 	for (const ref of r.result ?? []) {
-		const hit = doc.resolve(ref.reference);
+		const hit = doc.resolve(ref.reference, entry.fullUrl, r);
 		if (hit?.resourceType === 'Observation')
 			results.push(
 				observationModel({ reference: ref.reference ?? '', resource: hit }, hit, doc, ctx)
@@ -927,7 +971,9 @@ function genericModel(
 				? wordOr(t, `consentProvision.${c.provision.type}`, c.provision.type)
 				: undefined;
 			description = [type, provision].filter(Boolean).join(': ') || undefined;
-			const source = c.sourceReference ? doc.resolve(c.sourceReference.reference) : undefined;
+			const source = c.sourceReference
+				? doc.resolve(c.sourceReference.reference, entry.fullUrl, c)
+				: undefined;
 			if (source?.resourceType === 'DocumentReference') {
 				const docRef = source as DocumentReference;
 				extra.push(
@@ -1061,12 +1107,25 @@ export function sectionModels(
 	for (const e of section.entries)
 		if (e.resource?.resourceType === 'DiagnosticReport')
 			for (const ref of e.resource.result ?? []) {
-				const hit = doc.resolve(ref.reference);
+				const hit = doc.resolve(ref.reference, e.fullUrl, e.resource);
 				if (hit) grouped.add(hit);
 			}
 	return section.entries
 		.filter((e) => e.resource && !grouped.has(e.resource))
 		.map((e) => modelOf(e, doc, ctx));
+}
+
+/**
+ * Scoped absence statements (e.g. "No known food allergy") that appear alongside
+ * clinical entries in a known section, kept separate from active danger-box items.
+ */
+export function scopedAbsentModels(
+	section: IpsSection,
+	doc: IpsDocument,
+	ctx: FormatContext
+): EntryModel[] {
+	if (section.state !== 'known' || section.absentEntries.length === 0) return [];
+	return section.absentEntries.filter((e) => e.resource).map((e) => modelOf(e, doc, ctx));
 }
 
 /** Words for a section's state, used by every renderer and export alike. */
@@ -1083,11 +1142,12 @@ export function stateLabel(section: IpsSection, t: Translate): string {
 	}
 	const reason = section.emptyReason;
 	if (reason) {
-		const code = reason.coding?.find((c) => c.code)?.code;
+		const coding = emptyReasonCoding(reason);
+		const code = coding?.code;
 		const base = code
 			? wordOr(t, `emptyReason.${code}`, t(`state.${section.state}`))
 			: t(`state.${section.state}`);
-		const text = reason.text?.trim() || displayOf(reason);
+		const text = reason.text?.trim() || coding?.display || displayOf(reason);
 		return text && text !== base ? t('state.withReason', { state: base, reason: text }) : base;
 	}
 	if (section.unresolved.length > 0) return t('state.unresolved');

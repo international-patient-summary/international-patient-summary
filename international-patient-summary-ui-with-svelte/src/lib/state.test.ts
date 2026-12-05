@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { viewer } from './state.svelte.ts';
+import type { LoadResult } from './fhir/load.ts';
 import { LoadError } from './fhir/parse.ts';
 import { exampleJson } from './test-helpers.ts';
 
@@ -13,6 +14,46 @@ describe('viewer state', () => {
 		viewer.clear();
 		expect(viewer.doc).toBeUndefined();
 		expect(viewer.loaded).toBeUndefined();
+	});
+
+	it('a stale rejection leaves the newer import busy and its errors untouched', async () => {
+		viewer.clear();
+		const first = Promise.withResolvers<LoadResult>();
+		const second = Promise.withResolvers<LoadResult>();
+		const earlier = viewer.load(() => first.promise);
+		const later = viewer.load(() => second.promise);
+
+		first.reject(new LoadError('urlNetwork'));
+		await earlier;
+		expect(viewer.busy).toBe(true);
+		expect(viewer.errors).toEqual([]);
+
+		second.reject(new LoadError('empty'));
+		await later;
+		expect(viewer.busy).toBe(false);
+		expect(viewer.errors[0].key).toBe('load.errors.empty');
+		viewer.clear();
+	});
+
+	it('clearing the viewer aborts the read and ignores a later completion', async () => {
+		const pending = Promise.withResolvers<LoadResult>();
+		let signal: AbortSignal | undefined;
+		const loading = viewer.load((current) => {
+			signal = current;
+			return pending.promise;
+		});
+		viewer.clear();
+		expect(signal?.aborted).toBe(true);
+		expect(viewer.busy).toBe(false);
+		pending.resolve({
+			data: exampleJson('bundle-minimal'),
+			format: 'json',
+			source: { kind: 'file' }
+		});
+		await loading;
+		expect(viewer.doc).toBeUndefined();
+		expect(viewer.loaded).toBeUndefined();
+		expect(viewer.errors).toEqual([]);
 	});
 
 	it('turns document, load and unexpected failures into displayable errors', () => {

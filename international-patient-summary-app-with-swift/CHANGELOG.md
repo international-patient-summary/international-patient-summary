@@ -2,6 +2,9 @@
 
 ## 0.1.0 — unreleased
 
+- An ambiguous reference now resolves to nothing, never to the first match; the
+  Composition's own `#id` references resolve; and an `emptyReason` counts only
+  from `list-empty-reason`.
 - Theme: the summary and About wear Lily's `LilyThemes` (`.lilyTheme`), with
   Lily's light or dark tokens by the system's appearance.
 - Contents (M-VIEW-8): Lily's list of the summary's sections after the banner,

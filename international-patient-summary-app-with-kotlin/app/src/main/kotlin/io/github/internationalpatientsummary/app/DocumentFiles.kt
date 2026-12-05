@@ -16,9 +16,13 @@ import java.io.InputStream
 object DocumentFiles {
     /** Read a `content:` URI the app may read (a picked, dropped or sent file). */
     fun read(resolver: ContentResolver, uri: Uri): ByteArray {
-        val size = resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
-        }
+        // Some external ContentProviders do not support OpenableColumns.SIZE projection;
+        // fall back to IpsCheck.readCapped so oversized streams are still refused safely.
+        val size = runCatching {
+            resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+            }
+        }.getOrNull()
         return readSized(size) { resolver.openInputStream(uri) }
     }
 

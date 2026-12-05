@@ -33,6 +33,7 @@ footer:
   label: 网站页脚
   notMedicalDevice: 本工具仅用于查看，不属于医疗器械。临床决策请以原始记录为准。
   privacy: 文档仅在您的浏览器中读取和导出，不会上传、存储或共享任何内容。
+  servicePrivacy: 在此打开的文档仅保留在内存中，且仅发送至您登录的服务。
   standards: '支持 HL7 FHIR 国际患者摘要 {$version}（FHIR R4）。基于 Lily Design System 构建。'
 
 nav:
@@ -212,7 +213,8 @@ patient:
   dangerLabel: 过敏与警示
   allergies: 过敏与不耐受
   alerts: 警示
-  noActiveAlerts: 文档中无有效警示
+  noActiveAllergies: 本节未列出当前有效的过敏记录
+  noActiveAlerts: 本节未列出当前有效的警示
   more: |-
     .input {$count :number}
     .match $count
@@ -579,6 +581,8 @@ tour:
     openNamed: '打开 {$title}'
     delete: 删除
     deleteNamed: '删除 {$title}'
+    confirmDelete: 确认删除
+    cancelDelete: 取消
     empty: 没有已存储的摘要。重置导览即可恢复示例。
     reset: 重置导览
   view:
@@ -614,6 +618,8 @@ service:
     openNamed: '打开 {$title}'
     delete: 删除
     deleteNamed: '删除 {$title}'
+    confirmDelete: 确认删除
+    cancelDelete: 取消
     refresh: 刷新
   view:
     back: 返回已存储的摘要

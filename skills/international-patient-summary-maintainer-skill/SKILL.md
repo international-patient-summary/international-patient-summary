@@ -42,7 +42,7 @@ cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. &&
 cd international-patient-summary-app-with-kotlin && ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`, `android-check`, `site-check`, `mobile-parity` (compares shared specs and regenerates catalogs on mobile or translation changes), `publish-site`. `make test-minimum-supported-rust-version` runs `bin/make-test-minimum-supported-rust-version`.
+Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`, `android-check`, `site-check`, `mobile-parity` (compares shared specs and regenerates catalogs on mobile or translation changes), `publish-site`. `make test-minimum-supported-rust-version` runs `bin/test-minimum-supported-rust-version`.
 
 ## Website, locales, publish
 
@@ -56,7 +56,7 @@ There are no tagged releases yet: the viewer (`package.json`) and service (`Carg
 
 ## Pitfalls
 
-- The working tree usually holds other sessions' uncommitted edits (service `Cargo.toml`/`Cargo.lock`, viewer e2e, locale messages); stage by path, never stash or reset.
+- Stage changes intentionally by path; do not stash or discard unrelated uncommitted edits in the working tree.
 - Changing one mobile app's shared spec section or string without the other fails `mobile-parity`.
 - Hand-editing vendored site content, generated catalogs, or `source.json` is overwritten.
 - The root `README.md` is minimal ("work in progress"); trust `AGENTS.md` and the specs.

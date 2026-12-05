@@ -9,13 +9,14 @@ This file is the source of truth. A change in behaviour carries a spec edit, a
 code edit, and a test edit together. Requirement IDs (`S-API-1`) name the test
 that proves them in [§8](#8-verification).
 
-Revision: 2026-11-20 (development PASETO issuer, §6.2). Local viewer transport 2026-11-19. Authentication, access log, Axa 0.19 and container image 2026-11-17. Initial 2026-11-15.
+Revision: 2026-11-30 (hardened IPS check, SQL listing, cursor bounds, DB constraint, and Axa 0.23.1). Development PASETO issuer 2026-11-20. Local viewer transport 2026-11-19. Authentication, access log and container image 2026-11-17. Initial 2026-11-15.
 
 ## 1. Scope
 
 In scope:
 
 - Accept an IPS document Bundle (FHIR JSON), check that it is one, and store it.
+- List stored Bundles newest first, subsetted to listing fields and paged by cursor (§4.4).
 - Serve a stored Bundle by id, exactly as it was sent apart from `Bundle.id`.
 - Delete a stored Bundle.
 - Bearer-token authentication (Keycloak, PASETO, or both), an access policy by
@@ -28,8 +29,6 @@ Not in scope yet (see [plans.md](../plans.md)):
   only their patients', break-glass (tasks P3-T4). Access is by role today.
 - Signing people in. The service checks tokens; Keycloak, or the service that
   issues PASETO tokens, signs people in.
-- Listing or searching stored documents (P4). A list shows which patients
-  have records, so it waits for authorisation.
 - Full FHIR profile validation, FHIR search, `_history`, or a FHIR
   `CapabilityStatement`. This is not a FHIR server; it borrows FHIR's paths
   and media type so the viewer and other tools recognise what they get.
@@ -44,12 +43,13 @@ Not in scope yet (see [plans.md](../plans.md)):
 | Concern        | Choice                                                         |
 | -------------- | -------------------------------------------------------------- |
 | Language       | Rust, edition 2024, `rust-version` 1.98 (stable minus two)     |
-| HTTP           | Axum 0.8, through Axa 0.19 (`postgres-sqlx`, `keycloak`, `paseto`) |
+| HTTP           | Axum 0.8, through Axa 0.23.1 (`postgres-sqlx`, `keycloak`, `paseto`) |
+| TLS            | `rustls` 0.23 with `aws-lc-rs` as the process's provider (§6.3); the service listens in plain HTTP |
 | Auth           | `axa::keycloak` and `axa::paseto` guards, one ABAC policy (`src/policy.json`) |
 | Database       | Postgres (16 or newer; developed on 18) through sqlx 0.9       |
 | Migrations     | sqlx reversible migrations in `migrations/`, compiled in       |
 | Errors         | RFC 9457 problem details (`application/problem+json`), by Axa  |
-| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `axa-test` 0.10 with a database of its own per test, PASETO test keys, a local OIDC provider |
+| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `axa-test` 0.14 with a database of its own per test, PASETO test keys, a local OIDC provider |
 
 Axa is a library, not a framework: `src/main.rs` reads as ordinary Axum from
 the top down.
@@ -64,8 +64,10 @@ Two tables. `ips_documents`:
 | `bundle`     | `jsonb`       | The Bundle, with `id` set to the row's `id`             |
 | `created_at` | `timestamptz` | When it was stored                                      |
 
-A check constraint holds `bundle.resourceType = 'Bundle'`, `bundle.type =
-'document'`, and `bundle.id = id`, so no path can store anything else.
+A check constraint holds that `bundle` is an object with `resourceType =
+'Bundle'`, `type = 'document'`, `id` equal to the row's, and an array
+`entry`, each false rather than unknown when missing, so no path can store
+anything else. A migration that tightens it fails while a row breaks it.
 
 `ips_access_log`, one row per request that reached a document's id
 (**S-AUDIT-1**):
@@ -84,7 +86,9 @@ It holds no document content, name, email, or token.
 
 `jsonb` keeps the document's JSON values but not its key order or
 whitespace. The round trip promise (**S-API-3**) is JSON equality, not byte
-equality.
+equality. Laboratory result precision is always kept: numbers keep the digits they were sent with (`1.2300` stays
+`1.2300`; `serde_json`'s `arbitrary_precision` and `jsonb`'s `numeric`;
+test `a_number_keeps_the_digits_it_was_sent_with`).
 
 ## 4. API
 
@@ -97,8 +101,8 @@ come before anything below.
 
 ### 4.1 `POST /fhir/Bundle` — store a document
 
-- **S-API-1** Accepts a JSON body of at most 10 MB, the viewer's own input
-  limit. Larger is `413`. A body that is not JSON is `415` (wrong media type)
+- **S-API-1** Accepts a JSON body of at most 10 MiB (10 485 760 bytes),
+  matching the viewer and mobile apps' input limit. Larger is `413`. A body that is not JSON is `415` (wrong media type)
   or `400`/`422` (malformed), as Axa answers them.
 - **S-API-2** The body must be an IPS document. The checks run in this order,
   and the first that fails answers `422` with a problem whose `code` names
@@ -139,8 +143,11 @@ come before anything below.
   document subsetted to what a list shows (the viewer's `SummaryListing`,
   its spec §6.8) and tagged `SUBSETTED` in `meta.tag`: the Composition with
   only `title`, `date` and `subject.reference`, then the subject's entry
-  (matched as the viewer matches it: `fullUrl`, `Type/id`, or a `fullUrl`
-  ending `/Type/id`) with only `resourceType`, `id` and `name`. No section,
+  with only `resourceType`, `id`, `name` and `meta.versionId`. It is matched
+  as the viewer matches it: first an exact `fullUrl`, then `Type/id` under
+  the Composition's base, then `Type/id` or a `fullUrl` ending `/Type/id`; a
+  `/_history/{version}` must equal `meta.versionId`. When the best of these
+  matches more than one entry, no subject is listed. No section,
   entry, birth date or identifier is listed. It needs the `read` action of
   §6.1 and has no `total`.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`
@@ -227,6 +234,23 @@ come before anything below.
   malformed commands. This predictable key protects nothing and is for local
   development only; a deployed service uses a real issuer's public key set.
 
+### 6.3 Transport cryptography
+
+Rules and reasons: [`spec/post-quantum-cryptography`](../../spec/post-quantum-cryptography/index.md)
+and its [inventory](../../spec/post-quantum-cryptography/inventory.md).
+
+- **S-PQC-1** `main` installs `aws-lc-rs` as the process's TLS provider before
+  anything of Axa's, which would otherwise install `ring`. The provider's first
+  key exchange group must be `X25519MLKEM768`, or the command fails. No
+  group list is pinned.
+- **S-PQC-2** The Keycloak connection offers `X25519MLKEM768` first and still
+  offers `X25519`: a peer without the hybrid is not refused.
+- **S-PQC-3** Known gap: the Postgres connection does **not** offer the hybrid.
+  Axa builds sqlx with `ring`, which sqlx then uses whatever the process's
+  provider is. A test pins this, so that closing the gap is noticed.
+- Inbound TLS ends at the deployer's proxy; the service chooses nothing there.
+  Token signatures (Ed25519, and the realm's RSA or ECDSA) are unchanged.
+
 ## 7. Configuration
 
 There are no config files. Axa reads the environment; `check` prints the
@@ -275,13 +299,18 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 
 | Requirement | Test                                                                      |
 | ----------- | ------------------------------------------------------------------------- |
+| §3 table    | `tests/api.rs` `the_table_holds_only_a_document_bundle_with_an_entry_array` |
 | S-API-1     | `tests/api.rs` `a_body_that_is_not_json_is_refused`                       |
 | S-API-2     | `src/ips.rs` tests; `tests/api.rs` `a_non_ips_body_is_refused_with_a_pointer` |
 | S-API-3/4/6 | `tests/api.rs` `every_example_round_trips` (all five IG examples)         |
 | S-API-5     | `tests/api.rs` `an_id_this_service_never_issues_is_not_found`             |
-| S-API-7/8/9 | `src/routes.rs` tests; `tests/api.rs` `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
+| S-API-7/8/9 | `src/routes.rs` tests; `tests/api.rs` `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
 | S-HEALTH-1  | `tests/api.rs` `liveness_answers_without_a_database`, `readiness_answers_once_migrated` |
+| S-PQC-1     | `src/crypto.rs` `only_a_provider_that_prefers_the_hybrid_is_accepted`; the S-PQC-2 test |
+| S-PQC-2     | `tests/main/crypto.rs` `the_keycloak_connection_offers_the_hybrid_first_and_keeps_x25519` |
+| S-PQC-3     | `tests/main/crypto.rs` `the_postgres_connection_does_not_offer_the_hybrid_yet` |
 | S-SAFE-1    | `src/auth.rs` `production_refuses_to_run_without_an_authenticator`, `a_half_configured_authenticator_is_refused` |
+| S-SAFE-2    | `tests/main/binary.rs` `the_logs_carry_no_document_content` (the built binary at `trace`) |
 | S-AUTH-1    | `tests/auth.rs` `every_fhir_route_needs_a_token_and_health_does_not`, `a_token_from_another_key_is_refused` |
 | S-AUTH-2    | `tests/auth.rs` `with_both_configured_keycloak_and_paseto_tokens_are_each_accepted`, `keycloak_roles_map_to_access_and_unmapped_roles_grant_nothing` |
 | S-AUTH-3    | `src/auth.rs` `the_policy_grants_by_access_and_refuses_the_rest_reads_included`, `the_default_role_map_applies_only_when_none_is_given`; `tests/auth.rs` `the_policy_refuses_by_access_before_any_handler_runs` |
@@ -291,5 +320,5 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | Routes      | `tests/api.rs` `route_census_matches_the_spec`                            |
 | §7.1        | `src/store.rs` `a_status_that_fits_the_column_is_kept_and_one_that_does_not_is_refused`; `tests/main/units.rs` `a_variable_that_is_set_but_not_text_stops_startup_naming_it` |
 
-S-WEB-1, S-WEB-2, S-SAFE-2, and S-SAFE-3 are Axa's behaviour, proven by Axa's
-own tests; the service checks them by hand (see tasks P1-T6).
+S-WEB-1, S-WEB-2, and S-SAFE-3 are Axa's behaviour, proven by Axa's own tests; the
+service checks them by hand (see tasks P1-T6).

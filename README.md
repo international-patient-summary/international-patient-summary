@@ -12,7 +12,7 @@ International Patient Summary - work in progress
 - `international-patient-summary-app-with-kotlin/`: the Google Android app (Kotlin, Jetpack Compose). See its README.
 - `international-patient-summary-app-translations/`: both mobile apps' translations (65 languages) and the script that writes them in. See its README.
 
-The two mobile apps share one specification (§1–§7 of each `spec/index.md`), take their privacy model and roadmap from the [MyIPS user guide](https://myips.health/user-guide/), keep summaries in memory only, make no network requests, and check documents exactly as the service does.
+The two mobile apps share one specification (§1–§7 of each `spec/index.md`), take their privacy model and roadmap from the [MyIPS user guide](https://myips.health/user-guide/), keep summaries encrypted on the device only (out of backups and device transfer), make no network requests, and check documents exactly as the service does.
 - `bin/publish`: publishes the website folder to its own repository.
 - `spec/`: cross-project specifications.
 
@@ -20,4 +20,4 @@ The two mobile apps share one specification (§1–§7 of each `spec/index.md`),
 
 - [AGENTS.md](AGENTS.md): rules for every project, the supply-chain policy, and how to verify each project. `CLAUDE.md` imports it.
 - [llms.txt](llms.txt) and [llms.json](llms.json): a map of the repository for AI tools; each project has its own.
-- `.github/dependabot.yml`: weekly updates for npm, Cargo and GitHub Actions, with a two-day cooldown.
+- `.github/dependabot.yml`: weekly updates for npm, Cargo, Gradle and GitHub Actions, with a two-day cooldown.

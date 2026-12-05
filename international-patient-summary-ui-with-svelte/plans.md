@@ -71,7 +71,9 @@ limits), loader (file/text/URL with size limits), Bundle indexer and reference r
 `Type/id`), Composition locator, section registry (all 16 sections of
 §2.1 of the spec), absent/unknown detection, formatters
 (CodeableConcept, Quantity, Range, Period, Dosage, HumanName, dates),
-narrative sanitiser, and structural checks.
+narrative sanitiser, and structural checks. Validate calendar dates before
+localising them or deriving an age. Share the mobile readers’ name-selection
+order across the banner, document metadata, listings and exports.
 
 Exit: every fixture parses from JSON and from YAML to deep-equal objects;
 all spec §6.2 checks covered by tests.
@@ -81,7 +83,10 @@ all spec §6.2 checks covered by tests.
 `Loader.svelte` with `TabBar`/`TabPanel` for File / Paste / URL /
 Examples; file picker and drag-and-drop accept `.json`, `.yaml`,
 `.yml`; paste accepts either; "Loaded as JSON/YAML" shown; `Loading` state; `ErrorSummary` for failures.
-Document held in `$state` only.
+Document held in `$state` only. URL imports bypass the HTTP cache and
+decode UTF-8 incrementally within the byte limit. Home shares one pending
+import across its loader and example links. A new selection supersedes
+the previous read and aborts its fetch.
 URLs require HTTPS, except that the development server permits HTTP for the
 three literal loopback hosts so it can use the local IPS service without a
 development certificate.
@@ -92,7 +97,7 @@ focus moves to the error summary.
 ### Phase 4 — Patient banner, metadata, required sections
 
 `PatientBanner` (`MedicalBanner`, `AddressographBox`,
-`MedicalBannerBoxForDanger` for high-criticality allergies and alerts),
+`MedicalBannerBoxForDanger` for allergies and active alerts from every matching section),
 `DocumentMeta` (`SummaryList`), `ContentsNav`, generic `SectionView`
 with narrative `Details`, raw-JSON `Details`, and the three absent
 states. Renderers for the three required sections: Medications,
@@ -123,7 +128,7 @@ Exit: `bundle-ips-all-sections` renders every section with no
    narrative (as plain text) and codes, localized labels, footer.
 4. PDF exporter: self-host Noto Sans and Noto Sans SC in `static/fonts/`;
    dynamic-import `pdfmake`; build the one-page layout; fitting loop
-   (font floor 8 pt → trim low-priority sections → omit with notice);
+   (font floor 8 pt → trim each low-priority section independently → omit with notice);
    must-show overflow path with "CONTINUED" warning; Letter/A4 by locale.
 5. Export UI: format radio group, options, download, announcements.
 

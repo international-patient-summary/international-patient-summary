@@ -111,6 +111,14 @@ import Testing
         #expect(refusal == .notJSON)
     }
 
+    @Test func aLeadingUTF8BOMIsAccepted() {
+        let bytes = Data([0xEF, 0xBB, 0xBF]) + Self.data(Self.minimal())
+        guard case .success = check(bytes) else {
+            Issue.record("refused UTF-8 BOM")
+            return
+        }
+    }
+
     @Test func aDocumentOver10MiBIsRefusedBeforeParsing() {
         let tooBig = Data(repeating: 0x20, count: maximumDocumentBytes + 1)
         guard case .failure(let refusal) = check(tooBig) else {

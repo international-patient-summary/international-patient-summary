@@ -14,6 +14,12 @@ enum class Relationship { NONE, SELF, PARTNER, PARENT, CHILD, SIBLING, GRANDPARE
 class Person(val summaries: List<Summary>, val relationship: Relationship) {
     val newest: Summary get() = summaries.first()
 
+    /** The name from their newest summary that has one (matching iOS `Person.name`). */
+    val name: String? get() = summaries.firstNotNullOfOrNull { it.patient?.name }
+
+    /** The birth date from their newest summary that has one (matching iOS `Person.birthDate`). */
+    val birthDate: String? get() = summaries.firstNotNullOfOrNull { it.patient?.birthDate }
+
     /** A key for the list: the id of their first-opened summary still open. */
     val key: Long get() = summaries.minOf { it.id }
 }
@@ -45,10 +51,15 @@ class SummaryStore {
     /** The person a summary is about, or null when it is not open. */
     fun personOf(id: Long): Person? = people().firstOrNull { person -> person.summaries.any { it.id == id } }
 
-    /** Add a summary; when it joins a person they keep their relationship. */
-    fun add(summary: Summary) {
-        items.add(0, summary)
+    /**
+     * Add a summary; when it joins a person they keep their relationship.
+     * Answers it as added: under a fresh id if its own is already open.
+     */
+    fun add(summary: Summary): Summary {
+        val added = if (get(summary.id) == null) summary else summary.withId(newId())
+        items.add(0, added)
         settle()
+        return added
     }
 
     fun remove(id: Long) {
@@ -95,18 +106,31 @@ class SummaryStore {
 
     /**
      * M-STORE-5: after temporarily unavailable saved summaries can be read,
-     * put summaries opened meanwhile above them. A duplicate keeps its saved
-     * copy and relationship, matching the iOS app's `reopen` rule.
+     * put summaries opened meanwhile above them. Only the same bytes under the
+     * same id are a duplicate, which keeps its saved copy and relationship. A
+     * process that could not read the store counts ids from 1 again, so another
+     * document may hold a saved one's id: it gets a fresh id. Answers those
+     * changes, old id to new.
      */
-    fun reopen(index: StoreIndex, saved: List<Summary>) {
-        val savedIds = saved.map { it.id }.toSet()
-        val meanwhile = items.filter { it.id !in savedIds }
-        val meanwhileRelationships = relationships.filterKeys { it !in savedIds }
+    fun reopen(index: StoreIndex, saved: List<Summary>): Map<Long, Long> {
+        val savedById = saved.associateBy { it.id }
+        val meanwhile = items.filterNot { savedById[it.id]?.bytes?.contentEquals(it.bytes) == true }
+        val meanwhileRelationships = HashMap(relationships)
+        var fresh = maxOf(nextId.get(), index.nextId, ((saved + meanwhile).maxOfOrNull { it.id } ?: 0) + 1)
+        val moved = LinkedHashMap<Long, Long>()
+        val kept = meanwhile.map { summary ->
+            if (summary.id !in savedById) return@map summary
+            moved[summary.id] = fresh
+            summary.withId(fresh++)
+        }
         restore(index, saved)
-        items.addAll(0, meanwhile)
-        relationships.putAll(meanwhileRelationships)
-        nextId.set(maxOf(nextId.get(), (items.maxOfOrNull { it.id } ?: 0) + 1))
+        items.addAll(0, kept)
+        meanwhile.forEach { summary ->
+            meanwhileRelationships[summary.id]?.let { relationships[moved[summary.id] ?: summary.id] = it }
+        }
+        nextId.set(maxOf(nextId.get(), fresh))
         settle()
+        return moved
     }
 
     /** Forget every summary and every relationship (M-PRIV-3). */

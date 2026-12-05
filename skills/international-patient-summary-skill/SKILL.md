@@ -25,7 +25,7 @@ fictional IG examples that ship with the viewer and apps.
 
 ## The viewer
 
-Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). Absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). Export: JSON (lossless), YAML (lossless), Markdown, and a one-page PDF. Everything stays in the browser: no upload, no localStorage, IndexedDB, or cookies, nothing in the URL.
+Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). Absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). Export: JSON, YAML, Markdown, and a one-page PDF. Patient documents and OIDC tokens stay in memory only (nothing in cookies or IndexedDB, no patient data in URLs or `localStorage`; `localStorage` holds only theme/text-size/locale preferences, and `sessionStorage` holds only a one-time OIDC PKCE state/verifier during sign-in redirect). Signing in at `/service/` or using **Save to service** explicitly sends documents only to the configured backend service.
 
 Run locally (Node 26, pnpm 11): `cd international-patient-summary-ui-with-svelte && pnpm install && pnpm run dev` (http://localhost:5173). Other commands: `pnpm run build`, `pnpm test`, `pnpm run test:e2e`, `pnpm run check`, `pnpm run lint`.
 
@@ -37,7 +37,7 @@ Quick start (Rust, Postgres 16+): `cd international-patient-summary-service-with
 
 ## The mobile apps
 
-Open a summary from a file or the clipboard; try **Load examples**, then open **Martha DeLarosa** to see the penicillin allergy alert at the top. Summaries are saved on the device only, encrypted, excluded from backups, with no account and no network requests; a summary leaves only via **Share**. Both READMEs have sections: Open a summary, Read, Share, Families and carers, Privacy, Languages and accessibility, When a document is refused (for example files over 10 MB), FAQ. Build/test commands are in each README's "For developers".
+Open a summary from a file or the clipboard; try **Load examples**, then open **Martha DeLarosa** to see the penicillin allergy alert at the top. Summaries are saved on the device only, encrypted, excluded from backups, with no account and no network requests; a summary leaves only via **Share**. Both READMEs have sections: Open a summary, Read, Share, Families and carers, Privacy, Languages and accessibility, When a document is refused (for example files over 10 MiB), FAQ. Build/test commands are in each README's "For developers".
 
 ## Troubleshooting
 

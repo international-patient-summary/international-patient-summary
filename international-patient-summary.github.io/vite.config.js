@@ -24,6 +24,21 @@ export default defineConfig({
 				// time to deploy the same source under a subpath, such as a preview.
 				base: process.env.BASE_PATH ?? ''
 			},
+			csp: {
+				mode: 'hash',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:'],
+					'font-src': ['self', 'data:'],
+					'connect-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-src': ['none']
+				}
+			},
 			prerender: { handleHttpError: 'fail', handleMissingId: 'fail' }
 		})
 	]

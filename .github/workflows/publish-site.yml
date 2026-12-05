@@ -4,6 +4,8 @@ name: Publish site
 # (international-patient-summary/international-patient-summary.github.io),
 # whose own workflow then lints, builds, and deploys GitHub Pages. This is
 # bin/publish run from CI, so the site folder is the only thing published.
+# Nothing is published unless site-check passes, and a locale change without
+# re-vendoring fails here rather than going unnoticed.
 #
 # Fails, rather than forcing, if the site repository has commits this
 # repository's subtree lacks (a non-fast-forward push). Resolve that by hand.
@@ -20,7 +22,10 @@ on:
     branches: [main]
     paths:
       - 'international-patient-summary.github.io/**'
+      - 'locales/**'
+      - 'bin/publish'
       - '.github/workflows/publish-site.yml'
+      - '.github/workflows/site-check.yml'
   workflow_dispatch:
 
 # One publish at a time; let a running one finish rather than cancelling it.
@@ -32,7 +37,11 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    uses: ./.github/workflows/site-check.yml
+
   publish:
+    needs: check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -47,6 +56,9 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "$SITE_DEPLOY_KEY" > ~/.ssh/site_deploy_key
           chmod 600 ~/.ssh/site_deploy_key
-          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/site_deploy_key -o IdentitiesOnly=yes"
+          # Pin GitHub's official Ed25519 SSH host key (SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU)
+          # instead of fetching it unverified with ssh-keyscan.
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/site_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
           bin/publish

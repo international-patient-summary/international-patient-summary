@@ -81,13 +81,17 @@ pub fn check(bundle: &Value) -> Result<(), Refusal> {
         return Err(Refusal::NotADocument);
     }
     let composition = bundle
-        .pointer("/entry/0/resource")
+        .get("entry")
+        .and_then(Value::as_array)
+        .and_then(|entries| entries.first())
+        .and_then(|entry| entry.get("resource"))
         .filter(|resource| {
             resource.get("resourceType").and_then(Value::as_str) == Some("Composition")
         })
         .ok_or(Refusal::NoComposition)?;
     let is_ips = composition
-        .pointer("/type/coding")
+        .get("type")
+        .and_then(|kind| kind.get("coding"))
         .and_then(Value::as_array)
         .is_some_and(|codings| {
             codings.iter().any(|coding| {
@@ -99,13 +103,37 @@ pub fn check(bundle: &Value) -> Result<(), Refusal> {
         return Err(Refusal::NotAPatientSummary);
     }
     let has_subject = composition
-        .pointer("/subject/reference")
+        .get("subject")
+        .and_then(|subject| subject.get("reference"))
         .and_then(Value::as_str)
         .is_some_and(|reference| !reference.trim().is_empty());
     if !has_subject {
         return Err(Refusal::NoSubject);
     }
     Ok(())
+}
+
+/// Whether any string or object key inside `value` contains a NUL character (`\0`),
+/// which PostgreSQL `jsonb` refuses.
+#[must_use]
+pub fn contains_nul(value: &Value) -> bool {
+    let mut stack = vec![value];
+    while let Some(current) = stack.pop() {
+        match current {
+            Value::String(text) if text.contains('\0') => return true,
+            Value::Array(items) => stack.extend(items),
+            Value::Object(map) => {
+                for (key, item) in map {
+                    if key.contains('\0') {
+                        return true;
+                    }
+                    stack.push(item);
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 #[cfg(test)]
@@ -138,14 +166,15 @@ mod tests {
     fn accepts_every_bundled_example() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures");
         let mut seen = 0_u32;
-        for entry in std::fs::read_dir(dir).expect("fixtures directory") {
-            let path = entry.expect("entry").path();
-            if path.extension().is_some_and(|ext| ext == "json") {
-                let text = std::fs::read_to_string(&path).expect("readable fixture");
-                let value: Value = serde_json::from_str(&text).expect("JSON fixture");
-                assert_eq!(check(&value), Ok(()), "{}", path.display());
-                seen += 1_u32;
-            }
+        for path in std::fs::read_dir(dir)
+            .expect("fixtures directory")
+            .map(|entry| entry.expect("entry").path())
+            .filter(|path| path.extension().is_some_and(|ext| ext == "json"))
+        {
+            let text = std::fs::read_to_string(&path).expect("readable fixture");
+            let value: Value = serde_json::from_str(&text).expect("JSON fixture");
+            assert_eq!(check(&value), Ok(()), "{}", path.display());
+            seen += 1_u32;
         }
         assert!(seen >= 5_u32, "expected the five IG examples, saw {seen}");
     }
@@ -174,6 +203,26 @@ mod tests {
         let mut bundle = minimal();
         bundle["entry"][0]["resource"]["resourceType"] = json!("Patient");
         assert_eq!(check(&bundle), Err(Refusal::NoComposition));
+        let mut object_entry = minimal();
+        let first = object_entry["entry"][0].clone();
+        object_entry["entry"] = json!({ "0": first });
+        assert_eq!(check(&object_entry), Err(Refusal::NoComposition));
+    }
+
+    #[test]
+    fn detects_nul_characters_in_values_and_keys() {
+        assert!(!contains_nul(&minimal()));
+        assert!(contains_nul(&json!({ "text": "a\u{0000}b" })));
+        assert!(contains_nul(&json!({ "a\u{0000}b": 1_i32 })));
+    }
+
+    #[test]
+    fn preserves_exact_fhir_decimal_lexemes() {
+        let raw = r#"{"value":0.12345678901234567890,"trailing":1.2300}"#;
+        let parsed: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
+        let round_trip = serde_json::to_string(&parsed).unwrap_or_default();
+        assert!(round_trip.contains("0.12345678901234567890"));
+        assert!(round_trip.contains("1.2300"));
     }
 
     #[test]

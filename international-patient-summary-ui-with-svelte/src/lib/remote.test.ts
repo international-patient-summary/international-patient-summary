@@ -1,6 +1,6 @@
 // The backend session (spec §6.10) against a fake provider and a fake service.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { errorKey, RemoteSession } from './remote.svelte.ts';
+import { browserOidcDeps, errorKey, remote, RemoteSession } from './remote.svelte.ts';
 import { LoadError } from './fhir/parse.ts';
 import { OidcError, PENDING_KEY, type OidcDeps } from './service/oidc.ts';
 import { ServiceError } from './service/service.ts';
@@ -114,6 +114,24 @@ describe('RemoteSession', () => {
 		expect(remote.summaries).toEqual([]);
 	});
 
+	it('says why a stored summary did not open, and only on the service page', async () => {
+		const { remote } = await signedIn();
+		const unopenable = exampleJson('bundle-minimal') as {
+			entry: { resource: { subject?: { reference: string } } }[];
+		};
+		unopenable.entry[0].resource.subject = { reference: 'urn:uuid:gone' };
+		await remote.store(file(unopenable));
+		await remote.open(remote.summaries[0]);
+		expect(viewer.doc).toBeUndefined();
+		expect(viewer.errors).toEqual([]);
+		expect(remote.openErrors.map((e) => e.key)).toContain('checks.subjectUnresolved');
+		await remote.refresh();
+		expect(remote.openErrors).toEqual([]);
+		await remote.open(remote.summaries[0]);
+		remote.signOut();
+		expect(remote.openErrors).toEqual([]);
+	});
+
 	it('says why a file was not stored', async () => {
 		const { remote } = await signedIn();
 		await remote.store(file({ resourceType: 'Bundle', type: 'collection' }));
@@ -199,6 +217,80 @@ describe('RemoteSession', () => {
 		expect(remote.signedIn).toBe(false);
 		expect(remote.summaries).toEqual([]);
 		expect(viewer.doc).toBeUndefined();
+	});
+
+	it('does not resurrect a signed-out session when an in-flight renewal resolves', async () => {
+		const gate = Promise.withResolvers<Response>();
+		const w = world();
+		const baseFetch = w.deps.fetch;
+		const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+			if (
+				String(input) === `${ISSUER}/token` &&
+				String(init?.body ?? '').includes('grant_type=refresh_token')
+			) {
+				return gate.promise;
+			}
+			return baseFetch(input, init);
+		}) as typeof globalThis.fetch;
+		const clock = { now: 0 };
+		const remote = new RemoteSession(
+			config,
+			() => REDIRECT,
+			() => ({ ...w.deps, fetch })
+		);
+		const href = new URL((await remote.signInHref())!);
+		await remote.completeSignIn(
+			new URL(`${REDIRECT}?code=c&state=${href.searchParams.get('state')}`),
+			() => clock.now
+		);
+		clock.now = 10 * 60_000;
+		const pending = remote.refresh();
+		await Promise.resolve();
+		remote.signOut();
+		gate.resolve(json({ access_token: 'resurrected', expires_in: 300, refresh_token: 'r2' }));
+		await pending;
+		expect(remote.signedIn).toBe(false);
+		expect(remote.session).toBeUndefined();
+		expect(remote.summaries).toEqual([]);
+	});
+
+	it('keeps save confirmation if the follow-up list fails, and handles unconfigured sessions safely', async () => {
+		const w = world();
+		const baseFetch = w.deps.fetch;
+		let failList = false;
+		const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+			if (failList && String(input).includes('/fhir/Bundle?_count=')) {
+				return new Response('down', { status: 500 });
+			}
+			return baseFetch(input, init);
+		}) as typeof globalThis.fetch;
+		const session = new RemoteSession(
+			config,
+			() => REDIRECT,
+			() => ({ ...w.deps, fetch })
+		);
+		const href = new URL((await session.signInHref())!);
+		await session.completeSignIn(
+			new URL(`${REDIRECT}?code=c&state=${href.searchParams.get('state')}`)
+		);
+		failList = true;
+		const loaded = { data: exampleJson('bundle-minimal') };
+		await session.save(loaded);
+		expect(session.saveResult?.id).toBeTruthy();
+		expect(session.saveResult?.error).toBeUndefined();
+
+		const unconfigured = new RemoteSession(
+			undefined,
+			() => REDIRECT,
+			() => w.deps
+		);
+		expect(await unconfigured.signInHref()).toBeUndefined();
+		expect(unconfigured.error).toBe('signInFailed');
+		expect(await unconfigured.signOutEverywhere()).toBeUndefined();
+		expect(remote.redirectUri()).toMatch(/\/service\/$/);
+		const deps = browserOidcDeps();
+		expect(deps.storage).toBe(sessionStorage);
+		expect(deps.random(new Uint8Array(8))).toHaveLength(8);
 	});
 });
 

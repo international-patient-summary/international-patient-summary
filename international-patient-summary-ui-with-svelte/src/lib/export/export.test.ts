@@ -14,7 +14,8 @@ import {
 	exampleJson,
 	fixtureDoc,
 	fixtureText,
-	IG_FIXTURES
+	IG_FIXTURES,
+	scopedSafetyDoc
 } from '../test-helpers.ts';
 
 const NOW = new Date('2026-11-15T12:00:00Z');
@@ -246,5 +247,13 @@ describe('exportMarkdown with little stated', () => {
 		const md = exportMarkdown(doc, context(), { now: NOW, includeCodes: false });
 		expect(md).toMatch(/^- \*\*/m);
 		expect(md).toMatch(/^- /m);
+	});
+});
+
+describe('allergy safety in Markdown', () => {
+	it('keeps each reaction severity and a scoped "no known" beside the allergy', () => {
+		const md = exportMarkdown(scopedSafetyDoc(), context('en-US'), { now: NOW });
+		expect(md).toContain(escapeMarkdown('Test hives (Severe reaction); Test itch (Mild reaction)'));
+		expect(md).toContain('- No known food allergy');
 	});
 });

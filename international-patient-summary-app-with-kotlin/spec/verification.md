@@ -40,9 +40,9 @@ on to three pages, each marked CONTINUED); with
 | --------------------- | ------------------------------------------------------------------------ |
 | M-CHECK-1             | `ips.CheckTest` (each code with a minimal failing document, `not_json`, the order, `codesAndPointersMatchTheService`) |
 | M-CHECK-2             | `ips.CheckTest.refusesTooLargeBeforeParsing`                             |
-| M-READ-1              | `ips.BundleIndexTest`; `ips.SummaryReaderTest.resolvesByFullUrlAndByTypeAndId`, `anUnresolvedReferenceIsShownNotDropped` |
+| M-READ-1              | `ips.BundleIndexTest`; `ips.SummaryReaderTest.resolvesByFullUrlAndByTypeAndId`, `anUnresolvedReferenceIsShownNotDropped`; `ips.IdentitySafetyTest`, `ips.SharedFixturesTest` |
 | M-READ-2              | `ips.SummaryReaderTest.anUnresolvedSubjectStillOpens`                    |
-| M-READ-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder` (all 16 sections known), `aSectionWithAnotherCodeIsGeneric` |
+| M-READ-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder` (all 16 sections known), `aSectionWithAnotherCodeIsGeneric`, `aLoincCodingAfterALocalOneNamesTheSection` |
 | M-LOAD-4              | `IncomingTest` (VIEW, SEND stream before text, `content:` only, not from Recents); `DocumentFilesTest` (refused by stated size without opening, and while read); `ManifestTest.theAppOpensJsonFilesFromOtherAppsOnly` (exactly the two JSON types, source and merged), `oneActivityHoldsTheStore`; manual 13 |
 | M-LOAD-1, M-TAB-3     | `DocumentFilesTest` (reported size, exact limit and bounded stream read) |
 | M-LOAD-3              | `ips.SummaryReaderTest.everyExampleIsAcceptedWithItsPatient`; `ManifestTest.theExamplesShipInTheApp`; `SmokeTest.loadOpenAndClearAll` (the button loads all five) |
@@ -50,13 +50,13 @@ on to three pages, each marked CONTINUED); with
 | M-VIEW-1              | `ips.FormatTest.firstReadableNameInThePreferredCategory`, `datesNeverInventMissingParts`, `agesAreWholeYearsAndNeverGuessed`; `ips.SummaryReaderTest.readsPatientAndDocumentDetails`, `theBannerAlertListsHighCriticalityAllergies`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `SmokeTest.loadOpenAndClearAll` (banner name and alert on screen) |
 | M-VIEW-2              | `ips.SummaryReaderTest.readsPatientAndDocumentDetails`                   |
 | M-VIEW-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder`, `missingRequiredSectionsComeLast` |
-| M-VIEW-4              | `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven` |
-| M-VIEW-5              | `ips.SummaryReaderTest.noInfoSectionsAreUnavailable`, `emptyReasonsAndAbsentCodesMapToTheirStates` |
+| M-VIEW-4              | `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-5              | `ips.SummaryReaderTest.noInfoSectionsAreUnavailable`, `emptyReasonsAndAbsentCodesMapToTheirStates`; `ips.IdentitySafetyTest` |
 | M-VIEW-6              | `ips.FormatTest.narrativeBecomesPlainText`; `ips.SummaryReaderTest.narrativeWithoutEntriesIsKept` |
 | M-VIEW-7              | `ips.FormatTest.displayPrefersCodingDisplayThenTextThenSystemAndCode`, `statusIsAWordNotAUri`, `systemLabels` |
 | M-VIEW-8              | `ContentsTest.choosingAnEntryMovesToItsSection`, `anEntryNamesTheItemAfterTheBannerAndTheContents` |
 | M-TAB-4               | `AppViewModelTest.theOpenSummaryOutlivesARecreatedActivity` (summaries, relationships and the open summary are `AppViewModel` state); manual (fold) |
-| M-PEOPLE-1            | `ips.PeopleTest` (`theThreeMarthaDeLarosaExamplesAreOnePerson`, `nameAndBirthDateMatchIgnoringCaseAccentsAndSpacing`, `theLinkIsTransitive`, `anIdentifierNeedsTheSameSystemAndValue`, `withoutAnIdentifierANameAndABirthDateAreBothNeeded`, `aSummaryWithoutAPatientIsAPersonOfItsOwn`, `groupsKeepTheOrderGiven`) |
+| M-PEOPLE-1            | `ips.PeopleTest` (`theThreeMarthaDeLarosaExamplesAreOnePerson`, `nameAndBirthDateMatchIgnoringCaseAccentsAndSpacing`, `theLinkIsTransitive`, `anIdentifierNeedsTheSameSystemAndValue`, `withoutAnIdentifierANameAndABirthDateAreBothNeeded`, `aSummaryWithoutAPatientIsAPersonOfItsOwn`, `groupsKeepTheOrderGiven`); `ips.PeopleDateTest` |
 | M-PEOPLE-2            | `SummaryStoreTest.peopleAreInTheOrderOfTheirNewestSummary`; `SmokeTest.loadOpenAndClearAll` (three headings, Martha's three rows); manual (TalkBack) |
 | M-PEOPLE-3            | `SummaryStoreTest.aRelationshipIsKeptWhenASummaryJoinsAndGoesWithTheLast`, `onlyOnePersonIsMe`; manual (menu, banner) |
 | M-PEOPLE-4            | `SummaryStoreTest.forgetAPersonForgetsTheirSummariesAndRelationshipOnly`; manual |
@@ -65,13 +65,13 @@ on to three pages, each marked CONTINUED); with
 | M-PDF-1               | `ips.OnePageTest` (`sectionsAreInPdfPriorityOrderOutsideTheBox`, `priorityIsTheWebViewers`, `theBoxHasTheAlertsSectionThenAllergiesThenTheMissingNotice`, `everyFixtureHasAPage`, `paperIsLetterOnlyForUsEnglish`, `fileNameHasTheDocumentDateOnly`, `titleIsAddedAsAnIncrementalUpdate`); `ips.SummaryReaderTest.bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `OnePagePdfTest.everyExampleIsOnePageWithItsTitle`; manual 14 |
 | M-PDF-2               | `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage` |
 | M-PDF-3               | `ShareFilesTest` (isolated PDF/JSON lifetimes and cleanup); `SmokeTest.loadOpenAndClearAll`; manual 14 |
-| M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); summaries and relationships are written only by `EncryptedStore` |
+| M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); `ShareLifetimeTest`; summaries and relationships are written only by `EncryptedStore` |
 | M-PRIV-3              | `SummaryStoreTest.newestFirstAndClearAll`, `clearAllForgetsEveryRelationship`; `SmokeTest.loadOpenAndClearAll` (About, confirm, empty state); manual |
-| M-STORE-1             | `EncryptedStoreTest.aRoundTripKeepsOrderIdsRelationshipsAndBytes`, `nothingSavedLoadsEmpty`; manual 12 |
+| M-STORE-1             | `EncryptedStoreTest.aRoundTripKeepsOrderIdsRelationshipsAndBytes`, `nothingSavedLoadsEmpty`, `aRelationshipChangeWritesOnlyTheIndex`; manual 12 |
 | M-STORE-2             | `EncryptedStoreTest.theFilesHoldNoPlaintext`, `eachWriteHasAFreshNonce`, `aSwappedSummaryFileIsDropped`; `ManifestTest.theBackupRulesExcludeEveryDomain`; manual 12 (`run-as` shows no plaintext) |
 | M-STORE-3             | `EncryptedStoreTest.aTamperedSummaryIsDroppedAndDeleted`, `aSummaryThatNoLongerPassesTheCheckIsDropped`, `aCorruptIndexStartsEmptyWithoutACrash`, `anIndexThatIsNotAnIndexStartsEmpty`, `aWrongKeyDeletesTheStore`, `aKeyThatCannotBeReadNowLeavesTheStoreAlone`, `aFileThatCannotBeReadNowLeavesTheStoreAlone`, `leftoversFromAStoppedWriteAreRemoved` |
 | M-STORE-4             | `EncryptedStoreTest.deleteForgetAndClearRemoveFiles` (and the key on Clear all); manual 12 |
-| M-STORE-5             | `EncryptedStoreTest.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`; `SummaryStoreTest.reopenPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `TranslationsTest` (localized message and Try again) |
+| M-STORE-5             | `EncryptedStoreTest.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`; `SummaryStoreTest.reopenPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `UnavailableStoreTest`; `AppViewModelFlowTest.aSummaryImportedWhileTheStoreCannotBeReadSurvivesRetryAndRelaunch`; `TranslationsTest` (localized message and Try again) |
 | M-I18N-1              | `lintDebug` (`HardcodedText`, `SetTextI18n`; warnings are errors)        |
 | Robustness            | `ips.SummaryReaderTest.wrongJsonTypesReadAsAbsent`                       |
 

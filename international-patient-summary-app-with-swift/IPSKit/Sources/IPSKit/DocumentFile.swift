@@ -29,8 +29,9 @@ func readDocumentStream(_ stream: InputStream) -> Result<Data, DocumentFileProbl
         let length = min(buffer.count, remaining + 1)
         let count = stream.read(&buffer, maxLength: length)
         if count < 0 { return .failure(.unreadable) }
-        if count == 0 { return .success(data) }
+        if count == 0 { break }
         if count > remaining { return .failure(.refused(.tooLarge)) }
         data.append(buffer, count: count)
     }
+    return .success(data)
 }

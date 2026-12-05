@@ -4,11 +4,20 @@ name: Site check
 # so problems surface here before bin/publish pushes them to the site repository.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'international-patient-summary.github.io/**'
+      - 'locales/**'
+      - '.github/workflows/site-check.yml'
   pull_request:
     paths:
       - 'international-patient-summary.github.io/**'
       - 'locales/**'
+      - '.github/workflows/site-check.yml'
   workflow_dispatch:
+  # publish-site runs these checks before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
@@ -35,11 +44,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Fail if the vendored content is out of date with ../locales.
-      - name: Content is in sync
+      # Fail if the vendored content or Lily themes are out of date.
+      - name: Content and Lily themes are in sync
         run: |
           pnpm run sync:content
-          test -z "$(git status --porcelain -- content)" || { echo "::error::content/ is stale; run 'make sync-content' and commit"; exit 1; }
+          pnpm run sync:lily
+          test -z "$(git status --porcelain -- content static/assets/themes)" || { echo "::error::content/ or static/assets/themes/ is stale; run 'pnpm run sync' and commit"; exit 1; }
 
       - run: pnpm run lint
       - run: pnpm run check

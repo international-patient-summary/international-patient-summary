@@ -5,7 +5,8 @@
 //! Tests marked `#[ignore]` need Postgres, as in `tests/main/api.rs`.
 
 use std::{
-    io::{BufRead, BufReader},
+    io::{BufRead, BufReader, Read, Write},
+    net::TcpStream,
     process::{Child, Command, Output, Stdio},
     time::{Duration, Instant},
 };
@@ -66,6 +67,14 @@ fn production_refuses_to_start_without_authentication() {
     );
     assert!(!output.status.success());
     assert!(stderr(&output).contains("authentication"));
+
+    // `check` validates authentication settings too without opening any connection.
+    let check = run(
+        &["--environment", "production", "check"],
+        &[("DB_URL", "postgres://role:secret@localhost:1/none")],
+    );
+    assert!(!check.status.success());
+    assert!(stderr(&check).contains("authentication"));
 }
 
 #[test]
@@ -91,13 +100,7 @@ async fn db_commands_migrate_report_and_truncate() {
         ("APP_ENV", "test"),
         ("AXA_DESTROY_DATA", "true"),
     ];
-    for command in [
-        &["migrate"][..],
-        &["status"],
-        &["truncate"],
-        &["down", "1"],
-        &["reset"],
-    ] {
+    for command in [&["migrate"][..], &["status"], &["truncate"], &["down", "1"]] {
         let args = [&["db"][..], command].concat();
         let output = run(&args, &env);
         assert!(
@@ -106,6 +109,9 @@ async fn db_commands_migrate_report_and_truncate() {
             stderr(&output)
         );
     }
+    assert!(stdout(&run(&["db", "status"], &env)).contains("pending"));
+    let reset = run(&["db", "reset"], &env);
+    assert!(reset.status.success(), "db reset: {}", stderr(&reset));
     assert!(stdout(&run(&["db", "status"], &env)).contains("applied"));
 }
 
@@ -113,6 +119,18 @@ struct Server(Child);
 
 impl Drop for Server {
     fn drop(&mut self) {
+        #[cfg(unix)]
+        {
+            let pid = self.0.id().to_string();
+            let _ = Command::new("kill").args(["-TERM", &pid]).status();
+            let started = Instant::now();
+            while started.elapsed() < Duration::from_secs(5) {
+                if matches!(self.0.try_wait(), Ok(Some(_))) {
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+        }
         self.0.kill().ok();
         self.0.wait().ok();
     }
@@ -131,35 +149,206 @@ async fn start_serves_and_health_answers_live_and_ready() {
     let env = [
         ("DB_URL", url.as_str()),
         ("APP_ENV", "test"),
+        ("LOG_ENABLE", "true"),
+        ("LOG_LEVEL", "warn"),
+        ("LOG_FILTER", "ips_service=warn"),
+        ("DB_AUTO_MIGRATE", "true"),
         ("PORT", port.as_str()),
         ("BINDING", "127.0.0.1"),
     ];
-    let child = Command::new(BIN)
+    for auto_migrate in ["true", "false"] {
+        let mut run_env = env;
+        run_env[5] = ("DB_AUTO_MIGRATE", auto_migrate);
+        let child = Command::new(BIN)
+            .arg("start")
+            .envs(run_env)
+            .env_remove("IPS_KEYCLOAK_URL")
+            .env_remove("IPS_PASETO_KEYS_FILE")
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("the server starts");
+        let mut server = Server(child);
+        // Wait for the first log line: the server is up when it has said so.
+        let lines = BufReader::new(server.0.stdout.take().expect("piped stdout"));
+        std::thread::spawn(move || lines.lines().for_each(drop));
+        let deadline = Instant::now() + Duration::from_secs(60);
+        loop {
+            let live = run(&["health", "--port", &port], &run_env);
+            if live.status.success() {
+                break;
+            }
+            assert!(
+                Instant::now() < deadline,
+                "never became live: {}",
+                stderr(&live)
+            );
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        let ready = run(&["health", "--ready", "--port", &port], &run_env);
+        assert!(ready.status.success(), "{}", stderr(&ready));
+    }
+}
+
+/// One HTTP/1.1 exchange with the server, returning its status and whole response.
+fn exchange(port: &str, method: &str, path: &str, content_type: &str, body: &str) -> (u16, String) {
+    let mut stream = TcpStream::connect(format!("127.0.0.1:{port}")).expect("connects");
+    let length = body.len();
+    write!(
+        stream,
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: {content_type}\r\n\
+         Content-Length: {length}\r\nConnection: close\r\n\r\n{body}"
+    )
+    .expect("sends");
+    let mut response = String::new();
+    stream.read_to_string(&mut response).expect("answers");
+    let status = response
+        .split_whitespace()
+        .nth(1)
+        .and_then(|code| code.parse().ok())
+        .expect("a status line");
+    (status, response)
+}
+
+/// A line-by-line copy of one of the server's streams, so it never blocks on a full pipe.
+fn collect(stream: impl Read + Send + 'static) -> std::thread::JoinHandle<String> {
+    std::thread::spawn(move || {
+        BufReader::new(stream)
+            .lines()
+            .map_while(std::result::Result::ok)
+            .fold(String::new(), |all, line| all + &line + "\n")
+    })
+}
+
+/// `bundle-minimal` with the patient's family name, given name, identifier and
+/// narrative replaced by `markers`.
+fn marked_document([family, given, identifier, narrative]: [&str; 4]) -> String {
+    let path = format!(
+        "{}/tests/fixtures/bundle-minimal.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let mut bundle: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).expect("fixture")).expect("JSON");
+    let patient = bundle["entry"]
+        .as_array_mut()
+        .expect("entries")
+        .iter_mut()
+        .map(|entry| &mut entry["resource"])
+        .find(|resource| resource["resourceType"] == "Patient")
+        .expect("a patient");
+    patient["name"] = serde_json::json!([{ "family": family, "given": [given] }]);
+    patient["identifier"] = serde_json::json!([{ "value": identifier }]);
+    patient["text"] = serde_json::json!({ "status": "generated", "div": narrative });
+    bundle.to_string()
+}
+
+/// S-SAFE-2: at the most verbose level, nothing a client sends as document content
+/// reaches the logs, whether the request succeeds, is refused, or fails in the database.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn the_logs_carry_no_document_content() {
+    // Fictional values that could only come from the request bodies.
+    const FAMILY: &str = "Zzfamilymarker";
+    const GIVEN: &str = "Zzgivenmarker";
+    const IDENTIFIER: &str = "ZZ-IDENTIFIER-MARKER-1";
+    const NARRATIVE: &str = "Zznarrativemarker";
+
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let url = url_of(&db);
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|listener| listener.local_addr())
+        .expect("a free port")
+        .port()
+        .to_string();
+    let env = [
+        ("DB_URL", url.as_str()),
+        ("APP_ENV", "test"),
+        ("LOG_ENABLE", "true"),
+        ("RUST_LOG", "trace"),
+        ("PORT", port.as_str()),
+        ("BINDING", "127.0.0.1"),
+    ];
+    let mut child = Command::new(BIN)
         .arg("start")
         .envs(env)
         .env_remove("IPS_KEYCLOAK_URL")
         .env_remove("IPS_PASETO_KEYS_FILE")
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .spawn()
         .expect("the server starts");
-    let mut server = Server(child);
-    // Wait for the first log line: the server is up when it has said so.
-    let lines = BufReader::new(server.0.stdout.take().expect("piped stdout"));
-    std::thread::spawn(move || lines.lines().for_each(drop));
+    let stdout_log = collect(child.stdout.take().expect("piped stdout"));
+    let stderr_log = collect(child.stderr.take().expect("piped stderr"));
+    let server = Server(child);
     let deadline = Instant::now() + Duration::from_secs(60);
-    loop {
-        let live = run(&["health", "--port", &port], &env);
-        if live.status.success() {
-            break;
-        }
-        assert!(
-            Instant::now() < deadline,
-            "never became live: {}",
-            stderr(&live)
-        );
+    while !run(&["health", "--port", &port], &env).status.success() {
+        assert!(Instant::now() < deadline, "never became live");
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
-    let ready = run(&["health", "--ready", "--port", &port], &env);
-    assert!(ready.status.success(), "{}", stderr(&ready));
+
+    let document = marked_document([FAMILY, GIVEN, IDENTIFIER, NARRATIVE]);
+    let fhir = "application/fhir+json";
+    let submit = |content_type: &str, body: &str| {
+        exchange(&port, "POST", "/fhir/Bundle", content_type, body)
+    };
+
+    let (status, created) = submit(fhir, &document);
+    assert_eq!(status, 201, "{created}");
+    let id = created
+        .lines()
+        .find_map(|line| line.strip_prefix("location: /fhir/Bundle/"))
+        .expect("a location")
+        .trim()
+        .to_string();
+    let item = format!("/fhir/Bundle/{id}");
+    assert_eq!(exchange(&port, "GET", "/fhir/Bundle", fhir, "").0, 200);
+    assert_eq!(exchange(&port, "GET", &item, fhir, "").0, 200);
+    // A name in a query string, which this service does not search by.
+    exchange(
+        &port,
+        "GET",
+        &format!("/fhir/Bundle?name={FAMILY}"),
+        fhir,
+        "",
+    );
+
+    // Refusals: broken JSON, not an IPS, the wrong JSON type, the wrong media
+    // type, and a character the database cannot hold.
+    assert_eq!(submit(fhir, &format!("{document} {FAMILY}")).0, 400);
+    let collection = document.replacen("\"document\"", "\"collection\"", 1);
+    assert_eq!(submit(fhir, &collection).0, 422);
+    assert_eq!(submit(fhir, &format!("\"{FAMILY}\"")).0, 422);
+    assert_eq!(submit("text/plain", &document).0, 415);
+    let nul = document.replacen(GIVEN, &format!("{GIVEN}\\u0000"), 1);
+    assert_eq!(submit(fhir, &nul).0, 400);
+
+    // A database refusal whose own detail quotes the failing row.
+    sqlx::query("ALTER TABLE ips_documents ADD CONSTRAINT refuse CHECK (false) NOT VALID")
+        .execute(&db.pool)
+        .await
+        .expect("a constraint that refuses every new row");
+    let (status, refused) = submit(fhir, &document);
+    assert_eq!(status, 422, "{refused}");
+    assert!(!refused.contains(FAMILY), "{refused}");
+
+    assert_eq!(exchange(&port, "DELETE", &item, fhir, "").0, 204);
+    assert_eq!(exchange(&port, "GET", &item, fhir, "").0, 404);
+
+    // A database failure the service cannot answer for.
+    sqlx::query("ALTER TABLE ips_documents RENAME TO moved_away")
+        .execute(&db.pool)
+        .await
+        .expect("the table moves");
+    assert_eq!(submit(fhir, &document).0, 500);
+
+    drop(server);
+    let logs = stdout_log.join().expect("stdout") + &stderr_log.join().expect("stderr");
+    // The logging was on, and the failure was recorded.
+    assert!(logs.contains("stored an IPS document"), "{logs}");
+    assert!(logs.contains(&id), "{logs}");
+    assert!(logs.contains("does not exist"), "{logs}");
+    for marker in [FAMILY, GIVEN, IDENTIFIER, NARRATIVE] {
+        let leaked: Vec<&str> = logs.lines().filter(|line| line.contains(marker)).collect();
+        assert!(leaked.is_empty(), "{marker} was logged: {leaked:#?}");
+    }
 }

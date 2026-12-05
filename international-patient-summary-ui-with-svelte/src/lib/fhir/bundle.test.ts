@@ -9,7 +9,7 @@ describe('indexBundle', () => {
 			null,
 			{ resource: 'not an object' },
 			{ fullUrl: 'urn:uuid:1', resource: { resourceType: 'Patient', id: 'p1' } },
-			// A second resource of the same type and id never replaces the first.
+			// A second resource of the same type and id: the pair is ambiguous.
 			{ fullUrl: 'urn:uuid:2', resource: { resourceType: 'Patient', id: 'p1', active: true } },
 			// No id, found by an absolute URL naming its type and id.
 			{
@@ -23,7 +23,7 @@ describe('indexBundle', () => {
 	it('finds resources by full URL, type and id, and by a URL that names them', () => {
 		const index = indexBundle(bundle);
 		expect(index.resolve('urn:uuid:1')?.resource).toMatchObject({ id: 'p1' });
-		expect(index.resolve('Patient/p1')?.fullUrl).toBe('urn:uuid:1');
+		expect(index.resolve('Patient/p1')).toBeUndefined();
 		expect(index.resolve('Condition/c9')?.resource).toMatchObject({ resourceType: 'Condition' });
 		expect(index.resolve('Observation/o1')?.fullUrl).toBeUndefined();
 		expect(index.resolve('Patient/none')).toBeUndefined();
@@ -34,5 +34,69 @@ describe('indexBundle', () => {
 	it('reads a type and id from a reference', () => {
 		expect(typeIdOf('https://x.org/fhir/Patient/1/_history/2')).toBe('Patient/1');
 		expect(typeIdOf('urn:uuid:1')).toBeUndefined();
+	});
+
+	it('resolves relative references against the referring entry base and never mismatches absolute URLs', () => {
+		const multiBase = {
+			resourceType: 'Bundle',
+			entry: [
+				{
+					fullUrl: 'https://server-a.example/fhir/Patient/7',
+					resource: { resourceType: 'Patient', id: '7', meta: { versionId: '1' } }
+				},
+				{
+					fullUrl: 'https://server-b.example/fhir/Patient/7',
+					resource: { resourceType: 'Patient', id: '7', meta: { versionId: '2' } }
+				}
+			]
+		} as unknown as Bundle;
+		const index = indexBundle(multiBase);
+		expect(index.resolve('Patient/7', 'https://server-b.example/fhir/Composition/1')?.fullUrl).toBe(
+			'https://server-b.example/fhir/Patient/7'
+		);
+		expect(index.resolve('https://server-c.example/fhir/Patient/7')).toBeUndefined();
+		expect(index.resolve('Patient/7/_history/2')?.fullUrl).toBe(
+			'https://server-b.example/fhir/Patient/7'
+		);
+		expect(index.resolve('Patient/7/_history/99')).toBeUndefined();
+	});
+
+	it('resolves contained #id references against the referring resource', () => {
+		const index = indexBundle(bundle);
+		const parent = {
+			resourceType: 'MedicationStatement',
+			id: 'ms1',
+			contained: [{ resourceType: 'Medication', id: 'med1', code: { text: 'Aspirin' } }]
+		} as unknown as import('fhir/r4').FhirResource;
+		expect(index.resolve('#med1', 'urn:uuid:ms1', parent)?.resource).toMatchObject({
+			resourceType: 'Medication',
+			id: 'med1'
+		});
+		expect(index.resolve('#missing', 'urn:uuid:ms1', parent)).toBeUndefined();
+		expect(index.resolve('#med1')).toBeUndefined();
+	});
+
+	it('resolves contextual base-URL versions and ignores non-Type/id or mismatched versions', () => {
+		const versionedBundle = {
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					fullUrl: 'https://a.example/fhir/Patient/7',
+					resource: { resourceType: 'Patient', id: '7', meta: { versionId: '1' } }
+				},
+				{
+					fullUrl: 'https://a.example/fhir/Patient/7',
+					resource: { resourceType: 'Patient', id: '7', meta: { versionId: '2' } }
+				}
+			]
+		} as unknown as import('fhir/r4').Bundle;
+		const index = indexBundle(versionedBundle);
+		expect(
+			index.resolve('Patient/7/_history/2', 'https://a.example/fhir/Composition/1')?.resource.meta
+				?.versionId
+		).toBe('2');
+		expect(index.resolve('https://a.example/fhir/Patient/7/_history/99')).toBeUndefined();
+		expect(index.resolve('not-a-reference')).toBeUndefined();
 	});
 });

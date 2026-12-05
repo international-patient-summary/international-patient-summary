@@ -14,6 +14,9 @@ class Summary(
     val sections: List<Section>,
     val allergyAlert: AllergyAlert,
 ) {
+    /** The same summary under another id, when its own is already taken (M-STORE-5). */
+    fun withId(id: Long): Summary = Summary(id, bytes, patient, document, sections, allergyAlert)
+
     /** What the list shows first (M-LIST-1): the patient's name, else the document title. */
     val listTitle: String? get() = patient?.name ?: document.title
 }
@@ -25,6 +28,7 @@ data class PatientInfo(
     /** The FHIR code: male, female, other, unknown (or whatever the document says). */
     val gender: String?,
     val identifiers: List<IdentifierLabel>,
+    val deceased: Boolean = false,
 )
 
 /**

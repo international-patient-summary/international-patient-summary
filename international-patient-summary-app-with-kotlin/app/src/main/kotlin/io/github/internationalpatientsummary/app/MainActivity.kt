@@ -60,12 +60,10 @@ class MainActivity : ComponentActivity() {
     private val focused = mutableStateOf(true)
     private val popups = PopupFocus()
 
-    private var sharing: ShareFiles.Prepared? = null
     private val share = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        // Completion or cancellation removes this share only. Another export,
-        // including one a delayed recipient still reads, has its own directory.
-        sharing?.remove()
-        sharing = null
+        // Completion or cancellation removes this share only. Kept on the ViewModel
+        // so rotation/fold while the chooser is open never leaks the temp file.
+        viewModel.activeShares.finished()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,7 +128,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         paused.value = false
-        focused.value = true
+        focused.value = hasWindowFocus()
     }
 
     // M-TAB-2: Ctrl shortcuts from a hardware keyboard.
@@ -162,7 +160,13 @@ class MainActivity : ComponentActivity() {
     private fun shareSummary(summary: Summary, format: ShareFormat) {
         val title = getString(R.string.share_title)
         when (format) {
-            ShareFormat.FILE -> launchShare(ShareFiles.intent(this, summary.bytes, title))
+            ShareFormat.FILE -> {
+                if (making?.isActive == true) return
+                making = lifecycleScope.launch {
+                    val prepared = withContext(Dispatchers.IO) { ShareFiles.intent(this@MainActivity, summary.bytes, title) }
+                    launchShare(prepared)
+                }
+            }
             ShareFormat.PDF -> {
                 if (making?.isActive == true) return
                 // Laid out and drawn off the main thread; shared once it is written.
@@ -175,7 +179,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun launchShare(prepared: ShareFiles.Prepared) {
-        sharing = prepared
+        viewModel.activeShares.started(prepared)
         share.launch(prepared.intent)
     }
 }

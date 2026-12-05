@@ -3,6 +3,7 @@
 	// text, never as HTML.
 	import { Details } from '@lilydesignsystem/svelte-headless';
 	import type { FhirResource } from 'fhir/r4';
+	import { stringifyWritten } from '#lib/fhir/decimals.ts';
 	import { t } from '#lib/i18n.ts';
 
 	let { resource }: { resource: FhirResource } = $props();
@@ -11,6 +12,6 @@
 
 <Details class="entry-source" summary={t('viewer.source')} bind:open>
 	{#if open}
-		<pre class="entry-source-json" lang="en"><code>{JSON.stringify(resource, null, 2)}</code></pre>
+		<pre class="entry-source-json" lang="en"><code>{stringifyWritten(resource, 2)}</code></pre>
 	{/if}
 </Details>

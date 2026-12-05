@@ -69,9 +69,9 @@ const ALLOWED_ATTR = [
 	'id'
 ];
 
-/** Safe href and src schemes: web links, mail, and in-page fragments; images may be data:. */
+/** Safe href and src schemes: web links, mail, and in-page fragments; images may only be inline data:. */
 const SAFE_URL = /^(?:https?:|mailto:|#)/i;
-const SAFE_IMG = /^(?:https:|data:image\/(?:png|gif|jpe?g|webp);)/i;
+const SAFE_IMG = /^data:image\/(?:png|gif|jpe?g|webp);/i;
 
 let instance: ReturnType<typeof DOMPurify> | undefined;
 function purifier() {
@@ -88,9 +88,11 @@ function purifier() {
 			const src = element.getAttribute('src') ?? '';
 			if (!SAFE_IMG.test(src.trim())) element.removeAttribute('src');
 		}
-		// Ids from a document could collide with the page's own ids.
+		// Ids and names from a document could collide with page ids or clobber document.<name>.
 		if (element.hasAttribute?.('id'))
 			element.setAttribute('id', `narrative-${element.getAttribute('id')}`);
+		if (element.hasAttribute?.('name'))
+			element.setAttribute('name', `narrative-${element.getAttribute('name')}`);
 	});
 	instance = purify;
 	return purify;
@@ -106,6 +108,22 @@ export function sanitizeNarrative(div: string | undefined): string {
 		ALLOW_ARIA_ATTR: false,
 		RETURN_DOM_FRAGMENT: true
 	}) as DocumentFragment;
+	// Rewrite intra-narrative fragment links so they keep pointing to prefixed targets.
+	const targets = new Set<string>();
+	for (const el of Array.from(fragment.querySelectorAll('[id], [name]'))) {
+		const id = el.getAttribute('id');
+		const name = el.getAttribute('name');
+		if (id) targets.add(id);
+		if (name) targets.add(name);
+	}
+	if (targets.size > 0) {
+		for (const link of Array.from(fragment.querySelectorAll('a[href^="#"]'))) {
+			const raw = (link.getAttribute('href') ?? '').slice(1);
+			if (raw && targets.has(`narrative-${raw}`)) {
+				link.setAttribute('href', `#narrative-${raw}`);
+			}
+		}
+	}
 	for (const heading of Array.from(fragment.querySelectorAll('h1, h2, h3, h4, h5, h6'))) {
 		const p = heading.ownerDocument.createElement('p');
 		p.className = 'narrative-heading';
@@ -124,6 +142,7 @@ export function narrativeToText(div: string | undefined): string {
 	if (!div) return '';
 	if (typeof DOMParser !== 'undefined') {
 		const doc = new DOMParser().parseFromString(div, 'text/html');
+		for (const el of Array.from(doc.querySelectorAll('script, style'))) el.remove();
 		for (const br of Array.from(doc.querySelectorAll('br'))) br.replaceWith('\n');
 		for (const block of Array.from(
 			doc.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, dt, dd')
@@ -137,6 +156,7 @@ export function narrativeToText(div: string | undefined): string {
 			.join('\n');
 	}
 	return div
+		.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
 		.replace(/<br\s*\/?>/gi, '\n')
 		.replace(/<\/(p|div|li|tr|h\d)>/gi, '\n')
 		.replace(/<[^>]*>/g, ' ')

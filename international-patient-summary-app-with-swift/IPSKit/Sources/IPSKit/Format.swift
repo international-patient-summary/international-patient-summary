@@ -97,7 +97,12 @@ public struct FHIRDate: Sendable, Equatable {
     public init?(_ text: String?) {
         guard let text else { return nil }
         let dateTime = text.split(separator: "T", maxSplits: 1, omittingEmptySubsequences: false)
-        guard dateTime.count <= 2, dateTime.count == 1 || !dateTime[1].isEmpty else { return nil }
+        if dateTime.count == 2 {
+            // Validate FHIR time component: HH:MM:SS(.frac)?(Z|[+-]HH:MM)
+            let time = String(dateTime[1])
+            let pattern = #"^([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$"#
+            guard time.range(of: pattern, options: .regularExpression) != nil else { return nil }
+        }
         let digits = String(dateTime[0])
         guard [4, 7, 10].contains(digits.count), dateTime.count == 1 || digits.count == 10 else { return nil }
         let characters = Array(digits)
@@ -142,13 +147,22 @@ public func formatFHIRDate(_ text: String?, locale: Locale = .current) -> String
 /// The age for a clinician (spec M-VIEW-1): days under 28 days; weeks and days under a year; months and days under
 /// two; years and months under 18; then years alone. Whole calendar units from a full birth date to `today`, in the
 /// reader's words; a zero second part is left out. nil for a partial, invalid or future birth date.
-public func ageText(birthDate: String?, today: Date = Date(), locale: Locale = .current) -> String? {
-    guard let birth = FHIRDate(birthDate), let month = birth.month, let day = birth.day else { return nil }
+public func ageText(
+    birthDate: String?, today: Date = Date(), locale: Locale = .current,
+    timeZone: TimeZone = TimeZone(identifier: "UTC")!
+) -> String? {
+    guard let birthDate, birthDate.count == 10,
+        let birth = FHIRDate(birthDate), let month = birth.month, let day = birth.day
+    else { return nil }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "UTC")!
     calendar.locale = locale
-    guard let born = calendar.date(from: DateComponents(year: birth.year, month: month, day: day)) else { return nil }
-    let now = calendar.startOfDay(for: today)
+    var todayCalendar = Calendar(identifier: .gregorian)
+    todayCalendar.timeZone = timeZone
+    let todayParts = todayCalendar.dateComponents([.year, .month, .day], from: today)
+    guard let born = calendar.date(from: DateComponents(year: birth.year, month: month, day: day)),
+        let now = calendar.date(from: DateComponents(year: todayParts.year, month: todayParts.month, day: todayParts.day))
+    else { return nil }
     guard now >= born else { return nil }
     let span = calendar.dateComponents([.year, .month, .day], from: born, to: now)
     guard let years = span.year, let months = span.month, let days = span.day else { return nil }
@@ -190,10 +204,13 @@ public func ageText(birthDate: String?, today: Date = Date(), locale: Locale = .
 /// A clinical JSON number exactly as FHIR gave it: no rounding or normalisation.
 public func formatNumber(_ value: String) -> String { value }
 
+private let quantityComparators: Set<String> = ["<", "<=", ">=", ">"]
+
 /// A Quantity: comparator, value, a no-break space, and the unit.
 public func formatQuantity(_ quantity: JSON?) -> String? {
     guard let quantity, let value = quantity["value"]?.number else { return nil }
-    let comparator = quantity["comparator"]?.text ?? ""
+    let rawComparator = quantity["comparator"]?.text
+    let comparator = rawComparator.flatMap { quantityComparators.contains($0) ? $0 : nil } ?? ""
     let unit = quantity["unit"]?.text ?? quantity["code"]?.text
     return comparator + formatNumber(value) + (unit.map { "\u{00A0}\($0)" } ?? "")
 }

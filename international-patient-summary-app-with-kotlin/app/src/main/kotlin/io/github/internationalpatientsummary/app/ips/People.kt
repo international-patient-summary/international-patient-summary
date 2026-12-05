@@ -3,6 +3,7 @@
 package io.github.internationalpatientsummary.app.ips
 
 import java.text.Normalizer
+import java.time.LocalDate
 import java.util.Locale
 
 object People {
@@ -43,11 +44,12 @@ object People {
     }
 
     /**
-     * A name compared ignoring case, accents and spacing: decomposed (NFD),
-     * combining marks dropped, runs of white space made one space, lower case.
+     * A name compared ignoring case, accents, width and spacing: compatibility
+     * decomposed (NFKD), combining marks dropped, runs of white space made one
+     * space, lower case.
      */
     fun nameKey(name: String): String =
-        Normalizer.normalize(name, Normalizer.Form.NFD)
+        Normalizer.normalize(name, Normalizer.Form.NFKD)
             .replace(COMBINING, "")
             .replace(SPACES, " ")
             .trim()
@@ -63,11 +65,17 @@ object People {
             keys.add("id\u0000$system\u0000${identifier.value.trim()}")
         }
         val name = patient.name?.let(::nameKey)?.takeIf { it.isNotEmpty() }
-        val born = patient.birthDate?.trim()?.takeIf { it.isNotEmpty() }
+        // Require a full date that exists, so neither a partial one nor a mistyped one
+        // merges distinct patients.
+        val born = patient.birthDate?.trim()?.takeIf(::isCalendarDay)
         if (name != null && born != null) keys.add("nb\u0000$name\u0000$born")
         return keys
     }
 
+    private fun isCalendarDay(date: String): Boolean =
+        FULL_DATE.matches(date) && runCatching { LocalDate.parse(date) }.isSuccess
+
     private val COMBINING = Regex("\\p{M}+")
     private val SPACES = Regex("\\s+")
+    private val FULL_DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
 }

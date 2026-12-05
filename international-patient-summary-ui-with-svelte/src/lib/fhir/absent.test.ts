@@ -5,6 +5,7 @@ import {
 	absentKindOfResource,
 	ABSENT_UNKNOWN_SYSTEM,
 	emptyReasonCode,
+	LIST_EMPTY_REASON_SYSTEM,
 	SNOMED,
 	stateFromEmptyReason
 } from './absent.ts';
@@ -19,7 +20,7 @@ describe('absent and unknown data', () => {
 		['closed', 'unavailable'],
 		['future-code', 'unavailable']
 	] as const)('maps emptyReason %s to %s', (code, expected) => {
-		const reason = { coding: [{ code }] };
+		const reason = { coding: [{ system: LIST_EMPTY_REASON_SYSTEM, code }] };
 		expect(stateFromEmptyReason(reason)).toBe(expected);
 		expect(emptyReasonCode(reason)).toBe(code);
 	});
@@ -106,6 +107,7 @@ describe('absent and unknown data', () => {
 		} as FhirResource;
 
 		expect(absentKindOfResource(statement, () => absentDevice)).toBe('not-recorded');
+		expect(absentKindOfResource(absentDevice)).toBe('not-recorded');
 		expect(absentKindOfResource(statement, () => undefined)).toBeUndefined();
 		expect(absentKindOfResource(statement)).toBeUndefined();
 	});

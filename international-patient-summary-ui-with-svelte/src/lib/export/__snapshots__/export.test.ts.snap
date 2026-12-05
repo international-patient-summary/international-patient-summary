@@ -49,6 +49,8 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | Risg uchel | Gweithredol | Wedi'i gadarnhau | Alergedd | Meddyginiaeth | 2010 | SNOMED CT 764146007 |
 
+- No known food allergy (situation)
+
 **Naratif:**
 
 > Allergy to penicillin, high criticality, active No known food allergies
@@ -149,6 +151,8 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 | Sylwedd | Critigolrwydd | Statws clinigol | Statws dilysu | Math | Categori | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | Risg uchel | Gweithredol | Wedi'i gadarnhau | Alergedd | Meddyginiaeth | 2010 | SNOMED CT 764146007 |
+
+- No known food allergy (situation)
 
 **Naratif:**
 
@@ -635,6 +639,8 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | High risk | Active | Confirmed | Allergy | Medication | 2010 | SNOMED CT 764146007 |
 
+- No known food allergy (situation)
+
 **Narrative:**
 
 > Allergy to penicillin, high criticality, active No known food allergies
@@ -735,6 +741,8 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 | Substance | Criticality | Clinical status | Verification status | Type | Category | Onset | Codes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | High risk | Active | Confirmed | Allergy | Medication | 2010 | SNOMED CT 764146007 |
+
+- No known food allergy (situation)
 
 **Narrative:**
 
@@ -1221,6 +1229,8 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | High risk | Active | Confirmed | Allergy | Medication | 2010 | SNOMED CT 764146007 |
 
+- No known food allergy (situation)
+
 **Narrative:**
 
 > Allergy to penicillin, high criticality, active No known food allergies
@@ -1321,6 +1331,8 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 | Substance | Criticality | Clinical status | Verification status | Type | Category | Onset | Codes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | High risk | Active | Confirmed | Allergy | Medication | 2010 | SNOMED CT 764146007 |
+
+- No known food allergy (situation)
 
 **Narrative:**
 
@@ -1807,6 +1819,8 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | 高风险 | 活动 | 已确认 | 过敏 | 药物 | 2010年 | SNOMED CT 764146007 |
 
+- No known food allergy (situation)
+
 **叙述文本:**
 
 > Allergy to penicillin, high criticality, active No known food allergies
@@ -1907,6 +1921,8 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 | 过敏物质 | 危急程度 | 临床状态 | 确认状态 | 类型 | 类别 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Substance with penicillin structure (substance) | 高风险 | 活动 | 已确认 | 过敏 | 药物 | 2010年 | SNOMED CT 764146007 |
+
+- No known food allergy (situation)
 
 **叙述文本:**
 

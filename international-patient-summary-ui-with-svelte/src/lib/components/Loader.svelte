@@ -14,7 +14,7 @@
 	} from '@lilydesignsystem/svelte-headless';
 	import ErrorList from './ErrorList.svelte';
 	import { EXAMPLES, type ExampleId } from '#lib/examples.ts';
-	import { loadExample, loadFile, loadText, loadUrl, type LoadResult } from '#lib/fhir/load.ts';
+	import { loadExample, loadFile, loadText, loadUrl } from '#lib/fhir/load.ts';
 	import { t } from '#lib/i18n.ts';
 	import { viewer } from '#lib/state.svelte.ts';
 
@@ -34,24 +34,15 @@
 
 	const ACCEPT = '.json,.yaml,.yml,application/json,application/fhir+json,application/yaml';
 
-	async function run(task: () => Promise<LoadResult> | LoadResult) {
-		viewer.busy = true;
-		try {
-			viewer.open(await task());
-		} catch (error) {
-			viewer.fail(error);
-		} finally {
-			viewer.busy = false;
-		}
-	}
-
 	function openFiles(files: FileList | null | undefined) {
 		const file = files?.[0];
-		if (file) run(() => loadFile(file));
+		if (file) viewer.load(() => loadFile(file));
 	}
 
 	export function openExample(id: ExampleId) {
-		run(() => loadExample(asset(`examples/${id}.json`), t(`examples.${id}.name`)));
+		viewer.load((signal) =>
+			loadExample(asset(`examples/${id}.json`), t(`examples.${id}.name`), fetch, signal)
+		);
 	}
 
 	function ondragover(event: DragEvent) {
@@ -126,7 +117,7 @@
 			class="loader-form"
 			onsubmit={(event) => {
 				event.preventDefault();
-				run(() => loadText(pasted));
+				viewer.load(() => loadText(pasted));
 			}}
 		>
 			<label for="loader-paste">{t('loader.pasteLabel')}</label>
@@ -151,7 +142,7 @@
 			class="loader-form"
 			onsubmit={(event) => {
 				event.preventDefault();
-				run(() => loadUrl(url, fetch, undefined, dev));
+				viewer.load((signal) => loadUrl(url, fetch, undefined, dev, signal));
 			}}
 		>
 			<label for="loader-url">{t('loader.urlLabel')}</label>

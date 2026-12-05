@@ -34,6 +34,19 @@ enum class SectionKey(
     PATIENT_STORY("patientStory", "81338-6", SectionLevel.OPTIONAL, emptyList(), 15),
     ;
 
+    /** The kebab-case key Lily Design System expects for this section (matching iOS `Sections.swift`). */
+    val lilyKey: String
+        get() = when (this) {
+            VITAL_SIGNS -> "vital-signs"
+            PAST_ILLNESS -> "past-illness"
+            FUNCTIONAL -> "functional-status"
+            PLAN_OF_CARE -> "plan-of-care"
+            SOCIAL_HISTORY -> "social-history"
+            ADVANCE_DIRECTIVES -> "advance-directives"
+            PATIENT_STORY -> "patient-story"
+            else -> key
+        }
+
     companion object {
         private val BY_CODE = entries.associateBy { it.loinc }
 

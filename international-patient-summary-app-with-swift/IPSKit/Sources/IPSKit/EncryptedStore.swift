@@ -16,6 +16,11 @@ public protocol StoreKeys: Sendable {
 /// `save` was called while the saved summaries cannot be read (M-STORE-5).
 public struct StoreUnavailable: Error {}
 
+/// Confirmed corruption of the store key itself (distinct from temporary lock errors).
+public struct CorruptedStoreKey: Error {
+    public init() {}
+}
+
 /// The encrypted on-device store (spec §5.2, M-STORE-1..5): each summary's exact
 /// bytes in a file of its own, and an index of the summaries, newest first, with
 /// their relationships. Each file is sealed with AES-256-GCM, a fresh nonce, and
@@ -70,8 +75,11 @@ public final class EncryptedStore {
                 removeFiles()
                 return ([], [:])
             }
-            try prepareDirectory()
             key = existing
+        } catch is CorruptedStoreKey {
+            keys.delete()
+            removeFiles()
+            return ([], [:])
         } catch {
             return unavailable()
         }
@@ -79,11 +87,14 @@ public final class EncryptedStore {
         do {
             sealed = try readFile(file(Self.indexName))
         } catch where Self.isMissing(error) {
+            // Reinstall leaves a Keychain item without an index; rotate the key cleanly.
+            keys.delete()
             removeFiles()
             return ([], [:])
         } catch {
             return unavailable()
         }
+        try? prepareDirectory()
         guard let plain = try? open(sealed, key: key, role: "index"),
             let index = try? JSONDecoder().decode(Index.self, from: plain)
         else {

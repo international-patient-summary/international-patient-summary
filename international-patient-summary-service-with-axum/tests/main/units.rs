@@ -95,12 +95,40 @@ fn a_variable_that_is_set_but_not_text_stops_startup_naming_it() {
     use std::env::VarError;
     // Not set: absent, as before.
     assert!(auth::from_vars(&Environment::Test, &|_| Err(VarError::NotPresent)).is_ok());
-    // Set to text: used as before.
-    assert!(auth::from_vars(&Environment::Test, &|_| Err(VarError::NotPresent)).is_ok());
+    // Set to text: used as before (a half-configured Keycloak URL is read and refused).
+    let half = auth::from_vars(&Environment::Test, &|name| {
+        if name == "IPS_KEYCLOAK_URL" {
+            Ok("http://127.0.0.1:1".to_string())
+        } else {
+            Err(VarError::NotPresent)
+        }
+    })
+    .expect_err("half-configured Keycloak");
+    assert!(half.to_string().contains("authentication"));
     // Set but not text: invalid, never absent (RCA-IN-3, RCA-IN-4).
     let error = auth::from_vars(&Environment::Test, &|_| {
         Err(VarError::NotUnicode(std::ffi::OsString::new()))
     })
     .expect_err("invalid, not absent");
     assert!(error.to_string().contains("is set but is not valid text"));
+
+    // validate_vars matches from_vars without spawning background key fetches.
+    assert!(auth::validate_vars(&Environment::Test, &|_| Err(VarError::NotPresent)).is_ok());
+    assert!(auth::validate_vars(&Environment::Production, &|_| Err(VarError::NotPresent)).is_err());
+    let valid_kc = auth::validate_vars(&Environment::Production, &|name| match name {
+        "IPS_KEYCLOAK_URL" => Ok("http://127.0.0.1:1".to_string()),
+        "IPS_KEYCLOAK_REALM" => Ok("ips".to_string()),
+        "IPS_KEYCLOAK_AUDIENCES" => Ok("ips-service".to_string()),
+        _ => Err(VarError::NotPresent),
+    });
+    assert!(valid_kc.is_ok());
+    let non_text = auth::validate_vars(&Environment::Test, &|_| {
+        Err(VarError::NotUnicode(std::ffi::OsString::new()))
+    })
+    .expect_err("validate_vars rejects non-Unicode");
+    assert!(
+        non_text
+            .to_string()
+            .contains("is set but is not valid text")
+    );
 }

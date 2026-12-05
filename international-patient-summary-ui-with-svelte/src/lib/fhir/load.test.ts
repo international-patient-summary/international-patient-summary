@@ -82,11 +82,90 @@ describe('loaders', () => {
 		expect((await rejection(loadUrl('https://example.org/x.json', big))).key).toBe('tooLarge');
 	});
 
-	it('loads a bundled example from the app origin, and refuses one that is missing', async () => {
+	it('fetches a patient document without caching, credentials or a referrer', async () => {
+		const fetchDocument = vi.fn(async () => new Response('{}'));
+		await loadUrl('https://example.org/x.json', fetchDocument);
+		expect(fetchDocument).toHaveBeenCalledWith(
+			'https://example.org/x.json',
+			expect.objectContaining({
+				cache: 'no-store',
+				credentials: 'omit',
+				referrerPolicy: 'no-referrer'
+			})
+		);
+	});
+
+	it.each([undefined, '2'])(
+		'enforces the streamed byte limit with Content-Length %s',
+		async (length) => {
+			const bytes = new TextEncoder().encode('{"name":"李"}');
+			const limit = bytes.length;
+			const headers = length ? { 'content-length': length } : undefined;
+			// Split inside the three-byte character. An exact-limit document must decode intact.
+			const chunks = [bytes.slice(0, 10), bytes.slice(10)];
+			function response(parts: Uint8Array[]) {
+				let read = 0;
+				const cancel = vi.fn();
+				const stream = new ReadableStream<Uint8Array>(
+					{
+						pull(controller) {
+							if (read === parts.length) controller.close();
+							else controller.enqueue(parts[read++]);
+						},
+						cancel
+					},
+					{ highWaterMark: 0 }
+				);
+				return { fetch: async () => new Response(stream, { headers }), cancel, read: () => read };
+			}
+			const exact = response(chunks);
+			expect((await loadUrl('https://example.org/x.json', exact.fetch, limit)).data).toEqual({
+				name: '李'
+			});
+			expect(exact.cancel).not.toHaveBeenCalled();
+
+			const over = response([...chunks, Uint8Array.of(32), Uint8Array.of(32)]);
+			const error = await rejection(loadUrl('https://example.org/x.json', over.fetch, limit));
+			expect(error.key).toBe('tooLarge');
+			expect(error.values).toMatchObject({ size: limit + 1, max: limit });
+			expect(over.cancel).toHaveBeenCalledOnce();
+			expect(over.read()).toBe(3);
+		}
+	);
+
+	it('reports an interrupted response body as a network failure', async () => {
+		const fetchDocument = async () =>
+			new Response(
+				new ReadableStream({
+					pull(controller) {
+						controller.error(new TypeError('connection lost'));
+					}
+				})
+			);
+		const error = await rejection(loadUrl('https://example.org/x.json', fetchDocument));
+		expect(error.key).toBe('urlNetwork');
+		expect(error.values.host).toBe('example.org');
+	});
+
+	it('rejects invalid UTF-8 bytes in a URL response without misreporting size', async () => {
+		const invalid = async () => new Response(new Uint8Array([0xff, 0xfe, 0xfd]));
+		const error = await rejection(loadUrl('https://example.org/bin.json', invalid, 3));
+		expect(error.key).toBe('notJsonOrYaml');
+
+		const truncatedUtf8 = async () => new Response(new Uint8Array([0xe2, 0x82]));
+		const eofError = await rejection(loadUrl('https://example.org/eof.json', truncatedUtf8, 10));
+		expect(eofError.key).toBe('notJsonOrYaml');
+	});
+
+	it('loads a bundled example from the app origin, and refuses one that is missing or unreachable', async () => {
 		const ok = vi.fn(async () => new Response(exampleText('bundle-minimal')));
 		const result = await loadExample('/examples/minimal.json', 'Minimal', ok);
 		expect(result.source).toEqual({ kind: 'example', name: 'Minimal' });
 		const missing = vi.fn(async () => new Response('', { status: 404 }));
 		expect((await rejection(loadExample('/examples/x.json', 'X', missing))).key).toBe('urlStatus');
+		const offline = vi.fn(async () => {
+			throw new TypeError('offline');
+		});
+		expect((await rejection(loadExample('/examples/x.json', 'X', offline))).key).toBe('urlNetwork');
 	});
 });

@@ -198,9 +198,9 @@ fun SummariesScreen(viewModel: AppViewModel, actions: OpenActions, selected: Lon
     }
 }
 
-/** A person's name from their newest summary (M-PEOPLE-2). */
+/** A person's name from their newest summary that has one (M-PEOPLE-2). */
 @Composable
-fun personName(person: Person): String = person.newest.patient?.name ?: stringResource(R.string.people_not_named)
+fun personName(person: Person): String = person.name ?: stringResource(R.string.people_not_named)
 
 /**
  * A person's heading (M-PEOPLE-2): name, relationship and birth date, and a
@@ -224,7 +224,7 @@ private fun PersonHeading(person: Person, onRelationship: (Relationship) -> Unit
             if (person.relationship != Relationship.NONE) {
                 Text(stringResource(relationshipText(person.relationship)), style = MaterialTheme.typography.bodyMedium)
             }
-            Format.date(person.newest.patient?.birthDate, locale)?.let {
+            Format.date(person.birthDate, locale)?.let {
                 Text(
                     stringResource(R.string.patient_born, it),
                     style = MaterialTheme.typography.bodyMedium,

@@ -225,4 +225,35 @@ final class MemoryKeys: StoreKeys {
         #expect(keys.deletions.withLock { $0 } == 1)
         #expect(try keys.existing() == nil)
     }
+
+    @Test func aCorruptedKeyStartsEmptyAndStaysWritable() throws {
+        final class CorruptedKeys: StoreKeys {
+            let deleted = Mutex(false)
+            func existing() throws -> SymmetricKey? { throw CorruptedStoreKey() }
+            func create() throws -> SymmetricKey { SymmetricKey(size: .bits256) }
+            func delete() { deleted.withLock { $0 = true } }
+        }
+        try store().save(try examples(), relationships: [:])
+        let badKeys = CorruptedKeys()
+        let recovered = EncryptedStore(directory: directory, keys: badKeys)
+        #expect(recovered.load().documents.isEmpty)
+        #expect(recovered.isWritable)
+        #expect(badKeys.deleted.withLock { $0 })
+        #expect(files().isEmpty)
+    }
+
+    @Test func anUnreadableIndexLeavesTheStoreAlone() throws {
+        try store().save(try examples(), relationships: [:])
+        let before = files()
+        let locked = store()
+        locked.readFile = { url in
+            if url.lastPathComponent == EncryptedStore.indexName {
+                throw CocoaError(.fileReadNoPermission)
+            }
+            return try Data(contentsOf: url)
+        }
+        #expect(locked.load().documents.isEmpty)
+        #expect(!locked.isWritable)
+        #expect(files() == before)
+    }
 }

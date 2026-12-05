@@ -4,7 +4,7 @@
 // FHIR JSON, so a YAML document must parse to exactly the object its JSON
 // equivalent would: YAML 1.2 core schema only (no YAML 1.1 coercions such as
 // `no` → false), unique keys, a low alias budget, no custom tags, one document.
-import { parseAllDocuments } from 'yaml';
+import { isScalar, parseAllDocuments, visit, type Document } from 'yaml';
 
 export type InputFormat = 'json' | 'yaml';
 
@@ -47,6 +47,12 @@ export interface ParseHint {
 export interface ParseResult {
 	data: unknown;
 	format: InputFormat;
+	/**
+	 * JSON text holding each number as the source wrote it (F-EXP-1): the input
+	 * itself (BOM stripped) for JSON; for YAML, built only when some number's
+	 * digits would otherwise be lost.
+	 */
+	rawJson?: string;
 }
 
 /** The format a filename or MIME type names, or undefined when it names none. */
@@ -104,19 +110,48 @@ function parseJson(text: string): unknown {
 	}
 }
 
+/** Maximum nesting depth accepted during JSON-compatibility checking. */
+const MAX_DEPTH = 128;
+
 /** Throw if a parsed YAML value holds something FHIR JSON cannot (∞, NaN). */
-function assertJsonCompatible(value: unknown, path = ''): void {
+export function assertJsonCompatible(value: unknown, path = '', depth = 0): void {
+	if (depth > MAX_DEPTH) throw new LoadError('invalidYaml', { path: path || '/' });
 	if (typeof value === 'number' && !Number.isFinite(value))
 		throw new LoadError('yamlNonFinite', { path: path || '/' });
 	if (typeof value === 'bigint') throw new LoadError('yamlNonFinite', { path: path || '/' });
 	if (value instanceof Date || value instanceof Map || value instanceof Set)
 		throw new LoadError('yamlUnsupportedType', { path: path || '/' });
-	if (Array.isArray(value)) value.forEach((v, i) => assertJsonCompatible(v, `${path}/${i}`));
+	if (Array.isArray(value))
+		value.forEach((v, i) => assertJsonCompatible(v, `${path}/${i}`, depth + 1));
 	else if (value && typeof value === 'object')
-		for (const [k, v] of Object.entries(value)) assertJsonCompatible(v, `${path}/${k}`);
+		for (const [k, v] of Object.entries(value)) assertJsonCompatible(v, `${path}/${k}`, depth + 1);
 }
 
-function parseYaml(text: string): unknown {
+const JSON_NUMBER = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+
+/**
+ * JSON text for a YAML document with its numbers spelled as written, or
+ * undefined when parsing them loses no digit. Changes `doc`.
+ */
+function rawJsonOf(doc: Document): string | undefined {
+	// A marker no document can contain, so no string is ever read as a number.
+	const mark = `raw-number:${crypto.randomUUID()}:`;
+	let lossy = false;
+	visit(doc, {
+		Scalar(_, node) {
+			if (!isScalar(node) || typeof node.value !== 'number' || !node.source) return;
+			const written = node.source.replace(/^\+/, '').replace(/^(-?)\./, '$10.');
+			if (!JSON_NUMBER.test(written)) return;
+			if (written !== String(node.value)) lossy = true;
+			node.value = mark + written;
+		}
+	});
+	if (!lossy) return undefined;
+	const marked = JSON.stringify(doc.toJS({ maxAliasCount: MAX_ALIAS_COUNT }));
+	return marked.replace(new RegExp(`"${mark}([^"]*)"`, 'g'), '$1');
+}
+
+function parseYaml(text: string): { data: unknown; rawJson?: string } {
 	const docs = parseAllDocuments(text, {
 		schema: 'core',
 		uniqueKeys: true,
@@ -159,46 +194,57 @@ function parseYaml(text: string): unknown {
 	try {
 		data = doc.toJS({ maxAliasCount: MAX_ALIAS_COUNT });
 	} catch (error) {
-		// The yaml library throws a ReferenceError (an Error) past the alias limit.
-		if (error instanceof Error)
-			throw new LoadError('yamlAliasLimit', { max: MAX_ALIAS_COUNT }, undefined, error.message);
-		throw error;
+		// The yaml library throws a ReferenceError past the alias limit.
+		throw new LoadError(
+			'yamlAliasLimit',
+			{ max: MAX_ALIAS_COUNT },
+			undefined,
+			error instanceof Error ? error.message : String(error)
+		);
 	}
 	assertJsonCompatible(data);
-	return data;
+	return { data, rawJson: rawJsonOf(doc) };
+}
+
+function yamlResult(source: string): ParseResult {
+	const { data, rawJson } = parseYaml(source);
+	return { data, format: 'yaml', ...(rawJson && { rawJson }) };
 }
 
 /**
  * Parse JSON or YAML text. The filename or MIME type decides the format when
  * it names one; otherwise JSON is tried first, then YAML.
  */
-export function parseText(text: string, hint: ParseHint = {}): ParseResult {
+export function parseText(
+	text: string,
+	hint: ParseHint = {},
+	maxBytes = MAX_INPUT_BYTES
+): ParseResult {
 	const bytes = new TextEncoder().encode(text).length;
-	if (bytes > MAX_INPUT_BYTES)
-		throw new LoadError('tooLarge', { size: bytes, max: MAX_INPUT_BYTES });
+	if (bytes > maxBytes) throw new LoadError('tooLarge', { size: bytes, max: maxBytes });
 	// A UTF-8 byte order mark is not part of either format.
 	const source = text.replace(/^\ufeff/, '');
 	if (source.trim() === '') throw new LoadError('empty');
 
 	const hinted = formatFromHint(hint);
-	if (hinted === 'json') return { data: parseJson(source), format: 'json' };
-	if (hinted === 'yaml') return { data: parseYaml(source), format: 'yaml' };
+	if (hinted === 'json') return { data: parseJson(source), format: 'json', rawJson: source };
+	if (hinted === 'yaml') return yamlResult(source);
 
 	const trimmed = source.trimStart();
 	if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
 		try {
-			return { data: parseJson(source), format: 'json' };
+			return { data: parseJson(source), format: 'json', rawJson: source };
 		} catch (jsonError) {
 			// Flow-style YAML can also start with "{"; if it parses as YAML, accept it.
 			try {
-				return { data: parseYaml(source), format: 'yaml' };
+				return yamlResult(source);
 			} catch {
 				throw jsonError;
 			}
 		}
 	}
 	try {
-		return { data: parseYaml(source), format: 'yaml' };
+		return yamlResult(source);
 	} catch (yamlError) {
 		if (yamlError instanceof LoadError && yamlError.key !== 'invalidYaml') throw yamlError;
 		throw new LoadError(

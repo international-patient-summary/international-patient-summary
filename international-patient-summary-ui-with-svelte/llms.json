@@ -19,6 +19,7 @@
 		"test": "pnpm test",
 		"coverage": "pnpm run test:coverage",
 		"e2e": "pnpm run test:e2e",
+		"e2eService": "pnpm run test:e2e:service",
 		"check": "pnpm run check",
 		"lint": "pnpm run lint"
 	},

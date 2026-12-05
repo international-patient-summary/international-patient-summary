@@ -35,7 +35,7 @@ n1="1.$(( BASH_REMATCH[1] + 1 ))"
 failed=0
 for toolchain in "${n2}" "${n1}"; do
   label="N-2"; [[ "${toolchain}" == "${n1}" ]] && label="N-1"
-  if ! rustup toolchain list | grep -q "^${toolchain}"; then
+  if ! rustup toolchain list | grep -Eq "^${toolchain}([.-]|$)"; then
     echo "Rust ${toolchain} (${label}) is not installed:" >&2
     echo "  rustup toolchain install ${toolchain} --profile minimal" >&2
     failed=1

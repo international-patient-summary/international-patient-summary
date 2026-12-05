@@ -10,10 +10,12 @@ on:
     branches: [main]
     paths:
       - 'international-patient-summary-ui-with-svelte/**'
+      - 'spec/fixtures/**'
       - '.github/workflows/viewer-check.yml'
   pull_request:
     paths:
       - 'international-patient-summary-ui-with-svelte/**'
+      - 'spec/fixtures/**'
       - '.github/workflows/viewer-check.yml'
   workflow_dispatch:
 

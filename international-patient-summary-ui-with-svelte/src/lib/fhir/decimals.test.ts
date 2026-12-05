@@ -1,0 +1,90 @@
+// F-VIEW-8: a laboratory result keeps its precision and is shown with all of it.
+import { describe, expect, it } from 'vitest';
+import { exportMarkdown } from '../export/markdown.ts';
+import { viewer } from '../state.svelte.ts';
+import { context } from '../test-helpers.ts';
+import { TourService } from '../service/tour-service.ts';
+import { exportJson } from '../export/json.ts';
+import { formatWritten, recordDecimals, stringifyWritten, writtenNumber } from './decimals.ts';
+import { sectionModels } from './models.ts';
+import { parseText } from './parse.ts';
+
+const quantity = (value: string) => `{"value":${value},"unit":"mmol/L"}`;
+const BUNDLE = `{"resourceType":"Bundle","type":"document","entry":[
+ {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+  "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+  "subject":{"reference":"urn:uuid:p"},
+  "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"30954-2"}]},
+   "entry":[{"reference":"urn:uuid:o"},{"reference":"urn:uuid:r"}]}]}},
+ {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient"}},
+ {"fullUrl":"urn:uuid:o","resource":{"resourceType":"Observation","status":"final",
+  "code":{"text":"Potassium"},"valueQuantity":${quantity('4.00')},
+  "referenceRange":[{"low":${quantity('3.50')},"high":${quantity('1234.0')}}],
+  "component":[{"code":{"text":"Part"},"valueQuantity":${quantity('0.12345678901234567890')}}]}},
+ {"fullUrl":"urn:uuid:r","resource":{"resourceType":"Observation","status":"final",
+  "code":{"text":"Titre"},"valueRatio":{"numerator":{"value":1.0},"denominator":{"value":128.0}}}}
+]}`;
+
+const SHOWN = ['4.00', '3.50', '1,234.0', '0.12345678901234567890', '1.0 / 128.0'];
+const spaces = (text: string) => text.replaceAll('\xa0', ' ');
+
+function load() {
+	const parsed = parseText(BUNDLE, { filename: 'a.json' });
+	expect(viewer.open({ ...parsed, source: { kind: 'text' } })).toBe(true);
+	return viewer.doc!;
+}
+
+describe('laboratory result precision', () => {
+	it('is shown in full on screen and in the Markdown', () => {
+		const doc = load();
+		const results = doc.sections.find((s) => s.key === 'results')!;
+		const screen = spaces(
+			JSON.stringify(sectionModels(results, doc, context()), (key, value) =>
+				key === 'resource' ? undefined : value
+			)
+		);
+		const text = spaces(exportMarkdown(doc, context(), { now: new Date(0) })).replaceAll('\\', '');
+		for (const digits of SHOWN) {
+			expect(screen).toContain(digits);
+			expect(text).toContain(digits);
+		}
+	});
+
+	it('is shown in full in an entry’s source', () => {
+		const doc = load();
+		const entry = doc.sections.find((s) => s.key === 'results')!.entries[0];
+		expect(stringifyWritten(entry.resource, 2)).toContain('"value": 4.00');
+		expect(stringifyWritten(entry.resource)).toContain('0.12345678901234567890');
+	});
+
+	it('is kept by the public tour', async () => {
+		const tour = new TourService();
+		const { id } = await tour.create(JSON.parse(BUNDLE), BUNDLE);
+		const found = await tour.read(id);
+		expect(found.rawJson).toContain(id);
+		expect(exportJson(found.bundle as never, found.rawJson)).toContain('"value": 4.00');
+	});
+});
+
+describe('written numbers', () => {
+	it('are recorded only where reading a number would lose a digit', () => {
+		const text = '{"a":{"value":1.50,"n":2},"s":"3.0","list":[4.0]}';
+		const data = JSON.parse(text);
+		recordDecimals(data, text);
+		expect(writtenNumber(data.a)).toBe('1.50');
+		expect(writtenNumber(data.a, 'n')).toBeUndefined();
+		expect(writtenNumber(data.list, '0')).toBe('4.0');
+		expect(writtenNumber(data, 's')).toBeUndefined();
+		data.a.value = 9;
+		expect(writtenNumber(data.a)).toBeUndefined();
+	});
+
+	it.each([
+		['1234567.50', 'en-US', '1,234,567.50'],
+		['-0.50', 'de-DE', '-0,50'],
+		['12345678901234567890.0', 'en-US', '12,345,678,901,234,567,890.0'],
+		['1.50e3', 'en-US', '1.50e3']
+	])('writes %s in %s with every digit', (written, locale, shown) => {
+		expect(formatWritten(written, locale)).toBe(shown);
+	});
+});

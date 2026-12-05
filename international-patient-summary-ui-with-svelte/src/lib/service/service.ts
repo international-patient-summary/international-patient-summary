@@ -4,13 +4,16 @@
 // structural IPS check, and refusals carry the same codes and JSON pointers.
 // TourService implements it in memory, so the tour needs no backend;
 // HttpService (http-service.ts) implements it against the backend.
-import type { HumanName } from 'fhir/r4';
+import type { Bundle, HumanName } from 'fhir/r4';
+import { indexBundle } from '../fhir/bundle.ts';
 import { formatHumanName } from '../fhir/format.ts';
 
 /** A stored document: its id, and the Bundle with `id` set to it. */
 export interface StoredSummary {
 	id: string;
 	bundle: Record<string, unknown>;
+	/** The service's own JSON text, which keeps each number's digits (F-EXP-1). */
+	rawJson?: string;
 }
 
 /**
@@ -51,7 +54,8 @@ export class ServiceError extends Error {
 
 export interface IpsService {
 	/** Check and store a document. Rejects with 422 and a RefusalCode. */
-	create(bundle: unknown): Promise<StoredSummary>;
+	/** `rawJson`, when given, is sent in place of `bundle`, keeping its numbers' digits. */
+	create(bundle: unknown, rawJson?: string): Promise<StoredSummary>;
 	/** A stored document. Rejects with 404 for an unknown or malformed id. */
 	read(id: string): Promise<StoredSummary>;
 	/** Delete a stored document. Rejects with 404 as read does. */
@@ -105,27 +109,27 @@ type Entry = {
  */
 export function listingOf(id: string, bundle: Record<string, unknown>): SummaryListing {
 	const entries = Array.isArray(bundle.entry) ? (bundle.entry as Entry[]) : [];
-	const composition = (entries[0] as { resource?: Record<string, unknown> } | undefined)?.resource;
+	const first = entries[0];
+	const composition =
+		isObject(first) && isObject(first.resource) ? (first.resource as Json) : undefined;
 	return {
 		id,
 		title: typeof composition?.title === 'string' ? composition.title : undefined,
 		date: typeof composition?.date === 'string' ? composition.date : undefined,
-		patient: subjectName(entries, composition)
+		patient: subjectName(bundle, first, composition)
 	};
 }
 
-/** The Composition subject's name, resolved by fullUrl, Type/id, or a fullUrl ending /Type/id. */
+/** The Composition subject's name, resolved in the context of the Composition's fullUrl. */
 function subjectName(
-	entries: Entry[],
+	bundle: Record<string, unknown>,
+	firstEntry: Entry | undefined,
 	composition: Record<string, unknown> | undefined
 ): string | undefined {
-	const reference = (composition?.subject as { reference?: string } | undefined)?.reference;
-	if (!reference) return undefined;
-	const subject = entries.find(
-		(e) =>
-			e.fullUrl === reference ||
-			`${e.resource?.resourceType}/${e.resource?.id}` === reference ||
-			e.fullUrl?.endsWith(`/${reference}`)
-	)?.resource;
-	return formatHumanName(subject?.name);
+	const subjectRef = isObject(composition?.subject) ? composition.subject.reference : undefined;
+	if (typeof subjectRef !== 'string' || !subjectRef.trim()) return undefined;
+	const fromFullUrl = typeof firstEntry?.fullUrl === 'string' ? firstEntry.fullUrl : undefined;
+	const hit = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl)?.resource;
+	if (!hit || hit.resourceType !== 'Patient') return undefined;
+	return formatHumanName(hit.name as HumanName[] | undefined);
 }

@@ -10,13 +10,15 @@
 	import EntryList from './sections/EntryList.svelte';
 	import Timeline from './sections/Timeline.svelte';
 	import Narrative from './Narrative.svelte';
+	import { scopedAbsentModels } from '#lib/fhir/models.ts';
 	import type { IpsDocument, IpsSection } from '#lib/fhir/types.ts';
-	import { t } from '#lib/i18n.ts';
+	import { formatContext, t } from '#lib/i18n.ts';
 	import { viewer } from '#lib/state.svelte.ts';
 
 	let { section, doc }: { section: IpsSection; doc: IpsDocument } = $props();
 
 	const title = $derived(t(`sections.${section.key}.title`));
+	const scopedAbsent = $derived(scopedAbsentModels(section, doc, formatContext()));
 	const openNarrative = $derived(section.entries.length === 0);
 	const advice = $derived(section.key === 'advanceDirectives' && section.state === 'known');
 	// Procedures and immunizations can also be read as a timeline (P5-T3).
@@ -43,7 +45,7 @@
 			<span class="ips-section-document-title" lang={doc.language}>“{section.documentTitle}”</span>
 		{/if}
 		{#if section.code}<code class="ips-section-code" hidden={!viewer.showCodes}>
-				LOINC {section.code}
+				{section.key === 'generic' ? section.code : `LOINC ${section.code}`}
 			</code>{/if}
 	</p>
 
@@ -69,6 +71,14 @@
 		</MedicalBannerBoxForAdvice>
 	{:else}
 		<EntryList {section} {doc} {title} />
+	{/if}
+
+	{#if scopedAbsent.length > 0}
+		<ul class="ips-section-absent-notes" lang={doc.language}>
+			{#each scopedAbsent as item (item.id)}
+				<li class="hint">{item.title}</li>
+			{/each}
+		</ul>
 	{/if}
 
 	{#if section.narrative}

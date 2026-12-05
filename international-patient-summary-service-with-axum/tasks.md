@@ -62,7 +62,23 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
 - [x] **P5-T1** Container image (`Containerfile`, `compose.yml` profile `image`)
       and the development notes (README). Production notes follow P3.
-- [ ] **P5-T2** Retention, erasure, backup and restore.
+- [ ] **P5-T2** Retention, erasure, backup and restore. [deployment.md](deployment.md) has
+      the backup and restore steps (2026-12-04); retention, erasure and recovery
+      objectives are the owner's decision.
+- [x] **P5-T3** Deployment guide ([deployment.md](deployment.md)). Checked 2026-12-04 on
+      a local Postgres: the restricted role serves store, list, read, delete and
+      readiness; a dump restores with equal row counts and documents.
+
+## P7 — Post-quantum key exchange (spec §6.3)
+
+- [x] **P7-T1** `aws-lc-rs` installed first (S-PQC-1, -2); the Postgres gap pinned
+      by a test (S-PQC-3). Verify: `tests/main/crypto.rs`.
+- [ ] **P7-T2** Axa: build sqlx and its own provider on `aws-lc-rs`
+      (`tls-rustls-aws-lc-rs`, `axa::tls::install_provider`), then take that
+      release, delete `src/crypto.rs`'s workaround, and update S-PQC-3, the
+      inventory and the README.
+- [ ] **P7-T3** Record the negotiated group of each outbound connection as a metric
+      (needs support in Axa or the libraries).
 
 ## P6 — Test coverage
 

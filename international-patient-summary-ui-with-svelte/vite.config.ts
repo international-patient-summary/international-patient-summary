@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config';
 // CI. The test workers inherit it.
 if (process.env.VITEST) process.env.TZ = 'UTC';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
 	plugins: [
 		sveltekit({
 			// The Lily components are written in TypeScript.
@@ -35,7 +35,7 @@ export default defineConfig({
 					'img-src': ['self', 'data:', 'blob:'],
 					'font-src': ['self', 'data:'],
 					'connect-src':
-						process.env.NODE_ENV === 'development'
+						command === 'serve'
 							? ['self', 'https:', 'http://localhost:*', 'http://127.0.0.1:*']
 							: ['self', 'https:'],
 					'object-src': ['none'],
@@ -64,8 +64,8 @@ export default defineConfig({
 			reporter: ['text', 'html'],
 			include: ['src/lib/**/*.{ts,svelte}'],
 			exclude: ['src/**/*.test.ts', 'src/lib/test-helpers.ts', 'src/lib/**/*.d.ts'],
-			thresholds: { lines: 95 }
+			thresholds: { lines: 100, statements: 99, functions: 99 }
 		}
 	},
 	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined
-});
+}));

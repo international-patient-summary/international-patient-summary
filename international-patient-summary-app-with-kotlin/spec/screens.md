@@ -56,12 +56,18 @@
   (observations). A JSON numeric clinical value is written with its exact
   source token, including trailing zeroes, precision and exponent, without
   rounding or normalisation. The detail shown on screen and in the PDF is
-  the same value. Other types use their `code` and `status`.
+  the same value. Always keep laboratory result precision and always display
+  the full precision. Other types use their `code` and `status`. Each
+  reaction is written with its own severity, never one severity for all, and
+  a scoped statement of absence ("No known food allergy") beside other
+  entries stays listed.
 - **M-VIEW-5 Absent and unknown.** Four states in words: "None known"
   (`emptyReason` `nilknown`, IPS `no-known-…`, SNOMED CT "no known" codes);
   "Not recorded" (`notasked`, `notstarted`, IPS `no-…-info`, or no entries);
   "Information unavailable" (`unavailable`, `withheld`, `closed`); and
-  "Section missing from document" (M-VIEW-3). The absent-data rules are the
+  "Section missing from document" (M-VIEW-3). An `emptyReason` code counts only from
+  `list-empty-reason`; a reason without one is "Information unavailable",
+  never "None known". The absent-data rules are the
   web viewer's `src/lib/fhir/absent.ts`.
 - **M-VIEW-6 Narrative.** A section's narrative is shown as plain text, with
   the markup removed; no web view renders it, so nothing in it runs or

@@ -93,8 +93,8 @@ pub async fn find(pool: &Db, id: Uuid) -> Result<Option<Value>, sqlx::Error> {
 
 /// What a list shows of a stored document (spec S-API-7): its id, its storage time in
 /// microseconds since the epoch (for the cursor), the Composition with only `title`,
-/// `date` and `subject.reference`, and the subject's entry with only its `name`, if the
-/// document holds it.
+/// `date` and `subject.reference`, and the subject's entry with only its `name` and
+/// `meta.versionId`, if the document holds exactly one entry the reference can mean.
 #[derive(Debug)]
 pub struct Listed {
     /// The document's id.
@@ -111,14 +111,88 @@ pub struct Listed {
 #[derive(sqlx::FromRow)]
 struct ListedRow(Uuid, i64, Json<Value>, Option<Json<Value>>);
 
+/// Shared `SELECT ... FROM` projection for [`list`], building the subsetted listing in SQL
+/// without loading full Bundles, guarding field types/sizes, and resolving the Composition's
+/// subject without SQL `LIKE` wildcards.
+macro_rules! list_select {
+    ($tail:literal) => {
+        concat!(
+            "SELECT d.id, (extract(epoch FROM d.created_at) * 1000000)::bigint, \
+              jsonb_strip_nulls(jsonb_build_object( \
+                'resourceType', 'Composition', \
+                'title', CASE WHEN jsonb_typeof(c.resource -> 'title') = 'string' \
+                               AND octet_length(c.resource ->> 'title') <= 4096 \
+                              THEN c.resource -> 'title' END, \
+                'date', CASE WHEN jsonb_typeof(c.resource -> 'date') = 'string' \
+                              AND octet_length(c.resource ->> 'date') <= 64 \
+                             THEN c.resource -> 'date' END, \
+                'subject', jsonb_build_object('reference', c.resource #> '{subject,reference}'))), \
+              s.entry \
+            FROM ips_documents d \
+            CROSS JOIN LATERAL ( \
+              SELECT d.bundle #> '{entry,0,resource}' AS resource, \
+                     d.bundle #>> '{entry,0,resource,subject,reference}' AS raw, \
+                     substring(d.bundle #>> '{entry,0,resource,subject,reference}' from '/_history/([^/]+)$') AS version, \
+                     regexp_replace(d.bundle #>> '{entry,0,resource,subject,reference}', '/_history/[^/]+$', '') AS reference, \
+                     CASE WHEN (d.bundle #>> '{entry,0,fullUrl}') ~ '^https?://' \
+                          THEN regexp_replace(d.bundle #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
+                     END AS base, \
+                     (d.bundle #>> '{entry,0,resource,subject,reference}') IS NOT NULL \
+                       AND (d.bundle #>> '{entry,0,resource,subject,reference}') !~ '^(?:https?://|urn:)' AS is_relative \
+            ) c \
+            LEFT JOIN LATERAL ( \
+              SELECT ranked.entry FROM ( \
+              SELECT matched.entry, \
+                     rank() OVER (ORDER BY matched.tier) AS place, \
+                     count(*) OVER (PARTITION BY matched.tier) AS tied \
+              FROM ( \
+              SELECT jsonb_strip_nulls(jsonb_build_object( \
+                       'fullUrl', e -> 'fullUrl', \
+                       'resource', jsonb_build_object( \
+                         'resourceType', e #> '{resource,resourceType}', \
+                         'id', e #> '{resource,id}', \
+                         'meta', CASE WHEN jsonb_typeof(e #> '{resource,meta,versionId}') = 'string' \
+                                       AND octet_length(e #>> '{resource,meta,versionId}') <= 64 \
+                                      THEN jsonb_build_object('versionId', e #> '{resource,meta,versionId}') END, \
+                         'name', CASE WHEN jsonb_typeof(e #> '{resource,name}') = 'array' \
+                                       AND octet_length((e #> '{resource,name}')::text) <= 8192 \
+                                      THEN e #> '{resource,name}' END))) AS entry, \
+                     CASE \
+                       WHEN e ->> 'fullUrl' = c.raw THEN 0 \
+                       WHEN e ->> 'fullUrl' = c.reference THEN 1 \
+                       WHEN c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.reference THEN 2 \
+                       ELSE 3 \
+                     END AS tier \
+              FROM jsonb_array_elements( \
+                     CASE WHEN jsonb_typeof(d.bundle -> 'entry') = 'array' \
+                          THEN d.bundle -> 'entry' ELSE '[]'::jsonb END \
+                   ) WITH ORDINALITY AS t(e, at) \
+              WHERE at > 1 \
+                AND (e #>> '{resource,resourceType}') = 'Patient' \
+                AND (c.version IS NULL OR e #>> '{resource,meta,versionId}' = c.version) \
+                AND ( \
+                  e ->> 'fullUrl' = c.raw \
+                OR e ->> 'fullUrl' = c.reference \
+                OR (c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.reference) \
+                OR (c.is_relative AND ( \
+                  (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.reference \
+                  OR (length(e ->> 'fullUrl') > length(c.reference) \
+                      AND right(e ->> 'fullUrl', length(c.reference) + 1) = '/' || c.reference)))) \
+              ) matched \
+              ) ranked \
+              WHERE ranked.place = 1 AND ranked.tied = 1) s ON true ",
+            $tail
+        )
+    };
+}
+
 /// Up to `limit` stored documents, newest first, continuing after the cursor `after`
 /// (storage time in microseconds, id) if there is one. A cursor holds a time, not a row,
 /// so a page boundary survives the deletion of the document it ended on. The subset is
 /// built in SQL, so a page never loads a whole document.
 ///
-/// The time goes back to a `timestamptz` as `epoch + micros × 1 µs`. Postgres multiplies an
-/// interval by a `float8`, which holds every whole number below 2⁵³ exactly: any time before
-/// the year 2255. The ordering uses the `ips_documents_created_at` index.
+/// First-page and cursor-continuation queries are kept separate so PostgreSQL's generic
+/// prepared-statement plan always uses an index seek on `ips_documents_created_at`.
 ///
 /// # Errors
 ///
@@ -128,40 +202,25 @@ pub async fn list(
     limit: i64,
     after: Option<(i64, Uuid)>,
 ) -> Result<Vec<Listed>, sqlx::Error> {
-    let (micros, id) = after.map_or((None, None), |(micros, id)| (Some(micros), Some(id)));
-    let rows: Vec<ListedRow> = sqlx::query_as(
-        "SELECT d.id, (extract(epoch FROM d.created_at) * 1000000)::bigint, \
-           jsonb_strip_nulls(jsonb_build_object( \
-             'resourceType', 'Composition', \
-             'title', c.resource -> 'title', \
-             'date', c.resource -> 'date', \
-             'subject', jsonb_build_object('reference', c.resource #> '{subject,reference}'))), \
-           s.entry \
-         FROM ips_documents d \
-         CROSS JOIN LATERAL (SELECT d.bundle #> '{entry,0,resource}' AS resource, \
-                                    d.bundle #>> '{entry,0,resource,subject,reference}' AS reference) c \
-         LEFT JOIN LATERAL ( \
-           SELECT jsonb_strip_nulls(jsonb_build_object( \
-                    'fullUrl', e -> 'fullUrl', \
-                    'resource', jsonb_build_object( \
-                      'resourceType', e #> '{resource,resourceType}', \
-                      'id', e #> '{resource,id}', \
-                      'name', e #> '{resource,name}'))) AS entry \
-           FROM jsonb_array_elements(d.bundle -> 'entry') WITH ORDINALITY AS t(e, at) \
-           WHERE at > 1 AND ( \
-             e ->> 'fullUrl' = c.reference \
-             OR (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.reference \
-             OR e ->> 'fullUrl' LIKE '%/' || c.reference) \
-           ORDER BY at LIMIT 1) s ON true \
-         WHERE $1::bigint IS NULL \
-            OR (d.created_at, d.id) < ('epoch'::timestamptz + $1::bigint * interval '1 microsecond', $2::uuid) \
-         ORDER BY d.created_at DESC, d.id DESC LIMIT $3",
-    )
-    .bind(micros)
-    .bind(id)
-    .bind(limit)
-    .fetch_all(pool)
-    .await?;
+    let rows: Vec<ListedRow> = match after {
+        None => {
+            sqlx::query_as(list_select!("ORDER BY d.created_at DESC, d.id DESC LIMIT $1"))
+                .bind(limit)
+                .fetch_all(pool)
+                .await?
+        }
+        Some((micros, id)) => {
+            sqlx::query_as(list_select!(
+                "WHERE (d.created_at, d.id) < ('epoch'::timestamptz + $1::bigint * interval '1 microsecond', $2::uuid) \
+                 ORDER BY d.created_at DESC, d.id DESC LIMIT $3"
+            ))
+            .bind(micros)
+            .bind(id)
+            .bind(limit)
+            .fetch_all(pool)
+            .await?
+        }
+    };
     Ok(rows
         .into_iter()
         .map(|ListedRow(id, micros, Json(composition), subject)| Listed {

@@ -80,7 +80,7 @@ public enum PDFLayout {
     public static func sections(of document: Document) -> [PDFSection] {
         var prepared: [(order: Int, section: PDFSection)] = []
         for (order, section) in document.sections.enumerated() where section.key != .alerts && section.key != .allergies {
-            let entries: [Entry] = section.state == .known ? section.entries.filter(\.resolved) : []
+            let entries: [Entry] = section.state == .known ? section.entries : []
             var mustShow: [Entry] = []
             var others: [(position: Int, entry: Entry)] = []
             for (position, entry) in entries.enumerated() {
@@ -114,7 +114,11 @@ public enum PDFLayout {
         var plans = fontSizes.map { PDFPlan(fontSize: $0, caps: [:]) }
         let floor = fontSizes[fontSizes.count - 1]
         let trimmable = sections.indices
-            .filter { !sections[$0].others.isEmpty }
+            .filter {
+                !sections[$0].others.isEmpty
+                    || (sections[$0].mustShow.isEmpty && sections[$0].section.entries.isEmpty
+                        && sections[$0].section.narrative != nil)
+            }
             .sorted { a, b in
                 sections[a].priority != sections[b].priority ? sections[a].priority > sections[b].priority : a > b
             }

@@ -191,9 +191,15 @@ class OnePage private constructor(
                 (entry.resourceType == "MedicationStatement" || entry.resourceType == "MedicationRequest") &&
                 entry.details.any { it.kind == DetailKind.STATUS && it.codes.any { code -> code in CURRENT_STATUSES } }
 
-        /** The FHIR date an entry is sorted by, most recent first; "" sorts last. */
-        private fun dateOf(row: PdfRow): String =
-            ((row as? PdfRow.Item)?.entry as? Entry.Resolved)?.details?.firstOrNull { it.kind == DetailKind.DATE }?.value ?: ""
+        private val ISO_DATE_START = Regex("""^\d{4}""")
+
+        /** The ISO FHIR date an entry is sorted by, most recent first; non-ISO strings sort last. */
+        private fun dateOf(row: PdfRow): String {
+            val value = ((row as? PdfRow.Item)?.entry as? Entry.Resolved)
+                ?.details?.firstOrNull { it.kind == DetailKind.DATE }?.value
+                ?: return ""
+            return if (ISO_DATE_START.containsMatchIn(value)) value else ""
+        }
 
         private fun prepare(section: Section): PdfSection {
             if (section.state != SectionState.KNOWN) return PdfSection(section, emptyList(), emptyList())
@@ -243,8 +249,9 @@ object PdfInfo {
         val text = String(pdf, Charsets.ISO_8859_1)
         val previous = STARTXREF.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: return pdf
         val trailerAt = text.lastIndexOf("trailer")
-        if (trailerAt < 0) return pdf
-        val trailer = text.substring(trailerAt, text.lastIndexOf("startxref"))
+        val startxrefAt = text.lastIndexOf("startxref")
+        if (trailerAt < 0 || startxrefAt <= trailerAt) return pdf
+        val trailer = text.substring(trailerAt, startxrefAt)
         val size = SIZE.find(trailer)?.groupValues?.get(1)?.toIntOrNull() ?: return pdf
         val root = ROOT.find(trailer)?.groupValues?.get(1) ?: return pdf
         val id = ID.find(trailer)?.value?.let { " $it" } ?: ""

@@ -16,7 +16,7 @@
 	import PatientBanner from './PatientBanner.svelte';
 	import SaveToService from './SaveToService.svelte';
 	import SectionView from './SectionView.svelte';
-	import { formatHumanName, formatFhirDate } from '#lib/fhir/format.ts';
+	import { formatCalendarDate, formatHumanName } from '#lib/fhir/format.ts';
 	import type { IpsDocument } from '#lib/fhir/types.ts';
 	import { currentLocale, t } from '#lib/i18n.ts';
 	import { viewer } from '#lib/state.svelte.ts';
@@ -28,11 +28,12 @@
 			? t('loader.sourceText')
 			: (viewer.loaded?.source.name ?? '')
 	);
-	const printHeader = $derived(
-		[formatHumanName(doc.patient?.name), formatFhirDate(doc.patient?.birthDate, currentLocale())]
-			.filter(Boolean)
-			.join(' · ')
-	);
+	const printHeader = $derived.by(() => {
+		const birthDate =
+			typeof doc.patient?.birthDate === 'string' ? doc.patient.birthDate : undefined;
+		const birthDateLabel = formatCalendarDate(birthDate, currentLocale()) ?? birthDate;
+		return [formatHumanName(doc.patient?.name), birthDateLabel].filter(Boolean).join(' · ');
+	});
 
 	// Printing expands every disclosure (spec §6.6), then restores them.
 	let reopened: HTMLDetailsElement[] = [];

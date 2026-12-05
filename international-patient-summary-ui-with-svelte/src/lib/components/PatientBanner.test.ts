@@ -2,9 +2,9 @@ import { render } from '@testing-library/svelte';
 import { locale, waitLocale } from '@sveltia/i18n';
 import { beforeAll, describe, expect, it } from 'vitest';
 import PatientBanner from './PatientBanner.svelte';
-import type { IpsDocument, SectionKey, SectionState } from '../fhir/types.ts';
+import type { IpsDocument, ResolvedEntry, SectionKey, SectionState } from '../fhir/types.ts';
 import { setupI18n } from '../i18n.ts';
-import { exampleDoc } from '../test-helpers.ts';
+import { exampleDoc, repeatedSectionsDoc } from '../test-helpers.ts';
 
 beforeAll(async () => {
 	setupI18n();
@@ -17,7 +17,7 @@ const text = (el: Element) => (el.textContent ?? '').replace(/[⁦-⁩]/g, '').r
 /** The all-sections example with one section changed. */
 function withSection(
 	key: SectionKey,
-	change: { state?: SectionState; entries?: [] } | 'remove'
+	change: { state?: SectionState; entries?: ResolvedEntry[] } | 'remove'
 ): IpsDocument {
 	const doc = exampleDoc('bundle-ips-all-sections');
 	const sections =
@@ -27,13 +27,43 @@ function withSection(
 	return { ...doc, sections };
 }
 
+it.each(['2025-02-30', '2025-02-28T12:00:00Z'])(
+	'shows the invalid birth date %s as plain text without an age',
+	(birthDate) => {
+		const doc = exampleDoc('bundle-minimal');
+		doc.patient!.birthDate = birthDate;
+		const { container } = render(PatientBanner, { doc });
+		const facts = container.querySelector('.patient-facts')!;
+		expect(text(facts)).toContain(birthDate);
+		expect(facts.querySelector('time')).toBeNull();
+		expect(facts.querySelector('.patient-age')).toBeNull();
+	}
+);
+
+it('displays the usual name when the official name contains only a title', () => {
+	const doc = exampleDoc('bundle-minimal');
+	doc.patient!.name = [
+		{ use: 'official', prefix: ['Dr'] },
+		{ use: 'usual', text: 'Sam Rivera' }
+	];
+	const { container } = render(PatientBanner, { doc });
+	expect(container.querySelector('.patient-name')?.textContent).toBe('Sam Rivera');
+});
+
 describe('PatientBanner danger box states', () => {
+	it('shows allergies and active alerts from every matching section', () => {
+		const { container } = render(PatientBanner, { doc: repeatedSectionsDoc() });
+		const danger = text(container.querySelector('.patient-danger')!);
+		for (const entry of ['Test pollen', 'Test resin', 'Test alert alpha', 'Test alert beta'])
+			expect(danger).toContain(entry);
+	});
+
 	it('says there are no active alerts when the section is known but none is active', () => {
 		const { container } = render(PatientBanner, {
 			doc: withSection('alerts', { state: 'known', entries: [] })
 		});
 		const list = container.querySelectorAll('.patient-danger-group')[1];
-		expect(list.querySelector('.record-list')?.getAttribute('data-status')).toBe('none-known');
+		expect(list.querySelector('.record-list')?.getAttribute('data-status')).toBe('known');
 		expect(text(list)).toContain('No active alerts');
 	});
 
@@ -60,12 +90,27 @@ describe('PatientBanner danger box states', () => {
 		expect(text(list)).toContain('Section missing from document');
 	});
 
-	it('says none are known when a known allergies section has no active allergy', () => {
+	it('distinguishes a known section with no active allergy from explicit negation', () => {
 		const { container } = render(PatientBanner, {
-			doc: withSection('allergies', { state: 'known', entries: [] })
+			doc: withSection('allergies', {
+				state: 'known',
+				entries: [
+					{
+						reference: 'AllergyIntolerance/past',
+						resource: {
+							resourceType: 'AllergyIntolerance',
+							id: 'past',
+							patient: { reference: 'Patient/test' },
+							code: { text: 'Historical test allergen' },
+							clinicalStatus: { coding: [{ code: 'resolved' }] }
+						}
+					}
+				]
+			})
 		});
-		expect(container.querySelector('.allergy-record-list')?.getAttribute('data-status')).toBe(
-			'none-known'
-		);
+		const list = container.querySelector('.allergy-record-list')!;
+		expect(list.getAttribute('data-status')).toBe('known');
+		expect(text(list)).toContain('No active allergies listed in this section');
+		expect(text(list)).not.toContain('Historical test allergen');
 	});
 });

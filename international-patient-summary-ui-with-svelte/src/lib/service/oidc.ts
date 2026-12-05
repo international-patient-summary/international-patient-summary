@@ -12,6 +12,8 @@ export interface OidcConfig {
 	/** Where the provider sends the browser back, exactly as registered. */
 	redirectUri: string;
 	scope?: string;
+	/** Allow plain HTTP only for literal loopback hosts during development. */
+	allowHttpLoopback?: boolean;
 }
 
 export interface OidcDeps {
@@ -69,23 +71,48 @@ export async function challengeOf(verifier: string): Promise<string> {
 	return base64url(new Uint8Array(digest));
 }
 
+/** Check that an OIDC endpoint URL uses HTTPS (or literal loopback HTTP in development). */
+function safeEndpoint(value: unknown, allowHttpLoopback = false): URL {
+	if (typeof value !== 'string') throw new OidcError('signInFailed');
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		throw new OidcError('signInFailed');
+	}
+	const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+	if (url.protocol !== 'https:' && !(allowHttpLoopback && url.protocol === 'http:' && loopback))
+		throw new OidcError('signInFailed');
+	return url;
+}
+
 /** The provider's endpoints, from its discovery document, for exactly this issuer. */
-export async function discover(issuer: string, fetchImpl: typeof fetch): Promise<Discovery> {
-	const url = `${issuer.replace(/\/$/, '')}/.well-known/openid-configuration`;
+export async function discover(
+	issuer: string,
+	fetchImpl: typeof fetch,
+	allowHttpLoopback = false
+): Promise<Discovery> {
+	const cleanIssuer = issuer.replace(/\/$/, '');
+	safeEndpoint(cleanIssuer, allowHttpLoopback);
+	const url = `${cleanIssuer}/.well-known/openid-configuration`;
 	let body: Partial<Discovery>;
 	try {
-		const response = await fetchImpl(url, { cache: 'no-store', credentials: 'omit' });
+		const response = await fetchImpl(url, {
+			cache: 'no-store',
+			credentials: 'omit',
+			redirect: 'error',
+			referrerPolicy: 'no-referrer'
+		});
 		if (!response.ok) throw new Error(String(response.status));
 		body = (await response.json()) as Partial<Discovery>;
 	} catch {
 		throw new OidcError('providerUnreachable');
 	}
-	if (
-		body.issuer !== issuer.replace(/\/$/, '') ||
-		typeof body.authorization_endpoint !== 'string' ||
-		typeof body.token_endpoint !== 'string'
-	)
-		throw new OidcError('signInFailed');
+	if (body.issuer !== cleanIssuer) throw new OidcError('signInFailed');
+	safeEndpoint(body.authorization_endpoint, allowHttpLoopback);
+	safeEndpoint(body.token_endpoint, allowHttpLoopback);
+	if (body.end_session_endpoint !== undefined)
+		safeEndpoint(body.end_session_endpoint, allowHttpLoopback);
 	return body as Discovery;
 }
 
@@ -94,13 +121,17 @@ export async function discover(issuer: string, fetchImpl: typeof fetch): Promise
  * answer the provider's authorization URL to send the browser to.
  */
 export async function beginSignIn(config: OidcConfig, deps: OidcDeps): Promise<string> {
-	const { authorization_endpoint } = await discover(config.issuer, deps.fetch);
+	const { authorization_endpoint } = await discover(
+		config.issuer,
+		deps.fetch,
+		config.allowHttpLoopback
+	);
 	const pending: Pending = {
 		state: base64url(deps.random(new Uint8Array(16))),
 		verifier: base64url(deps.random(new Uint8Array(32)))
 	};
 	deps.storage.setItem(PENDING_KEY, JSON.stringify(pending));
-	const url = new URL(authorization_endpoint);
+	const url = safeEndpoint(authorization_endpoint, config.allowHttpLoopback);
 	url.search = new URLSearchParams({
 		response_type: 'code',
 		client_id: config.clientId,
@@ -113,10 +144,10 @@ export async function beginSignIn(config: OidcConfig, deps: OidcDeps): Promise<s
 	return url.href;
 }
 
-/** Whether `url` is the provider sending the browser back (a code or an error, and a state). */
+/** Whether `url` is the provider sending the browser back (a code with state, or an error). */
 export function isSignInReturn(url: URL): boolean {
 	return (
-		url.searchParams.has('state') && (url.searchParams.has('code') || url.searchParams.has('error'))
+		(url.searchParams.has('code') && url.searchParams.has('state')) || url.searchParams.has('error')
 	);
 }
 
@@ -132,10 +163,19 @@ export async function finishSignIn(
 ): Promise<OidcSession> {
 	const raw = deps.storage.getItem(PENDING_KEY);
 	deps.storage.removeItem(PENDING_KEY);
-	const pending = raw ? (JSON.parse(raw) as Partial<Pending>) : undefined;
+	let pending: Partial<Pending> | undefined;
+	if (raw) {
+		try {
+			pending = JSON.parse(raw) as Partial<Pending>;
+		} catch {
+			throw new OidcError('signInStale');
+		}
+	}
 	const state = url.searchParams.get('state');
-	if (!pending?.state || !pending.verifier || state !== pending.state)
+	if (!pending?.state || !pending.verifier || state !== pending.state) {
+		if (url.searchParams.has('error') && !state) throw new OidcError('signInFailed');
 		throw new OidcError('signInStale');
+	}
 	const code = url.searchParams.get('code');
 	if (!code || url.searchParams.has('error')) throw new OidcError('signInFailed');
 	return tokenRequest(
@@ -187,7 +227,7 @@ async function tokenRequest(
 	deps: OidcDeps,
 	now: () => number
 ): Promise<OidcSession> {
-	const { token_endpoint } = await discover(config.issuer, deps.fetch);
+	const { token_endpoint } = await discover(config.issuer, deps.fetch, config.allowHttpLoopback);
 	let body: {
 		access_token?: unknown;
 		expires_in?: unknown;
@@ -200,7 +240,9 @@ async function tokenRequest(
 			headers: { 'content-type': 'application/x-www-form-urlencoded' },
 			body: new URLSearchParams(form),
 			cache: 'no-store',
-			credentials: 'omit'
+			credentials: 'omit',
+			redirect: 'error',
+			referrerPolicy: 'no-referrer'
 		});
 		if (!response.ok) throw new OidcError('signInFailed');
 		body = await response.json();
@@ -208,13 +250,17 @@ async function tokenRequest(
 		throw error instanceof OidcError ? error : new OidcError('providerUnreachable');
 	}
 	if (typeof body.access_token !== 'string') throw new OidcError('signInFailed');
-	const lifetime = typeof body.expires_in === 'number' ? body.expires_in : 300;
+	const lifetime =
+		typeof body.expires_in === 'number' && Number.isFinite(body.expires_in) && body.expires_in > 0
+			? body.expires_in
+			: 300;
+	const idToken = typeof body.id_token === 'string' ? body.id_token : undefined;
 	return {
 		accessToken: body.access_token,
 		expiresAt: now() + lifetime * 1000,
-		username: usernameOf(body.access_token),
+		username: usernameOf(body.access_token) ?? (idToken ? usernameOf(idToken) : undefined),
 		refreshToken: typeof body.refresh_token === 'string' ? body.refresh_token : undefined,
-		idToken: typeof body.id_token === 'string' ? body.id_token : undefined
+		idToken
 	};
 }
 
@@ -230,12 +276,13 @@ export async function signOutHref(
 ): Promise<string | undefined> {
 	let endpoint: string | undefined;
 	try {
-		endpoint = (await discover(config.issuer, fetchImpl)).end_session_endpoint;
+		endpoint = (await discover(config.issuer, fetchImpl, config.allowHttpLoopback))
+			.end_session_endpoint;
 	} catch {
 		return undefined;
 	}
 	if (!endpoint) return undefined;
-	const url = new URL(endpoint);
+	const url = safeEndpoint(endpoint, config.allowHttpLoopback);
 	const params = new URLSearchParams({
 		client_id: config.clientId,
 		post_logout_redirect_uri: config.redirectUri
@@ -250,7 +297,9 @@ export function usernameOf(token: string): string | undefined {
 	try {
 		const payload = token.split('.')[1];
 		if (!payload) return undefined;
-		const json = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+		const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+		const json = new TextDecoder().decode(bytes);
 		const name = (JSON.parse(json) as { preferred_username?: unknown }).preferred_username;
 		return typeof name === 'string' ? name : undefined;
 	} catch {

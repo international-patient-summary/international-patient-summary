@@ -127,8 +127,11 @@ describe('the state of a section', () => {
 	});
 
 	it('follows the empty reason, or is unavailable when the reason is not one it knows', () => {
-		expect(state({ emptyReason: { coding: [{ code: 'nilknown' }] } }).state).toBe('none-known');
-		expect(state({ emptyReason: { coding: [{ code: 'withheld' }] } }).state).toBe('unavailable');
+		const reason = (code: string) => ({
+			coding: [{ system: 'http://terminology.hl7.org/CodeSystem/list-empty-reason', code }]
+		});
+		expect(state({ emptyReason: reason('nilknown') }).state).toBe('none-known');
+		expect(state({ emptyReason: reason('withheld') }).state).toBe('unavailable');
 	});
 
 	it('is unavailable when its only entries cannot be found, each named in a warning', () => {

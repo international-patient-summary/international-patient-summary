@@ -91,7 +91,17 @@ class AppScreensTest {
             compose.onNodeWithText(text(R.string.relationship_parent)).performClick()
             // The relationship is kept: the menu shows it chosen next time.
             compose.onNode(options).performClick()
-            compose.onNode(hasText(text(R.string.relationship_parent)) and isSelected()).assertExists()
+            compose.onNode(hasText(text(R.string.relationship_parent)) and isSelected()).performClick()
+            // Open a summary for Martha to verify the relationship badge and PDF share option.
+            compose.onAllNodes(isSelectable() and hasText(MARTHA))[0].performClick()
+            waitFor(hasText(text(R.string.patient_relationship, text(R.string.relationship_parent))), 1)
+            compose.onAllNodes(hasText(text(R.string.narrative_show)))[0].performClick()
+            compose.onNode(hasContentDescription(text(R.string.action_share))).performClick()
+            compose.onNodeWithText(text(R.string.share_pdf)).performClick()
+            compose.onNode(hasText(text(R.string.action_cancel)) and hasAnyAncestor(isDialog())).performClick()
+            compose.onNode(hasContentDescription(text(R.string.action_back))).performClick()
+            waitFor(isSelectable(), 5)
+            compose.onNode(options).performClick()
             compose.onNodeWithText(text(R.string.people_forget)).performClick()
             // Cancel first, then forget for real.
             compose.onNode(hasText(text(R.string.action_cancel)) and hasAnyAncestor(isDialog())).performClick()
@@ -105,13 +115,26 @@ class AppScreensTest {
     }
 
     @Test fun shareAsksFirstThenOffersTheFileAndDeleteRemovesTheSummary() {
-        ActivityScenario.launch(MainActivity::class.java).use {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             loadExamples()
             compose.onAllNodes(isSelectable() and hasText(MARTHA))[0].performClick()
             waitFor(hasContentDescription(text(R.string.alert_high_criticality, PENICILLIN), substring = true), 1)
             compose.onNode(hasContentDescription(text(R.string.action_share))).performClick()
             compose.onNodeWithText(text(R.string.share_file)).performClick()
             compose.onNode(hasText(text(R.string.share_confirm_action)) and hasAnyAncestor(isDialog())).performClick()
+            // Wait for the IO coroutine to launch the share chooser, then deliver its activity result.
+            var started: org.robolectric.shadows.ShadowActivity.IntentForResult? = null
+            val end = System.nanoTime() + TIMEOUT * 1_000_000
+            while (started == null && System.nanoTime() < end) {
+                shadowOf(Looper.getMainLooper()).idle()
+                compose.waitForIdle()
+                scenario.onActivity { activity -> started = shadowOf(activity).nextStartedActivityForResult }
+                if (started == null) Thread.sleep(20)
+            }
+            scenario.onActivity { activity ->
+                val req = requireNotNull(started)
+                shadowOf(activity).receiveResult(req.intent, android.app.Activity.RESULT_OK, null)
+            }
             shadowOf(Looper.getMainLooper()).idle()
             // Delete this summary, from its own screen.
             compose.onNode(hasContentDescription(text(R.string.action_delete_summary))).performClick()
@@ -163,6 +186,106 @@ class AppScreensTest {
             compose.onNodeWithText(text(R.string.action_paste)).performClick()
             waitFor(hasText(text(R.string.patient_not_in_document)), 1)
             compose.onNodeWithText("Only a narrative").assertExists()
+        }
+    }
+
+    @Test fun aDeceasedPatientNoneKnownSectionAndValueDetailRenderOnTheSummary() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val json = """
+                {"resourceType":"Bundle","type":"document","entry":[
+                  {"fullUrl":"urn:uuid:c","resource":{
+                    "resourceType":"Composition",
+                    "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                    "subject":{"reference":"urn:uuid:p"},
+                    "section":[
+                      {"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},
+                       "emptyReason":{"coding":[{"code":"nilknown"}]}},
+                      {"code":{"coding":[{"system":"http://loinc.org","code":"30954-2"}]},
+                       "entry":[{"reference":"urn:uuid:o1"},{"reference":"urn:uuid:o2"}]}
+                    ]
+                  }},
+                  {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Late"}],"birthDate":"1940-02-03","deceasedBoolean":true}},
+                  {"fullUrl":"urn:uuid:o1","resource":{"resourceType":"Observation","code":{"text":"Blood type"},"valueString":"O+"}},
+                  {"fullUrl":"urn:uuid:o2","resource":{"resourceType":"Observation","valueString":"Uncoded"}}
+                ]}
+            """.trimIndent()
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", json))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText(text(R.string.patient_heading)), 1)
+            compose.onNodeWithText("O+", substring = true).assertExists()
+            compose.onNodeWithText("Uncoded", substring = true).assertExists()
+
+            // Sharing the one-page PDF on a single-person summary launches ShareFiles.pdfIntent directly.
+            ShareFiles.pdfSink = {
+                object : PdfSink {
+                    override fun page(width: Int, height: Int, number: Int, draw: (android.graphics.Canvas) -> Unit) {
+                        draw(android.graphics.Canvas(android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)))
+                    }
+                    override fun bytes(): ByteArray = "%PDF-1.4\n".toByteArray()
+                    override fun close() = Unit
+                }
+            }
+            try {
+                compose.onNode(hasContentDescription(text(R.string.action_share))).performClick()
+                compose.onNodeWithText(text(R.string.share_pdf)).performClick()
+                var started: org.robolectric.shadows.ShadowActivity.IntentForResult? = null
+                val end = System.nanoTime() + TIMEOUT * 1_000_000
+                while (started == null && System.nanoTime() < end) {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    compose.waitForIdle()
+                    scenario.onActivity { activity -> started = shadowOf(activity).nextStartedActivityForResult }
+                    if (started == null) Thread.sleep(20)
+                }
+                scenario.onActivity { activity ->
+                    val req = requireNotNull(started)
+                    shadowOf(activity).receiveResult(req.intent, android.app.Activity.RESULT_OK, null)
+                }
+                shadowOf(Looper.getMainLooper()).idle()
+            } finally {
+                ShareFiles.pdfSink = null
+            }
+        }
+    }
+
+    @Test fun pastingARefusedDocumentShowsTheRefusalCode() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("bad", """{"resourceType":"Patient"}"""))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText("not_a_bundle", substring = true), 1)
+            compose.onNode(hasText(text(R.string.problem_ok)) and hasAnyAncestor(isDialog())).performClick()
+        }
+    }
+
+    @Test fun importingFromTheDocumentPickerOpensThePickedFileAndIgnoresCancel() {
+        val file = java.io.File(context.cacheDir, "picked-summary.json")
+        context.assets.open("examples/bundle-minimal.json").use { input ->
+            file.outputStream().use { input.copyTo(it) }
+        }
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                compose.onNodeWithText(text(R.string.action_import)).performClick()
+                scenario.onActivity { activity ->
+                    val req = requireNotNull(shadowOf(activity).nextStartedActivityForResult)
+                    shadowOf(activity).receiveResult(req.intent, android.app.Activity.RESULT_CANCELED, null)
+                }
+                shadowOf(Looper.getMainLooper()).idle()
+                compose.waitForIdle()
+
+                compose.onNodeWithText(text(R.string.action_import)).performClick()
+                scenario.onActivity { activity ->
+                    val req = requireNotNull(shadowOf(activity).nextStartedActivityForResult)
+                    shadowOf(activity).receiveResult(
+                        req.intent,
+                        android.app.Activity.RESULT_OK,
+                        android.content.Intent().setData(android.net.Uri.fromFile(file)),
+                    )
+                }
+                waitFor(hasText(text(R.string.patient_heading)), 1)
+            }
+        } finally {
+            file.delete()
         }
     }
 

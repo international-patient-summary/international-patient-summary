@@ -2,6 +2,16 @@
 
 ## 0.1.0 — unreleased
 
+- Reactions of differing severity each keep their own, and a scoped "no known"
+  statement beside other entries also shows in the banner, Markdown and PDF.
+- The service page says why a stored summary did not open.
+- Laboratory results are shown with all their written precision, on screen, in
+  an entry's source, Markdown and PDF (F-VIEW-8). Doses are unchanged.
+- Numbers keep their written digits in JSON and YAML exports from either input
+  format, and to and from the service (F-EXP-1).
+- An ambiguous reference now resolves to nothing, never to the first match; the
+  Composition's own `#id` references resolve; and an `emptyReason` counts only
+  from `list-empty-reason`.
 - `/service/` (spec §6.10): sign in to the backend's identity provider with OIDC
   and PKCE (no library; the token in memory only, only the pending sign-in in
   sessionStorage across the redirect), then store a JSON or YAML file, list,

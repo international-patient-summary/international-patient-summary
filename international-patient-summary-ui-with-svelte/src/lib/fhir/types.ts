@@ -119,5 +119,9 @@ export interface IpsDocument {
 	declaresIps: boolean;
 	/** The document's language (Composition.language, then Bundle.language). */
 	language?: string;
-	resolve: (reference: string | undefined) => FhirResource | undefined;
+	resolve: (
+		reference: string | undefined,
+		fromFullUrl?: string,
+		fromResource?: FhirResource
+	) => FhirResource | undefined;
 }

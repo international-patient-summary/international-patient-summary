@@ -6,14 +6,19 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 object EntryReader {
-    fun read(resource: JsonObject, index: BundleIndex, absent: SectionState?): Entry.Resolved {
+    fun read(resource: JsonObject, index: BundleIndex, absent: SectionState?, fullUrl: String? = null): Entry.Resolved {
         val type = resource.string("resourceType") ?: ""
         val details = buildList {
             status(resource).takeIf { it.isNotEmpty() }?.let { add(Detail(DetailKind.STATUS, it.joinToString(", "), it)) }
             if (type == "AllergyIntolerance") {
                 resource.text("criticality")?.let { add(Detail(DetailKind.CRITICALITY, it)) }
-                val reactions = resource.list("reaction").flatMap { it.list("manifestation") }.mapNotNull { Format.displayOf(it) }
-                if (reactions.isNotEmpty()) add(Detail(DetailKind.REACTIONS, reactions.distinct().joinToString(", ")))
+                val reactions = resource.list("reaction").mapNotNull { reaction ->
+                    val manifestations = reaction.list("manifestation").mapNotNull { Format.displayOf(it) }.distinct()
+                    val text = manifestations.joinToString(", ").ifEmpty { null }
+                    val severity = reaction.text("severity")?.let { "($it)" }
+                    listOfNotNull(text, severity).joinToString(" ").ifEmpty { null }
+                }
+                if (reactions.isNotEmpty()) add(Detail(DetailKind.REACTIONS, reactions.distinct().joinToString("; ")))
             }
             dosage(resource, type)?.let { add(Detail(DetailKind.DOSAGE, it)) }
             date(resource)?.let { add(Detail(DetailKind.DATE, it)) }
@@ -21,18 +26,24 @@ object EntryReader {
             val interpretation = resource.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }
             interpretation?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
         }
-        return Entry.Resolved(type, concept(resource, type, index), details, absent)
+        return Entry.Resolved(type, concept(resource, type, index, fullUrl), details, absent)
     }
 
     /** The entry's concept in words (M-VIEW-4, M-VIEW-7). */
-    fun concept(resource: JsonObject, type: String, index: BundleIndex): String? = when (type) {
+    fun concept(resource: JsonObject, type: String, index: BundleIndex, fullUrl: String? = null): String? = when (type) {
         "MedicationStatement", "MedicationRequest" ->
             Format.displayOf(resource.field("medicationCodeableConcept"))
-                ?: index.resolve(resource.field("medicationReference"))?.let { Format.displayOf(it.field("code")) }
+                ?: index.resolve(resource.field("medicationReference"), fullUrl, resource)
+                    ?.let { Format.displayOf(it.field("code")) }
                 ?: resource.obj("medicationReference").text("display")
         "Immunization" -> Format.displayOf(resource.field("vaccineCode"))
+        "ImmunizationRecommendation" ->
+            resource.list("recommendation").firstNotNullOfOrNull { rec ->
+                rec.list("vaccineCode").firstNotNullOfOrNull { Format.displayOf(it) }
+            }
         "DeviceUseStatement" ->
-            index.resolve(resource.field("device"))?.let { Format.displayOf(it.field("type")) }
+            index.resolve(resource.field("device"), fullUrl, resource)
+                ?.let { Format.displayOf(it.field("type")) }
                 ?: resource.obj("device").text("display")
         "Device" -> Format.displayOf(resource.field("type"))
         else -> Format.displayOf(resource.field("code"))
@@ -60,14 +71,47 @@ object EntryReader {
     private fun date(resource: JsonElement): String? =
         listOf("onsetDateTime", "effectiveDateTime", "occurrenceDateTime", "performedDateTime")
             .firstNotNullOfOrNull { resource.text(it) }
-            ?: listOf("onsetPeriod", "effectivePeriod", "performedPeriod")
+            ?: listOf("onsetPeriod", "effectivePeriod", "performedPeriod", "timingPeriod")
                 .firstNotNullOfOrNull { resource.obj(it).text("start") }
-            ?: listOf("onsetString", "occurrenceString", "performedString").firstNotNullOfOrNull { resource.text(it) }
+            ?: listOf("onsetString", "occurrenceString", "performedString", "date", "recordedDate")
+                .firstNotNullOfOrNull { resource.text(it) }
 
-    private fun value(resource: JsonElement): String? =
-        Format.quantity(resource.field("valueQuantity"))
-            ?: resource.text("valueString")
-            ?: Format.displayOf(resource.field("valueCodeableConcept"))
-            ?: resource.number("valueInteger")
-            ?: resource.boolean("valueBoolean")?.toString()
+    private fun value(resource: JsonElement): String? {
+        directValue(resource)?.let { return it }
+        val components = resource.list("component").mapNotNull { component ->
+            val measured = directValue(component) ?: return@mapNotNull null
+            val label = Format.displayOf(component.field("code"))
+            if (label != null) "$label: $measured" else measured
+        }
+        return components.joinToString("; ").ifEmpty { null }
+    }
+
+    private fun directValue(node: JsonElement): String? =
+        Format.quantity(node.field("valueQuantity"))
+            ?: node.text("valueString")
+            ?: Format.displayOf(node.field("valueCodeableConcept"))
+            ?: node.number("valueInteger")
+            ?: node.boolean("valueBoolean")?.toString()
+            ?: formatRange(node.field("valueRange"))
+            ?: formatRatio(node.field("valueRatio"))
+            ?: Format.displayOf(node.field("dataAbsentReason"))
+
+    private fun formatRange(range: JsonElement?): String? {
+        val obj = range as? JsonObject ?: return null
+        val low = Format.quantity(obj.field("low"))
+        val high = Format.quantity(obj.field("high"))
+        return when {
+            low != null && high != null -> "$low – $high"
+            low != null -> "≥ $low"
+            high != null -> "≤ $high"
+            else -> null
+        }
+    }
+
+    private fun formatRatio(ratio: JsonElement?): String? {
+        val obj = ratio as? JsonObject ?: return null
+        val num = Format.quantity(obj.field("numerator")) ?: return null
+        val den = Format.quantity(obj.field("denominator")) ?: return null
+        return "$num / $den"
+    }
 }

@@ -17,6 +17,145 @@ These tasks track work that affects both apps. Platform-specific device steps an
 - [ ] **Review languages for release.** Record the locale, reviewer and reviewed revision for allergy criticality, absent states, relationships, share confirmation and deletion. Check representative RTL and long-text locales with VoiceOver and TalkBack at maximum text size. Track each release language against M-I18N-2.
 - [ ] **Complete device and distribution checks.** Run both §9 checklists on release candidates. Verify locking, restart, backup exclusion, clear-and-reimport and share-file cleanup with fictional records. Record outstanding skips and verify signing and store privacy declarations against the shipped build.
 
+## Audit follow-up (assessed 2026-12-04)
+
+The audits in `docs/audits/` (production readiness of 2026-11-25 and its summary, the
+repository audit of 2026-12-03, and a quality roadmap) were checked against the working
+tree on 2026-12-04, then removed. Verdicts come from reading the code and from the
+existing viewer (456 tests) and IPSKit (123 tests) suites; no finding was reproduced
+again, and no Postgres or Android run was part of this check. "A1 3" means finding 3 of
+the 3 December audit, "IPS-05" an item of the 25 November one.
+
+### Advice
+
+- **Hold clinical use of the three readers** until F1 to F5 are fixed: each can show the
+  wrong person, or lose or overstate an allergy. They are fixed as of 2026-12-04; the
+  hold now rests on a clinical review of F5's wording, D4 and the release checklist.
+- **Hold any shared deployment of the service** until D1 and D3 are decided and exercised.
+- The public site and the fictional tour can be released for demonstration.
+- F1 to F3, R1 and R4 were fixed on 2026-12-04 (viewer 469 tests, IPSKit 126, the Android
+  unit tests, build and lint, and 57 service tests with Postgres), then F4 and F7 on Android, then F6; later R2, R3, R6 and
+  E1 to E3 (Lily pinned at b4fc69b6; the viewer's import race test already existed). R5 done
+  too. Then F5; its wording still needs a clinical
+  reviewer.
+- Fix in the order listed. Each behaviour fix carries its spec, code and test edits
+  together; the two mobile apps share spec §1–§7.
+
+Already fixed, no task: every safety section reaches the banner and PDF (IPS-02); URL
+imports are bounded, cancellable and `no-store` (IPS-06); iOS matches section codes by
+system (IPS-04); Android keeps the store on transient key failures (IPS-07, device check
+still open above); Android no longer rewrites every summary on save (IPS-14).
+
+### Patient identity and safety data
+
+- [x] **F1 Leave an ambiguous reference unresolved** (A1 1, IPS-01). Viewer
+      `bundle.ts`, Android `BundleIndex.kt`, Swift `Document.swift` and the listing SQL in
+      `store.rs` take the first of several candidates. Also carry the referring entry's
+      base through nested lookups (viewer `models.ts`, `summary.ts`; Android
+      `EntryReader.kt`, `Absent.kt`). Accept: one two-order fixture gives the same
+      patient, or none, on all four.
+- [x] **F2 Resolve `#id` references of the Composition** (A1 5). All three readers omit the
+      Composition when resolving section entries, and mobile omits it for the subject;
+      Android `Absent.kt` also misses contained resources. Accept: a contained Patient and
+      a high-criticality contained allergy show in banner, section and PDF on each reader.
+- [x] **F3 Match `emptyReason` by system and code** (A1 3), for state and wording, in all
+      three readers. Accept: either coding order gives the same result, and "withheld"
+      never reads as "none known".
+- [x] **F4 Keep a summary opened during a failed store read** (A1 2). Android
+      `SummaryStore.reopen` drops an in-memory item whose ID is on disk. Accept: a fresh
+      process, saved A, failed read, import B, retry, relaunch: both, with relationships
+      and the open screen right.
+- [x] **F5 Keep each reaction's manifestations with its own severity, and scoped negation
+      visible** (IPS-03). The viewer joins all manifestations under the highest severity;
+      banner, PDF and Markdown drop a scoped "no known" beside entries. Needs a clinical
+      reviewer for the wording; add the two-severity test on mobile too. Done 2026-12-04;
+      the clinical wording review is still to do, with D4.
+- [x] **F6 Keep decimal digits end to end** (A1 4, IPS-05). Done 2026-12-04: data
+      exports, upload, save, download and tour (viewer F-EXP-1), and every laboratory
+      result in the human views (F-VIEW-8).
+- [x] **F7 Validate the calendar date before grouping people on Android** (A1 7,
+      `People.kt`). Accept: two namesakes born `2025-02-30` stay two people.
+
+### Reliability
+
+- [x] **R1 Match a versioned subject in the list** (A1 6): `store.rs` strips `_history` and
+      omits `meta.versionId`. Change service spec §4 and viewer spec §6.8 together.
+- [x] **R2 Say why a stored summary did not open** (A1 8): the service page shows nothing
+      when the viewer refuses it.
+- [x] **R3 Give each Android share its own lifetime** (A1 10, `MainActivity.kt`
+      `activeShare`; M-PRIV-1).
+- [x] **R4 Close the NULL gap in the pending constraint** (A1 11, IPS-09): use
+      `IS NOT DISTINCT FROM 'array'` for `bundle->'entry'`; (done as a new migration,
+      20261204000000) test absent, null, object and
+      array; update service spec §3; say how to repair rows that fail. The migration is
+      not committed yet, so edit it in place only if no database has applied it.
+- [x] **R5 Search the translated introductions** (A1 9): the site index holds only
+      `en-001` locale pages.
+- [x] **R6 Notice a changed English string on iOS** (IPS-11): `translations.py` compares
+      the catalog's English with itself, so old translations stay `translated`.
+
+### Release engineering
+
+- [x] **E1 Pin the Lily revision** in `ios-check` and `android-check` (IPS-12).
+- [x] **E2 Tie publishing to the checks** (IPS-13): `publish-site` neither depends on
+      `site-check` nor runs on a locale-only change; `bin/publish` misses a vendored
+      locale whose source was removed; the service README still says Axa 0.19.
+- [x] **E3 Add the missing tests:** Android local-then-LOINC section coding (IPS-04);
+      Android relationship-only save writes only the index (IPS-14); viewer browser test
+      of the import race (IPS-06).
+
+### Decisions for the owner
+
+- [ ] **D1 Who may read each stored document** (IPS-08, service P3-T4).
+- [ ] **D2 How people with only matching name and birth date are grouped, shared and
+      forgotten** (IPS-10).
+- [ ] **D3 Retention, erasure, recovery objectives, and a restore drill** (IPS-09, service
+      P5-T2), as an operator procedure, not an HTTP endpoint.
+- [ ] **D4 Language review before release** (IPS-11, "Review languages" above).
+- [x] **D5 Trailing zeros in the human views.** Decided by the owner 2026-12-04: always
+      keep laboratory result precision and always display the full precision. Medication
+      doses keep the no-trailing-zero safety rule.
+
+### From the quality roadmap
+
+- [x] **Q1** Shared cross-reader fixtures, starting with F1 to F3 and versioned references:
+      [`spec/fixtures`](spec/fixtures/index.md), 14 cases, all four readers agree.
+- [x] **Q2** Test the viewer against the real service, not only a stand-in: viewer
+      `pnpm run test:e2e:service`, three browser tests, passed 2026-12-04.
+- [x] **Q3** Automated check that logs carry no patient data (S-SAFE-2): the service's
+      `the_logs_carry_no_document_content`. Done 2026-12-04; no leak found. The viewer and
+      apps have no such check.
+- [ ] **Q4** A data-flow document and a privacy statement matching what each project stores.
+      The [data-flow document](spec/data-flow/index.md) is written (2026-12-04); the
+      privacy statement is the owner's.
+- [ ] **Q5** A `security.txt` (the owner supplies the contact).
+- [x] **Q6** CodeQL in CI, after checking which of the languages it covers: `codeql.yml`
+      (actions, JavaScript/TypeScript, Python, Rust, Kotlin, Swift). Not yet run on
+      GitHub; leave "default setup" off.
+- [x] **Q7** A deployment guide for the service: authentication, TLS, migrations, backup:
+      [deployment.md](international-patient-summary-service-with-axum/deployment.md).
+- [ ] **Q8** Screen-reader and large-text passes on viewer and apps.
+
+Not recommended from the roadmap: analytics, `?url=` auto-load, clipboard copy of records,
+cloud sharing, QR codes, terminology servers and access without unlock conflict with the
+privacy rules or the mobile specs; patient-ID indexing and HTTP backup endpoints widen
+what the service holds or sends. Much of the rest was already done, or is promotion and
+documentation to take up only on request.
+
+## Post-quantum cryptography (assessed 2026-12-04)
+
+See the [inventory](spec/post-quantum-cryptography/inventory.md).
+
+- [x] **PQ1** Inventory, checked by `tools/check_crypto_inventory.py` in CI.
+- [x] **PQ2** The service offers `X25519MLKEM768` to Keycloak (service spec §6.3).
+- [ ] **PQ3** The service to Postgres hop: needs an Axa release (service P7-T2).
+- [ ] **PQ4** Measure every hop of a real deployment, and record the negotiated group
+      (service P7-T3). The deployer owns proxy, Postgres `ssl_groups`, Keycloak, disks and
+      backups.
+- [ ] **PQ5** Answer the spec's "Open questions": which dates apply, how long data stays
+      secret, FIPS, and who reviews this (a cryptographer, a security officer).
+- [ ] **PQ6** Review yearly, and when a standard, runtime or contract changes.
+
 ## Verification on 2026-11-18
 
 - **iOS.** 71 IPSKit tests passed. The iPhone 18 Pro Max suite passed on iOS 27.2 with three device- or runtime-specific skips. The two tablet tests and encrypted-store relaunch passed on iPad Air 13-inch (M4). Paste, refusal and JSON sharing passed on iPhone 17 with iOS 26.1.

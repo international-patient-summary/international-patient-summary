@@ -7,24 +7,26 @@
   "rust_version": "1.98",
   "stack": [
     "Axum 0.8",
-    "Axa 0.19 (postgres-sqlx, keycloak, paseto)",
+    "Axa 0.23.1 (postgres-sqlx, keycloak, paseto)",
     "sqlx 0.9",
     "Postgres 16+",
-    "axa-test 0.10"
+    "axa-test 0.14"
   ],
   "commands": {
     "serve": "cargo run -- start",
     "check": "cargo run -- check",
+    "health": "cargo run -- health --ready",
     "migrate": "cargo run -- db migrate",
     "status": "cargo run -- db status",
-    "test": "cargo test",
-    "test-all": "AXA_TEST_DB_URL=postgres://... cargo test -- --include-ignored",
+    "test": "cargo nextest run",
+    "test-all": "AXA_TEST_DB_URL=postgres://... cargo nextest run --run-ignored all",
     "lint": "cargo clippy --all-targets -- -D warnings",
     "image": "podman compose --profile image up -d --build",
     "keycloak": "podman compose --profile keycloak up -d"
   },
   "documentation": {
     "readme": "README.md",
+    "deployment": "deployment.md",
     "agents": "AGENTS.md",
     "specification": "spec/index.md",
     "plan": "plans.md",
@@ -56,19 +58,24 @@
       {
         "name": "Health",
         "path": "src/lib.rs",
-        "description": "/_health/live, /_health/ready (waits on migrations), /_health/startup"
+        "description": "/_health/live, /_health/ready (waits on migrations and Keycloak keys), /_health/startup"
       }
     ],
     "Modules": [
       {
         "name": "main",
         "path": "src/main.rs",
-        "description": "command line: start, db, check"
+        "description": "command line: start, db, check, health"
       },
       {
         "name": "lib",
         "path": "src/lib.rs",
         "description": "defaults, routes, context, production guard"
+      },
+      {
+        "name": "crypto",
+        "path": "src/crypto.rs",
+        "description": "the process TLS provider: aws-lc-rs, X25519MLKEM768 first (spec 6.3)"
       },
       {
         "name": "auth",
@@ -97,13 +104,18 @@
       },
       {
         "name": "tests",
-        "path": "tests/api.rs",
+        "path": "tests/main/api.rs",
         "description": "request tests; fixtures in tests/fixtures/"
       },
       {
         "name": "auth tests",
-        "path": "tests/auth.rs",
+        "path": "tests/main/auth.rs",
         "description": "tokens, policy, and the access log"
+      },
+      {
+        "name": "binary and unit tests",
+        "path": "tests/main/binary.rs",
+        "description": "CLI commands, health checks, and unit tests in tests/main/units.rs"
       },
       {
         "name": "realm",

@@ -42,7 +42,6 @@ MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 
 - **OGL-UK-3.0** (UK Open Government Licence v3.0) permits free reuse, including
   commercial reuse, of information with attribution. It suits specification text,
   guidance, and data.
-- **CC-BY-SA-4.0** requires attribution, allows only non-commercial use, and
-  requires adaptations to be shared under the same license. Anyone who needs
-  commercial use chooses one of the other licenses in the table, or asks for custom
-  terms. It suits documentation and content more than code.
+- **CC-BY-SA-4.0** requires attribution, permits reuse including commercial use,
+  and requires adaptations to be shared under the same license. It suits
+  documentation and content more than code.

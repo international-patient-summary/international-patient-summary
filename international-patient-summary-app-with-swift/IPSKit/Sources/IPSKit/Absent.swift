@@ -28,11 +28,26 @@ public enum SectionState: String, Sendable {
     case omitted
 }
 
-/// The state an `emptyReason` names; an unknown code reads as unavailable.
+let listEmptyReasonSystem = "http://terminology.hl7.org/CodeSystem/list-empty-reason"
+
+/// The list-empty-reason coding of an `emptyReason`. Only it can say why a list is
+/// empty: another system's code that happens to read "nilknown" says nothing.
+func emptyReasonCoding(_ reason: JSON?) -> JSON? {
+    reason?["coding"]?.items.first {
+        $0["system"]?.string == listEmptyReasonSystem && $0["code"]?.string != nil
+    }
+}
+
+/// The words of an `emptyReason`: the list-empty-reason display, else whatever the
+/// document shows.
+func emptyReasonWords(_ reason: JSON?) -> String? {
+    emptyReasonCoding(reason)?["display"]?.text ?? displayOf(reason)
+}
+
+/// The state an `emptyReason` names; anything unrecognised reads as unavailable.
 public func state(fromEmptyReason reason: JSON?) -> SectionState? {
     guard let reason else { return nil }
-    let code = reason["coding"]?.items.lazy.compactMap { $0["code"]?.string }.first
-    switch code {
+    switch emptyReasonCoding(reason)?["code"]?.string {
     case "nilknown": return .noneKnown
     case "notasked", "notstarted": return .notRecorded
     default: return .unavailable

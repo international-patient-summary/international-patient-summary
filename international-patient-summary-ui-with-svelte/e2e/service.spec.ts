@@ -1,6 +1,7 @@
 // The backend service page (spec §6.10): OIDC sign-in with PKCE, store, list,
 // open, delete and sign out, against a stand-in identity provider and service
 // (the build's VITE_IPS_* settings point at them; playwright.config.ts).
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { join } from 'node:path';
@@ -132,6 +133,7 @@ test.describe('service', () => {
 		await expect(page.locator('.patient-banner')).toContainText(name);
 		await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
 		await item.getByRole('button', { name: 'Delete' }).click();
+		await item.getByRole('button', { name: 'Confirm delete' }).click();
 		await expect(page.getByText('The service holds no summaries you may see.')).toBeVisible();
 		expect(rows.size).toBe(0);
 
@@ -187,6 +189,27 @@ test.describe('service', () => {
 			.click();
 		await expect(page.locator('.patient-banner')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Save to service' })).toHaveCount(0);
+	});
+
+	test('says why a stored summary did not open', async ({ page }) => {
+		await standIns(page);
+		await page.goto('/service/?lang=en-US');
+		await page.getByRole('button', { name: 'Sign in' }).click();
+		await expect(page.getByText(/Signed in as \W?writer/)).toBeVisible();
+		const bundle = JSON.parse(readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8'));
+		bundle.entry[0].resource.subject = { reference: 'urn:uuid:gone' };
+		const chooser = page.waitForEvent('filechooser');
+		await page.locator('.file-upload button').click();
+		await (
+			await chooser
+		).setFiles({
+			name: 'a.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(JSON.stringify(bundle))
+		});
+		await page.getByRole('button', { name: /^Open/ }).click();
+		await expect(page.locator('.error-summary')).toBeVisible();
+		await expect(page.locator('.patient-banner')).toHaveCount(0);
 	});
 
 	test('offers no saving when signed out', async ({ page }) => {

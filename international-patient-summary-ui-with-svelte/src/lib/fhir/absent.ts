@@ -8,7 +8,7 @@
 //   IPS absent/unknown "no-…-info"          → not-recorded
 //
 // Words are never chosen here; the UI says each state in its own words.
-import type { CodeableConcept, FhirResource } from 'fhir/r4';
+import type { CodeableConcept, Coding, FhirResource } from 'fhir/r4';
 import type { SectionState } from './types.ts';
 
 export const ABSENT_UNKNOWN_SYSTEM = 'http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips';
@@ -28,11 +28,18 @@ const SNOMED_NONE_KNOWN = new Set([
 
 export type AbsentKind = Exclude<SectionState, 'known' | 'omitted'>;
 
-/** The state an emptyReason code names; unknown codes read as "unavailable". */
+/**
+ * The list-empty-reason coding of an emptyReason. Only it can say why a list is
+ * empty: another system's code that happens to read "nilknown" says nothing.
+ */
+export function emptyReasonCoding(reason: CodeableConcept | undefined): Coding | undefined {
+	return reason?.coding?.find((c) => c.system === LIST_EMPTY_REASON_SYSTEM && c.code);
+}
+
+/** The state an emptyReason names; anything unrecognised reads as "unavailable". */
 export function stateFromEmptyReason(reason: CodeableConcept | undefined): AbsentKind | undefined {
 	if (!reason) return undefined;
-	const code = reason.coding?.find((c) => c.code)?.code;
-	switch (code) {
+	switch (emptyReasonCoding(reason)?.code) {
 		case 'nilknown':
 			return 'none-known';
 		case 'notasked':
@@ -49,7 +56,7 @@ export function stateFromEmptyReason(reason: CodeableConcept | undefined): Absen
 
 /** The emptyReason code, for choosing words; undefined when there is none. */
 export function emptyReasonCode(reason: CodeableConcept | undefined): string | undefined {
-	return reason?.coding?.find((c) => c.code)?.code;
+	return emptyReasonCoding(reason)?.code;
 }
 
 /** What an IPS absent/unknown or SNOMED negation code states, if anything. */
@@ -86,6 +93,17 @@ function primaryConcept(resource: FhirResource): CodeableConcept | undefined {
 	}
 }
 
+function isInactiveOrRefuted(resource: FhirResource): boolean {
+	if (resource.resourceType === 'AllergyIntolerance' || resource.resourceType === 'Condition') {
+		const verification = resource.verificationStatus?.coding?.find((c) => c.code)?.code;
+		if (verification === 'refuted' || verification === 'entered-in-error') return true;
+		const clinical = resource.clinicalStatus?.coding?.find((c) => c.code)?.code;
+		if (clinical === 'inactive' || clinical === 'resolved') return true;
+	}
+	if ('status' in resource && resource.status === 'entered-in-error') return true;
+	return false;
+}
+
 /**
  * Whether a resource is an explicit statement of absence, such as an
  * AllergyIntolerance coded "no-known-allergies". Device use statements carry
@@ -95,6 +113,7 @@ export function absentKindOfResource(
 	resource: FhirResource,
 	resolve?: (reference: string | undefined) => FhirResource | undefined
 ): AbsentKind | undefined {
+	if (isInactiveOrRefuted(resource)) return undefined;
 	if (resource.resourceType === 'DeviceUseStatement' && resolve) {
 		const device = resolve(resource.device?.reference);
 		if (device?.resourceType === 'Device') return absentKindOfConcept(device.type);

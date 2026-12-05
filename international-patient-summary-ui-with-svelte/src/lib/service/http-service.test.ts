@@ -67,7 +67,7 @@ describe('HttpService requests', () => {
 		expect(init.redirect).toBe('error');
 	});
 
-	it('sends no Authorization header when signed out', async () => {
+	it('refuses locally with 401 without sending requests when signed out', async () => {
 		const { sent, fetch } = fake(() =>
 			json(401, { code: 'unauthorized' }, 'application/problem+json')
 		);
@@ -75,8 +75,8 @@ describe('HttpService requests', () => {
 			.read(ID)
 			.catch((e) => e);
 		expect(error).toBeInstanceOf(ServiceError);
-		expect(error).toMatchObject({ status: 401, code: 'unauthorized' });
-		expect(new Headers(sent[0].init.headers).has('authorization')).toBe(false);
+		expect(error).toMatchObject({ status: 401, code: 'signed_out' });
+		expect(sent).toHaveLength(0);
 	});
 
 	it('reads and deletes by id, and refuses an id it never issued without asking', async () => {
@@ -182,6 +182,37 @@ describe('HttpService lists', () => {
 		);
 		await service(fetch).list();
 		expect(sent).toHaveLength(MAX_PAGES);
+	});
+
+	it('normalizes root-relative next links behind a subpath and ignores malformed next links', async () => {
+		const { sent, fetch } = fake((url) =>
+			url.searchParams.get('_cursor') === '2'
+				? json(200, {
+						resourceType: 'Bundle',
+						link: [{ relation: 'next', url: 'http://[::1' }],
+						entry: []
+					})
+				: json(200, {
+						resourceType: 'Bundle',
+						link: [{ relation: 'next', url: '/fhir/Bundle?_cursor=2' }],
+						entry: []
+					})
+		);
+		expect(await service(fetch).list()).toEqual([]);
+		expect(sent.map((r) => r.url)).toEqual([
+			`${BASE}fhir/Bundle?_count=100`,
+			`${BASE}fhir/Bundle?_cursor=2`
+		]);
+	});
+
+	it('rejects a non-JSON 200 response with 502 not_a_bundle', async () => {
+		const { fetch } = fake(
+			() => new Response('not json', { status: 200, headers: { 'content-type': 'text/plain' } })
+		);
+		await expect(service(fetch).list()).rejects.toMatchObject({
+			status: 502,
+			code: 'not_a_bundle'
+		});
 	});
 });
 

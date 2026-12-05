@@ -155,6 +155,31 @@ class AppViewModelFlowTest {
         assertEquals(Saving.SAVED, vm.saving)
     }
 
+    @Test fun aSummaryImportedWhileTheStoreCannotBeReadSurvivesRetryAndRelaunch() {
+        val (first, disk) = model()
+        first.openFixture("bundle-ips-all-sections")
+        val savedId = first.summaries.single().id
+        first.setRelationship(savedId, Relationship.PARENT)
+
+        disk.loadFails = 1
+        val (vm, _) = model(disk)
+        assertEquals(Saving.UNAVAILABLE, vm.saving)
+        vm.openFixture("bundle-no-info-required-sections")
+        val imported = vm.summaries.single().bytes
+        vm.setRelationship(vm.summaries.single().id, Relationship.SIBLING)
+
+        vm.retryStorage()
+        waitFor("reopened") { vm.summaries.size == 2 && vm.saving == Saving.SAVED }
+        val shown = vm.summary((vm.screen as Screen.Open).id)!!
+        assertEquals(imported.toList(), shown.bytes.toList())
+
+        val (next, _) = model(disk)
+        waitFor("relaunch") { next.summaries.size == 2 }
+        assertEquals(imported.toList(), next.summaries.first().bytes.toList())
+        assertEquals(Relationship.SIBLING, next.personOf(next.summaries.first().id)!!.relationship)
+        assertEquals(Relationship.PARENT, next.personOf(savedId)!!.relationship)
+    }
+
     @Test fun aFailedSaveIsKeptOpenAndCompletedByRetry() {
         val (vm, disk) = model()
         disk.saveFails = true

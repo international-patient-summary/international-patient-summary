@@ -43,6 +43,18 @@ describe('the Markdown export', () => {
 		expect(text).not.toMatch(/Source document/);
 	});
 
+	it('exports a readable patient name when a preferred entry has only a suffix', () => {
+		const text = markdown(
+			doc({
+				name: [
+					{ use: 'official', suffix: ['III'] },
+					{ use: 'usual', text: 'Sam Rivera' }
+				]
+			})
+		);
+		expect(text).toContain('**Name:** Sam Rivera');
+	});
+
 	it('gives a deceased patient’s birth date without an age', () => {
 		const text = markdown(doc({ birthDate: '1950-03-04', deceasedBoolean: true }));
 		expect(text).toMatch(/\*\*Date of birth:\*\* Mar 4, 1950\n/);
@@ -80,5 +92,27 @@ describe('the Markdown export', () => {
 		const text = markdown(doc({}));
 		const result = lint({ strings: { text } });
 		expect(result.text).toEqual([]);
+	});
+
+	it('renders a single-field section as a bullet list when codes are omitted', () => {
+		const singleField = doc(
+			{},
+			{
+				section: [
+					{
+						code: { coding: [{ system: 'http://loinc.org', code: '48765-2' }] },
+						entry: [{ reference: 'urn:uuid:a1' }]
+					}
+				]
+			},
+			[
+				{
+					fullUrl: 'urn:uuid:a1',
+					resource: { resourceType: 'AllergyIntolerance', code: { text: 'Dust' } }
+				}
+			]
+		);
+		const text = markdown(singleField);
+		expect(text).toContain('- Dust');
 	});
 });

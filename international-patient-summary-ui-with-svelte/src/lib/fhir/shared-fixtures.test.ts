@@ -1,0 +1,37 @@
+// The cases every reader must agree on (spec/fixtures, at the repository root).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildDocument, DocumentError } from './composition.ts';
+import { sectionModels } from './models.ts';
+import { listingOf } from '../service/service.ts';
+import { context } from '../test-helpers.ts';
+
+interface Case {
+	name: string;
+	bundle: Record<string, unknown>;
+	patient: string | null;
+	listed: string | null;
+	allergies?: { state: string; entries: string[] };
+}
+
+const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
+const { cases } = JSON.parse(readFileSync(FILE, 'utf8')) as { cases: Case[] };
+
+describe.each(cases)('$name', ({ bundle, patient, listed, allergies }) => {
+	it('opens for the patient meant, or not at all', () => {
+		if (patient === null) expect(() => buildDocument(bundle)).toThrow(DocumentError);
+		else expect(buildDocument(bundle).patient?.name?.[0]?.family).toBe(patient);
+	});
+
+	it('is listed under that name only', () => {
+		expect(listingOf('id', bundle).patient).toBe(listed ?? undefined);
+	});
+
+	it.runIf(allergies)('reads the allergies section the same way', () => {
+		const doc = buildDocument(bundle);
+		const section = doc.sections.find((s) => s.key === 'allergies')!;
+		expect(section.state).toBe(allergies!.state);
+		expect(sectionModels(section, doc, context()).map((m) => m.title)).toEqual(allergies!.entries);
+	});
+});

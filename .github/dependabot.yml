@@ -1,8 +1,8 @@
 # Dependency updates for every project in this repository.
 # cooldown matches the local supply-chain rule (Cargo min-publish-age, pnpm
 # minimumReleaseAge, and the Gradle versions catalog, two days): no version
-# younger than that is proposed. The iOS app has no dependencies outside
-# Apple's SDKs, so only its GitHub Actions are watched.
+# younger than that is proposed. The iOS app depends only on Apple SDKs and
+# the local Lily Design System checkout, so only its GitHub Actions are watched.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -44,5 +44,6 @@ updates:
     directories:
       - /
       - /international-patient-summary-ui-with-svelte
+      - /international-patient-summary.github.io
     schedule: { interval: weekly }
     cooldown: { default-days: 2 }

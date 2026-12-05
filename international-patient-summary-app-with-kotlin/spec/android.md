@@ -28,7 +28,7 @@ One module, `:app`, package `io.github.internationalpatientsummary.app`
 
 ```text
 app/src/main/kotlin/io/github/internationalpatientsummary/app/
-  ips/                   the core: Kotlin and kotlinx-serialization only, no android.* imports
+  ips/                   the core: Kotlin, kotlinx-serialization, and android.icu for age units (no UI/Context)
     JsonAccess.kt        null-safe reading of untyped FHIR JSON
     Check.kt             M-CHECK-1/2: Refusal codes and pointers, IpsCheck.parse, readCapped
     BundleIndex.kt       M-READ-1: by fullUrl, then Type/id
@@ -54,7 +54,7 @@ app/src/main/kotlin/io/github/internationalpatientsummary/app/
   Shortcuts.kt           M-TAB-2: Ctrl+key to action, no android.* imports
   AppViewModel.kt        Screen state (survives a fold, M-TAB-4), people, open/examples/delete/clear, relationship, forget a person
   SummaryStore.kt        the summaries and relationships in memory (M-PEOPLE-3); index() and restore() for the store
-  EncryptedStore.kt      M-STORE-1..4: AES-256-GCM files in noBackupFilesDir/store/; java.* and javax.crypto only
+  EncryptedStore.kt      M-STORE-1..5: AES-256-GCM files in noBackupFilesDir/store/; java.* and javax.crypto only
   KeystoreKeys.kt        M-STORE-2: the store's key in the Android Keystore
   ShareFiles.kt          M-SHARE-1, M-PDF-3: cacheDir/share/ via FileProvider, the JSON or the PDF
   OnePagePdf.kt          M-PDF-1/2: words, StaticLayout, page count and PdfDocument drawing
@@ -155,7 +155,7 @@ not.
   both `dataExtractionRules` (cloud backup and device transfer) and
   `fullBackupContent` exclude every domain (`ManifestTest`). The store is in
   `noBackupFilesDir`, which Android never backs up either.
-- **Encrypted store** (M-STORE-1..4): `EncryptedStore`, under
+- **Encrypted store** (M-STORE-1..5): `EncryptedStore`, under
   `noBackupFilesDir/store/` (`/data/data/<applicationId>/no_backup/store/`):
   `index.bin` (the summary ids newest first, each person's relationship and
   the next id, as JSON before encryption) and `summaries/<id>.bin` (a

@@ -12,6 +12,7 @@
 // caller is told so it can warn before download.
 import { pdfPriority } from '../fhir/sections.ts';
 import {
+	scopedAbsentModels,
 	sectionModels,
 	stateLabel,
 	type EntryModel,
@@ -87,7 +88,7 @@ export function paperFor(locale: string, paper: PaperSize = 'auto'): 'A4' | 'LET
 interface Plan {
 	fontSize: number;
 	/** Per section: a cap on items shown, or 'omit' for the whole section. */
-	caps: Map<SectionKey, number | 'omit'>;
+	caps: Map<IpsSection, number | 'omit'>;
 }
 
 interface PreparedSection {
@@ -202,12 +203,33 @@ function definition(
 		{ text: t('summary.alertsAndAllergies'), bold: true, fontSize: base + 1, margin: [0, 0, 0, 2] }
 	];
 	for (const key of MUST_SHOW) {
-		const section = doc.sections.find((s) => s.key === key);
-		if (!section) continue;
-		const models = section.state === 'known' ? sectionModels(section, doc, ctx) : [];
-		danger.push({ text: t(`sections.${key}.title`), bold: true, margin: [0, 2, 0, 1] });
-		if (models.length === 0) danger.push({ text: stateLabel(section, t), italics: true });
-		else for (const m of models) danger.push(itemLine(m, base));
+		for (const section of doc.sections.filter((s) => s.key === key)) {
+			const models =
+				section.state === 'known'
+					? sectionModels(section, doc, ctx).filter((m) => {
+							if (m.kind === 'allergy')
+								return (
+									m.clinicalStatus !== 'inactive' &&
+									m.clinicalStatus !== 'resolved' &&
+									m.verificationStatus !== 'refuted' &&
+									!m.enteredInError
+								);
+							if (m.kind === 'alert') return m.active;
+							return !m.enteredInError;
+						})
+					: [];
+			danger.push({ text: t(`sections.${key}.title`), bold: true, margin: [0, 2, 0, 1] });
+			if (models.length === 0)
+				danger.push({
+					text:
+						section.state === 'known'
+							? t(key === 'allergies' ? 'patient.noActiveAllergies' : 'patient.noActiveAlerts')
+							: stateLabel(section, t),
+					italics: true
+				});
+			else for (const m of models) danger.push(itemLine(m, base));
+			for (const m of scopedAbsentModels(section, doc, ctx)) danger.push({ text: m.title });
+		}
 	}
 	const dangerBox: Content = {
 		table: { widths: ['*'], body: [[{ stack: danger, margin: [6, 4, 6, 4] }]] },
@@ -223,7 +245,7 @@ function definition(
 	const body: Content[] = [];
 	const notShown: string[] = [];
 	for (const p of prepared) {
-		const cap = plan.caps.get(p.section.key);
+		const cap = plan.caps.get(p.section);
 		body.push({ text: p.title, bold: true, fontSize: base + 1, margin: [0, base * 0.4, 0, 1] });
 		if (p.models.length === 0) {
 			body.push({ text: stateLabel(p.section, t), italics: true });
@@ -234,6 +256,7 @@ function definition(
 			notShown.push(p.title);
 			continue;
 		}
+		for (const m of scopedAbsentModels(p.section, doc, ctx)) body.push({ text: m.title });
 		const shown = cap === undefined ? p.others : p.others.slice(0, cap);
 		for (const m of [...p.mustShow, ...shown]) body.push(itemLine(m, base));
 		const hidden = p.others.length - shown.length;
@@ -244,7 +267,7 @@ function definition(
 	}
 	if (notShown.length)
 		body.push({
-			text: t('summary.notShown', { sections: notShown.join(', ') }),
+			text: t('summary.notShown', { sections: [...new Set(notShown)].join(', ') }),
 			bold: true,
 			margin: [0, base * 0.6, 0, 0]
 		});
@@ -322,7 +345,7 @@ function wrapFn(fn: (...a: unknown[]) => unknown) {
 export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	for (const fontSize of FONT_SIZES) yield { fontSize, caps: new Map() };
 	const floor = FONT_SIZES[FONT_SIZES.length - 1];
-	const caps = new Map<SectionKey, number | 'omit'>();
+	const caps = new Map<IpsSection, number | 'omit'>();
 	// Lowest priority first; only sections that have something to trim.
 	const trimmable = [...prepared]
 		.filter((p) => p.others.length > 0)
@@ -330,15 +353,15 @@ export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	for (const limit of [3, 1]) {
 		for (const p of trimmable) {
 			if (p.others.length <= limit) continue;
-			caps.set(p.section.key, limit);
+			caps.set(p.section, limit);
 			yield { fontSize: floor, caps: new Map(caps) };
 		}
 	}
 	for (const p of trimmable) {
 		// Current medicines are must-show, so a medication section is never omitted while it has any.
 		if (p.mustShow.length > 0) {
-			caps.set(p.section.key, 0);
-		} else caps.set(p.section.key, 'omit');
+			caps.set(p.section, 0);
+		} else caps.set(p.section, 'omit');
 		yield { fontSize: floor, caps: new Map(caps) };
 	}
 }
@@ -433,7 +456,7 @@ export async function exportPdf(
 	const caps = chosen.caps;
 	const notShown = prepared
 		.filter((p) => {
-			const cap = caps.get(p.section.key);
+			const cap = caps.get(p.section);
 			return p.models.length > 0 && cap !== undefined && (cap === 'omit' || p.others.length > cap);
 		})
 		.map((p) => p.section.key);
