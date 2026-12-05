@@ -8,7 +8,48 @@ use uuid::Uuid;
 use crate::auth::Caller;
 
 /// The tables this service owns, for `db truncate`.
-pub const TABLES: &[&str] = &["ips_documents", "ips_access_log"];
+pub const TABLES: &[&str] = &["ips_documents", "ips_access_log", "ips_access_key"];
+
+/// Keep `id` and `hash` as the one access key, replacing any earlier one.
+///
+/// # Errors
+///
+/// A database error.
+pub async fn replace_key(pool: &Db, id: &str, hash: &str) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO ips_access_key (id, hash) VALUES ($1, $2) \
+         ON CONFLICT (single_row) DO UPDATE SET id = $1, hash = $2, created_at = now()",
+    )
+    .bind(id)
+    .bind(hash)
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// The stored hash of the access key with `id`, if that is the current key.
+///
+/// # Errors
+///
+/// A database error.
+pub async fn find_key(pool: &Db, id: &str) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar("SELECT hash FROM ips_access_key WHERE id = $1")
+        .bind(id)
+        .fetch_optional(pool)
+        .await
+}
+
+/// Remove the access key.
+///
+/// # Errors
+///
+/// A database error.
+pub async fn delete_key(pool: &Db) -> Result<(), sqlx::Error> {
+    sqlx::query("DELETE FROM ips_access_key")
+        .execute(pool)
+        .await?;
+    Ok(())
+}
 
 /// What a caller did to a document, as the access log records it (S-AUDIT-1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -32,7 +73,8 @@ impl Access {
 }
 
 /// Record that `caller` did `access` to the document `id`, answered with `status`.
-/// Only the token's subject and issuer, never a name, an email, or content.
+/// The caller is the id of the access key, never a name or content; `issuer` stays
+/// empty, and is filled only in rows from before the access key.
 ///
 /// # Errors
 ///
@@ -49,8 +91,8 @@ pub async fn log_access(
         "INSERT INTO ips_access_log (subject, issuer, action, bundle_id, status) \
          VALUES ($1, $2, $3, $4, $5)",
     )
-    .bind(caller.subject.as_deref())
-    .bind(caller.issuer.as_deref())
+    .bind(&caller.key_id)
+    .bind(None::<&str>)
     .bind(access.as_str())
     .bind(id)
     .bind(status)
@@ -248,8 +290,8 @@ pub async fn log_reads(
         "INSERT INTO ips_access_log (subject, issuer, action, bundle_id, status) \
          SELECT $1, $2, 'read', unnest($3::uuid[]), $4",
     )
-    .bind(caller.subject.as_deref())
-    .bind(caller.issuer.as_deref())
+    .bind(&caller.key_id)
+    .bind(None::<&str>)
     .bind(ids)
     .bind(status)
     .execute(connection)

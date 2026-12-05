@@ -570,7 +570,7 @@ summary:
 
 tour:
   heading: Tour
-  intro: Try the viewer with a demonstration account. Sign in, browse the stored summaries, open one, and sign out.
+  intro: "Try the viewer with a demonstration service. Sign in, browse the stored summaries, open one, and sign out."
   calloutLabel: About this tour
   backendless: This tour needs no server. Its sign-in and its store of summaries run in your browser, hold only published examples about fictional patients, and are gone when you sign out or reload. Nothing is sent anywhere.
   steps: Tour steps
@@ -582,16 +582,15 @@ tour:
   signOut: Sign out
   signIn:
     heading: Sign in
-    guide: Sign in with the tour account. Its email and password are already filled in, so choose Sign in.
+    guide: "Sign in with the tour’s access key. It is already filled in, so choose Sign in."
     form: Sign in to the tour
-    email: Email
-    password: Password
-    hint: 'Use {$email} with the password “example”. It is a public demonstration account.'
+    key: "Access key"
+    hint: "The tour’s key is “{$key}”. It is public and guards nothing."
     submit: Sign in
   summaries:
     heading: Your summaries
-    guide: These are the summaries stored for the tour account. Open one to view it, or delete one and watch the list change. Reset the tour to start again.
-    signedInAs: 'Signed in as {$email}'
+    guide: "These are the summaries stored for the tour. Open one to view it, or delete one and watch the list change. Reset the tour to start again."
+    signedIn: "Signed in"
     list: Stored summaries
     untitled: Untitled summary
     date: 'Dated {$date}'
@@ -608,20 +607,22 @@ tour:
     guide: This is the viewer, exactly as for any document. Try the sections and the export menu, go back to your summaries, or sign out to end the tour.
     back: Back to your summaries
   errors:
-    signIn: That is not the tour account. Use example@example.com with the password “example”.
+    signIn: "That is not the tour’s key. Use “example”."
     notFound: That summary is no longer stored.
     service: The tour could not load its summaries. Reload the page and try again.
 
 service:
   heading: Service
-  intro: Sign in to your IPS service to store summaries, see the ones you may read, and open one in the viewer.
+  intro: "Sign in to your own IPS service to store your summaries, see them, and open one in the viewer."
   calloutLabel: About the service
-  privacy: Summaries go only to the service you sign in to. Your sign-in and any summary you open are kept in this tab’s memory, and are gone when you sign out or reload.
+  privacy: "Summaries go only to your own service. The access key and any summary you open are kept in this tab’s memory, and are gone when you sign out or reload."
   notConfigured: This copy of the viewer is not connected to a service.
   signIn: Sign in
   signOut: Sign out
-  signedInAs: 'Signed in as {$name}'
   signedIn: Signed in
+  signInForm: "Sign in to the service"
+  key: "Access key"
+  keyHint: "Make one on the computer that runs the service, with its “task key-new” command."
   loading: Talking to the service
   store:
     heading: Store a summary
@@ -629,7 +630,7 @@ service:
   summaries:
     heading: Stored summaries
     list: Stored summaries
-    empty: The service holds no summaries you may see.
+    empty: "The service holds no summaries."
     untitled: Untitled summary
     date: 'Dated {$date}'
     open: Open
@@ -645,11 +646,9 @@ service:
     button: Save to service
     done: Saved to the service.
   errors:
-    signInFailed: Sign-in did not succeed. Try again.
-    signInStale: That sign-in has expired or was started in another tab. Sign in again.
-    providerUnreachable: The sign-in service could not be reached.
-    expired: Your sign-in has ended. Sign in again.
-    forbidden: Your account may not do that.
+    badKey: "The service did not accept that key. Check that it is the current one, copied whole."
+    expired: "The service no longer accepts this key. Enter the current one."
+    forbidden: "The service refused that request."
     notFound: That summary is no longer stored.
     refused: The service did not store that file, because it is not an IPS document.
     unreachable: The service could not be reached.

@@ -1,6 +1,6 @@
 ---
 name: international-patient-summary-skill
-description: Help someone use the International Patient Summary (IPS) projects - the one-page IPS introduction in many locales, the browser viewer (frontend) with its backendless tour, the Rust Axum storage service (backend), and the offline iOS and Android apps - to open, read, export, or share an HL7 FHIR IPS document, or run the viewer and service locally. Use when a user asks how to open an IPS file, what the viewer or apps show or refuse, how to export JSON/YAML/Markdown/PDF, how service sign-in and roles work, or how to run the pieces. Not a medical device; not for changing the repo's code - see international-patient-summary-maintainer-skill.
+description: Help someone use the International Patient Summary (IPS) projects - the one-page IPS introduction in many locales, the browser viewer (frontend) with its backendless tour, the Rust Axum storage service (backend), and the offline iOS and Android apps - to open, read, export, or share an HL7 FHIR IPS document, or run the viewer and service locally. Use when a user asks how to open an IPS file, what the viewer or apps show or refuse, how to export JSON/YAML/Markdown/PDF, how the service's access key works, or how to run the pieces. Not a medical device; not for changing the repo's code - see international-patient-summary-maintainer-skill.
 ---
 
 # international-patient-summary-skill - using the IPS projects
@@ -25,15 +25,15 @@ fictional IG examples that ship with the viewer and apps.
 
 ## The viewer
 
-Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). Absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). Export: JSON, YAML, Markdown, and a one-page PDF. Patient documents and OIDC tokens stay in memory only (nothing in cookies or IndexedDB, no patient data in URLs or `localStorage`; `localStorage` holds only theme/text-size/locale preferences, and `sessionStorage` holds only a one-time OIDC PKCE state/verifier during sign-in redirect). Signing in at `/service/` or using **Save to service** explicitly sends documents only to the configured backend service.
+Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). Absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). Export: JSON, YAML, Markdown, and a one-page PDF. Patient documents and the service's access key stay in memory only (nothing in cookies or IndexedDB, no patient data in URLs; `localStorage` holds only theme/text-size/locale preferences). The tour at `/tour/` signs in with the public key `example`. Giving your key at `/service/` or using **Save to service** sends documents only to your own service.
 
 Run locally (Node 26, pnpm 11): `cd international-patient-summary-ui-with-svelte && pnpm install && pnpm run dev` (http://localhost:5173). Other commands: `pnpm run build`, `pnpm test`, `pnpm run test:e2e`, `pnpm run check`, `pnpm run lint`.
 
 ## The service
 
-Stores IPS document Bundles in Postgres and serves them as FHIR JSON so the viewer can open one by URL. Every `/fhir` request needs a bearer token from Keycloak or a PASETO issuer; `/_health/*` needs none. Roles by the caller's `access` attribute: `read` (`ips-reader`) reads; `write` (`ips-writer`) reads and stores; `admin` (`ips-admin`) also deletes; anything else gets 403. Every create, read, delete is written to an access log (subject and issuer only, never names or documents). With no authenticator it refuses to start outside `development`/`test`.
+A personal store for one person on their own computer: it keeps IPS document Bundles in Postgres and serves them as FHIR JSON. It listens only on loopback, so a phone or another computer cannot reach it. Every `/fhir` request needs the one access key (`Authorization: Bearer ips_…`); `/_health/*` needs none. There are no users or roles. Every create, read, delete is written to an access log (the key's id, never names or documents).
 
-Quick start (Rust, Postgres 16+): `cd international-patient-summary-service-with-axum && podman compose up -d && cp .env.example .env && set -a && . ./.env && set +a && cargo run -- start` (http://localhost:1241). Also `cargo run -- check | health [--ready] | db migrate | db status`. A `Containerfile` builds the image. Development Keycloak: `podman compose --profile keycloak up -d` (realm `ips`, users `reader`/`writer`/`admin`, password equals name; development only).
+Quick start (Rust, Postgres 18): `cd international-patient-summary-service-with-axum && podman compose up -d && cp .env.example .env && set -a && . ./.env && set +a && cargo run -- db migrate && cargo run -- task key-new && cargo run -- start` (http://localhost:1241). `task key-new` prints the key once and replaces any earlier one; `task key-revoke` removes it. Also `cargo run -- check | health [--ready] | db status`. For real records, follow the service's `deployment.md`.
 
 ## The mobile apps
 
@@ -42,7 +42,7 @@ Open a summary from a file or the clipboard; try **Load examples**, then open **
 ## Troubleshooting
 
 - *Document refused or incomplete:* read the viewer's Document checks and the app's refusal message; the apps check documents exactly as the service does (same IPS check, order, codes, pointers).
-- *Viewer cannot reach the service:* production needs HTTPS; only the dev server allows `http://localhost`; set `VITE_IPS_*` at build time and `CORS_ALLOWED_ORIGINS` on the service.
-- *Service exits at start in production:* configure Keycloak (`IPS_KEYCLOAK_URL`, `IPS_KEYCLOAK_REALM`, `IPS_KEYCLOAK_AUDIENCES`) or a PASETO key set, TLS to Postgres, and `DB_URL_FILE`.
+- *Viewer cannot reach the service:* both run on the same computer; build the viewer with `VITE_IPS_SERVICE_URL=http://localhost:1241` (the dev server needs no setting) and set the service's `CORS_ALLOWED_ORIGINS` to the viewer's origin.
+- *Access key refused:* only the newest key works; make another with `task key-new`. *Service will not start:* `BINDING` must be a loopback address.
 - *Another language:* the site, viewer, and apps follow browser/OS language; `locales/<code>/` holds the introduction.
 - The root `README.md` still says "work in progress"; the viewer and service versions are 0.1.0, and the mobile apps are in a pre-release readiness phase (see `plan.md`, `tasks.md`).

@@ -67,6 +67,26 @@ describe('PatientBanner danger box states', () => {
 		expect(text(list)).toContain('No active alerts');
 	});
 
+	it('keeps a scoped "no known" alert statement in the words of the document', () => {
+		const doc = withSection('alerts', { state: 'known', entries: [] });
+		const alerts = doc.sections.find((s) => s.key === 'alerts')!;
+		alerts.absentEntries = [
+			{
+				reference: 'Flag/none',
+				resource: {
+					resourceType: 'Flag',
+					id: 'none',
+					status: 'active',
+					code: { text: 'No known infection risk' },
+					subject: { reference: 'Patient/test' }
+				}
+			}
+		];
+		const { container } = render(PatientBanner, { doc });
+		const list = container.querySelectorAll('.patient-danger-group')[1];
+		expect(text(list)).toContain('No known infection risk');
+	});
+
 	it('gives the reason when the alerts section is not recorded or unavailable', () => {
 		for (const state of ['not-recorded', 'unavailable'] as const) {
 			const { container, unmount } = render(PatientBanner, {

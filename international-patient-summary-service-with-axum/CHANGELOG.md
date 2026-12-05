@@ -4,6 +4,11 @@
 
 First implementation of the specification (spec/index.md).
 
+- **Now a personal store for one person on their own computer** (2026-12-05).
+  It listens only on loopback, and one access key lets the owner in (`task
+  key-new`, `task key-revoke`; only a hash is stored). Keycloak, PASETO, roles,
+  the development issuer, the container image and `keycloak/` are removed; the
+  entries below that mention them describe earlier work.
 - The list names a subject only when the reference means one Patient, and honours
   `_history` against `meta.versionId` (S-API-7). A new migration closes the NULL
   gap in the entry-array constraint.

@@ -91,12 +91,11 @@ longer, says "CONTINUED" on every page, and the app warns before download.
 Filenames never contain the patient's name or identifiers:
 `international-patient-summary-<composition-date>.<ext>`.
 
-**Tour.** A public, backendless walkthrough at `/tour/`: sign in with the
-demonstration account `example@example.com` (password `example`, filled in for
-you), browse the summaries an in-memory stand-in for the
-[backend service](../international-patient-summary-service-with-axum/) holds,
-open one in the viewer, delete or reset, and sign out. It needs no server and
-stores nothing; a reload ends it.
+**Tour.** A public, backendless walkthrough at `/tour/`: sign in with the public
+tour key `example` (filled in for you), browse the summaries an in-memory
+stand-in for the [backend service](../international-patient-summary-service-with-axum/)
+holds, open one in the viewer, delete or reset, and sign out. It needs no server
+and stores nothing; a reload ends it.
 
 **Languages.** Welsh (`cy-001`), English US (`en-US`, fallback), English UK
 (`en-GB`), Simplified Chinese (`zh-CN`), through Sveltia I18n with Unicode
@@ -141,24 +140,22 @@ build`. In this repository, `.github/workflows/viewer-check.yml` (at the root)
 runs the checks; this folder's own `.github/workflows/ci.yml` tests and deploys
 when it is published as its own repository.
 
-## Service
+## Your own service
 
-`/service/` signs in to the backend's identity provider (OIDC with PKCE) and
-stores, lists, opens and deletes summaries on the backend (spec §6.10). Set
-where they are at build time:
+The viewer can store summaries in your own
+[service](../international-patient-summary-service-with-axum/), running on your
+computer. Name it at build time:
 
 ```sh
-VITE_IPS_SERVICE_URL=https://ips.example \
-VITE_IPS_OIDC_ISSUER=https://id.example/realms/ips \
-VITE_IPS_OIDC_CLIENT_ID=ips-viewer \
-pnpm run build
+VITE_IPS_SERVICE_URL=http://localhost:1241 pnpm run build
+pnpm run preview            # http://localhost:4173
 ```
 
-`pnpm run dev` needs none of them: it uses the backend's local service on
-`http://localhost:1241` and its development Keycloak realm on
-`http://localhost:8080` (the backend's README, "Authentication"). Start the
-service with `CORS_ALLOWED_ORIGINS=http://localhost:5173`. A build without
-them has no service page link.
+Start the service with `CORS_ALLOWED_ORIGINS=http://localhost:4173`, then paste
+your access key (its `task key-new`) into the Service page. `pnpm run dev` needs no
+setting: it uses `http://localhost:1241` (set the origin to
+`http://localhost:5173`). A build without `VITE_IPS_SERVICE_URL` has no service page
+link.
 
 ## Licence
 

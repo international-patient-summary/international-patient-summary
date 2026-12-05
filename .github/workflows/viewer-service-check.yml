@@ -2,7 +2,7 @@ name: Viewer and service check
 
 # The viewer in a browser against the real service and Postgres
 # (viewer `pnpm run test:e2e:service`), so that the two sides of the API
-# contract cannot drift apart. Only the identity provider is stood in for.
+# contract cannot drift apart. Nothing is stood in for.
 
 on:
   push:

@@ -205,6 +205,14 @@ describe('HttpService lists', () => {
 		]);
 	});
 
+	it('rejects a stored document that is not JSON with 502 not_a_bundle', async () => {
+		const { fetch } = fake(() => new Response('not json', { status: 200 }));
+		await expect(service(fetch).read(ID)).rejects.toMatchObject({
+			status: 502,
+			code: 'not_a_bundle'
+		});
+	});
+
 	it('rejects a non-JSON 200 response with 502 not_a_bundle', async () => {
 		const { fetch } = fake(
 			() => new Response('not json', { status: 200, headers: { 'content-type': 'text/plain' } })

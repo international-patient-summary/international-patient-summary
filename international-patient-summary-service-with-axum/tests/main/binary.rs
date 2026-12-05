@@ -19,10 +19,9 @@ const BIN: &str = env!("CARGO_BIN_EXE_international-patient-summary-service-with
 fn run(args: &[&str], env: &[(&str, &str)]) -> Output {
     Command::new(BIN)
         .args(args)
-        .envs(env.iter().copied())
         // Nothing from the developer's shell decides what these tests see.
-        .env_remove("IPS_KEYCLOAK_URL")
-        .env_remove("IPS_PASETO_KEYS_FILE")
+        .env_remove("BINDING")
+        .envs(env.iter().copied())
         .output()
         .expect("the binary runs")
 }
@@ -48,10 +47,15 @@ fn check_prints_the_settings_without_secrets_and_touches_nothing() {
 }
 
 #[test]
-fn the_service_has_no_tasks_and_no_worker() {
+fn the_tasks_are_listed_without_a_database_and_there_is_no_worker() {
     let task = run(&["task"], &[]);
-    assert!(!task.status.success());
-    assert!(stderr(&task).contains("no tasks"));
+    assert!(task.status.success(), "{}", stderr(&task));
+    assert!(stdout(&task).contains("key-new"));
+    assert!(stdout(&task).contains("key-revoke"));
+
+    let unknown = run(&["task", "key-list"], &[]);
+    assert!(!unknown.status.success());
+    assert!(stderr(&unknown).contains("no task named"));
 
     let worker = run(&["start", "--worker"], &[]);
     assert!(!worker.status.success());
@@ -59,22 +63,27 @@ fn the_service_has_no_tasks_and_no_worker() {
 }
 
 #[test]
-fn production_refuses_to_start_without_authentication() {
-    // Production wants a database address; the refusal comes before any connection.
-    let output = run(
-        &["--environment", "production", "start"],
-        &[("DB_URL", "postgres://role:secret@localhost:1/none")],
-    );
-    assert!(!output.status.success());
-    assert!(stderr(&output).contains("authentication"));
-
-    // `check` validates authentication settings too without opening any connection.
-    let check = run(
+fn the_service_refuses_to_listen_beyond_this_computer() {
+    // The refusal comes before any connection, from `start` and from `check`.
+    let db = ("DB_URL", "postgres://role:secret@localhost:1/none");
+    for args in [
+        &["start"][..],
+        &["check"],
         &["--environment", "production", "check"],
-        &[("DB_URL", "postgres://role:secret@localhost:1/none")],
-    );
-    assert!(!check.status.success());
-    assert!(stderr(&check).contains("authentication"));
+    ] {
+        let output = run(args, &[db, ("BINDING", "0.0.0.0")]);
+        assert!(!output.status.success(), "{args:?}");
+        assert!(
+            stderr(&output).contains("only on this computer"),
+            "{args:?}"
+        );
+    }
+    let flag = run(&["start", "--binding", "192.168.1.10"], &[db]);
+    assert!(!flag.status.success());
+    assert!(stderr(&flag).contains("only on this computer"));
+    // With no BINDING at all, production too stays on this computer.
+    let unset = run(&["--environment", "production", "check"], &[db]);
+    assert!(unset.status.success(), "{}", stderr(&unset));
 }
 
 #[test]
@@ -113,6 +122,33 @@ async fn db_commands_migrate_report_and_truncate() {
     let reset = run(&["db", "reset"], &env);
     assert!(reset.status.success(), "db reset: {}", stderr(&reset));
     assert!(stdout(&run(&["db", "status"], &env)).contains("applied"));
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn key_new_prints_only_the_key_and_stores_no_secret() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let url = url_of(&db);
+    let env = [("DB_URL", url.as_str()), ("APP_ENV", "test")];
+    let made = run(&["task", "key-new"], &env);
+    assert!(made.status.success(), "{}", stderr(&made));
+    let key = stdout(&made).trim().to_owned();
+    assert!(
+        key.starts_with("ips_") && !key.contains(char::is_whitespace),
+        "{key:?}"
+    );
+    let stored: String = sqlx::query_scalar("SELECT hash FROM ips_access_key")
+        .fetch_one(&db.pool)
+        .await
+        .expect("a stored hash");
+    assert!(!key.contains(&stored));
+    assert!(run(&["task", "key-revoke"], &env).status.success());
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM ips_access_key")
+        .fetch_one(&db.pool)
+        .await
+        .expect("a count");
+    assert_eq!(rows, 0);
+    db.close().await;
 }
 
 struct Server(Child);
@@ -162,8 +198,6 @@ async fn start_serves_and_health_answers_live_and_ready() {
         let child = Command::new(BIN)
             .arg("start")
             .envs(run_env)
-            .env_remove("IPS_KEYCLOAK_URL")
-            .env_remove("IPS_PASETO_KEYS_FILE")
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
@@ -191,12 +225,19 @@ async fn start_serves_and_health_answers_live_and_ready() {
 }
 
 /// One HTTP/1.1 exchange with the server, returning its status and whole response.
-fn exchange(port: &str, method: &str, path: &str, content_type: &str, body: &str) -> (u16, String) {
+fn exchange(
+    port: &str,
+    key: &str,
+    method: &str,
+    path: &str,
+    content_type: &str,
+    body: &str,
+) -> (u16, String) {
     let mut stream = TcpStream::connect(format!("127.0.0.1:{port}")).expect("connects");
     let length = body.len();
     write!(
         stream,
-        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: {content_type}\r\n\
+        "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nAuthorization: Bearer {key}\r\nContent-Type: {content_type}\r\n\
          Content-Length: {length}\r\nConnection: close\r\n\r\n{body}"
     )
     .expect("sends");
@@ -271,8 +312,6 @@ async fn the_logs_carry_no_document_content() {
     let mut child = Command::new(BIN)
         .arg("start")
         .envs(env)
-        .env_remove("IPS_KEYCLOAK_URL")
-        .env_remove("IPS_PASETO_KEYS_FILE")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -286,10 +325,11 @@ async fn the_logs_carry_no_document_content() {
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
 
+    let key = ips_service::auth::new_key(&db.pool).await.expect("a key");
     let document = marked_document([FAMILY, GIVEN, IDENTIFIER, NARRATIVE]);
     let fhir = "application/fhir+json";
     let submit = |content_type: &str, body: &str| {
-        exchange(&port, "POST", "/fhir/Bundle", content_type, body)
+        exchange(&port, &key, "POST", "/fhir/Bundle", content_type, body)
     };
 
     let (status, created) = submit(fhir, &document);
@@ -301,11 +341,15 @@ async fn the_logs_carry_no_document_content() {
         .trim()
         .to_string();
     let item = format!("/fhir/Bundle/{id}");
-    assert_eq!(exchange(&port, "GET", "/fhir/Bundle", fhir, "").0, 200);
-    assert_eq!(exchange(&port, "GET", &item, fhir, "").0, 200);
+    assert_eq!(
+        exchange(&port, &key, "GET", "/fhir/Bundle", fhir, "").0,
+        200
+    );
+    assert_eq!(exchange(&port, &key, "GET", &item, fhir, "").0, 200);
     // A name in a query string, which this service does not search by.
     exchange(
         &port,
+        &key,
         "GET",
         &format!("/fhir/Bundle?name={FAMILY}"),
         fhir,
@@ -331,8 +375,8 @@ async fn the_logs_carry_no_document_content() {
     assert_eq!(status, 422, "{refused}");
     assert!(!refused.contains(FAMILY), "{refused}");
 
-    assert_eq!(exchange(&port, "DELETE", &item, fhir, "").0, 204);
-    assert_eq!(exchange(&port, "GET", &item, fhir, "").0, 404);
+    assert_eq!(exchange(&port, &key, "DELETE", &item, fhir, "").0, 204);
+    assert_eq!(exchange(&port, &key, "GET", &item, fhir, "").0, 404);
 
     // A database failure the service cannot answer for.
     sqlx::query("ALTER TABLE ips_documents RENAME TO moved_away")
@@ -341,13 +385,22 @@ async fn the_logs_carry_no_document_content() {
         .expect("the table moves");
     assert_eq!(submit(fhir, &document).0, 500);
 
+    // A key that is refused, whose secret must not be logged either.
+    let mut wrong = key.clone();
+    let last = wrong.pop().expect("a digit");
+    wrong.push(if last == '0' { '1' } else { '0' });
+    assert_eq!(exchange(&port, &wrong, "GET", &item, fhir, "").0, 401);
+
     drop(server);
     let logs = stdout_log.join().expect("stdout") + &stderr_log.join().expect("stderr");
     // The logging was on, and the failure was recorded.
     assert!(logs.contains("stored an IPS document"), "{logs}");
     assert!(logs.contains(&id), "{logs}");
     assert!(logs.contains("does not exist"), "{logs}");
-    for marker in [FAMILY, GIVEN, IDENTIFIER, NARRATIVE] {
+    assert!(logs.contains("auth_refused"), "{logs}");
+    let secret = key.rsplit('_').next().expect("a secret");
+    let almost = secret.get(..40).expect("a long secret");
+    for marker in [FAMILY, GIVEN, IDENTIFIER, NARRATIVE, almost] {
         let leaked: Vec<&str> = logs.lines().filter(|line| line.contains(marker)).collect();
         assert!(leaked.is_empty(), "{marker} was logged: {leaked:#?}");
     }

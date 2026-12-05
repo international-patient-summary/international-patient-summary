@@ -14,6 +14,10 @@ Please check in particular:
   rather than `blwyddyn` / `blynedd`.
 - FHIR resource names `Bundle` and `Composition` are left in English.
 
+## Changed 2026-12-05
+
+The `service.*` and `tour.*` strings about the access key are new machine drafts.
+
 ## Terms I am least sure of
 
 | Key                                | Welsh (draft)                          | English                                 |
@@ -37,5 +41,5 @@ Please check in particular:
 
 The `tour.*` keys and `header.tour` are machine-drafted too (tasks P9-T6).
 Please check the register of the sign-in wording, and that the tour is clearly
-described as a demonstration with no server. `example@example.com` and the
-password `example` must stay as they are.
+described as a demonstration with no server. The key `example`
+must stay as it is.

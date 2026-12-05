@@ -396,6 +396,11 @@ Rules for the executing agent:
       `remote.test.ts`, `e2e/service.spec.ts` (the hint and the return); by
       hand on 2026-11-26 against Keycloak 26.8.2: sign out returns to
       `/service/`, and signing in again asks for the password.
+- [x] **P9-T14 Your own service, by access key** (2026-12-05, the user's
+      decision; §6.10, F-SIGN-1, -3…7): replaces OIDC sign-in, token renewal and
+      provider sign-out (P9-T8, -T11, -T12 are history); the tour asks for the
+      public key `example`. Verify: `remote.test.ts`, `config.test.ts`,
+      `e2e/service.spec.ts`, `e2e/tour.spec.ts`, `pnpm run test:e2e:service`.
 - [ ] **P9-T9 Translation review** of the new `service.*` strings in cy-001
       and zh-cn (part of P7-T4).
 

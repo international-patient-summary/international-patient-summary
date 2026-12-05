@@ -92,7 +92,7 @@ See the [shared release checklist](../tasks.md) for cross-platform work.
 
 ## Phase 8 — The service
 
-- [ ] P8-T1 Open from and save to the service (its spec §4): its authentication is in (its spec §6.1); needs sign-in to its Keycloak realm (OIDC with PKCE) and a network spec change (M-PRIV-1, with P5-T1)
+- [ ] P8-T1 Open from and save to the service (its spec §4): not possible as things stand (2026-12-05): the service listens only on its own computer (its spec S-SAFE-1), so a phone cannot reach it. Needs a decision on a safe way across, and a network spec change (M-PRIV-1, with P5-T1)
 
 ## Phase 9 — Tablets
 

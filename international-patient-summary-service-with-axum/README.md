@@ -3,12 +3,12 @@
 The backend for the [International Patient Summary viewer](../international-patient-summary-ui-with-svelte/),
 the frontend. It stores HL7 FHIR **International Patient Summary** (IPS)
 document Bundles in Postgres and serves them back as FHIR JSON, so the viewer
-can open a stored summary by URL.
+can open a stored summary.
 
-Every `/fhir` request needs a bearer token from **Keycloak** or a **PASETO**
-issuer, or either, under one access policy, and every create, read, and
-delete is written to an access log. With no authenticator configured, `start`
-refuses to run outside `development` and `test`.
+**It is a personal store for one person, on their own computer**: your own
+summaries, and family members' ones if you keep them. It listens only on this
+computer, one **access key** lets you in, and every create, read and delete is
+written to an access log. There are no other users, accounts or roles.
 
 Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
 0.23, **sqlx** 0.9, and **Postgres**.
@@ -18,65 +18,37 @@ Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
 
 ## Quick start
 
-Requires Rust 1.98 or newer and Postgres 16 or newer.
+Requires Rust 1.98 or newer, and Postgres 18 (Docker or Podman runs it for you).
 
 ```sh
 podman compose up -d          # or: docker compose up -d
 cp .env.example .env && set -a && . ./.env && set +a
-cargo run -- start            # http://localhost:1241, migrates on boot in development
+cargo run -- db migrate
+cargo run -- task key-new     # prints your access key once: keep it safe
+cargo run -- start            # http://localhost:1241, this computer only
 ```
 
-The viewer's development server can open this loopback HTTP URL directly;
-production viewer builds and every non-loopback service URL require HTTPS.
+Paste the key into the viewer's Service page. To keep real records, follow
+[deployment.md](deployment.md) first.
 
 | Command                               | What it does                                             |
 | ------------------------------------- | -------------------------------------------------------- |
 | `cargo run -- start`                  | Serve                                                    |
+| `cargo run -- task key-new`           | Make your access key, replacing any earlier one          |
+| `cargo run -- task key-revoke`        | Remove the key: nothing is let in until another is made  |
 | `cargo run -- check`                  | Print effective settings, secrets redacted               |
 | `cargo run -- health [--ready]`       | Probe the running server; non-zero unless it answers     |
 | `cargo run -- db migrate` / `status`  | Apply migrations / show which have run                   |
 | `cargo nextest run`                   | Unit and request tests that need no database             |
 | `cargo nextest run --run-ignored all` | Everything, with `AXA_TEST_DB_URL` set                   |
 
-## Container image
-
-`Containerfile` builds a small image (about 55 MB): the release binary on
-distroless `cc-debian13`, as user 65532, listening on every interface on port
-1241, with `health --ready` as its health check.
-
-```sh
-podman compose --profile image up -d --build   # Postgres and the service; or docker compose
-curl http://localhost:1241/_health/ready
-```
-
-Or on its own, against a Postgres you run:
-
-```sh
-podman build -t ips-service .                  # docker build -f Containerfile -t ips-service .
-podman run --rm -p 127.0.0.1:1241:1241 \
-  -e APP_ENV=development -e DB_URL=postgres://ips:ips@host.containers.internal:5432/international_patient_summary_service_development \
-  ips-service
-```
-
-The image sets no `APP_ENV`, so it assumes production, and then refuses to
-start without an authenticator (spec S-SAFE-1). In production it also needs
-TLS to Postgres (`sslmode=require` or stronger, which Axa demands), `DB_URL_FILE`
-for the secret, an `https` Keycloak or a PASETO key set, and the
-`CORS_ALLOWED_ORIGINS` of the deployed viewer.
-
-For a real deployment (database roles, authentication, TLS, migrations, backup and
-restore), follow [deployment.md](deployment.md).
-
 ## Key exchange
 
-What each connection of a deployment negotiates (spec §6.3). Nothing here says a
-deployment is safe against a quantum computer.
+What each connection negotiates (spec §6.3). Nothing here says anything is
+safe against a quantum computer.
 
-- **Client to your proxy, and proxy to service.** The service listens in plain
-  HTTP, so TLS is the proxy's: use TLS 1.3 with `X25519MLKEM768` preferred, on
-  every hop that leaves a host.
-- **Service to Keycloak.** The service offers the hybrid; Keycloak's Java (or the
-  proxy before it) has to support it.
+- **Viewer to service.** Plain HTTP over loopback: it never leaves this
+  computer.
 - **Service to Postgres.** The service does **not** offer the hybrid yet
   (S-PQC-3). Where that matters, keep the connection on a host or network you
   trust, or tunnel it through something that negotiates the hybrid.
@@ -85,67 +57,16 @@ deployment is safe against a quantum computer.
   OpenSSL 3.5 or later, you set
   `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. Test each client.
 
-Check a TLS server with OpenSSL 3.5 or later; it prints the group or fails:
+## The access key
 
-```sh
-openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>&1 | grep -i group
-```
+Every `/fhir` request needs `Authorization: Bearer <key>`; `/_health/*` needs
+none (spec §6.1). There is one key, `ips_<id>_<secret>`. The database keeps
+only a hash of its secret, so it cannot be shown again: if you lose it, make
+another, and the old one stops working at once. Treat it like a password to your
+health records.
 
-## Authentication
-
-Every `/fhir` request needs `Authorization: Bearer <token>`; `/_health/*` needs
-none (spec §6.1). One policy, [`src/policy.json`](src/policy.json), decides by the
-caller's `access` attribute:
-
-| `access` | Keycloak realm role | May                      |
-| -------- | ------------------- | ------------------------ |
-| `read`   | `ips-reader`        | read                     |
-| `write`  | `ips-writer`        | read, store              |
-| `admin`  | `ips-admin`         | read, store, delete      |
-| anything else | any other role | nothing: `403`, reads included |
-
-Every create, read, and delete is written to `ips_access_log` with the
-token's subject and issuer, never a name, an email, or the document.
-
-**Keycloak.** Set `IPS_KEYCLOAK_URL`, `IPS_KEYCLOAK_REALM`, and
-`IPS_KEYCLOAK_AUDIENCES` (spec §7). For development, compose runs Keycloak 26.8
-with the `ips` realm of [`keycloak/ips-realm.json`](keycloak/ips-realm.json): a
-public `ips-viewer` client (PKCE, with an audience mapper for `ips-service`)
-and three users whose password is their name: `reader`, `writer`, `admin`.
-
-```sh
-podman compose --profile keycloak up -d        # Postgres and Keycloak on http://localhost:8080
-export IPS_KEYCLOAK_URL=http://localhost:8080 IPS_KEYCLOAK_REALM=ips IPS_KEYCLOAK_AUDIENCES=ips-service
-cargo run -- start
-TOKEN=$(curl -s -d grant_type=password -d client_id=ips-viewer -d username=writer -d password=writer \
-  http://localhost:8080/realms/ips/protocol/openid-connect/token | jq -r .access_token)
-curl -i -X POST http://localhost:1241/fhir/Bundle -H "authorization: Bearer $TOKEN" \
-  -H 'content-type: application/fhir+json' --data-binary @tests/fixtures/IPS-examples-Bundle-01.json
-```
-
-Run the service on the host, as above: Keycloak names its issuer by the
-address the token was asked for (`localhost:8080`), and an `http` Keycloak is
-accepted only on loopback.
-
-**PASETO.** Set `IPS_PASETO_KEYS_FILE` to the issuer's published key set
-(`{"keys":[{"kty":"OKP","crv":"Ed25519","kid":"…","x":"…"}]}`),
-`IPS_PASETO_ISSUER`, and `IPS_PASETO_AUDIENCE`. A token carries `access` in
-its `attrs`. This service checks tokens and issues none.
-
-For local development only, the `development_paseto` example mints tokens
-under Axa's public throwaway test key. Anyone can mint one, so never configure
-this key in a deployed service:
-
-```sh
-cargo run --quiet --example development_paseto -- keys > /tmp/ips-development-keys.json
-export IPS_PASETO_KEYS_FILE=/tmp/ips-development-keys.json
-export IPS_PASETO_ISSUER=authentication-service IPS_PASETO_AUDIENCE=ips-service
-TOKEN=$(cargo run --quiet --example development_paseto -- token developer write)
-cargo run -- start
-```
-
-**Both.** Set both: a token beginning `v4.` is checked as PASETO, any other
-as Keycloak, under the same policy.
+Every create, read, and delete is written to `ips_access_log` with the key's
+id, never the key or the document.
 
 ## API
 
@@ -158,9 +79,11 @@ as Keycloak, under the same policy.
 | `GET`    | `/_health/live`, `/_health/ready`, `/_health/startup` | Probes                       |
 
 ```sh
-curl -i -X POST http://localhost:1241/fhir/Bundle \
-  -H 'content-type: application/fhir+json' \
-  --data-binary @tests/fixtures/IPS-examples-Bundle-01.json
+read -rs KEY                  # paste the key; it is not shown or kept in history
+printf 'header = "authorization: Bearer %s"' "$KEY" |
+  curl -i --config - -X POST http://localhost:1241/fhir/Bundle \
+    -H 'content-type: application/fhir+json' \
+    --data-binary @tests/fixtures/IPS-examples-Bundle-01.json
 ```
 
 Errors are RFC 9457 problems (`application/problem+json`) with a stable
@@ -174,22 +97,20 @@ Errors are RFC 9457 problems (`application/problem+json`) with a stable
 
 ## With the viewer
 
-Set `CORS_ALLOWED_ORIGINS=http://localhost:5173` (in `.env.example`) so the
-viewer's dev server can read answers. The viewer's URL loader accepts only
-`https:` URLs today; see [plans.md](plans.md), phase 2.
+Set `CORS_ALLOWED_ORIGINS` to the viewer's origin
+(`http://localhost:5173` for its dev server, as in `.env.example`).
 
 ## Layout
 
-- `src/main.rs`: the command line, `start` and `db`.
-- `src/lib.rs`: defaults, routes, context, and the app behind its guard.
+- `src/main.rs`: the command line: `start`, `db` and `task`.
+- `src/lib.rs`: defaults, routes, context, and the app behind the key check.
 - `src/crypto.rs`: the TLS provider, installed first (spec §6.3).
-- `src/auth.rs`: Keycloak and PASETO, the production refusal; `src/policy.json`: the access policy.
+- `src/auth.rs`: the access key, and the refusal to listen beyond this computer.
 - `src/routes.rs`: handlers. `src/ips.rs`: the IPS check. `src/store.rs`: SQL.
 - `migrations/`: sqlx reversible migrations.
-- `Containerfile`, `compose.yml`: the image, and Postgres with it for development.
-- `tests/api.rs`: request tests; `tests/auth.rs`: tokens, policy, and the access log;
+- `compose.yml`: Postgres, reachable only from this computer.
+- `tests/api.rs`: request tests; `tests/auth.rs`: the key and the access log;
   `tests/fixtures/`: the IPS IG examples.
-- `keycloak/ips-realm.json`: the development realm.
 
 ## License
 

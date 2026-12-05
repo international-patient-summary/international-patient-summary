@@ -644,7 +644,7 @@ summary:
 
 tour:
   heading: Taith
-  intro: Rhowch gynnig ar y gwyliwr gyda chyfrif arddangos. Mewngofnodwch, porwch y crynodebau sydd wedi'u storio, agorwch un, ac allgofnodwch.
+  intro: "Rhowch gynnig ar y gwyliwr gyda gwasanaeth arddangos. Mewngofnodwch, porwch y crynodebau sydd wedi'u storio, agorwch un, ac allgofnodwch."
   calloutLabel: Am y daith hon
   backendless: Nid oes angen gweinydd ar y daith hon. Mae ei mewngofnodi a'i storfa o grynodebau yn rhedeg yn eich porwr, yn dal enghreifftiau cyhoeddedig am gleifion ffuglennol yn unig, ac yn diflannu pan fyddwch yn allgofnodi neu'n ail-lwytho. Nid oes dim yn cael ei anfon i unman.
   steps: Camau'r daith
@@ -656,16 +656,15 @@ tour:
   signOut: Allgofnodi
   signIn:
     heading: Mewngofnodi
-    guide: Mewngofnodwch gyda chyfrif y daith. Mae ei e-bost a'i gyfrinair eisoes wedi'u llenwi, felly dewiswch Mewngofnodi.
+    guide: "Mewngofnodwch gydag allwedd mynediad y daith. Mae wedi'i llenwi'n barod, felly dewiswch Mewngofnodi."
     form: Mewngofnodi i'r daith
-    email: E-bost
-    password: Cyfrinair
-    hint: 'Defnyddiwch {$email} gyda''r cyfrinair “example”. Cyfrif arddangos cyhoeddus yw hwn.'
+    key: "Allwedd mynediad"
+    hint: "Allwedd y daith yw “{$key}”. Mae'n gyhoeddus ac nid yw'n diogelu dim."
     submit: Mewngofnodi
   summaries:
     heading: Eich crynodebau
-    guide: Dyma'r crynodebau sydd wedi'u storio ar gyfer cyfrif y daith. Agorwch un i'w weld, neu dilëwch un a gwyliwch y rhestr yn newid. Ailosodwch y daith i ddechrau eto.
-    signedInAs: 'Wedi mewngofnodi fel {$email}'
+    guide: "Dyma'r crynodebau sydd wedi'u storio ar gyfer y daith. Agorwch un i'w weld, neu dilëwch un a gweld y rhestr yn newid. Ailosodwch y daith i ddechrau eto."
+    signedIn: "Wedi mewngofnodi"
     list: Crynodebau wedi'u storio
     untitled: Crynodeb heb deitl
     date: 'Dyddiad: {$date}'
@@ -682,20 +681,22 @@ tour:
     guide: Dyma'r gwyliwr, yn union fel ar gyfer unrhyw ddogfen. Rhowch gynnig ar yr adrannau a'r ddewislen allforio, ewch yn ôl i'ch crynodebau, neu allgofnodwch i orffen y daith.
     back: Yn ôl i'ch crynodebau
   errors:
-    signIn: Nid dyna gyfrif y daith. Defnyddiwch example@example.com gyda'r cyfrinair “example”.
+    signIn: "Nid allwedd y daith yw honno. Defnyddiwch “example”."
     notFound: Nid yw'r crynodeb hwnnw wedi'i storio mwyach.
     service: Nid oedd modd i'r daith lwytho ei chrynodebau. Ail-lwythwch y dudalen a rhowch gynnig arall arni.
 
 service:
   heading: Gwasanaeth
-  intro: Mewngofnodwch i'ch gwasanaeth IPS i storio crynodebau, gweld y rhai y cewch eu darllen, ac agor un yn y gwyliwr.
+  intro: "Mewngofnodwch i'ch gwasanaeth IPS eich hun i storio'ch crynodebau, eu gweld, ac agor un yn y gwyliwr."
   calloutLabel: Am y gwasanaeth
-  privacy: Dim ond i'r gwasanaeth rydych yn mewngofnodi iddo y mae crynodebau'n mynd. Mae eich mewngofnodi ac unrhyw grynodeb rydych yn ei agor yn cael eu cadw yng nghof y tab hwn, ac yn diflannu pan fyddwch yn allgofnodi neu'n ail-lwytho.
+  privacy: "Dim ond i'ch gwasanaeth eich hun y mae crynodebau'n mynd. Mae'r allwedd mynediad ac unrhyw grynodeb rydych yn ei agor yn cael eu cadw yng nghof y tab hwn, ac yn diflannu pan fyddwch yn allgofnodi neu'n ail-lwytho."
   notConfigured: Nid yw'r copi hwn o'r gwyliwr wedi'i gysylltu â gwasanaeth.
   signIn: Mewngofnodi
   signOut: Allgofnodi
-  signedInAs: 'Wedi mewngofnodi fel {$name}'
   signedIn: Wedi mewngofnodi
+  signInForm: "Mewngofnodi i'r gwasanaeth"
+  key: "Allwedd mynediad"
+  keyHint: "Crëwch un ar y cyfrifiadur sy'n rhedeg y gwasanaeth, gyda'i orchymyn “task key-new”."
   loading: Wrthi'n cysylltu â'r gwasanaeth
   store:
     heading: Storio crynodeb
@@ -703,7 +704,7 @@ service:
   summaries:
     heading: Crynodebau wedi'u storio
     list: Crynodebau wedi'u storio
-    empty: Nid oes gan y gwasanaeth grynodebau y cewch eu gweld.
+    empty: "Nid oes crynodebau gan y gwasanaeth."
     untitled: Crynodeb heb deitl
     date: 'Dyddiad: {$date}'
     open: Agor
@@ -719,11 +720,9 @@ service:
     button: Cadw i'r gwasanaeth
     done: Wedi'i gadw i'r gwasanaeth.
   errors:
-    signInFailed: Ni lwyddodd y mewngofnodi. Rhowch gynnig arall arni.
-    signInStale: Mae'r mewngofnodi hwnnw wedi dod i ben neu wedi'i ddechrau mewn tab arall. Mewngofnodwch eto.
-    providerUnreachable: Nid oedd modd cyrraedd y gwasanaeth mewngofnodi.
-    expired: Mae eich mewngofnodi wedi dod i ben. Mewngofnodwch eto.
-    forbidden: Ni chaiff eich cyfrif wneud hynny.
+    badKey: "Ni dderbyniodd y gwasanaeth yr allwedd honno. Gwiriwch mai hon yw'r un gyfredol, wedi'i chopïo'n gyfan."
+    expired: "Nid yw'r gwasanaeth yn derbyn yr allwedd hon mwyach. Rhowch yr un gyfredol."
+    forbidden: "Gwrthododd y gwasanaeth y cais hwnnw."
     notFound: Nid yw'r crynodeb hwnnw wedi'i storio mwyach.
     refused: Ni storiodd y gwasanaeth y ffeil honno, gan nad yw'n ddogfen IPS.
     unreachable: Nid oedd modd cyrraedd y gwasanaeth.

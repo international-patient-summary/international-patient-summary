@@ -2,12 +2,16 @@
 
 International Patient Summary - work in progress
 
+**A personal tool for one user**, on your own phone or your own computer: your
+summaries, and family members' if you keep them. There are no accounts to sign up
+for and nothing is hosted for you.
+
 ## Contents
 
 - `locales/<code>/index.md`: the one-page introduction to the International Patient Summary, per locale.
 - `international-patient-summary.github.io/`: the website, published to <https://international-patient-summary.github.io/>. See its README for how to develop, build, and publish it.
-- `international-patient-summary-ui-with-svelte/`: the viewer, the frontend (Svelte 5, SvelteKit 3, Lily Design System), with a public, backendless tour at `/tour/` that signs in as `example@example.com`. See its README.
-- `international-patient-summary-service-with-axum/`: the service, the backend (Rust, Axum, Axa, sqlx, Postgres). See its README.
+- `international-patient-summary-ui-with-svelte/`: the viewer, the frontend (Svelte 5, SvelteKit 3, Lily Design System), with a public, backendless tour at `/tour/` that signs in with the public key `example`. See its README.
+- `international-patient-summary-service-with-axum/`: the service, the backend (Rust, Axum, Axa, sqlx, Postgres). It runs on your own computer, with one access key. See its README.
 - `international-patient-summary-app-with-swift/`: the Apple iOS app (Swift, SwiftUI first, UIKit as the fallback). See its README.
 - `international-patient-summary-app-with-kotlin/`: the Google Android app (Kotlin, Jetpack Compose). See its README.
 - `international-patient-summary-app-translations/`: both mobile apps' translations (65 languages) and the script that writes them in. See its README.

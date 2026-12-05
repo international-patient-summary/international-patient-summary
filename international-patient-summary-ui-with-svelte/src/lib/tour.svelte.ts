@@ -1,5 +1,5 @@
-// The public tour's session (spec §6.8): a demonstration sign-in as
-// example@example.com and a backendless, in-memory IPS service seeded with the
+// The public tour's session (spec §6.8): a demonstration sign-in with the
+// public tour key and a backendless, in-memory IPS service seeded with the
 // bundled examples. Like the viewer state, it lives only in memory: nothing is
 // written to storage or sent anywhere, and a reload ends the session.
 import { EXAMPLES, type ExampleId } from './examples.ts';
@@ -7,15 +7,14 @@ import { ServiceError, type SummaryListing } from './service/service.ts';
 import { TourService } from './service/tour-service.ts';
 import { viewer } from './state.svelte.ts';
 
-/** The tour's one account. It is public: anyone may use it, and it guards nothing. */
-export const TOUR_EMAIL = 'example@example.com';
-export const TOUR_PASSWORD = 'example';
+/** The tour's access key. It is public: anyone may use it, and it guards nothing. */
+export const TOUR_KEY = 'example';
 
 export type TourStep = 'signIn' | 'summaries' | 'view';
 export const TOUR_STEPS: readonly TourStep[] = ['signIn', 'summaries', 'view'];
 
 class TourSession {
-	email = $state<string | undefined>(undefined);
+	signedIn = $state(false);
 	summaries = $state.raw<SummaryListing[]>([]);
 	busy = $state(false);
 	/** An i18n key under `tour.errors.` for the last failure, if any. */
@@ -23,26 +22,25 @@ class TourSession {
 	#service: TourService | undefined;
 
 	get step(): TourStep {
-		if (!this.email) return 'signIn';
+		if (!this.signedIn) return 'signIn';
 		return viewer.doc && viewer.loaded?.source.kind === 'tour' ? 'view' : 'summaries';
 	}
 
 	/**
-	 * Sign in to the tour. Only the tour account is accepted; the check is a
+	 * Sign in to the tour. Only the tour key is accepted; the check is a
 	 * demonstration, not security. `exampleHref` maps an example id to its URL.
 	 */
 	async signIn(
-		email: string,
-		password: string,
+		key: string,
 		exampleHref: (id: ExampleId) => string,
 		fetchImpl: typeof fetch = fetch
 	): Promise<boolean> {
-		if (email.trim().toLowerCase() !== TOUR_EMAIL || password !== TOUR_PASSWORD) {
+		if (key.trim() !== TOUR_KEY) {
 			this.error = 'signIn';
 			return false;
 		}
 		this.error = undefined;
-		this.email = TOUR_EMAIL;
+		this.signedIn = true;
 		await this.reset(exampleHref, fetchImpl);
 		return true;
 	}
@@ -80,7 +78,7 @@ class TourSession {
 
 	signOut(): void {
 		this.#service = undefined;
-		this.email = undefined;
+		this.signedIn = false;
 		this.summaries = [];
 		this.error = undefined;
 		viewer.clear();

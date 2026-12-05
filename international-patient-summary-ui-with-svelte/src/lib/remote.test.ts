@@ -1,45 +1,28 @@
-// The backend session (spec §6.10) against a fake provider and a fake service.
+// The session with the person's own service (spec §6.10), against a fake service.
 import { beforeEach, describe, expect, it } from 'vitest';
-import { browserOidcDeps, errorKey, remote, RemoteSession } from './remote.svelte.ts';
+import { errorKey, remote as shared, RemoteSession } from './remote.svelte.ts';
 import { LoadError } from './fhir/parse.ts';
-import { OidcError, PENDING_KEY, type OidcDeps } from './service/oidc.ts';
 import { ServiceError } from './service/service.ts';
 import { viewer } from './state.svelte.ts';
 import { exampleJson } from './test-helpers.ts';
 
-const ISSUER = 'https://id.example/realms/ips';
-const SERVICE = 'https://ips.example';
-const REDIRECT = 'https://viewer.example/service/';
-const config = { serviceUrl: SERVICE, issuer: ISSUER, clientId: 'ips-viewer' };
+const SERVICE = 'http://localhost:1241';
+const config = { serviceUrl: SERVICE };
+const KEY = `ips_${'a'.repeat(32)}_${'b'.repeat(62)}`;
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
-/** A provider and a service in one fetch; the service holds `rows` and wants `token`. */
+/** A service in one fetch: it holds `rows` and lets in only `state.key`. */
 function world() {
 	const rows = new Map<string, Record<string, unknown>>();
 	let next = 1;
-	const state = { token: 'tok', revoked: false, refreshes: 0, refuseRefresh: false };
-	const storage = new Map<string, string>();
+	const state = { key: KEY, calls: 0, failList: false, down: false };
 	const fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
+		state.calls++;
+		if (state.down) throw new TypeError('down');
 		const url = new URL(String(input));
-		if (url.pathname.endsWith('/.well-known/openid-configuration'))
-			return json({
-				issuer: ISSUER,
-				authorization_endpoint: `${ISSUER}/auth`,
-				token_endpoint: `${ISSUER}/token`
-			});
-		if (url.href === `${ISSUER}/token`) {
-			const form = new URLSearchParams(String(init.body));
-			if (form.get('grant_type') === 'refresh_token') {
-				state.refreshes++;
-				if (state.refuseRefresh) return json({ error: 'invalid_grant' }, 400);
-				state.token = `tok${state.refreshes + 1}`;
-			}
-			return json({ access_token: state.token, expires_in: 300, refresh_token: 'refresh' });
-		}
-		if (url.origin !== SERVICE) return new Response(null, { status: 404 });
 		const auth = new Headers(init.headers).get('authorization');
-		if (state.revoked || auth !== `Bearer ${state.token}`)
+		if (url.origin !== SERVICE || auth !== `Bearer ${state.key}`)
 			return json({ code: 'unauthorized' }, 401);
 		const id = url.pathname.split('/')[3];
 		const method = init.method ?? 'GET';
@@ -53,36 +36,21 @@ function world() {
 		}
 		if (method === 'DELETE') return new Response(null, { status: rows.delete(id) ? 204 : 404 });
 		if (id) return rows.has(id) ? json(rows.get(id)) : json({ code: 'not_found' }, 404);
+		if (state.failList) return new Response('down', { status: 500 });
 		return json({
 			resourceType: 'Bundle',
 			type: 'searchset',
 			entry: [...rows.values()].reverse().map((resource) => ({ resource }))
 		});
 	}) as typeof globalThis.fetch;
-	const deps: OidcDeps = {
-		fetch,
-		storage: {
-			getItem: (k) => storage.get(k) ?? null,
-			setItem: (k, v) => void storage.set(k, v),
-			removeItem: (k) => void storage.delete(k)
-		},
-		random: (bytes) => bytes.fill(7)
-	};
-	return { rows, state, storage, deps };
+	return { rows, state, fetch };
 }
 
 async function signedIn() {
 	const w = world();
-	const clock = { now: 0 };
-	const remote = new RemoteSession(
-		config,
-		() => REDIRECT,
-		() => w.deps
-	);
-	const href = new URL((await remote.signInHref())!);
-	const back = new URL(`${REDIRECT}?code=c&state=${href.searchParams.get('state')}`);
-	await remote.completeSignIn(back, () => clock.now);
-	return { ...w, remote, clock };
+	const remote = new RemoteSession(config, w.fetch);
+	await remote.signIn(KEY);
+	return { ...w, remote };
 }
 
 const file = (body: unknown, name = 'ips.json') =>
@@ -93,12 +61,42 @@ const file = (body: unknown, name = 'ips.json') =>
 beforeEach(() => viewer.clear());
 
 describe('RemoteSession', () => {
-	it('signs in through the provider and lists what the service holds', async () => {
-		const { remote, storage } = await signedIn();
+	it('signs in with the access key and lists what the service holds', async () => {
+		const { remote } = await signedIn();
 		expect(remote.signedIn).toBe(true);
 		expect(remote.error).toBeUndefined();
 		expect(remote.summaries).toEqual([]);
-		expect(storage.has(PENDING_KEY)).toBe(false);
+		expect(localStorage.length + sessionStorage.length).toBe(0);
+	});
+
+	it('accepts a key pasted with spaces around it', async () => {
+		const remote = new RemoteSession(config, world().fetch);
+		expect(await remote.signIn(`  ${KEY}\n`)).toBe(true);
+	});
+
+	it('sends nothing for text that is not shaped like a key', async () => {
+		const w = world();
+		const remote = new RemoteSession(config, w.fetch);
+		expect(await remote.signIn('hunter2')).toBe(false);
+		expect(remote.error).toBe('badKey');
+		expect(w.state.calls).toBe(0);
+	});
+
+	it('stays signed out with a key the service refuses, or no service', async () => {
+		const w = world();
+		w.state.key = `${KEY}-another`;
+		const remote = new RemoteSession(config, w.fetch);
+		expect(await remote.signIn(KEY)).toBe(false);
+		expect(remote.error).toBe('badKey');
+		expect(remote.signedIn).toBe(false);
+		w.state.down = true;
+		expect(await remote.signIn(KEY)).toBe(false);
+		expect(remote.error).toBe('unreachable');
+		expect(remote.busy).toBe(false);
+		const none = new RemoteSession(undefined, w.fetch);
+		expect(await none.signIn(KEY)).toBe(false);
+		await none.refresh();
+		expect(none.error).toBe('expired');
 	});
 
 	it('stores a file, opens it in the viewer, and deletes it', async () => {
@@ -140,53 +138,16 @@ describe('RemoteSession', () => {
 		expect(remote.error).toBe('unreadable');
 	});
 
-	it('renews an expired token once, however many calls need it', async () => {
-		const { remote, state, clock } = await signedIn();
-		clock.now = 10 * 60_000;
-		await Promise.all([remote.refresh(), remote.refresh(), remote.refresh()]);
-		expect(state.refreshes).toBe(1);
-		expect(remote.error).toBeUndefined();
-		expect(remote.session?.accessToken).toBe('tok2');
-		expect(remote.signedIn).toBe(true);
-	});
-
-	it('ends the session when the token cannot be renewed', async () => {
-		const { remote, state, clock } = await signedIn();
-		state.refuseRefresh = true;
-		clock.now = 10 * 60_000;
-		await remote.refresh();
-		expect(remote.error).toBe('expired');
-		expect(remote.signedIn).toBe(false);
-	});
-
-	it('ends the session when the service refuses the token', async () => {
+	it('ends the session when the key stops working', async () => {
 		const { remote, state } = await signedIn();
-		state.revoked = true;
+		await remote.store(file(exampleJson('bundle-minimal')));
+		await remote.open(remote.summaries[0]);
+		state.key = 'replaced';
 		await remote.refresh();
 		expect(remote.error).toBe('expired');
 		expect(remote.signedIn).toBe(false);
-	});
-
-	it('reports a sign-in that returns with the wrong state, and needs a config', async () => {
-		const w = world();
-		const remote = new RemoteSession(
-			config,
-			() => REDIRECT,
-			() => w.deps
-		);
-		await remote.signInHref();
-		await remote.completeSignIn(new URL(`${REDIRECT}?code=c&state=forged`));
-		expect(remote.signedIn).toBe(false);
-		expect(remote.error).toBe('signInStale');
-		const none = new RemoteSession(
-			undefined,
-			() => REDIRECT,
-			() => w.deps
-		);
-		expect(await none.signInHref()).toBeUndefined();
-		expect(none.error).toBe('signInFailed');
-		await none.refresh();
-		expect(none.error).toBe('expired');
+		expect(remote.summaries).toEqual([]);
+		expect(viewer.doc).toBeUndefined();
 	});
 
 	it('saves the open document to the service, and says so for that document only', async () => {
@@ -202,106 +163,54 @@ describe('RemoteSession', () => {
 		expect(remote.saveResult).toBeUndefined();
 	});
 
-	it('signs out everywhere: here at once, and at the provider when it can', async () => {
-		const { remote } = await signedIn();
-		expect(await remote.signOutEverywhere()).toBeUndefined(); // the fake provider has no endpoint
-		expect(remote.signedIn).toBe(false);
-		expect(await remote.signOutEverywhere()).toBeUndefined(); // already signed out
+	it('keeps the save confirmation if the list that follows fails', async () => {
+		const { remote, state } = await signedIn();
+		state.failList = true;
+		await remote.save({ data: exampleJson('bundle-minimal') });
+		expect(remote.saveResult?.id).toBeTruthy();
+		expect(remote.saveResult?.error).toBeUndefined();
 	});
 
-	it('signs out, forgetting the token, the list and the open document', async () => {
-		const { remote } = await signedIn();
+	it('signs out, forgetting the key, the list and the open document', async () => {
+		const { remote, state } = await signedIn();
 		await remote.store(file(exampleJson('bundle-minimal')));
 		await remote.open(remote.summaries[0]);
 		remote.signOut();
 		expect(remote.signedIn).toBe(false);
 		expect(remote.summaries).toEqual([]);
 		expect(viewer.doc).toBeUndefined();
+		const calls = state.calls;
+		await remote.refresh();
+		expect(state.calls).toBe(calls);
 	});
 
-	it('does not resurrect a signed-out session when an in-flight renewal resolves', async () => {
-		const gate = Promise.withResolvers<Response>();
+	it('does not bring back a session signed out while the key was being checked', async () => {
 		const w = world();
-		const baseFetch = w.deps.fetch;
-		const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-			if (
-				String(input) === `${ISSUER}/token` &&
-				String(init?.body ?? '').includes('grant_type=refresh_token')
-			) {
-				return gate.promise;
-			}
-			return baseFetch(input, init);
-		}) as typeof globalThis.fetch;
-		const clock = { now: 0 };
-		const remote = new RemoteSession(
-			config,
-			() => REDIRECT,
-			() => ({ ...w.deps, fetch })
-		);
-		const href = new URL((await remote.signInHref())!);
-		await remote.completeSignIn(
-			new URL(`${REDIRECT}?code=c&state=${href.searchParams.get('state')}`),
-			() => clock.now
-		);
-		clock.now = 10 * 60_000;
-		const pending = remote.refresh();
-		await Promise.resolve();
+		const gate = Promise.withResolvers<void>();
+		const remote = new RemoteSession(config, async (input, init) => {
+			await gate.promise;
+			return w.fetch(input, init);
+		});
+		const pending = remote.signIn(KEY);
 		remote.signOut();
-		gate.resolve(json({ access_token: 'resurrected', expires_in: 300, refresh_token: 'r2' }));
-		await pending;
+		gate.resolve();
+		expect(await pending).toBe(false);
 		expect(remote.signedIn).toBe(false);
-		expect(remote.session).toBeUndefined();
-		expect(remote.summaries).toEqual([]);
 	});
 
-	it('keeps save confirmation if the follow-up list fails, and handles unconfigured sessions safely', async () => {
-		const w = world();
-		const baseFetch = w.deps.fetch;
-		let failList = false;
-		const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-			if (failList && String(input).includes('/fhir/Bundle?_count=')) {
-				return new Response('down', { status: 500 });
-			}
-			return baseFetch(input, init);
-		}) as typeof globalThis.fetch;
-		const session = new RemoteSession(
-			config,
-			() => REDIRECT,
-			() => ({ ...w.deps, fetch })
-		);
-		const href = new URL((await session.signInHref())!);
-		await session.completeSignIn(
-			new URL(`${REDIRECT}?code=c&state=${href.searchParams.get('state')}`)
-		);
-		failList = true;
-		const loaded = { data: exampleJson('bundle-minimal') };
-		await session.save(loaded);
-		expect(session.saveResult?.id).toBeTruthy();
-		expect(session.saveResult?.error).toBeUndefined();
-
-		const unconfigured = new RemoteSession(
-			undefined,
-			() => REDIRECT,
-			() => w.deps
-		);
-		expect(await unconfigured.signInHref()).toBeUndefined();
-		expect(unconfigured.error).toBe('signInFailed');
-		expect(await unconfigured.signOutEverywhere()).toBeUndefined();
-		expect(remote.redirectUri()).toMatch(/\/service\/$/);
-		const deps = browserOidcDeps();
-		expect(deps.storage).toBe(sessionStorage);
-		expect(deps.random(new Uint8Array(8))).toHaveLength(8);
+	it('starts signed out', () => {
+		expect(shared.signedIn).toBe(false);
 	});
 });
 
 describe('errorKey', () => {
 	it.each([
 		[new ServiceError(0, 'unreachable'), 'unreachable'],
+		[new ServiceError(401, 'unauthorized'), 'expired'],
 		[new ServiceError(403, 'forbidden'), 'forbidden'],
 		[new ServiceError(404, 'not_found'), 'notFound'],
 		[new ServiceError(413, 'too_large'), 'refused'],
 		[new ServiceError(500, 'x'), 'service'],
-		[new OidcError('providerUnreachable'), 'providerUnreachable'],
 		[new LoadError('empty'), 'unreadable'],
 		[new Error('x'), 'service']
 	])('maps %o to %s', (error, key) => {

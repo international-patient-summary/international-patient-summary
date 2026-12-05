@@ -1,5 +1,8 @@
 # Where patient data goes
 
+This is a personal tool: one person, on their own phone or computer, keeping their own
+summaries and, if they choose, family members'.
+
 A factual map of what each project does with a patient summary, drawn from each
 project's specification, which governs if the two ever differ. It is **not a privacy
 statement**: that is a promise by whoever runs a copy, naming them, their legal basis,
@@ -10,8 +13,8 @@ their retention periods and who to contact, and none of that is decided here.
 | Project     | Holds patient data     | Sends it                                    |
 | ----------- | ---------------------- | ------------------------------------------- |
 | Website     | None                   | None                                        |
-| Web viewer  | In the tab's memory    | Only to a service the person signs in to    |
-| Service     | In Postgres            | To callers its access policy allows         |
+| Web viewer  | In the tab's memory    | Only to the person's own service            |
+| Service     | In Postgres            | Only to the holder of the access key        |
 | iOS app     | On the device, sealed  | Only when the person shares                 |
 | Android app | On the device, sealed  | Only when the person shares                 |
 
@@ -33,15 +36,15 @@ types, or a service. Fetching a web address tells that server the request and th
 visitor's network address; the viewer sends no credentials and caches nothing.
 
 **Kept:** the open document, in memory only; closing or reloading loses it. The browser
-keeps only the language, theme and text size (`localStorage`) and, during a sign-in,
-the pending sign-in (`sessionStorage`). Tokens stay in memory.
+keeps only the language, theme and text size (`localStorage`). The service's access key
+stays in memory (a password manager may keep it, if the person lets it).
 
 **Out:**
 
 - Downloads (JSON, YAML, Markdown, PDF) and printing, when asked. The files are then
   outside the viewer's control.
-- To a configured service, only after sign-in, and only to store, list, open or delete.
-  The identity provider handles the sign-in and receives no document.
+- To the person's own service, on their own computer, only once its access key is
+  given, and only to store, list, open or delete.
 - Share shares the app's address, never a document.
 - A document's narrative cannot load remote images; a link in it is followed only if
   the person clicks it.
@@ -50,19 +53,20 @@ The backendless tour uses published fictional examples and sends nothing.
 
 ## Service
 
-**In:** documents and requests from callers with a valid token.
+**In:** documents and requests from whoever holds the access key.
 
 **Kept:**
 
 - `ips_documents`: the whole document. The service does not encrypt it.
-- `ips_access_log`: token subject and issuer, action, document id, status and time. No
-  document content, name, email or token.
+- `ips_access_log`: the id of the access key, action, document id, status and time. No
+  document content, name or key.
+- `ips_access_key`: the key's id and a hash of its secret.
 - Logs: document ids, never content, names or identifiers.
 - Whatever the operator backs up.
 
-**Out:** documents, and a list with each one's title, date and subject, to anyone
-whose role may read: **every** stored document, not only their own. With Keycloak, it
-fetches the realm's keys, sending no document.
+**Out:** documents, and a list with each one's title, date and subject, only to whoever
+holds the access key, and only on the same computer: it listens on loopback and makes
+no other outbound connection.
 
 **Removed:** a delete removes the row. It keeps the access log and does not reach
 backups. Nothing expires by itself.
@@ -84,7 +88,7 @@ does with it is beyond the app.
 
 ## Not yet decided
 
-Who may read each stored document, retention and erasure, and how people are grouped
-on a device (root `tasks.md`, D1 to D3). Transport protection and its gaps are in
+Retention and erasure, and how people are grouped on a device (root `tasks.md`, D2 and
+D3). Transport protection and its gaps are in
 [post-quantum cryptography](../post-quantum-cryptography/inventory.md) and the
 service's [deployment guide](../../international-patient-summary-service-with-axum/deployment.md).

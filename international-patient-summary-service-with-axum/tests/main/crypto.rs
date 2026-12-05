@@ -27,8 +27,6 @@ fn spawn(args: &[&str], env: &[(&str, &str)]) -> Service {
     Service(
         Command::new(BIN)
             .args(args)
-            .env_remove("IPS_KEYCLOAK_URL")
-            .env_remove("IPS_PASETO_KEYS_FILE")
             .envs(env.iter().copied())
             .stdout(Stdio::null())
             .stderr(Stdio::null())
@@ -80,34 +78,6 @@ fn offered_groups(stream: &mut TcpStream) -> Vec<NamedGroup> {
                 .to_vec();
         }
     }
-}
-
-#[test]
-fn the_keycloak_connection_offers_the_hybrid_first_and_keeps_x25519() {
-    // S-PQC-1, S-PQC-2. The database accepts and says nothing, so `start` waits there
-    // while the realm's keys are fetched in the background.
-    let (database, database_port) = listen();
-    let (keycloak, keycloak_port) = listen();
-    let db_url = format!("postgres://ips:ips@127.0.0.1:{database_port}/ips?sslmode=disable");
-    let keycloak_url = format!("https://127.0.0.1:{keycloak_port}");
-    let _service = spawn(
-        &["start"],
-        &[
-            ("APP_ENV", "test"),
-            ("DB_URL", &db_url),
-            ("IPS_KEYCLOAK_URL", &keycloak_url),
-            ("IPS_KEYCLOAK_REALM", "ips"),
-            ("IPS_KEYCLOAK_AUDIENCES", "ips-service"),
-        ],
-    );
-    let groups = offered_groups(&mut accept(&keycloak));
-    assert_eq!(
-        groups.first(),
-        Some(&NamedGroup::X25519MLKEM768),
-        "{groups:?}"
-    );
-    assert!(groups.contains(&NamedGroup::X25519), "{groups:?}");
-    drop(database);
 }
 
 #[test]

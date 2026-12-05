@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The public tour (spec §6.8, tasks.md P9): sign in as example@example.com,
+	// The public tour (spec §6.8, tasks.md P9): sign in with the public tour key,
 	// browse the summaries an in-memory IPS service holds, open one in the
 	// viewer, and sign out. It is backendless: TourService stands in for
 	// international-patient-summary-service-with-axum, and nothing leaves the browser.
@@ -8,7 +8,6 @@
 		Button,
 		DocumentList,
 		DocumentListItem,
-		EmailInput,
 		Field,
 		Form,
 		InformationCallout,
@@ -25,11 +24,10 @@
 	import { formatFhirDate } from '#lib/fhir/format.ts';
 	import { currentLocale, t } from '#lib/i18n.ts';
 	import { viewer } from '#lib/state.svelte.ts';
-	import { tour, TOUR_EMAIL, TOUR_PASSWORD, TOUR_STEPS, type TourStep } from '#lib/tour.svelte.ts';
+	import { tour, TOUR_KEY, TOUR_STEPS, type TourStep } from '#lib/tour.svelte.ts';
 
-	// Filled in for the visitor: the tour account is public.
-	let email = $state(TOUR_EMAIL);
-	let password = $state(TOUR_PASSWORD);
+	// Filled in for the visitor: the tour key is public.
+	let key = $state(TOUR_KEY);
 	let guideOpen = $state(true);
 
 	const exampleHref = (id: ExampleId) => asset(`examples/${id}.json`);
@@ -49,13 +47,12 @@
 	}
 
 	async function signIn() {
-		await tour.signIn(email, password, exampleHref);
+		await tour.signIn(key, exampleHref);
 	}
 
 	function signOut() {
 		tour.signOut();
-		email = TOUR_EMAIL;
-		password = TOUR_PASSWORD;
+		key = TOUR_KEY;
 		guideOpen = true;
 	}
 </script>
@@ -114,24 +111,15 @@
 			<h2 id="tour-sign-in-heading">{t('tour.signIn.heading')}</h2>
 			<Form class="loader-form" label={t('tour.signIn.form')} onsubmit={signIn}>
 				<Field
-					label={t('tour.signIn.email')}
-					inputId="tour-email"
-					description={t('tour.signIn.hint', { email: TOUR_EMAIL })}
+					label={t('tour.signIn.key')}
+					inputId="tour-key"
+					description={t('tour.signIn.hint', { key: TOUR_KEY })}
 					error={tour.error === 'signIn' ? t('tour.errors.signIn') : undefined}
 				>
-					<EmailInput
-						id="tour-email"
-						label={t('tour.signIn.email')}
-						bind:value={email}
-						required
-						autocomplete="username"
-					/>
-				</Field>
-				<Field label={t('tour.signIn.password')} inputId="tour-password">
 					<PasswordInput
-						id="tour-password"
-						label={t('tour.signIn.password')}
-						bind:value={password}
+						id="tour-key"
+						label={t('tour.signIn.key')}
+						bind:value={key}
 						required
 						autocomplete="off"
 					/>
@@ -141,7 +129,7 @@
 		</section>
 	{:else}
 		<div class="tour-account">
-			<p>{t('tour.summaries.signedInAs', { email: tour.email ?? '' })}</p>
+			<p>{t('tour.summaries.signedIn')}</p>
 			{#if tour.step === 'view'}
 				<Button onclick={() => viewer.clear()}>{t('tour.view.back')}</Button>
 			{/if}

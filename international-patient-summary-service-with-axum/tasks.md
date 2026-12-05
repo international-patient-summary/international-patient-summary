@@ -42,15 +42,18 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
       and delete (S-AUDIT-1). Verify: `tests/auth.rs`; by hand against Keycloak
       26.8.2 with `keycloak/ips-realm.json`, in production mode (2026-11-17).
 - [x] **P3-T3** S-SAFE-1 now refuses production without an authenticator.
-- [ ] **P3-T4** Decide access by record with the user: a patient's own
-      summaries, a clinician's patients, break-glass. The policy supports
-      `resource.*` attributes (`resource.owner: ["$sub"]`) once a document
-      records whose it is.
+- [x] **P3-T4** Access by record: not needed. There is one owner (P3-T7).
 - [x] **P3-T5** A way to mint PASETO tokens for development (the service
       checks them and issues none): `development_paseto` uses Axa's public,
       throwaway test key and is documented as unsafe for deployment.
       Verify: its unit tests mint a token accepted by the matching verifier.
 - [ ] **P3-T6** Retention of `ips_access_log` (with P5-T2).
+
+- [x] **P3-T7** Single owner (2026-12-05, the user's decision): one access key
+      (`axa::api_tokens`, `task key-new` / `key-revoke`), loopback only; Keycloak,
+      PASETO, roles, the policy, the development issuer and the container image
+      removed. Supersedes P3-T1..T5 and P5-T1. Verify: `tests/auth.rs`,
+      `tests/main/binary.rs`, `pnpm run test:e2e:service` in the viewer.
 
 ## P4 — Listing
 

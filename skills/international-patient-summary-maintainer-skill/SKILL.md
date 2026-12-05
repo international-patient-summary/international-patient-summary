@@ -48,7 +48,7 @@ Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`,
 
 - Locale content is `locales/<code>/index.md` (`<language>-<region>` codes; many locales); the site vendors it into `international-patient-summary.github.io/content/` with `make sync` (`SOURCE=...` to override). `content/` and `static/assets/themes/` are generated; change upstream and re-sync. Build writes search index, `llms.txt`/`llms.json`, `sitemap.xml`.
 - Publish the site with `bin/publish [--dry-run]`: it refuses uncommitted changes under the site folder, runs a deterministic `git subtree split`, and pushes the split to the site repository's `main` (`SITE_REMOTE` overrides). CI does the same through `publish-site.yml` on pushes touching the site; `make publish` in the site folder is the local wrapper.
-- Local service dev: `compose.yml` gives Postgres (and Keycloak with `--profile keycloak`); use podman, not Docker Desktop.
+- Local service dev: `compose.yml` gives Postgres on loopback; `cargo run -- task key-new` makes the access key; use podman, not Docker Desktop.
 
 ## Release and versioning
 

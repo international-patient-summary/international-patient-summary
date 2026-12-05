@@ -1,6 +1,6 @@
 {
 	"name": "international-patient-summary-ui-with-svelte",
-	"description": "Browser-only, read-only viewer for HL7 FHIR International Patient Summary documents (JSON or YAML), with JSON/YAML/Markdown/one-page PDF export, four locales, and a public backendless tour signing in as example@example.com.",
+	"description": "Browser-only, read-only viewer for HL7 FHIR International Patient Summary documents (JSON or YAML), with JSON/YAML/Markdown/one-page PDF export, four locales, and a public backendless tour.",
 	"license": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0",
 	"language": "TypeScript",
 	"stack": [
@@ -46,12 +46,12 @@
 			{
 				"name": "/tour/",
 				"path": "src/routes/tour/+page.svelte",
-				"description": "public backendless tour: sign in as example@example.com"
+				"description": "public backendless tour: sign in with the key example"
 			},
 			{
 				"name": "/service/",
 				"path": "src/routes/service/+page.svelte",
-				"description": "sign in to the backend (OIDC with PKCE), store, list, open and delete summaries (spec §6.10); VITE_IPS_SERVICE_URL, VITE_IPS_OIDC_ISSUER, VITE_IPS_OIDC_CLIENT_ID"
+				"description": "your own service, by its access key: store, list, open and delete summaries (spec §6.10); VITE_IPS_SERVICE_URL"
 			}
 		],
 		"Modules": [
@@ -74,11 +74,6 @@
 				"name": "Tour service",
 				"path": "src/lib/service/tour-service.ts",
 				"description": "in-memory IpsService for the tour"
-			},
-			{
-				"name": "OIDC",
-				"path": "src/lib/service/oidc.ts",
-				"description": "authorization code flow with PKCE, no library; token in memory only"
 			},
 			{
 				"name": "Service session",

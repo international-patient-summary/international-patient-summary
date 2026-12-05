@@ -552,7 +552,7 @@ summary:
 
 tour:
   heading: 导览
-  intro: 使用演示账户试用查看器。登录、浏览已存储的摘要、打开其中一份，然后退出登录。
+  intro: "使用演示服务试用查看器。登录、浏览已存储的摘要、打开其中一份，然后退出登录。"
   calloutLabel: 关于本导览
   backendless: 本导览无需服务器。登录和摘要存储都在您的浏览器中运行，仅包含有关虚构患者的已发布示例，退出登录或重新加载页面后即会清除。不会向任何地方发送任何内容。
   steps: 导览步骤
@@ -564,16 +564,15 @@ tour:
   signOut: 退出登录
   signIn:
     heading: 登录
-    guide: 使用导览账户登录。电子邮件和密码已经填好，直接选择“登录”即可。
+    guide: "使用导览的访问密钥登录。密钥已预先填好，直接选择“登录”即可。"
     form: 登录导览
-    email: 电子邮件
-    password: 密码
-    hint: '使用 {$email}，密码为“example”。这是一个公开的演示账户。'
+    key: "访问密钥"
+    hint: "导览的密钥是“{$key}”。它是公开的，不起任何保护作用。"
     submit: 登录
   summaries:
     heading: 您的摘要
-    guide: 这些是为导览账户存储的摘要。打开一份进行查看，或删除一份并观察列表的变化。重置导览即可重新开始。
-    signedInAs: '已登录为 {$email}'
+    guide: "这些是为导览存储的摘要。打开一份查看，或删除一份并观察列表变化。重置导览即可重新开始。"
+    signedIn: "已登录"
     list: 已存储的摘要
     untitled: 无标题摘要
     date: '日期：{$date}'
@@ -590,20 +589,22 @@ tour:
     guide: 这就是查看器，与查看任何文档时完全相同。试试各个章节和导出菜单，返回您的摘要，或退出登录以结束导览。
     back: 返回您的摘要
   errors:
-    signIn: 这不是导览账户。请使用 example@example.com，密码为“example”。
+    signIn: "这不是导览的密钥。请使用“example”。"
     notFound: 该摘要已不再存储。
     service: 导览无法加载其摘要。请重新加载页面后重试。
 
 service:
   heading: 服务
-  intro: 登录您的 IPS 服务，以存储摘要、查看您可阅读的摘要，并在查看器中打开其中一份。
+  intro: "登录您自己的 IPS 服务，以存储您的摘要、查看它们，并在查看器中打开其中一份。"
   calloutLabel: 关于该服务
-  privacy: 摘要只会发送到您登录的服务。您的登录信息和您打开的任何摘要都只保存在此标签页的内存中，退出登录或重新加载后即会消失。
+  privacy: "摘要只会发送到您自己的服务。访问密钥和您打开的任何摘要都只保存在此标签页的内存中，退出登录或重新加载后即会消失。"
   notConfigured: 此查看器副本未连接到任何服务。
   signIn: 登录
   signOut: 退出登录
-  signedInAs: '已登录为 {$name}'
   signedIn: 已登录
+  signInForm: "登录服务"
+  key: "访问密钥"
+  keyHint: "请在运行该服务的计算机上用“task key-new”命令生成。"
   loading: 正在与服务通信
   store:
     heading: 存储摘要
@@ -611,7 +612,7 @@ service:
   summaries:
     heading: 已存储的摘要
     list: 已存储的摘要
-    empty: 该服务中没有您可查看的摘要。
+    empty: "该服务中没有摘要。"
     untitled: 无标题摘要
     date: '日期：{$date}'
     open: 打开
@@ -627,11 +628,9 @@ service:
     button: 保存到服务
     done: 已保存到服务。
   errors:
-    signInFailed: 登录未成功。请重试。
-    signInStale: 该登录已过期，或是在另一个标签页中发起的。请重新登录。
-    providerUnreachable: 无法连接登录服务。
-    expired: 您的登录已结束。请重新登录。
-    forbidden: 您的账户无权执行此操作。
+    badKey: "服务未接受该密钥。请确认它是当前密钥且已完整复制。"
+    expired: "服务不再接受此密钥。请输入当前密钥。"
+    forbidden: "服务拒绝了该请求。"
     notFound: 该摘要已不再存储。
     refused: 该服务未存储此文件，因为它不是 IPS 文档。
     unreachable: 无法连接该服务。

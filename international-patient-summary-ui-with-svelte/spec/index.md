@@ -119,8 +119,8 @@ fixtures (§9).
 - Export the loaded summary as JSON, YAML, Markdown, or a one-page PDF,
   generated and downloaded entirely in the browser (§6.7).
 - Fully client-side: no document leaves the browser.
-- A public, backendless tour (§6.8): a demonstration sign-in as
-  `example@example.com` and an in-memory stand-in for the backend service.
+- A public, backendless tour (§6.8): a demonstration sign-in with a public
+  key, and an in-memory stand-in for the backend service.
 
 ### Out of scope (version 1)
 
@@ -308,8 +308,7 @@ src/
       service.ts     # the backend's API as an interface; its IPS check and refusal codes
       tour-service.ts# in-memory implementation for the tour
       http-service.ts# the backend over HTTP, with a bearer token (§6.9)
-      oidc.ts        # OIDC authorization code flow with PKCE (§6.10)
-      config.ts      # the build's service and identity provider (§6.10)
+      config.ts      # the build's service address (§6.10)
     tour.svelte.ts   # tour session: demo sign-in, seeding, open/delete/reset, sign-out
     remote.svelte.ts # service session: sign-in, store, list, open, delete, sign-out (§6.10)
       summary.ts     # patient identity and document metadata in words
@@ -625,12 +624,11 @@ PDF use.
 A guided walkthrough at `/tour/`, linked from the header, that shows how the
 viewer will work with the backend service, without needing it.
 
-- **F-TOUR-1 Sign-in.** A sign-in form with Lily `Form`, `Field`,
-  `EmailInput` and `PasswordInput`, filled in with the public tour account
-  `example@example.com` and password `example`. Only that account is
-  accepted (email compared trimmed and case-insensitively); anything else
-  shows an inline error. The check is a demonstration, not security, and
-  the page says so.
+- **F-TOUR-1 Sign-in.** A sign-in form with Lily `Form`, `Field` and
+  `PasswordInput` for one access key, as the service page has (F-SIGN-1),
+  filled in with the public tour key `example`. Only that key is accepted
+  (spaces around it ignored); anything else shows an inline error. The check
+  is a demonstration, not security, and the page says so.
 - **F-TOUR-2 Backendless.** `TourService` implements `IpsService`, the
   backend's API (`create`, `read`, `remove`, and `list`, the backend's
   `GET /fhir/Bundle`, its S-API-7), entirely in memory. It mirrors the backend's contract:
@@ -638,8 +636,8 @@ viewer will work with the backend service, without needing it.
   IPS check with its five refusal codes and JSON pointers (`not_a_bundle`,
   `not_a_document`, `no_composition`, `not_a_patient_summary`,
   `no_subject`); `404` for an unknown or malformed id; deep copies in and
-  out. The backend's `401` and `403` (its S-AUTH-1) have no counterpart:
-  the tour's only account may do everything. Signing in seeds it with the five bundled examples (§2.2), fetched
+  out. The backend's `401` (its S-AUTH-1) has no counterpart: the tour has
+  one owner, who may do everything. Signing in seeds it with the five bundled examples (§2.2), fetched
   from the app's own origin. No other request is made.
 - **F-TOUR-3 Steps.** A Lily `StepList` shows three steps (Sign in, Your
   summaries, View a summary) with words for each status; a Lily `Tour`
@@ -654,7 +652,7 @@ viewer will work with the backend service, without needing it.
 - **F-TOUR-5 Viewing.** Open shows the ordinary viewer (§6.3–§6.7) with
   source "service"; "Back to your summaries" and the viewer's own close
   button return to the list.
-- **F-TOUR-6 Privacy.** The session (account, store, open document) lives
+- **F-TOUR-6 Privacy.** The session (store, open document) lives
   only in memory, like the viewer's (§5). Sign-out or reload ends it.
   Nothing is written to localStorage, sessionStorage, IndexedDB or cookies,
   apart from the picker preferences.
@@ -663,12 +661,12 @@ viewer will work with the backend service, without needing it.
 
 `HttpService` (`src/lib/service/http-service.ts`) implements `IpsService`
 against the backend (its spec §4). It is the client half of "Save to service"
-and "Open from service"; the sign-in that supplies its token, and the pages
-that use it, are still to come (§11).
+and "Open from service"; §6.10 supplies the key.
 
 - **F-HTTP-1 Requests.** Each call goes to the configured service root
-  (`https://`, or loopback `http://` in development only, as F-LOAD-3),
-  with `Authorization: Bearer` when there is a token, `cache: no-store`,
+  (`https://`, or loopback `http://`: the service listens only on the person's
+  own computer),
+  with `Authorization: Bearer` and the access key, `cache: no-store`,
   `credentials: omit` and `redirect: error`. A body is
   `application/fhir+json`. An id that is not a v4 UUID is a `404` without
   any request.
@@ -681,38 +679,29 @@ that use it, are still to come (§11).
   root. Each entry, the backend's SUBSETTED document (its S-API-7), is read
   by the same `listingOf` as the tour's, so both list the same title, date
   and patient name.
-- **F-HTTP-4 Privacy.** Documents and tokens are held in memory only (§5);
+- **F-HTTP-4 Privacy.** Documents and the key are held in memory only (§5);
   nothing is sent anywhere but the service root.
 
 ### 6.10 Signing in to the service
 
-A page at `/service/` signs in to the backend's identity provider and uses
-`HttpService` (§6.9) with the token. The header links to it only in a build
-that has a service.
+A page at `/service/` takes the access key of the person's own service and
+uses `HttpService` (§6.9) with it. The header links to it only in a build that
+has a service.
 
-- **F-SIGN-1 Sign-in.** OpenID Connect's authorization code flow with PKCE
-  (RFC 7636, `S256`) for the public client: the provider's endpoints come
-  from its discovery document, which must name the configured issuer; a
-  fresh 16-byte `state` and 32-byte verifier per sign-in; scope `openid`;
-  the redirect URI is the page itself. No library: these are standard
-  requests.
-- **F-SIGN-2 Return.** On return, the `state` must equal the pending one,
-  which is removed whatever happens, so a code is exchanged once; the code
-  and state are taken out of the address. A forged or stale return says so
-  (`signInStale`); an `error` return or a refused exchange says the
-  sign-in did not succeed.
-- **F-SIGN-3 Token.** The access token is kept in memory only and is not
-  used within 30 seconds of its `expires_in`. A `401` from the service ends
-  the session and asks the person to sign in again; a `403` says the
-  account may not do that. The token's `preferred_username` is shown, read
-  without verification, for display only. Signing out forgets the token,
-  the list and the open document.
-- **F-SIGN-4 Configuration.** `VITE_IPS_SERVICE_URL`,
-  `VITE_IPS_OIDC_ISSUER` and `VITE_IPS_OIDC_CLIENT_ID` (default
-  `ips-viewer`), fixed at build time. The development server falls back to
-  the backend's local defaults (`http://localhost:1241`, Keycloak's `ips`
-  realm on `http://localhost:8080`); a production build without them says
-  it is not connected to a service.
+- **F-SIGN-1 Sign-in.** One password field for the access key (service
+  S-AUTH-2). Text that is not shaped like a key is refused without sending
+  anything; otherwise the key is kept only if the service accepts it for
+  listing. A refused key says so (`badKey`). The field is emptied once signed
+  in. A password manager may keep the key; the viewer does not.
+- **F-SIGN-3 The key.** Held in memory only, spaces around it ignored, and
+  sent only to the service root. A `401` from the service (the key was
+  replaced or revoked) ends the session, says so, and asks for the current
+  key. Signing out forgets the key, the list and the open document.
+- **F-SIGN-4 Configuration.** `VITE_IPS_SERVICE_URL`, fixed at build time.
+  The development server falls back to the service's local default
+  (`http://localhost:1241`); a production build without it says it is not
+  connected to a service. When it names a loopback `http` address, the
+  build's Content-Security-Policy allows that one origin to be connected to.
 - **F-SIGN-5 Pages.** Signed in: "Store a summary" (a JSON or YAML file,
   read as F-LOAD-1, checked by the service), the stored summaries newest
   first (as F-TOUR-4) with Open and Delete, and Refresh. Open shows the
@@ -727,23 +716,9 @@ that has a service.
   never beside another, and never an error from the service page. The
   service page shows the viewer only for a document it opened itself. The
   session is the same one, kept in memory across navigation within the app.
-- **F-SIGN-8 Renewal.** A token within 30 seconds of its end is renewed
-  with the refresh token (`grant_type=refresh_token`), kept like it in
-  memory only; a rotated refresh token replaces the old one. Calls that need
-  a token while one renewal is running share it. When renewal fails, the
-  service's `401` ends the session as F-SIGN-3 says.
-- **F-SIGN-9 Sign-out.** Sign out ends the session here at once, then, when
-  the provider's discovery names an `end_session_endpoint`, sends the
-  browser there (OpenID Connect RP-Initiated Logout) with `client_id`,
-  `id_token_hint` (the ID token, kept in memory only like the others) and
-  `post_logout_redirect_uri` (this page), so the provider's session ends
-  too. A provider without one, or out of reach, ends only the session here.
-  The backend's development realm registers `http://localhost:5173/*` as
-  the client's post-logout redirect.
-- **F-SIGN-6 Privacy.** The only thing that outlives a page load is the
-  pending sign-in's `state` and verifier, in `sessionStorage` for this tab,
-  across the provider's redirect, removed on return. No token, document or
-  name is stored. Requests go only to the issuer and the service root.
+- **F-SIGN-6 Privacy.** Nothing about the session outlives a page load: no
+  key, document or name is written to storage or cookies, and a reload signs
+  out. Requests go only to the service root.
 
 ## 7. Non-functional requirements
 
@@ -805,16 +780,14 @@ lossless.
   needed.
 - **i18n**: key parity and MF2 compile check across the four locales;
   plural rendering for Welsh counts 0, 1, 2, 3, 6, 7.
-- **Sign-in**: `src/lib/service/oidc.test.ts` (F-SIGN-1…3, the PKCE
-  challenge checked against Node's own SHA-256), `src/lib/remote.test.ts`
-  and `src/lib/service/config.test.ts` (F-SIGN-4…6), and `e2e/service.spec.ts`
-  (the whole flow against a stand-in provider and service, nothing stored,
-  no request elsewhere, axe).
+- **Sign-in**: `src/lib/remote.test.ts` and `src/lib/service/config.test.ts`
+  (F-SIGN-1…6) and `e2e/service.spec.ts` (the whole flow against a stand-in
+  service: nothing stored, no request elsewhere, a refused key, axe).
 - **Against the real service**: `pnpm run test:e2e:service`
-  (`e2e-service/`, with `IPS_E2E_DB_URL` naming a throwaway Postgres database)
-  starts the backend from its sibling folder and holds the two to each other:
-  CORS, real PASETO tokens (accepted, refused, read-only), store, list, open
-  with the written digits, and delete. Only the identity provider is stood in
+  (`e2e-service/`, with `IPS_E2E_DB_URL` naming a throwaway Postgres database,
+  whose access key it replaces) starts the backend from its sibling folder and
+  holds the two to each other: CORS, the access key (made, refused, replaced),
+  store, list, open with the written digits, and delete. Nothing is stood in
   for.
 - **Service client**: `src/lib/service/http-service.test.ts` holds
   `HttpService` to F-HTTP-1…4 against a fake of the backend's HTTP API.

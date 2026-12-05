@@ -1,11 +1,12 @@
 //! The service's entry point: `start`, `db`, `task`, `check`, and `health`, as Axa's command line has them.
+//! `task key-new` makes the owner's access key; `task key-revoke` removes it.
 
 use std::process::ExitCode;
 
 use axa::{
     Environment, Error, Result,
-    cli::{self, Command, DbCommand},
-    config::Config,
+    cli::{self, Cli, Command, DbCommand},
+    config::{Config, Defaults},
     logger, postgres_sqlx, server,
 };
 use ips_service::{MIGRATOR, app, auth, context, crypto, defaults};
@@ -37,20 +38,32 @@ async fn run() -> Result<()> {
     match cli.command {
         Command::Check => {
             cli::check(&environment, &defaults)?;
-            auth::validate_env(&environment)
+            auth::require_loopback(&load(&cli, &environment, &defaults)?.server.binding)
         }
         // `health` asks the server on this machine, for an image with no curl; it connects to nothing else.
         Command::Health { ready, port } => cli::health(&environment, &defaults, ready, port).await,
-        Command::Task { .. } => Err(Error::string("this service has no tasks")),
+        // No logger: standard output carries only the key.
+        Command::Task { ref name, .. } => match name.as_deref() {
+            None => {
+                println!("key-new\tmake the access key, replacing any earlier one");
+                println!("key-revoke\tremove the access key");
+                Ok(())
+            }
+            Some(name @ ("key-new" | "key-revoke")) => {
+                let config = load(&cli, &environment, &defaults)?;
+                let pool = axa::db::connect(&config.database).await?;
+                task(&pool, name).await
+            }
+            Some(other) => Err(Error::string(&format!("no task named {other:?}"))),
+        },
         Command::Start { worker, all, .. } => {
-            let mut config = Config::from_env(&environment, &defaults)?;
-            config.apply_cli(&cli);
+            let config = load(&cli, &environment, &defaults)?;
             logger::init(env!("CARGO_CRATE_NAME"), &config.logger);
             if worker || all {
                 return Err(Error::string("this service has no job worker"));
             }
-            // S-SAFE-1: outside development and test, no authenticator means no start.
-            let auth = auth::from_env(&environment)?;
+            // S-SAFE-1: never reachable from another machine.
+            auth::require_loopback(&config.server.binding)?;
             let pool = axa::db::connect(&config.database).await?;
             if config.database.auto_migrate {
                 postgres_sqlx::migrate(&pool, &MIGRATOR)
@@ -58,7 +71,7 @@ async fn run() -> Result<()> {
                     .map_err(Error::wrap)?;
             }
             let server_config = config.server.clone();
-            let router = app(context(environment, pool, config, &auth), &auth)?;
+            let router = app(context(environment, pool, config))?;
             server::serve(router, &server_config).await
         }
         Command::Db { ref command } => {
@@ -69,6 +82,30 @@ async fn run() -> Result<()> {
             database(&pool, command).await
         }
     }
+}
+
+/// The configuration, with the command line's overrides, listening on `localhost` unless
+/// told otherwise: Axa would listen on every interface in production.
+fn load(cli: &Cli, environment: &Environment, defaults: &Defaults) -> Result<Config> {
+    let mut config = Config::from_env(environment, defaults)?;
+    if std::env::var_os("BINDING").is_none() {
+        "localhost".clone_into(&mut config.server.binding);
+    }
+    config.apply_cli(cli);
+    Ok(config)
+}
+
+/// Carry out `task`: make or remove the owner's access key (S-AUTH-2).
+async fn task(pool: &axa::context::Db, name: &str) -> Result<()> {
+    if name == "key-new" {
+        let key = auth::new_key(pool).await?;
+        eprintln!("Your new access key, shown only now. It replaces any earlier one:");
+        println!("{key}");
+    } else {
+        auth::revoke_key(pool).await?;
+        eprintln!("The access key is removed.");
+    }
+    Ok(())
 }
 
 /// Carry out a `db` command. `cli::parse` has already refused `down`, `reset`, and

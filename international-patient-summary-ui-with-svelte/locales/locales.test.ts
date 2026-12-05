@@ -27,6 +27,7 @@ function load(dir: string): Record<string, string> {
 const source = load('en-us');
 const SAMPLE = {
 	count: 3,
+	key: 'k',
 	name: 'X',
 	format: 'JSON',
 	source: 's',

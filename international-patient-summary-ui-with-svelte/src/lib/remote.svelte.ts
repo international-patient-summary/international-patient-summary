@@ -1,31 +1,16 @@
-// The session with the backend service (spec §6.10): who is signed in, the
+// The session with the person's own service (spec §6.10): the access key, the
 // stored summaries, and the one open in the viewer. Like the tour's, it lives
-// only in memory: the access token is never stored, and a reload signs out.
-// Only the pending sign-in survives the provider's redirect (oidc.ts).
+// only in memory: the key is never stored, and a reload signs out.
 import { LoadError } from './fhir/parse.ts';
 import { loadFile } from './fhir/load.ts';
-import type { ServiceConfig } from './service/config.ts';
+import { serviceConfig, type ServiceConfig } from './service/config.ts';
 import { HttpService } from './service/http-service.ts';
-import {
-	beginSignIn,
-	currentToken,
-	finishSignIn,
-	refreshSession,
-	signOutHref,
-	OidcError,
-	type OidcConfig,
-	type OidcDeps,
-	type OidcSession
-} from './service/oidc.ts';
 import { ServiceError, type SummaryListing } from './service/service.ts';
 import { viewer, type ViewerError } from './state.svelte.ts';
-import { dev } from '$app/env';
-import { resolve } from '$app/paths';
-import { serviceConfig } from './service/config.ts';
 
 /** What went wrong, as an i18n key under `service.errors.`. */
 export type RemoteError =
-	| OidcError['key']
+	| 'badKey'
 	| 'expired'
 	| 'forbidden'
 	| 'notFound'
@@ -34,8 +19,10 @@ export type RemoteError =
 	| 'unreadable'
 	| 'service';
 
+/** The shape of a service access key (its S-AUTH-2): prefix, id, secret. */
+const ACCESS_KEY = /^ips_[0-9a-f]{32}_[0-9a-f]{62}$/;
+
 export function errorKey(error: unknown): RemoteError {
-	if (error instanceof OidcError) return error.key;
 	if (error instanceof LoadError) return 'unreadable';
 	if (!(error instanceof ServiceError)) return 'service';
 	switch (error.status) {
@@ -57,7 +44,8 @@ export function errorKey(error: unknown): RemoteError {
 }
 
 export class RemoteSession {
-	session = $state.raw<OidcSession | undefined>(undefined);
+	/** The access key while signed in; in memory only. */
+	#key = $state.raw<string | undefined>(undefined);
 	summaries = $state.raw<SummaryListing[]>([]);
 	busy = $state(false);
 	error = $state<RemoteError | undefined>(undefined);
@@ -71,8 +59,6 @@ export class RemoteSession {
 		undefined
 	);
 	#service: HttpService | undefined;
-	/** The one renewal in flight, so concurrent calls share it. */
-	#renewing: Promise<string | undefined> | undefined;
 	/** Monotonic session generation; bumped on sign-out so stale calls cannot resurrect state. */
 	#generation = 0;
 	/** Active session abort controller, cancelled on sign-out or expiry. */
@@ -82,63 +68,52 @@ export class RemoteSession {
 
 	constructor(
 		readonly config: ServiceConfig | undefined,
-		readonly redirectUri: () => string,
-		private readonly deps: () => OidcDeps,
-		private readonly allowHttpLoopback = false
+		private readonly fetchImpl?: typeof fetch
 	) {}
 
 	get signedIn(): boolean {
-		return !!this.session;
+		return !!this.#key;
 	}
 
-	#oidc(): OidcConfig {
-		if (!this.config) throw new OidcError('signInFailed');
-		return {
-			issuer: this.config.issuer,
-			clientId: this.config.clientId,
-			redirectUri: this.redirectUri(),
-			allowHttpLoopback: this.allowHttpLoopback
-		};
-	}
-
-	/** The provider's sign-in address to send the browser to, or undefined on failure. */
-	async signInHref(): Promise<string | undefined> {
-		this.#beginBusy();
-		try {
-			this.error = undefined;
-			return await beginSignIn(this.#oidc(), this.deps());
-		} catch (error) {
-			this.error = errorKey(error);
-			return undefined;
-		} finally {
-			this.#endBusy();
+	/**
+	 * Sign in with the access key (F-SIGN-1): it is kept only if the service
+	 * accepts it, which listing the summaries shows.
+	 */
+	async signIn(entered: string): Promise<boolean> {
+		const key = entered.trim();
+		this.signOut();
+		if (!this.config || !ACCESS_KEY.test(key)) {
+			this.error = 'badKey';
+			return false;
 		}
-	}
-
-	/** Finish the sign-in the provider has sent the browser back from, then list. */
-	async completeSignIn(url: URL, now: () => number = Date.now): Promise<void> {
 		const gen = this.#generation;
+		const controller = new AbortController();
+		this.#controller = controller;
 		this.#beginBusy();
 		try {
-			const session = await finishSignIn(this.#oidc(), url, this.deps(), now);
-			if (gen !== this.#generation) return;
-			const controller = new AbortController();
-			this.#controller = controller;
-			this.session = session;
-			this.#service = new HttpService({
-				base: this.config!.serviceUrl,
-				token: () => this.#token(now, gen),
-				allowHttpLoopback: this.allowHttpLoopback,
-				fetch: this.deps().fetch,
+			const service = new HttpService({
+				base: this.config.serviceUrl,
+				token: async () => (gen === this.#generation ? key : undefined),
+				// The service listens only on the person's own computer, over loopback.
+				allowHttpLoopback: true,
+				fetch: this.fetchImpl,
 				signal: () => controller.signal
 			});
-			this.error = undefined;
+			const summaries = await service.list();
+			if (gen !== this.#generation) return false;
+			this.#service = service;
+			this.#key = key;
+			this.summaries = summaries;
+			return true;
 		} catch (error) {
-			if (gen === this.#generation) this.error = errorKey(error);
+			if (gen === this.#generation) {
+				const why = errorKey(error);
+				this.error = why === 'expired' ? 'badKey' : why;
+			}
+			return false;
 		} finally {
 			this.#endBusy();
 		}
-		if (gen === this.#generation && this.session) await this.refresh();
 	}
 
 	refresh(): Promise<void> {
@@ -207,54 +182,17 @@ export class RemoteSession {
 			this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
 	}
 
-	/**
-	 * Sign out here and at the provider (F-SIGN-9): end this session, and answer
-	 * the provider's sign-out address to send the browser to, if it has one.
-	 */
-	async signOutEverywhere(): Promise<string | undefined> {
-		const session = this.session;
-		this.signOut();
-		if (!this.config || !session) return undefined;
-		return signOutHref(this.#oidc(), session, this.deps().fetch);
-	}
-
 	signOut(): void {
 		this.#generation++;
 		this.#controller?.abort();
 		this.#controller = undefined;
-		this.#renewing = undefined;
 		this.saveResult = undefined;
-		this.session = undefined;
+		this.#key = undefined;
 		this.#service = undefined;
 		this.summaries = [];
 		this.error = undefined;
 		this.openErrors = [];
 		viewer.clear();
-	}
-
-	/**
-	 * The access token while it is good; else one renewed with the refresh token
-	 * (F-SIGN-8); else undefined, so the service call fails 401 and the session ends.
-	 */
-	async #token(now: () => number, gen: number): Promise<string | undefined> {
-		if (gen !== this.#generation) return undefined;
-		const token = currentToken(this.session, now());
-		if (token || !this.session?.refreshToken) return token;
-		this.#renewing ??= (async () => {
-			const session = this.session;
-			try {
-				if (!session || gen !== this.#generation) return undefined;
-				const renewed = await refreshSession(this.#oidc(), session, this.deps(), now);
-				if (gen !== this.#generation) return undefined;
-				this.session = renewed;
-				return renewed.accessToken;
-			} catch {
-				return undefined;
-			} finally {
-				this.#renewing = undefined;
-			}
-		})();
-		return this.#renewing;
 	}
 
 	#require(): HttpService {
@@ -283,13 +221,12 @@ export class RemoteSession {
 		} catch (error) {
 			if (gen !== this.#generation) return;
 			this.error = errorKey(error);
-			// An expired or refused token ends the session: clear PHI and sign in again.
+			// A key the service no longer accepts ends the session: clear PHI.
 			if (this.error === 'expired') {
 				this.#generation++;
 				this.#controller?.abort();
 				this.#controller = undefined;
-				this.#renewing = undefined;
-				this.session = undefined;
+				this.#key = undefined;
 				this.#service = undefined;
 				this.summaries = [];
 				this.openErrors = [];
@@ -301,23 +238,8 @@ export class RemoteSession {
 	}
 }
 
-/** Default browser dependencies for OIDC requests and PKCE state. */
-export function browserOidcDeps(): OidcDeps {
-	return {
-		fetch: globalThis.fetch.bind(globalThis),
-		storage: sessionStorage,
-		random: (bytes) => crypto.getRandomValues(bytes)
-	};
-}
-
 /**
  * The tab's one session, shared by `/service/` and the viewer's "Save to
  * service", and kept across navigation within the app (never stored).
  */
-export const remote = new RemoteSession(
-	serviceConfig(),
-	// The page with a trailing slash, as it is served (trailingSlash 'always').
-	() => `${location.origin}${resolve('/service').replace(/\/$/, '')}/`,
-	browserOidcDeps,
-	dev
-);
+export const remote = new RemoteSession(serviceConfig());

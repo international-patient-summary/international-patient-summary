@@ -7,16 +7,24 @@ use std::{net::SocketAddr, time::Duration};
 
 use axa::{Environment, config::Config, context::Db};
 use axa_test::{TestServer, postgres::TestDatabase};
-use ips_service::{MIGRATOR, app, app_routes, auth::Auth, context, defaults};
+use axum::Extension;
+use ips_service::{MIGRATOR, app_routes, auth::Caller, context, defaults};
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
 
 fn server(pool: Db) -> TestServer {
     let environment = Environment::Test;
     let config = Config::from_lookup(&environment, &defaults(), |_| None).expect("config");
-    // Authentication is off, as it may be only in development and test; tests/auth.rs
-    // covers it on.
-    let router = app(context(environment, pool, config, &Auth::Off), &Auth::Off).expect("router");
+    // The routes and Axa's middleware without the key check, which tests/auth.rs covers;
+    // the handlers are told who is calling, as the check would tell them.
+    let http = config.http.clone();
+    let caller = Caller {
+        key_id: "0".repeat(32),
+    };
+    let unchecked = app_routes()
+        .into_router(context(environment, pool, config))
+        .layer(Extension(caller));
+    let router = axa::middleware::apply(unchecked, &http).expect("router");
     TestServer::new(router.into_make_service_with_connect_info::<SocketAddr>())
 }
 

@@ -1,42 +1,32 @@
 <script lang="ts">
-	// The backend service (spec §6.10, tasks.md P9-T8): sign in to its
-	// identity provider with OIDC and PKCE, store a summary, list the ones the
-	// account may see, open one in the viewer, delete one, and sign out.
-	import { replaceState } from '$app/navigation';
-	import { page } from '$app/state';
+	// The person's own service (spec §6.10, tasks.md P9-T8): sign in with its
+	// access key, store a summary, list what it holds, open one in the viewer,
+	// delete one, and sign out.
 	import {
 		Button,
 		DocumentList,
 		DocumentListItem,
+		Field,
 		FileUpload,
+		Form,
 		InformationCallout,
-		Loading
+		Loading,
+		PasswordInput
 	} from '@lilydesignsystem/svelte-headless';
-	import { onMount } from 'svelte';
 	import ErrorList from '#lib/components/ErrorList.svelte';
 	import Viewer from '#lib/components/Viewer.svelte';
 	import { formatFhirDate } from '#lib/fhir/format.ts';
 	import { currentLocale, t } from '#lib/i18n.ts';
 	import { remote } from '#lib/remote.svelte.ts';
-	import { isSignInReturn } from '#lib/service/oidc.ts';
 	import { viewer } from '#lib/state.svelte.ts';
 
-	onMount(async () => {
-		const url = new URL(page.url.href);
-		if (!remote.config || !isSignInReturn(url)) return;
-		// The code is used once; take it out of the address and the history.
-		replaceState(url.pathname, {});
-		await remote.completeSignIn(url);
-	});
+	let key = $state('');
 
-	async function signOut() {
-		const href = await remote.signOutEverywhere();
-		if (href) location.assign(href);
-	}
-
-	async function signIn() {
-		const href = await remote.signInHref();
-		if (href) location.assign(href);
+	async function signIn(event: Event) {
+		event.preventDefault();
+		const entered = key;
+		// The key leaves the field as soon as it is used.
+		if (await remote.signIn(entered)) key = '';
 	}
 
 	function store(files: FileList | null | undefined) {
@@ -84,18 +74,25 @@
 	<ErrorList errors={remote.openErrors} />
 
 	{#if remote.config && !remote.signedIn}
-		<Button disabled={remote.busy} onclick={signIn}>{t('service.signIn')}</Button>
+		<Form class="loader-form" label={t('service.signInForm')} onsubmit={signIn}>
+			<Field label={t('service.key')} inputId="service-key" description={t('service.keyHint')}>
+				<PasswordInput
+					id="service-key"
+					label={t('service.key')}
+					bind:value={key}
+					required
+					autocomplete="current-password"
+				/>
+			</Field>
+			<Button type="submit" disabled={remote.busy}>{t('service.signIn')}</Button>
+		</Form>
 	{:else if remote.signedIn}
 		<div class="tour-account">
-			<p>
-				{remote.session?.username
-					? t('service.signedInAs', { name: remote.session.username })
-					: t('service.signedIn')}
-			</p>
+			<p>{t('service.signedIn')}</p>
 			{#if viewing}
 				<Button onclick={() => viewer.clear()}>{t('service.view.back')}</Button>
 			{/if}
-			<Button onclick={signOut}>{t('service.signOut')}</Button>
+			<Button onclick={() => remote.signOut()}>{t('service.signOut')}</Button>
 		</div>
 
 		{#if viewing && viewer.doc}

@@ -45,7 +45,7 @@ describe('SaveToService', () => {
 		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
 		unmount();
 
-		remote.session = { accessToken: 'tok', expiresAt: Date.now() + 60_000 };
+		vi.spyOn(remote, 'signedIn', 'get').mockReturnValue(true);
 		loadAs('service');
 		const r2 = render(SaveToService);
 		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
@@ -59,7 +59,7 @@ describe('SaveToService', () => {
 	it('saves a local document, disables after saving, and shows errors for the open document only', async () => {
 		const user = userEvent.setup();
 		const loaded = loadAs('file');
-		remote.session = { accessToken: 'tok', expiresAt: Date.now() + 60_000 };
+		vi.spyOn(remote, 'signedIn', 'get').mockReturnValue(true);
 		const saveSpy = vi.spyOn(remote, 'save').mockImplementation(async (doc) => {
 			remote.saveResult = { for: doc, id: 'saved-1' };
 		});

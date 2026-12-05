@@ -2,6 +2,11 @@
 
 ## 0.1.0 — unreleased
 
+- **For one person's own service** (2026-12-05): `/service/` takes an access key;
+  OIDC sign-in, token renewal and provider sign-out are removed, with
+  `VITE_IPS_OIDC_ISSUER` and `VITE_IPS_OIDC_CLIENT_ID`. A build may name a
+  loopback `http` service. The tour asks for the public key `example`. Entries
+  below that mention sign-in at a provider describe earlier work.
 - Reactions of differing severity each keep their own, and a scoped "no known"
   statement beside other entries also shows in the banner, Markdown and PDF.
 - The service page says why a stored summary did not open.

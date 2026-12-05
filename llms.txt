@@ -1,6 +1,6 @@
 # international-patient-summary
 
-> International Patient Summary (IPS): an introduction in 127 locales, its website, a browser viewer (frontend), a storage service (backend), and iOS and Android apps.
+> International Patient Summary (IPS): an introduction in 127 locales, its website, a browser viewer (frontend), a storage service (backend), and iOS and Android apps. A personal tool for one user, on their own phone or computer.
 
 ## Docs
 
@@ -14,7 +14,7 @@
 
 - [Website](international-patient-summary.github.io/README.md): SvelteKit 3 + Lily Design System site on GitHub Pages; builds its own llms.txt
 - [Viewer (frontend)](international-patient-summary-ui-with-svelte/llms.txt): Svelte 5 IPS viewer with JSON/YAML/Markdown/PDF export and a backendless tour
-- [Service (backend)](international-patient-summary-service-with-axum/llms.txt): Rust Axum + Axa 0.23 + sqlx + Postgres store for IPS document Bundles, behind Keycloak or PASETO tokens
+- [Service (backend)](international-patient-summary-service-with-axum/llms.txt): Rust Axum + Axa 0.23 + sqlx + Postgres personal store of IPS document Bundles on your own computer, with one access key
 - [iOS app](international-patient-summary-app-with-swift/llms.txt): Swift, SwiftUI first with UIKit as the fallback, IPS viewer; saved on the device only, encrypted; no network
 - [Android app](international-patient-summary-app-with-kotlin/llms.txt): Kotlin + Jetpack Compose IPS viewer; saved on the device only, encrypted; no network
 - [Mobile app translations](international-patient-summary-app-translations/README.md): both apps' strings in 65 languages, and the script that writes them in

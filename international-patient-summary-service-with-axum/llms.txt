@@ -1,12 +1,12 @@
 # international-patient-summary-service-with-axum
 
-> Backend for the IPS viewer: stores HL7 FHIR International Patient Summary document Bundles in Postgres and serves them as application/fhir+json. Every /fhir route needs a Keycloak or PASETO bearer token, under one role policy, and every access is logged.
+> Backend for the IPS viewer: stores HL7 FHIR International Patient Summary document Bundles in Postgres and serves them as application/fhir+json. A personal store for one person on their own computer: loopback only, one access key, and every access logged.
 
 ## Docs
 
-- [README](README.md): quick start, container image, API, layout
+- [README](README.md): quick start, the access key, API, layout
 - [AGENTS](AGENTS.md): rules
-- [Deployment](deployment.md): database roles, authentication, TLS, migrations, backup and restore
+- [Deployment](deployment.md): running it on your own computer: disk, database, key, backup and restore
 - [Specification](spec/index.md): single source of truth; §4 is the API
 - [Plan](plans.md): phases 1-5
 - [Tasks](tasks.md): checklist
@@ -18,10 +18,11 @@
 - check: `cargo run -- check`
 - migrate: `cargo run -- db migrate`
 - status: `cargo run -- db status`
+- new access key: `cargo run -- task key-new`
+- remove it: `cargo run -- task key-revoke`
 - test: `cargo nextest run`
 - test-all: `AXA_TEST_DB_URL=postgres://... cargo nextest run --run-ignored all`
 - lint: `cargo clippy --all-targets -- -D warnings`
-- image: `podman compose --profile image up -d --build`
 
 ## API
 
@@ -29,18 +30,16 @@
 - [GET /fhir/Bundle](src/routes.rs): a page of stored documents, newest first, as a searchset Bundle of SUBSETTED documents (Composition title, date, subject; the subject's name) with _count, _cursor and a next link; each logged as a read
 - [GET /fhir/Bundle/{id}](src/routes.rs): the stored Bundle, Cache-Control: no-store, or 404
 - [DELETE /fhir/Bundle/{id}](src/routes.rs): 204 or 404
-- [Health](src/lib.rs): /_health/live, /_health/ready (waits on migrations and Keycloak's keys), /_health/startup; no token needed
-- Every /fhir route: 401 without a valid bearer token, 403 when the policy refuses; access logged in ips_access_log
+- [Health](src/lib.rs): /_health/live, /_health/ready (waits on migrations), /_health/startup; no token needed
+- Every /fhir route: 401 without the access key; access logged in ips_access_log
 
 ## Modules
 
-- [main](src/main.rs): command line: start, db, check, health
-- [lib](src/lib.rs): defaults, routes, context, the app behind its guard
+- [main](src/main.rs): command line: start, db, task, check, health
+- [lib](src/lib.rs): defaults, routes, context, the app behind the key check
 - [crypto](src/crypto.rs): the process TLS provider (aws-lc-rs, X25519MLKEM768 first); spec §6.3
-- [auth](src/auth.rs): Keycloak and PASETO guards, the production refusal; [policy](src/policy.json): access by role
+- [auth](src/auth.rs): the access key; refuses to listen beyond loopback
 - [ips](src/ips.rs): structural IPS check and refusal codes
 - [store](src/store.rs): SQL
 - [migrations](migrations/): sqlx reversible migrations
-- [Containerfile](Containerfile): the distroless image; `compose.yml` profile `image` runs it with Postgres
-- [tests](tests/main/api.rs): request tests; [auth tests](tests/main/auth.rs): tokens, policy, access log; fixtures in tests/fixtures/
-- [realm](keycloak/ips-realm.json): the development Keycloak realm (`compose.yml --profile keycloak`)
+- [tests](tests/main/api.rs): request tests; [auth tests](tests/main/auth.rs): the access key and access log; fixtures in tests/fixtures/

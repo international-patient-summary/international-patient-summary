@@ -17,6 +17,13 @@ project.
 | `international-patient-summary-app-translations/` | Both mobile apps' translations (65 languages) and the script that writes them in       | [its README.md](international-patient-summary-app-translations/README.md) |
 | `spec/`                                           | Cross-project specifications (data flow, locales, …) and shared reader fixtures       |                                                               |
 
+## Purpose
+
+A **personal tool for one user**: it runs on a person's own mobile phone, or their
+own computer. The user keeps their own summaries, and may keep family members'.
+Do not add accounts, roles, multi-user access, hosted storage or third-party
+sign-in.
+
 ## Rules for every project
 
 - Specification-driven: each project's `spec/index.md` is its source of truth.
@@ -38,6 +45,8 @@ project.
   string to every `languages/*.json` (`missing` lists them), then `generate`.
 - A change to what any project holds or sends also changes
   [spec/data-flow](spec/data-flow/index.md).
+- The service listens only on loopback and lets in one access key (its spec
+  S-SAFE-1, S-AUTH-2).
 - Patient data is never sent anywhere it was not asked to go, and never
   logged. The web viewer keeps it in memory only. The mobile apps keep it on
   the device only, encrypted at rest under a key that never leaves the

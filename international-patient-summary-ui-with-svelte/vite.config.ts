@@ -1,13 +1,27 @@
 import adapter from '@sveltejs/adapter-static';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // Tests format dates in one timezone, so snapshots match on every machine and in
 // CI. The test workers inherit it.
 if (process.env.VITEST) process.env.TZ = 'UTC';
 
-export default defineConfig(({ command }) => ({
+/**
+ * The person's own service, when it is built in and is on this computer: it
+ * speaks plain HTTP on loopback only, so the policy names its origin (F-SIGN-4).
+ */
+function loopbackService(mode: string): 'self'[] {
+	const url = loadEnv(mode, process.cwd(), 'VITE_').VITE_IPS_SERVICE_URL?.trim();
+	if (!url || !URL.canParse(url)) return [];
+	const { protocol, hostname, origin } = new URL(url);
+	const loopback = hostname === 'localhost' || hostname === '127.0.0.1';
+	// SvelteKit's type of a policy source has no form for an origin with a port.
+	return protocol === 'http:' && loopback ? [origin as 'self'] : [];
+}
+
+export default defineConfig(({ command, mode }) => ({
 	plugins: [
 		sveltekit({
 			// The Lily components are written in TypeScript.
@@ -24,8 +38,8 @@ export default defineConfig(({ command }) => ({
 			},
 			// A strict Content-Security-Policy (spec §7). SvelteKit hashes its own
 			// bootstrap script, so no inline script runs without a hash. connect-src
-			// allows https: for the URL loader and literal loopback HTTP only in
-			// development, which the person explicitly asks it to fetch.
+			// allows https: for the URL loader, literal loopback HTTP in development,
+			// and otherwise only a loopback service the build names.
 			csp: {
 				mode: 'hash',
 				directives: {
@@ -37,7 +51,7 @@ export default defineConfig(({ command }) => ({
 					'connect-src':
 						command === 'serve'
 							? ['self', 'https:', 'http://localhost:*', 'http://127.0.0.1:*']
-							: ['self', 'https:'],
+							: ['self', 'https:', ...loopbackService(mode)],
 					'object-src': ['none'],
 					'base-uri': ['self'],
 					'form-action': ['self'],

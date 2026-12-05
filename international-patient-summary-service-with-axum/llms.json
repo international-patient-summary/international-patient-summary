@@ -1,15 +1,15 @@
 {
   "name": "international-patient-summary-service-with-axum",
-  "description": "Backend for the IPS viewer: stores HL7 FHIR International Patient Summary document Bundles in Postgres and serves them as application/fhir+json. Every /fhir route needs a Keycloak or PASETO bearer token, under one role policy, and every access is logged.",
+  "description": "Backend for the IPS viewer: a personal store of HL7 FHIR International Patient Summary document Bundles for one person on their own computer: loopback only, one access key, every access logged.",
   "license": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0",
   "language": "Rust",
   "edition": "2024",
   "rust_version": "1.98",
   "stack": [
     "Axum 0.8",
-    "Axa 0.23.1 (postgres-sqlx, keycloak, paseto)",
+    "Axa 0.23.1 (postgres-sqlx, api-tokens)",
     "sqlx 0.9",
-    "Postgres 16+",
+    "Postgres 18",
     "axa-test 0.14"
   ],
   "commands": {
@@ -21,8 +21,8 @@
     "test": "cargo nextest run",
     "test-all": "AXA_TEST_DB_URL=postgres://... cargo nextest run --run-ignored all",
     "lint": "cargo clippy --all-targets -- -D warnings",
-    "image": "podman compose --profile image up -d --build",
-    "keycloak": "podman compose --profile keycloak up -d"
+    "key-new": "cargo run -- task key-new",
+    "key-revoke": "cargo run -- task key-revoke"
   },
   "documentation": {
     "readme": "README.md",
@@ -58,19 +58,19 @@
       {
         "name": "Health",
         "path": "src/lib.rs",
-        "description": "/_health/live, /_health/ready (waits on migrations and Keycloak keys), /_health/startup"
+        "description": "/_health/live, /_health/ready (waits on migrations), /_health/startup"
       }
     ],
     "Modules": [
       {
         "name": "main",
         "path": "src/main.rs",
-        "description": "command line: start, db, check, health"
+        "description": "command line: start, db, task, check, health"
       },
       {
         "name": "lib",
         "path": "src/lib.rs",
-        "description": "defaults, routes, context, production guard"
+        "description": "defaults, routes, context, the app behind the key check"
       },
       {
         "name": "crypto",
@@ -80,7 +80,7 @@
       {
         "name": "auth",
         "path": "src/auth.rs",
-        "description": "Keycloak and PASETO guards, the production refusal; src/policy.json is the access policy by role"
+        "description": "the access key; refuses to listen beyond loopback"
       },
       {
         "name": "ips",
@@ -98,11 +98,6 @@
         "description": "sqlx reversible migrations"
       },
       {
-        "name": "Containerfile",
-        "path": "Containerfile",
-        "description": "the distroless image; compose.yml profile image runs it with Postgres"
-      },
-      {
         "name": "tests",
         "path": "tests/main/api.rs",
         "description": "request tests; fixtures in tests/fixtures/"
@@ -110,17 +105,12 @@
       {
         "name": "auth tests",
         "path": "tests/main/auth.rs",
-        "description": "tokens, policy, and the access log"
+        "description": "the access key and the access log"
       },
       {
         "name": "binary and unit tests",
         "path": "tests/main/binary.rs",
         "description": "CLI commands, health checks, and unit tests in tests/main/units.rs"
-      },
-      {
-        "name": "realm",
-        "path": "keycloak/ips-realm.json",
-        "description": "the development Keycloak realm"
       }
     ]
   }

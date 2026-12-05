@@ -1,4 +1,4 @@
-// The public tour (spec §6.8): backendless sign-in as example@example.com,
+// The public tour (spec §6.8): backendless sign-in with the tour key,
 // an in-memory store of the bundled examples, the viewer, and sign-out.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -11,7 +11,7 @@ async function signIn(page: Page, lang = 'en-US') {
 }
 
 test.describe('tour', () => {
-	test('is linked from the header and fills in the tour account', async ({ page }) => {
+	test('is linked from the header and fills in the tour key', async ({ page }) => {
 		await page.goto('/?lang=en-US');
 		await page.locator('.site-nav').getByRole('link', { name: 'Tour' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Tour' })).toBeVisible();
@@ -19,18 +19,15 @@ test.describe('tour', () => {
 			'aria-current',
 			'page'
 		);
-		await expect(page.locator('#tour-email')).toHaveValue('example@example.com');
-		await expect(page.locator('#tour-password')).toHaveValue('example');
+		await expect(page.locator('#tour-key')).toHaveValue('example');
 		await expect(page.locator('.tour-guide')).toContainText('step 1 of 3');
 	});
 
-	test('refuses another account', async ({ page }) => {
+	test('refuses another key', async ({ page }) => {
 		await page.goto('/tour/?lang=en-US');
-		await page.locator('#tour-email').fill('someone@example.org');
+		await page.locator('#tour-key').fill('another');
 		await page.locator('.tour-sign-in button[type="submit"]').click();
-		await expect(page.locator('.tour-sign-in [role="alert"]')).toContainText(
-			'not the tour account'
-		);
+		await expect(page.locator('.tour-sign-in [role="alert"]')).toContainText('not the tour’s key');
 	});
 
 	test('signs in, lists every example, opens, deletes, resets and signs out, with no backend', async ({
@@ -41,9 +38,7 @@ test.describe('tour', () => {
 		page.on('request', (r) => requests.push(r.url()));
 
 		await signIn(page);
-		await expect(page.locator('.tour-account')).toContainText(
-			/Signed in as \W?example@example\.com/
-		);
+		await expect(page.locator('.tour-account')).toContainText('Signed in');
 		const items = page.locator('.tour-summaries .document-list-item');
 		await expect(items).toHaveCount(FIXTURES.length);
 		await expect(page.locator('.tour-guide')).toContainText('step 2 of 3');
@@ -66,7 +61,7 @@ test.describe('tour', () => {
 		await expect(items).toHaveCount(FIXTURES.length);
 
 		await page.getByRole('button', { name: 'Sign out' }).click();
-		await expect(page.locator('#tour-email')).toBeVisible();
+		await expect(page.locator('#tour-key')).toBeVisible();
 
 		// Backendless: only the app's own files and examples, never a service.
 		const origin = new URL(page.url()).origin;
@@ -84,7 +79,7 @@ test.describe('tour', () => {
 		}));
 		expect(stored).toEqual({ local: [], session: [], cookies: '' });
 		await page.reload();
-		await expect(page.locator('#tour-email')).toBeVisible();
+		await expect(page.locator('#tour-key')).toBeVisible();
 	});
 
 	for (const lang of ['cy-001', 'zh-CN'])

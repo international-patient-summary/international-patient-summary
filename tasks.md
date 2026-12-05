@@ -31,7 +31,8 @@ the 3 December audit, "IPS-05" an item of the 25 November one.
 - **Hold clinical use of the three readers** until F1 to F5 are fixed: each can show the
   wrong person, or lose or overstate an allergy. They are fixed as of 2026-12-04; the
   hold now rests on a clinical review of F5's wording, D4 and the release checklist.
-- **Hold any shared deployment of the service** until D1 and D3 are decided and exercised.
+- **The service is for one person on their own computer** (D1, 2026-12-05); decide and
+  exercise D3 before relying on it for real records.
 - The public site and the fictional tour can be released for demonstration.
 - F1 to F3, R1 and R4 were fixed on 2026-12-04 (viewer 469 tests, IPSKit 126, the Android
   unit tests, build and lint, and 57 service tests with Postgres), then F4 and F7 on Android, then F6; later R2, R3, R6 and
@@ -106,7 +107,9 @@ still open above); Android no longer rewrites every summary on save (IPS-14).
 
 ### Decisions for the owner
 
-- [ ] **D1 Who may read each stored document** (IPS-08, service P3-T4).
+- [x] **D1 Who may read each stored document** (IPS-08, service P3-T4). Decided by the
+      owner 2026-12-05: the project is for one person on their own phone or computer; the
+      service has one owner and one access key (service P3-T7).
 - [ ] **D2 How people with only matching name and birth date are grouped, shared and
       forgotten** (IPS-10).
 - [ ] **D3 Retention, erasure, recovery objectives, and a restore drill** (IPS-09, service
@@ -147,10 +150,11 @@ documentation to take up only on request.
 See the [inventory](spec/post-quantum-cryptography/inventory.md).
 
 - [x] **PQ1** Inventory, checked by `tools/check_crypto_inventory.py` in CI.
-- [x] **PQ2** The service offers `X25519MLKEM768` to Keycloak (service spec §6.3).
+- [x] **PQ2** The service offered `X25519MLKEM768` to Keycloak. Superseded 2026-12-05:
+      the service no longer connects to an identity provider.
 - [ ] **PQ3** The service to Postgres hop: needs an Axa release (service P7-T2).
 - [ ] **PQ4** Measure every hop of a real deployment, and record the negotiated group
-      (service P7-T3). The deployer owns proxy, Postgres `ssl_groups`, Keycloak, disks and
+      (service P7-T3). On a single computer that is its disk, Postgres `ssl_groups` and
       backups.
 - [ ] **PQ5** Answer the spec's "Open questions": which dates apply, how long data stays
       secret, FIPS, and who reviews this (a cryptographer, a security officer).

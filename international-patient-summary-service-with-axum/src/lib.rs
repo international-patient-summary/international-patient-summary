@@ -19,8 +19,6 @@ use axa::{
 };
 use axum::Router;
 
-use crate::auth::Auth;
-
 /// The migrations in `migrations/`, compiled in.
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
@@ -49,33 +47,27 @@ pub fn app_routes() -> AppRoutes {
     AppRoutes::with_default_routes().add_route(routes::bundles())
 }
 
-/// The context handlers receive, with readiness waiting on pending migrations and, with
-/// Keycloak, on the realm's keys.
+/// The context handlers receive, with readiness waiting on pending migrations.
 #[must_use]
-pub fn context(environment: Environment, pool: Db, config: Config, auth: &Auth) -> AppContext {
+pub fn context(environment: Environment, pool: Db, config: Config) -> AppContext {
     let mut ctx = AppContext::new(environment, pool.clone(), config);
     ctx.health_checks = ctx.health_checks.migrations(move || {
         let pool = pool.clone();
         async move { axa::postgres_sqlx::pending(&pool, &MIGRATOR).await }
     });
-    if let Some(verifier) = auth.keycloak() {
-        ctx.health_checks = ctx.health_checks.add("keycloak", move || {
-            let verifier = verifier.clone();
-            async move { verifier.ready() }
-        });
-    }
     ctx
 }
 
-/// The whole application: [`app_routes`] behind the guard of `auth`, inside Axa's
-/// standard middleware, so a refusal carries the request's id and is logged in its span.
+/// The whole application: [`app_routes`] behind the access key, inside Axa's standard
+/// middleware, so a refusal carries the request's id and is logged in its span.
 ///
 /// # Errors
 ///
 /// When Axa's middleware cannot be built from the configuration.
-pub fn app(ctx: AppContext, auth: &Auth) -> Result<Router> {
+pub fn app(ctx: AppContext) -> Result<Router> {
     let http = ctx.config.http.clone();
-    axa::middleware::apply(auth.layer(app_routes().into_router(ctx)), &http)
+    let pool = ctx.db.clone();
+    axa::middleware::apply(auth::layer(app_routes().into_router(ctx), pool), &http)
 }
 
 #[cfg(test)]
