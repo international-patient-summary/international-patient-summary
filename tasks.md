@@ -17,6 +17,21 @@ Rust 1.98 build; viewer 504 unit tests (9 skipped), 83 browser tests and 3 again
 real service. 2026-12-07: IPSKit and iOS app tests (3 UI tests skipped), Android unit
 tests, build and lint, website lint, check and build, and the translation check.
 
+**CI, 2026-12-07.** The first run of this work passed every workflow on `1589701`,
+including iOS, CodeQL and the site publish, except Android check: one flow test raced
+its own background save. Fixed in the test (the app was not at fault); Android check
+passed on `be439fc`.
+
+**Open in the repository.**
+
+- [ ] **CG1** Triage CodeQL's three "high" alerts. A first read suggests low risk, but
+      none is dismissed or fixed:
+      `SummaryListViewController.swift:146` (deletes the file the system picker handed
+      over, a copy); `narrative.ts:158` (the tag stripper used only without
+      `DOMParser`, whose output is plain text for exports, not `{@html}`);
+      `locales.test.ts:111` (test code).
+- [ ] Review Dependabot's pull requests #16 to #19.
+
 **Next, for the owner.**
 
 - Decide D2 (how family members are grouped) and D3 (retention and restore).
@@ -168,8 +183,8 @@ still open above); Android no longer rewrites every summary on save (IPS-14).
       privacy statement is the owner's.
 - [ ] **Q5** A `security.txt` (the owner supplies the contact).
 - [x] **Q6** CodeQL in CI, after checking which of the languages it covers: `codeql.yml`
-      (actions, JavaScript/TypeScript, Python, Rust, Kotlin, Swift). Not yet run on
-      GitHub; leave "default setup" off.
+      (actions, JavaScript/TypeScript, Python, Rust, Kotlin, Swift). First run
+      2026-12-07 (CG1); leave "default setup" off.
 - [x] **Q7** A deployment guide for the service: authentication, TLS, migrations, backup:
       [deployment.md](international-patient-summary-service-with-axum/deployment.md).
 - [ ] **Q8** Screen-reader and large-text passes on viewer and apps.
@@ -189,7 +204,7 @@ container findings fell away with the single-user rework. Left:
       own default applied before.
 - [x] **AG2** The unused iOS `ShareFile` and its test removed.
 - [x] **AG3** GitHub Actions are pinned to commit SHAs, each at least two days old, with
-      the version in a comment for Dependabot. Not yet run on GitHub.
+      the version in a comment for Dependabot. Run on GitHub 2026-12-07.
 - [x] **AG4** `tools/gen_sitemap.py` removed: its output was never published, and the
       site's `build-sitemap.mjs` does the job.
 - [ ] **AG5** iOS declares `ITSAppUsesNonExemptEncryption = NO` while sealing files with
