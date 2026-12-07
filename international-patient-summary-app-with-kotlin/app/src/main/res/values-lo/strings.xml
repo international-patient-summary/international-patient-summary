@@ -165,6 +165,7 @@
     <string name="people_forget">ລຶບບຸກຄົນນີ້ອອກ</string>
     <string name="people_forget_title">ລຶບ %1$s ອອກບໍ?</string>
     <string name="people_forget_body">ບົດສະຫຼຸບທຸກອັນກ່ຽວກັບບຸກຄົນນີ້ຈະຖືກລຶບອອກຈາກໂທລະສັບນີ້ ແລະ ບໍ່ສາມາດກູ້ຄືນໄດ້.</string>
+    <string name="people_forget_count">ບົດສະຫຼຸບທີ່ຈະຖືກລຶບ: %1$d</string>
     <string name="people_forget_confirm">ລຶບ</string>
     <string name="patient_relationship">ຄວາມສຳພັນ: %1$s</string>
     <string name="share_confirm_title">ແບ່ງປັນບົດສະຫຼຸບຂອງ %1$s ບໍ?</string>

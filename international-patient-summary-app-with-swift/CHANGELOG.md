@@ -2,6 +2,7 @@
 
 ## 0.1.0 — unreleased
 
+- Forget this person now says how many summaries it deletes (M-PEOPLE-4).
 - An ambiguous reference now resolves to nothing, never to the first match; the
   Composition's own `#id` references resolve; and an `emptyReason` counts only
   from `list-empty-reason`.

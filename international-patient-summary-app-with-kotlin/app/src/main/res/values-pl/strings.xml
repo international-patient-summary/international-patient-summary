@@ -165,6 +165,7 @@
     <string name="people_forget">Zapomnij tę osobę</string>
     <string name="people_forget_title">Zapomnieć osobę %1$s?</string>
     <string name="people_forget_body">Wszystkie podsumowania tej osoby zostaną usunięte z tego telefonu. Tej operacji nie można cofnąć.</string>
+    <string name="people_forget_count">Podsumowania do usunięcia: %1$d</string>
     <string name="people_forget_confirm">Zapomnij</string>
     <string name="patient_relationship">Relacja: %1$s</string>
     <string name="share_confirm_title">Udostępnić podsumowanie osoby %1$s?</string>

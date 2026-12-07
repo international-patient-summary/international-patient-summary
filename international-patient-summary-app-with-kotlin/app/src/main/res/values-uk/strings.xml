@@ -165,6 +165,7 @@
     <string name="people_forget">Забути цю людину</string>
     <string name="people_forget_title">Забути особу %1$s?</string>
     <string name="people_forget_body">Усі зведення про цю людину буде видалено з цього телефона. Цю дію не можна скасувати.</string>
+    <string name="people_forget_count">Зведень буде видалено: %1$d</string>
     <string name="people_forget_confirm">Забути</string>
     <string name="patient_relationship">Стосунок: %1$s</string>
     <string name="share_confirm_title">Поділитися зведенням особи %1$s?</string>

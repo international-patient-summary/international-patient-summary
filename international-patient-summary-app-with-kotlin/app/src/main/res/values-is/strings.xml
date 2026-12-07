@@ -165,6 +165,7 @@
     <string name="people_forget">Gleyma þessum einstaklingi</string>
     <string name="people_forget_title">Gleyma %1$s?</string>
     <string name="people_forget_body">Öllum yfirlitum um þennan einstakling verður eytt af þessum síma. Ekki er hægt að afturkalla þetta.</string>
+    <string name="people_forget_count">Yfirlit sem verður eytt: %1$d</string>
     <string name="people_forget_confirm">Gleyma</string>
     <string name="patient_relationship">Tengsl: %1$s</string>
     <string name="share_confirm_title">Deila yfirliti fyrir %1$s?</string>

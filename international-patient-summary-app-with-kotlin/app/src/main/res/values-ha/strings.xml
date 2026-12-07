@@ -165,6 +165,7 @@
     <string name="people_forget">Manta da wannan mutumin</string>
     <string name="people_forget_title">A manta da %1$s?</string>
     <string name="people_forget_body">Za a share duk taƙaitattun bayanai game da wannan mutumin daga wannan waya. Ba za a iya maido da su ba.</string>
+    <string name="people_forget_count">Taƙaitattun bayanan da za a share: %1$d</string>
     <string name="people_forget_confirm">Manta</string>
     <string name="patient_relationship">Dangantaka: %1$s</string>
     <string name="share_confirm_title">A tura taƙaitaccen bayanin %1$s?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">忘记此人</string>
     <string name="people_forget_title">忘记 %1$s？</string>
     <string name="people_forget_body">关于此人的所有摘要都将从这部手机上删除。此操作无法撤销。</string>
+    <string name="people_forget_count">将删除的摘要：%1$d</string>
     <string name="people_forget_confirm">忘记</string>
     <string name="patient_relationship">关系：%1$s</string>
     <string name="share_confirm_title">分享 %1$s 的摘要？</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">اس شخص کو بھلا دیں</string>
     <string name="people_forget_title">%1$s کو بھلا دیں؟</string>
     <string name="people_forget_body">اس شخص کا ہر خلاصہ اس فون سے حذف کر دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="people_forget_count">حذف ہونے والے خلاصے: %1$d</string>
     <string name="people_forget_confirm">بھلا دیں</string>
     <string name="patient_relationship">رشتہ: %1$s</string>
     <string name="share_confirm_title">%1$s کا خلاصہ شیئر کریں؟</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">Insa lil din il-persuna</string>
     <string name="people_forget_title">Tinsa lil %1$s?</string>
     <string name="people_forget_body">Kull sommarju dwar din il-persuna jitħassar minn dan it-telefon. Dan ma jistax jitreġġa’ lura.</string>
+    <string name="people_forget_count">Sommarji li se jitħassru: %1$d</string>
     <string name="people_forget_confirm">Insa</string>
     <string name="patient_relationship">Relazzjoni: %1$s</string>
     <string name="share_confirm_title">Taqsam is-sommarju ta’ %1$s?</string>

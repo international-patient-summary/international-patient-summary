@@ -103,7 +103,8 @@ class AppScreensTest {
             waitFor(isSelectable(), 5)
             compose.onNode(options).performClick()
             compose.onNodeWithText(text(R.string.people_forget)).performClick()
-            // Cancel first, then forget for real.
+            // It says how many it deletes. Cancel first, then forget for real.
+            compose.onNode(hasText(text(R.string.people_forget_count, 3), substring = true) and hasAnyAncestor(isDialog())).assertExists()
             compose.onNode(hasText(text(R.string.action_cancel)) and hasAnyAncestor(isDialog())).performClick()
             assertEquals(5, compose.count(isSelectable()))
             compose.onNode(options).performClick()

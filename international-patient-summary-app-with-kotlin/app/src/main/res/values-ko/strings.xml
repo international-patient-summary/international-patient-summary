@@ -165,6 +165,7 @@
     <string name="people_forget">이 사람 지우기</string>
     <string name="people_forget_title">%1$s 님을 지울까요?</string>
     <string name="people_forget_body">이 사람에 대한 모든 요약이 이 휴대폰에서 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
+    <string name="people_forget_count">삭제할 요약: %1$d</string>
     <string name="people_forget_confirm">지우기</string>
     <string name="patient_relationship">관계: %1$s</string>
     <string name="share_confirm_title">%1$s 님의 요약을 공유할까요?</string>

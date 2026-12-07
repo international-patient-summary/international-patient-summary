@@ -165,6 +165,7 @@
     <string name="people_forget">Dimentica questa persona</string>
     <string name="people_forget_title">Dimenticare %1$s?</string>
     <string name="people_forget_body">Tutti i riepiloghi su questa persona verranno eliminati da questo telefono. L’operazione non può essere annullata.</string>
+    <string name="people_forget_count">Riepiloghi da eliminare: %1$d</string>
     <string name="people_forget_confirm">Dimentica</string>
     <string name="patient_relationship">Relazione: %1$s</string>
     <string name="share_confirm_title">Condividere il riepilogo di %1$s?</string>

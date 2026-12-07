@@ -165,6 +165,7 @@
     <string name="people_forget">Glöm bort den här personen</string>
     <string name="people_forget_title">Glöm bort %1$s?</string>
     <string name="people_forget_body">Alla sammanfattningar om den här personen raderas från den här telefonen. Detta kan inte ångras.</string>
+    <string name="people_forget_count">Sammanfattningar som raderas: %1$d</string>
     <string name="people_forget_confirm">Glöm bort</string>
     <string name="patient_relationship">Relation: %1$s</string>
     <string name="share_confirm_title">Dela sammanfattningen för %1$s?</string>

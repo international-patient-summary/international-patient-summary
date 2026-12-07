@@ -165,6 +165,7 @@
     <string name="people_forget">Aizmirst šo personu</string>
     <string name="people_forget_title">Aizmirst personu %1$s?</string>
     <string name="people_forget_body">Visi šīs personas kopsavilkumi tiks izdzēsti no šī tālruņa. To nevar atsaukt.</string>
+    <string name="people_forget_count">Dzēšamie kopsavilkumi: %1$d</string>
     <string name="people_forget_confirm">Aizmirst</string>
     <string name="patient_relationship">Attiecības: %1$s</string>
     <string name="share_confirm_title">Kopīgot personas %1$s kopsavilkumu?</string>

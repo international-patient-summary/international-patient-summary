@@ -287,7 +287,10 @@ final class IPSAppUITests: XCTestCase {
         // M-PEOPLE-4: Forget James Judge: his summary goes, the others stay.
         tapVisible(app, "Options for James Judge")
         tapVisible(app, "Forget this person")
-        app.alerts["Forget James Judge?"].buttons["Forget"].tap()
+        let forget = app.alerts["Forget James Judge?"]
+        XCTAssertTrue(forget.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Summaries to delete: 1"))
+            .firstMatch.waitForExistence(timeout: 5))
+        forget.buttons["Forget"].tap()
         XCTAssertTrue(table.staticTexts["James Judge"].waitForNonExistence(timeout: 5))
         XCTAssertEqual(table.cells.count, 4)
         XCTAssertTrue(labelled(app, containing: "My parent").exists, "Martha keeps her relationship")

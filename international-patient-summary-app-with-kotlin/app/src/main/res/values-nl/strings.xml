@@ -165,6 +165,7 @@
     <string name="people_forget">Deze persoon vergeten</string>
     <string name="people_forget_title">%1$s vergeten?</string>
     <string name="people_forget_body">Elke samenvatting over deze persoon wordt van deze telefoon verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="people_forget_count">Te verwijderen samenvattingen: %1$d</string>
     <string name="people_forget_confirm">Vergeten</string>
     <string name="patient_relationship">Relatie: %1$s</string>
     <string name="share_confirm_title">De samenvatting van %1$s delen?</string>

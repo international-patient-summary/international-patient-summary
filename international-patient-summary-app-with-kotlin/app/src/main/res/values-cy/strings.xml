@@ -165,6 +165,7 @@
     <string name="people_forget">Anghofio’r person hwn</string>
     <string name="people_forget_title">Anghofio %1$s?</string>
     <string name="people_forget_body">Bydd pob crynodeb am y person hwn yn cael ei ddileu o’r ffôn hwn. Does dim modd dadwneud hyn.</string>
+    <string name="people_forget_count">Crynodebau i’w dileu: %1$d</string>
     <string name="people_forget_confirm">Anghofio</string>
     <string name="patient_relationship">Perthynas: %1$s</string>
     <string name="share_confirm_title">Rhannu crynodeb %1$s?</string>

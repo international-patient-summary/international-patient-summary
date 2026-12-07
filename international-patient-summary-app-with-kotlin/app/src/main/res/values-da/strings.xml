@@ -165,6 +165,7 @@
     <string name="people_forget">Glem denne person</string>
     <string name="people_forget_title">Vil du glemme %1$s?</string>
     <string name="people_forget_body">Alle oversigter om denne person slettes fra denne telefon. Det kan ikke fortrydes.</string>
+    <string name="people_forget_count">Oversigter, der slettes: %1$d</string>
     <string name="people_forget_confirm">Glem</string>
     <string name="patient_relationship">Relation: %1$s</string>
     <string name="share_confirm_title">Vil du dele oversigten for %1$s?</string>

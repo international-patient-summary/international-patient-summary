@@ -188,6 +188,7 @@
     <string name="people_forget">Forget this person</string>
     <string name="people_forget_title">Forget %1$s?</string>
     <string name="people_forget_body">Every summary about this person is deleted from this phone. This cannot be undone.</string>
+    <string name="people_forget_count">Summaries to delete: %1$d</string>
     <string name="people_forget_confirm">Forget</string>
     <string name="patient_relationship">Relationship: %1$s</string>
     <string name="share_confirm_title">Share the summary of %1$s?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">نسيان هذا الشخص</string>
     <string name="people_forget_title">نسيان %1$s؟</string>
     <string name="people_forget_body">تُحذف كل الملخصات الخاصة بهذا الشخص من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
+    <string name="people_forget_count">ملخصات ستُحذف: %1$d</string>
     <string name="people_forget_confirm">نسيان</string>
     <string name="patient_relationship">العلاقة: %1$s</string>
     <string name="share_confirm_title">مشاركة ملخص %1$s؟</string>

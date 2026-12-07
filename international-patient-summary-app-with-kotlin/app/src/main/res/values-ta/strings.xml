@@ -165,6 +165,7 @@
     <string name="people_forget">இந்த நபரை மறக்கவும்</string>
     <string name="people_forget_title">%1$s என்பவரை மறக்கவா?</string>
     <string name="people_forget_body">இந்த நபர் பற்றிய எல்லாச் சுருக்கங்களும் இந்த ஃபோனிலிருந்து நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது.</string>
+    <string name="people_forget_count">நீக்கப்படும் சுருக்கங்கள்: %1$d</string>
     <string name="people_forget_confirm">மற</string>
     <string name="patient_relationship">உறவுமுறை: %1$s</string>
     <string name="share_confirm_title">%1$s இன் சுருக்கத்தைப் பகிரவா?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">Olvidar a esta persona</string>
     <string name="people_forget_title">¿Olvidar a %1$s?</string>
     <string name="people_forget_body">Se eliminarán de este teléfono todos los resúmenes de esta persona. Esta acción no se puede deshacer.</string>
+    <string name="people_forget_count">Resúmenes que se eliminarán: %1$d</string>
     <string name="people_forget_confirm">Olvidar</string>
     <string name="patient_relationship">Relación: %1$s</string>
     <string name="share_confirm_title">¿Compartir el resumen de %1$s?</string>

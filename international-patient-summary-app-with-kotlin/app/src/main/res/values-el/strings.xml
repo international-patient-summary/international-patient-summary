@@ -165,6 +165,7 @@
     <string name="people_forget">Αφαίρεση αυτού του ατόμου</string>
     <string name="people_forget_title">Αφαίρεση του ατόμου %1$s;</string>
     <string name="people_forget_body">Όλες οι συνόψεις για αυτό το άτομο διαγράφονται από αυτό το τηλέφωνο. Αυτό δεν μπορεί να αναιρεθεί.</string>
+    <string name="people_forget_count">Συνόψεις προς διαγραφή: %1$d</string>
     <string name="people_forget_confirm">Αφαίρεση</string>
     <string name="patient_relationship">Σχέση: %1$s</string>
     <string name="share_confirm_title">Κοινοποίηση της σύνοψης για %1$s;</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">ಈ ವ್ಯಕ್ತಿಯನ್ನು ಮರೆಯಿರಿ</string>
     <string name="people_forget_title">%1$s ಅವರನ್ನು ಮರೆಯಬೇಕೇ?</string>
     <string name="people_forget_body">ಈ ವ್ಯಕ್ತಿಯ ಕುರಿತ ಪ್ರತಿಯೊಂದು ಸಾರಾಂಶವನ್ನೂ ಈ ಫೋನ್‌ನಿಂದ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
+    <string name="people_forget_count">ಅಳಿಸಲಾಗುವ ಸಾರಾಂಶಗಳು: %1$d</string>
     <string name="people_forget_confirm">ಮರೆಯಿರಿ</string>
     <string name="patient_relationship">ಸಂಬಂಧ: %1$s</string>
     <string name="share_confirm_title">%1$s ಅವರ ಸಾರಾಂಶವನ್ನು ಹಂಚಿಕೊಳ್ಳಬೇಕೇ?</string>

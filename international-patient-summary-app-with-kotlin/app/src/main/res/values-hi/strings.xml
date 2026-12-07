@@ -165,6 +165,7 @@
     <string name="people_forget">इस व्यक्ति को भुला दें</string>
     <string name="people_forget_title">%1$s को भुला दें?</string>
     <string name="people_forget_body">इस व्यक्ति के सभी सारांश इस फ़ोन से हटा दिए जाएँगे। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="people_forget_count">हटाए जाने वाले सारांश: %1$d</string>
     <string name="people_forget_confirm">भुला दें</string>
     <string name="patient_relationship">संबंध: %1$s</string>
     <string name="share_confirm_title">%1$s का सारांश शेयर करें?</string>

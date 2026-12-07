@@ -165,6 +165,7 @@
     <string name="people_forget">A személy elfelejtése</string>
     <string name="people_forget_title">Elfelejti a következő személyt: %1$s?</string>
     <string name="people_forget_body">A személyről szóló összes összefoglaló törlődik erről a telefonról. Ez nem vonható vissza.</string>
+    <string name="people_forget_count">Törlendő összefoglalók: %1$d</string>
     <string name="people_forget_confirm">Elfelejtés</string>
     <string name="patient_relationship">Kapcsolat: %1$s</string>
     <string name="share_confirm_title">Megosztja a következő személy összefoglalóját: %1$s?</string>

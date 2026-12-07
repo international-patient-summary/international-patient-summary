@@ -165,6 +165,7 @@
     <string name="people_forget">Quên người này</string>
     <string name="people_forget_title">Quên %1$s?</string>
     <string name="people_forget_body">Mọi bản tóm tắt về người này sẽ bị xóa khỏi điện thoại này. Không thể hoàn tác thao tác này.</string>
+    <string name="people_forget_count">Số bản tóm tắt sẽ bị xóa: %1$d</string>
     <string name="people_forget_confirm">Quên</string>
     <string name="patient_relationship">Mối quan hệ: %1$s</string>
     <string name="share_confirm_title">Chia sẻ bản tóm tắt của %1$s?</string>

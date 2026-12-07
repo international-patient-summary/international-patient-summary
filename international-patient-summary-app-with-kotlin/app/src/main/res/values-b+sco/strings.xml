@@ -165,6 +165,7 @@
     <string name="people_forget">Forget this person</string>
     <string name="people_forget_title">Forget %1$s?</string>
     <string name="people_forget_body">Ilka summary aboot this person is deletit frae this phone. This cannae be undone.</string>
+    <string name="people_forget_count">Summaries tae delete: %1$d</string>
     <string name="people_forget_confirm">Forget</string>
     <string name="patient_relationship">Relationship: %1$s</string>
     <string name="share_confirm_title">Share the summary o %1$s?</string>

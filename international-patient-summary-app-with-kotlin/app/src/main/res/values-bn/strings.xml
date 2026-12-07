@@ -165,6 +165,7 @@
     <string name="people_forget">এই ব্যক্তিকে ভুলে যান</string>
     <string name="people_forget_title">%1$s-কে ভুলে যাবেন?</string>
     <string name="people_forget_body">এই ব্যক্তির সব সারসংক্ষেপ এই ফোন থেকে মুছে ফেলা হবে। এটি আর ফেরানো যাবে না।</string>
+    <string name="people_forget_count">মুছে ফেলা হবে এমন সারসংক্ষেপ: %1$d</string>
     <string name="people_forget_confirm">ভুলে যান</string>
     <string name="patient_relationship">সম্পর্ক: %1$s</string>
     <string name="share_confirm_title">%1$s-এর সারসংক্ষেপ শেয়ার করবেন?</string>

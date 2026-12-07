@@ -165,6 +165,7 @@
     <string name="people_forget">ลืมบุคคลนี้</string>
     <string name="people_forget_title">ลืม %1$s ใช่ไหม</string>
     <string name="people_forget_body">สรุปทั้งหมดของบุคคลนี้จะถูกลบออกจากโทรศัพท์เครื่องนี้ และไม่สามารถเรียกคืนได้</string>
+    <string name="people_forget_count">สรุปที่จะถูกลบ: %1$d</string>
     <string name="people_forget_confirm">ลืม</string>
     <string name="patient_relationship">ความสัมพันธ์: %1$s</string>
     <string name="share_confirm_title">แชร์สรุปของ %1$s ใช่ไหม</string>

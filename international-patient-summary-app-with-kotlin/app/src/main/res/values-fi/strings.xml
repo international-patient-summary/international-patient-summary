@@ -165,6 +165,7 @@
     <string name="people_forget">Unohda tämä henkilö</string>
     <string name="people_forget_title">Unohdetaanko %1$s?</string>
     <string name="people_forget_body">Kaikki tätä henkilöä koskevat yhteenvedot poistetaan tästä puhelimesta. Toimintoa ei voi kumota.</string>
+    <string name="people_forget_count">Poistettavat yhteenvedot: %1$d</string>
     <string name="people_forget_confirm">Unohda</string>
     <string name="patient_relationship">Suhde: %1$s</string>
     <string name="share_confirm_title">Jaetaanko henkilön %1$s yhteenveto?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">Lalèkaké wong iki</string>
     <string name="people_forget_title">Lalèkaké %1$s?</string>
     <string name="people_forget_body">Kabèh ringkesan bab wong iki bakal dibusak saka telpon iki. Iki ora bisa dibatalaké.</string>
+    <string name="people_forget_count">Ringkesan sing bakal dibusak: %1$d</string>
     <string name="people_forget_confirm">Lalèkaké</string>
     <string name="patient_relationship">Sesambungan: %1$s</string>
     <string name="share_confirm_title">Bagèkaké ringkesan %1$s?</string>

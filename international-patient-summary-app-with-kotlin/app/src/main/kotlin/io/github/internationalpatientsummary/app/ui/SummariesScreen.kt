@@ -183,7 +183,12 @@ fun SummariesScreen(viewModel: AppViewModel, actions: OpenActions, selected: Lon
                     // A dialog is a window above the cover: while covered it leaves out the name.
                     if (!LocalCovered.current) Text(stringResource(R.string.people_forget_title, name))
                 },
-                text = { Text(stringResource(R.string.people_forget_body)) },
+                text = {
+                    val body = stringResource(R.string.people_forget_body)
+                    val count = stringResource(R.string.people_forget_count, person.summaries.size)
+                    // Covered, it leaves out how many, as it leaves out the name.
+                    Text(if (LocalCovered.current) body else "$count\n\n$body")
+                },
                 confirmButton = {
                     TextButton(onClick = {
                         forgetting = null

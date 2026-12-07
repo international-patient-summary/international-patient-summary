@@ -281,9 +281,10 @@ final class SummaryListViewController: UITableViewController, UIDocumentPickerDe
     }
 
     private func confirmForget(_ person: Person, named name: String) {
+        let count = L10n.text("people.forget.confirm.count", person.documents.count)
         let alert = UIAlertController(
-            title: L10n.text("people.forget.confirm.title", name), message: L10n.text("people.forget.confirm.body"),
-            preferredStyle: .alert)
+            title: L10n.text("people.forget.confirm.title", name),
+            message: "\(count)\n\n\(L10n.text("people.forget.confirm.body"))", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L10n.text("cancel"), style: .cancel))
         alert.addAction(
             UIAlertAction(title: L10n.text("people.forget.confirm.action"), style: .destructive) { [weak self] _ in

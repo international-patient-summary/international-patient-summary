@@ -2,6 +2,41 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Handoff, 2026-12-07
+
+Start here. No work is half done: the `single-user` branch was merged into `main`.
+
+**Where things stand.** The project is a personal tool for one user (D1). Since
+2026-12-05: accounts, roles and sign-in were removed and the service takes one access
+key on loopback; the service moved to Axa 0.25.0, so nothing builds `ring`; GitHub
+Actions are pinned to commits; both phone apps say how many summaries "Forget this
+person" deletes.
+
+**Last verified.** 2026-12-06: service fmt, clippy, 49 tests with Postgres, and the
+Rust 1.98 build; viewer 504 unit tests (9 skipped), 83 browser tests and 3 against the
+real service. 2026-12-07: IPSKit and iOS app tests (3 UI tests skipped), Android unit
+tests, build and lint, website lint, check and build, and the translation check.
+
+**Next, for the owner.**
+
+- Decide D2 (how family members are grouped) and D3 (retention and restore).
+- Review languages (D4), including the new "Summaries to delete" line, a machine draft
+  in every language like the rest; and F5's clinical wording.
+- Run the device and screen-reader passes (Q8, the release checklists).
+- Supply the privacy statement (Q4) and `security.txt` contact (Q5).
+- Check the iOS encryption export answer (AG5) and measure a real deployment (PQ4, PQ5).
+
+**Worth knowing.**
+
+- A phone cannot reach the service, which listens on loopback only.
+- The optional Axa `post-quantum-cryptography` feature could simplify the service's
+  `src/crypto.rs`; a new Axa feature needs the owner's approval first.
+- Local Android builds need `JAVA_HOME` set to a JDK directory and `ANDROID_HOME`
+  set, because the Lily checkout has no `local.properties`.
+- `origin` has four push URLs (GitHub, GitLab, Codeberg, Codefloe); `AGENTS.md`
+  names three.
+- A push to `main` that touches the website or locales publishes the public site.
+
 ## Implemented in the readiness review
 
 - [x] Bound picked, dropped and incoming file reads even with missing or inaccurate size metadata. Test the exact limit and the first excess byte.
@@ -145,7 +180,7 @@ privacy rules or the mobile specs; patient-ID indexing and HTTP backup endpoints
 what the service holds or sends. Much of the rest was already done, or is promotion and
 documentation to take up only on request.
 
-## Audit of 2026-11-30 (`doc/audits/antigravity.md`, assessed 2026-12-06)
+## Audit of 2026-11-30 (assessed 2026-12-06; the file was deleted, git keeps it)
 
 The fixes its Part 5 reports are in the code (spot-checked). Its sign-in, role and
 container findings fell away with the single-user rework. Left:
@@ -153,13 +188,14 @@ container findings fell away with the single-user rework. Left:
 - [x] **AG1** `minimumReleaseAge: 2880` in both `pnpm-workspace.yaml` files; only pnpm's
       own default applied before.
 - [x] **AG2** The unused iOS `ShareFile` and its test removed.
-- [ ] **AG3** Pin GitHub Actions to commit SHAs (Dependabot can keep them current).
-      Recommended.
-- [ ] **AG4** Retire `tools/gen_sitemap.py`: its output is ignored and never published,
-      and the site's `build-sitemap.mjs` does the job. Recommended; the owner's call.
+- [x] **AG3** GitHub Actions are pinned to commit SHAs, each at least two days old, with
+      the version in a comment for Dependabot. Not yet run on GitHub.
+- [x] **AG4** `tools/gen_sitemap.py` removed: its output was never published, and the
+      site's `build-sitemap.mjs` does the job.
 - [ ] **AG5** iOS declares `ITSAppUsesNonExemptEncryption = NO` while sealing files with
       AES-256-GCM: check the export answer before release (owner).
-- [ ] **AG6** "Forget this person" does not say how many summaries it deletes (with D2).
+- [x] **AG6** "Forget this person" says how many summaries it deletes (both apps,
+      M-PEOPLE-4). How people are grouped is still D2.
 
 Not taken up: a database statement timeout (one local user; the request already times
 out).
@@ -187,6 +223,8 @@ See the [inventory](spec/post-quantum-cryptography/inventory.md).
 - **Shared.** All seven common specification sections matched byte for byte. Regenerating the 65 localizations produced no changes to the checked-in resources.
 
 ## Work in progress on 2026-11-20
+
+Superseded by the handoff of 2026-12-07 above; kept as a record.
 
 Implementation commit `1732dd7` is on `main` and has been pushed to GitHub, Codeberg and GitLab.
 

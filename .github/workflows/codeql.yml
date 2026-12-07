@@ -28,12 +28,12 @@ jobs:
       matrix:
         language: [actions, javascript-typescript, python, rust]
     steps:
-      - uses: actions/checkout@v7
-      - uses: github/codeql-action/init@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:${{ matrix.language }}
 
@@ -44,27 +44,27 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: LilyDesignSystem/lily-design-system
           # Pinned as in ios-check and android-check; move all three together.
           ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
           path: lily
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "21"
-      - uses: android-actions/setup-android@v4
-      - uses: gradle/actions/setup-gradle@v6
-      - uses: github/codeql-action/init@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: java-kotlin
           build-mode: manual
       # No build cache: a task restored from it compiles nothing for CodeQL to see.
       - run: ./gradlew --no-daemon --no-build-cache -Plily.dir=$GITHUB_WORKSPACE/lily/lily-design-system-kotlin :app:assembleDebug
         working-directory: international-patient-summary-app-with-kotlin
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:java-kotlin
 
@@ -75,8 +75,8 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: LilyDesignSystem/lily-design-system
           # Pinned as in ios-check and android-check; move all three together.
@@ -86,7 +86,7 @@ jobs:
         run: |
           mkdir -p ../../lilydesignsystem
           ln -s "$PWD/lily" ../../lilydesignsystem/lily-design-system
-      - uses: github/codeql-action/init@v4
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: swift
           build-mode: manual
@@ -96,6 +96,6 @@ jobs:
           xcodebuild build -project IPSApp.xcodeproj -scheme IPSApp \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:swift

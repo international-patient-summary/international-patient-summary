@@ -165,6 +165,7 @@
     <string name="people_forget">Diese Person vergessen</string>
     <string name="people_forget_title">%1$s vergessen?</string>
     <string name="people_forget_body">Alle Übersichten zu dieser Person werden von diesem Telefon gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="people_forget_count">Zu löschende Übersichten: %1$d</string>
     <string name="people_forget_confirm">Vergessen</string>
     <string name="patient_relationship">Beziehung: %1$s</string>
     <string name="share_confirm_title">Übersicht von %1$s teilen?</string>

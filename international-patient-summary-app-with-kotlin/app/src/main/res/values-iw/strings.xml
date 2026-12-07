@@ -165,6 +165,7 @@
     <string name="people_forget">שכחת האדם הזה</string>
     <string name="people_forget_title">לשכוח את %1$s?</string>
     <string name="people_forget_body">כל הסיכומים על האדם הזה יימחקו מהטלפון הזה. אי אפשר לבטל את הפעולה.</string>
+    <string name="people_forget_count">סיכומים למחיקה: %1$d</string>
     <string name="people_forget_confirm">שכחה</string>
     <string name="patient_relationship">קרבה: %1$s</string>
     <string name="share_confirm_title">לשתף את הסיכום של %1$s?</string>

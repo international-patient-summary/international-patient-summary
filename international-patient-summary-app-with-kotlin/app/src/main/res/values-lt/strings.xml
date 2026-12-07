@@ -165,6 +165,7 @@
     <string name="people_forget">Pamiršti šį asmenį</string>
     <string name="people_forget_title">Pamiršti asmenį %1$s?</string>
     <string name="people_forget_body">Visos šio asmens santraukos bus ištrintos iš šio telefono. To negalima atšaukti.</string>
+    <string name="people_forget_count">Santraukos, kurios bus ištrintos: %1$d</string>
     <string name="people_forget_confirm">Pamiršti</string>
     <string name="patient_relationship">Ryšys: %1$s</string>
     <string name="share_confirm_title">Bendrinti asmens %1$s santrauką?</string>

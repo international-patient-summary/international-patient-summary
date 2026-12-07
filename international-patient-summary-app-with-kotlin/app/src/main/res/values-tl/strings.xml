@@ -165,6 +165,7 @@
     <string name="people_forget">Kalimutan ang taong ito</string>
     <string name="people_forget_title">Kalimutan si %1$s?</string>
     <string name="people_forget_body">Buburahin ang bawat buod tungkol sa taong ito mula sa teleponong ito. Hindi na ito maaaring bawiin.</string>
+    <string name="people_forget_count">Mga buod na buburahin: %1$d</string>
     <string name="people_forget_confirm">Kalimutan</string>
     <string name="patient_relationship">Kaugnayan: %1$s</string>
     <string name="share_confirm_title">Ibahagi ang buod ni %1$s?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">Msahau mtu huyu</string>
     <string name="people_forget_title">Ungependa kumsahau %1$s?</string>
     <string name="people_forget_body">Kila muhtasari kuhusu mtu huyu utafutwa kwenye simu hii. Hatua hii haiwezi kutenduliwa.</string>
+    <string name="people_forget_count">Muhtasari utakaofutwa: %1$d</string>
     <string name="people_forget_confirm">Sahau</string>
     <string name="patient_relationship">Uhusiano: %1$s</string>
     <string name="share_confirm_title">Ungependa kushiriki muhtasari wa %1$s?</string>

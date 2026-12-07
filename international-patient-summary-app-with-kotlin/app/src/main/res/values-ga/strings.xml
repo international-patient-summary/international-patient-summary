@@ -165,6 +165,7 @@
     <string name="people_forget">Déan dearmad ar an duine seo</string>
     <string name="people_forget_title">Dearmad a dhéanamh ar %1$s?</string>
     <string name="people_forget_body">Scriosfar gach achoimre faoin duine seo ón bhfón seo. Ní féidir é seo a chealú.</string>
+    <string name="people_forget_count">Achoimrí le scriosadh: %1$d</string>
     <string name="people_forget_confirm">Déan dearmad</string>
     <string name="patient_relationship">Gaol: %1$s</string>
     <string name="share_confirm_title">An achoimre ar %1$s a chomhroinnt?</string>

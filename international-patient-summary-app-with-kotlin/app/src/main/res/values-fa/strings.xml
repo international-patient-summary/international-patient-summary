@@ -165,6 +165,7 @@
     <string name="people_forget">فراموش کردن این فرد</string>
     <string name="people_forget_title">%1$s فراموش شود؟</string>
     <string name="people_forget_body">همهٔ خلاصه‌های این فرد از این تلفن حذف می‌شوند. این کار برگشت‌پذیر نیست.</string>
+    <string name="people_forget_count">خلاصه‌هایی که حذف می‌شوند: %1$d</string>
     <string name="people_forget_confirm">فراموش کردن</string>
     <string name="patient_relationship">نسبت: %1$s</string>
     <string name="share_confirm_title">خلاصهٔ %1$s هم‌رسانی شود؟</string>

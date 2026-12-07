@@ -165,6 +165,7 @@
     <string name="people_forget">Dìochuimhnich an duine seo</string>
     <string name="people_forget_title">A bheil thu airson %1$s a dhìochuimhneachadh?</string>
     <string name="people_forget_body">Thèid gach geàrr-chunntas mun duine seo a sguabadh às an fhòn seo. Cha ghabh seo a neo-dhèanamh.</string>
+    <string name="people_forget_count">Geàrr-chunntasan ri sguabadh às: %1$d</string>
     <string name="people_forget_confirm">Dìochuimhnich</string>
     <string name="patient_relationship">Dàimh: %1$s</string>
     <string name="share_confirm_title">A bheil thu airson an geàrr-chunntas air %1$s a cho-roinneadh?</string>

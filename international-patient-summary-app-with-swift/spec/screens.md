@@ -146,4 +146,5 @@ an adult for their parents, a carer for the people they look after.
   (M-STORE-1), deleted with them (M-PRIV-3), and never shared.
 - **M-PEOPLE-4 Forget a person.** The same button offers Forget this
   person, which, after confirming, deletes every summary about them and
-  their relationship (M-STORE-4).
+  their relationship (M-STORE-4). The confirmation says how many summaries
+  that is.

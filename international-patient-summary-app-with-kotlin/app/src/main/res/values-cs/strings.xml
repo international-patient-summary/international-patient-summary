@@ -165,6 +165,7 @@
     <string name="people_forget">Zapomenout tuto osobu</string>
     <string name="people_forget_title">Zapomenout osobu %1$s?</string>
     <string name="people_forget_body">Všechny souhrny o této osobě budou z tohoto telefonu smazány. Tuto akci nelze vrátit zpět.</string>
+    <string name="people_forget_count">Souhrny ke smazání: %1$d</string>
     <string name="people_forget_confirm">Zapomenout</string>
     <string name="patient_relationship">Vztah: %1$s</string>
     <string name="share_confirm_title">Sdílet souhrn osoby %1$s?</string>

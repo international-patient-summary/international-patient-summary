@@ -165,6 +165,7 @@
     <string name="people_forget">Забравяне на този човек</string>
     <string name="people_forget_title">Забравяне на %1$s?</string>
     <string name="people_forget_body">Всички резюмета за този човек се изтриват от този телефон. Това не може да бъде отменено.</string>
+    <string name="people_forget_count">Резюмета за изтриване: %1$d</string>
     <string name="people_forget_confirm">Забравяне</string>
     <string name="patient_relationship">Връзка: %1$s</string>
     <string name="share_confirm_title">Споделяне на резюмето на %1$s?</string>

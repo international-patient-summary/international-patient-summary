@@ -165,6 +165,7 @@
     <string name="people_forget">លុបបុគ្គលនេះចេញពីអង្គចងចាំ</string>
     <string name="people_forget_title">លុប %1$s ចេញពីអង្គចងចាំឬ?</string>
     <string name="people_forget_body">សេចក្ដីសង្ខេបទាំងអស់អំពីបុគ្គលនេះនឹងត្រូវលុបចេញពីទូរសព្ទនេះ។ សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។</string>
+    <string name="people_forget_count">សេចក្ដីសង្ខេបដែលនឹងត្រូវលុប៖ %1$d</string>
     <string name="people_forget_confirm">លុបចេញ</string>
     <string name="patient_relationship">ទំនាក់ទំនង៖ %1$s</string>
     <string name="share_confirm_title">ចែករំលែកសេចក្ដីសង្ខេបរបស់ %1$s ឬ?</string>

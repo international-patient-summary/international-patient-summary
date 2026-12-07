@@ -165,6 +165,7 @@
     <string name="people_forget">Bu kişiyi unut</string>
     <string name="people_forget_title">%1$s unutulsun mu?</string>
     <string name="people_forget_body">Bu kişiyle ilgili tüm özetler bu telefondan silinir. Bu işlem geri alınamaz.</string>
+    <string name="people_forget_count">Silinecek özet sayısı: %1$d</string>
     <string name="people_forget_confirm">Unut</string>
     <string name="patient_relationship">Yakınlık: %1$s</string>
     <string name="share_confirm_title">%1$s adlı kişinin özeti paylaşılsın mı?</string>

@@ -165,6 +165,7 @@
     <string name="people_forget">Esquecer esta pessoa</string>
     <string name="people_forget_title">Esquecer %1$s?</string>
     <string name="people_forget_body">Todos os resumos sobre esta pessoa serão excluídos deste celular. Não é possível desfazer.</string>
+    <string name="people_forget_count">Resumos a excluir: %1$d</string>
     <string name="people_forget_confirm">Esquecer</string>
     <string name="patient_relationship">Relação: %1$s</string>
     <string name="share_confirm_title">Compartilhar o resumo de %1$s?</string>

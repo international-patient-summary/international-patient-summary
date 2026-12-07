@@ -2,6 +2,7 @@
 
 ## 0.1.0 — unreleased
 
+- Forget this person now says how many summaries it deletes (M-PEOPLE-4).
 - Starting another share no longer removes the file an earlier one is still reading.
 - A summary opened while saved ones could not be read is no longer lost on retry,
   and an impossible birth date no longer groups namesakes.

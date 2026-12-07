@@ -165,6 +165,7 @@
     <string name="people_forget">Ahaztu pertsona hau</string>
     <string name="people_forget_title">%1$s ahaztu?</string>
     <string name="people_forget_body">Pertsona honi buruzko laburpen guztiak telefono honetatik ezabatuko dira. Ezin da desegin.</string>
+    <string name="people_forget_count">Ezabatuko diren laburpenak: %1$d</string>
     <string name="people_forget_confirm">Ahaztu</string>
     <string name="patient_relationship">Harremana: %1$s</string>
     <string name="share_confirm_title">%1$s pertsonaren laburpena partekatu?</string>

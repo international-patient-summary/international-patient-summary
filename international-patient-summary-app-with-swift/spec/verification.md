@@ -53,7 +53,7 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-PEOPLE-1            | `PeopleTests.theExamplesAreThreePeople`, `aSharedIdentifierIsTheSamePerson`, `theSameValueInAnotherSystemIsNot`, `theSameNameAndBirthDateIgnoringCaseAccentsAndSpacing`, `aNameWithoutABirthDateIsAPersonOfTheirOwn`, `linksAreTransitive`; `PeopleDateTests` |
 | M-PEOPLE-2            | UI `testFamiliesAndCarers` (headings; Martha's three summaries together)  |
 | M-PEOPLE-3            | `PeopleTests.aPersonKeepsTheirRelationshipWhenAnotherSummaryOpens`, `onlyOnePersonIsMe`, `deletingTheSummaryThatHeldTheRelationshipKeepsIt`, `everyRelationshipHasAString`; UI `testFamiliesAndCarers` (heading and banner) |
-| M-PEOPLE-4            | `PeopleTests.forgettingSummariesForgetsTheirRelationship`; UI `testFamiliesAndCarers` |
+| M-PEOPLE-4            | `PeopleTests.forgettingSummariesForgetsTheirRelationship`; UI `testFamiliesAndCarers` (the count, then Forget) |
 | M-SHARE-2             | UI `testFamiliesAndCarers` (three people: Share asks first); `testPasteRefusalAndShare` (one person: no question) |
 | M-PDF-1               | `PDFPlanTests.sectionsFollowThePriorityOrderAfterTheBox`, `paperAndFileName`; `DocumentTests.bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testShareAsPDF` (the sheet names `international-patient-summary-2024-09-13`, PDF) |
 | M-PDF-2               | `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn` |

@@ -165,6 +165,7 @@
     <string name="people_forget">ఈ వ్యక్తిని మరచిపోండి</string>
     <string name="people_forget_title">%1$sని మరచిపోవాలా?</string>
     <string name="people_forget_body">ఈ వ్యక్తికి సంబంధించిన అన్ని సారాంశాలు ఈ ఫోన్ నుండి తొలగించబడతాయి. దీన్ని రద్దు చేయలేరు.</string>
+    <string name="people_forget_count">తొలగించబడే సారాంశాలు: %1$d</string>
     <string name="people_forget_confirm">మరచిపోండి</string>
     <string name="patient_relationship">సంబంధం: %1$s</string>
     <string name="share_confirm_title">%1$s సారాంశాన్ని షేర్ చేయాలా?</string>

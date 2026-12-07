@@ -165,6 +165,7 @@
     <string name="people_forget">ਇਸ ਵਿਅਕਤੀ ਨੂੰ ਭੁਲਾਓ</string>
     <string name="people_forget_title">ਕੀ %1$s ਨੂੰ ਭੁਲਾਉਣਾ ਹੈ?</string>
     <string name="people_forget_body">ਇਸ ਵਿਅਕਤੀ ਬਾਰੇ ਹਰ ਸੰਖੇਪ ਇਸ ਫ਼ੋਨ ਤੋਂ ਮਿਟਾ ਦਿੱਤਾ ਜਾਵੇਗਾ। ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।</string>
+    <string name="people_forget_count">ਮਿਟਾਏ ਜਾਣ ਵਾਲੇ ਸੰਖੇਪ: %1$d</string>
     <string name="people_forget_confirm">ਭੁਲਾਓ</string>
     <string name="patient_relationship">ਰਿਸ਼ਤਾ: %1$s</string>
     <string name="share_confirm_title">ਕੀ %1$s ਦਾ ਸੰਖੇਪ ਸਾਂਝਾ ਕਰਨਾ ਹੈ?</string>

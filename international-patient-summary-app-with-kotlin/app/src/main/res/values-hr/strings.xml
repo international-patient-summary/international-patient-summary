@@ -165,6 +165,7 @@
     <string name="people_forget">Zaboravi ovu osobu</string>
     <string name="people_forget_title">Zaboraviti osobu %1$s?</string>
     <string name="people_forget_body">Svi sažeci o ovoj osobi bit će izbrisani s ovog telefona. Ovo se ne može poništiti.</string>
+    <string name="people_forget_count">Sažeci za brisanje: %1$d</string>
     <string name="people_forget_confirm">Zaboravi</string>
     <string name="patient_relationship">Odnos: %1$s</string>
     <string name="share_confirm_title">Podijeliti sažetak za osobu %1$s?</string>

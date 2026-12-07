@@ -165,6 +165,7 @@
     <string name="people_forget">Uitați această persoană</string>
     <string name="people_forget_title">Uitați persoana %1$s?</string>
     <string name="people_forget_body">Toate rezumatele despre această persoană vor fi șterse de pe acest telefon. Acțiunea nu poate fi anulată.</string>
+    <string name="people_forget_count">Rezumate care vor fi șterse: %1$d</string>
     <string name="people_forget_confirm">Uitați</string>
     <string name="patient_relationship">Relație: %1$s</string>
     <string name="share_confirm_title">Partajați rezumatul pentru %1$s?</string>

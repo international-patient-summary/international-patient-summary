@@ -165,6 +165,7 @@
     <string name="people_forget">Lupakan orang ini</string>
     <string name="people_forget_title">Lupakan %1$s?</string>
     <string name="people_forget_body">Setiap ringkasan tentang orang ini akan dipadam daripada telefon ini. Tindakan ini tidak boleh dibuat asal.</string>
+    <string name="people_forget_count">Ringkasan yang akan dipadam: %1$d</string>
     <string name="people_forget_confirm">Lupakan</string>
     <string name="patient_relationship">Hubungan: %1$s</string>
     <string name="share_confirm_title">Kongsi ringkasan %1$s?</string>

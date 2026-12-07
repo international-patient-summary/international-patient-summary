@@ -165,6 +165,7 @@
     <string name="people_forget">Unusta see inimene</string>
     <string name="people_forget_title">Kas unustada %1$s?</string>
     <string name="people_forget_body">Kõik selle inimese kokkuvõtted kustutatakse sellest telefonist. Seda ei saa tagasi võtta.</string>
+    <string name="people_forget_count">Kustutatavaid kokkuvõtteid: %1$d</string>
     <string name="people_forget_confirm">Unusta</string>
     <string name="patient_relationship">Suhe: %1$s</string>
     <string name="share_confirm_title">Kas jagada inimese %1$s kokkuvõtet?</string>
