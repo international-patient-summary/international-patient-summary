@@ -11,7 +11,7 @@ computer, one **access key** lets you in, and every create, read and delete is
 written to an access log. There are no other users, accounts or roles.
 
 Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
-0.23, **sqlx** 0.9, and **Postgres**.
+0.25, **sqlx** 0.9, and **Postgres**.
 
 - Specification: [spec/index.md](spec/index.md)
 - Plan: [plans.md](plans.md) · Checklist: [tasks.md](tasks.md)
@@ -49,9 +49,9 @@ safe against a quantum computer.
 
 - **Viewer to service.** Plain HTTP over loopback: it never leaves this
   computer.
-- **Service to Postgres.** The service does **not** offer the hybrid yet
-  (S-PQC-3). Where that matters, keep the connection on a host or network you
-  trust, or tunnel it through something that negotiates the hybrid.
+- **Service to Postgres.** With TLS, the service offers the hybrid first
+  (S-PQC-3); it is used only if the server allows it (see `ssl_groups` below). The
+  `compose.yml` database is on loopback.
 - **Other Postgres clients** (`psql`, `pg_dump`, replication). Postgres 18 sets
   `ssl_groups` to `X25519:prime256v1`, so the server offers no hybrid until, with
   OpenSSL 3.5 or later, you set

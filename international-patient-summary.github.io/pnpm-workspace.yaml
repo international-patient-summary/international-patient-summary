@@ -1,3 +1,5 @@
+# Two days, as for Cargo and Dependabot (root AGENTS.md "Supply chain").
+minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@lilydesignsystem/svelte-headless@0.13.1'
   - '@lilydesignsystem/svelte-picker-bar@0.10.0'

@@ -14,7 +14,7 @@ This file is the source of truth. A change in behaviour carries a spec edit, a
 code edit, and a test edit together. Requirement IDs (`S-API-1`) name the test
 that proves them in [§8](#8-verification).
 
-Revision: 2026-12-05 (single owner: one access key and loopback only; Keycloak, PASETO, roles and the container image removed). 2026-11-30 (hardened IPS check, SQL listing, cursor bounds, DB constraint, and Axa 0.23.1). Development PASETO issuer 2026-11-20. Local viewer transport 2026-11-19. Authentication, access log and container image 2026-11-17. Initial 2026-11-15.
+Revision: 2026-12-06 (Axa 0.25.0: `aws-lc-rs` for every TLS connection, `ring` no longer built). 2026-12-05 (single owner: one access key and loopback only; Keycloak, PASETO, roles and the container image removed). 2026-11-30 (hardened IPS check, SQL listing, cursor bounds, DB constraint, and Axa 0.23.1). Development PASETO issuer 2026-11-20. Local viewer transport 2026-11-19. Authentication, access log and container image 2026-11-17. Initial 2026-11-15.
 
 ## 1. Scope
 
@@ -47,13 +47,13 @@ Not in scope yet (see [plans.md](../plans.md)):
 | Concern        | Choice                                                         |
 | -------------- | -------------------------------------------------------------- |
 | Language       | Rust, edition 2024, `rust-version` 1.98 (stable minus two)     |
-| HTTP           | Axum 0.8, through Axa 0.23.1 (`postgres-sqlx`, `api-tokens`)  |
+| HTTP           | Axum 0.8, through Axa 0.25.0 (`postgres-sqlx`, `api-tokens`)  |
 | TLS            | `rustls` 0.23 with `aws-lc-rs` as the process's provider (§6.3); the service listens in plain HTTP |
 | Auth           | One access key, an `axa::api_tokens` token, checked by `src/auth.rs`       |
 | Database       | Postgres (16 or newer; developed on 18) through sqlx 0.9       |
 | Migrations     | sqlx reversible migrations in `migrations/`, compiled in       |
 | Errors         | RFC 9457 problem details (`application/problem+json`), by Axa  |
-| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `axa-test` 0.14 with a database of its own per test |
+| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `axa-test` 0.16 with a database of its own per test |
 
 Axa is a library, not a framework: `src/main.rs` reads as ordinary Axum from
 the top down.
@@ -228,12 +228,11 @@ Rules and reasons: [`spec/post-quantum-cryptography`](../../spec/post-quantum-cr
 and its [inventory](../../spec/post-quantum-cryptography/inventory.md).
 
 - **S-PQC-1** `main` installs `aws-lc-rs` as the process's TLS provider before
-  anything of Axa's, which would otherwise install `ring`. The provider's first
-  key exchange group must be `X25519MLKEM768`, or the command fails. No
-  group list is pinned.
-- **S-PQC-3** Known gap: the Postgres connection does **not** offer the hybrid.
-  Axa builds sqlx with `ring`, which sqlx then uses whatever the process's
-  provider is. A test pins this, so that closing the gap is noticed.
+  anything of Axa's. The provider's first key exchange group must be
+  `X25519MLKEM768`, or the command fails. No group list is pinned.
+- **S-PQC-3** The Postgres connection offers `X25519MLKEM768` first and keeps
+  the classical groups: sqlx, as Axa 0.25 builds it, uses `aws-lc-rs`. What is
+  negotiated also depends on the server. `ring` is not built.
 - The service makes no other outbound connection, and accepts none from
   another machine (S-SAFE-1). It does no signing; the access key is random
   and stored as a hash.
@@ -286,7 +285,7 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | S-API-7/8/9 | `src/routes.rs` tests; `tests/api.rs` `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
 | S-HEALTH-1  | `tests/api.rs` `liveness_answers_without_a_database`, `readiness_answers_once_migrated` |
 | S-PQC-1     | `src/crypto.rs` `only_a_provider_that_prefers_the_hybrid_is_accepted`    |
-| S-PQC-3     | `tests/main/crypto.rs` `the_postgres_connection_does_not_offer_the_hybrid_yet` |
+| S-PQC-3     | `tests/main/crypto.rs` `the_postgres_connection_offers_the_hybrid_first_and_still_a_classical_group` |
 | S-SAFE-1    | `src/auth.rs` `only_this_computer_may_be_listened_on`; `tests/main/binary.rs` `the_service_refuses_to_listen_beyond_this_computer` |
 | S-SAFE-2    | `tests/main/binary.rs` `the_logs_carry_no_document_content` (the built binary at `trace`) |
 | S-AUTH-1    | `tests/auth.rs` `every_fhir_route_needs_a_key_and_health_does_not`, `a_key_that_cannot_be_checked_lets_nothing_in` |

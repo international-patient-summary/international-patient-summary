@@ -141,27 +141,3 @@ enum Examples {
             .compactMap { try? Data(contentsOf: $0) }
     }
 }
-
-/// The temporary file a share hands to the share sheet (M-SHARE-1).
-enum ShareFile {
-    /// Never the patient's name or identifiers.
-    static let name = "international-patient-summary.json"
-
-    static var directory: URL {
-        FileManager.default.temporaryDirectory.appending(path: "share", directoryHint: .isDirectory)
-    }
-
-    /// Write a file to share (the document's exact bytes, or its PDF), protected
-    /// while the device is locked; removed when sharing ends and at launch (M-PDF-3).
-    static func write(_ data: Data, name: String = name) throws -> URL {
-        removeAll()
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appending(path: name)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
-        return url
-    }
-
-    static func removeAll() {
-        try? FileManager.default.removeItem(at: directory)
-    }
-}

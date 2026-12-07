@@ -26,7 +26,7 @@
       {
         "name": "Service (backend)",
         "path": "international-patient-summary-service-with-axum/llms.txt",
-        "description": "Rust Axum + Axa 0.23 + sqlx + Postgres personal store of IPS document Bundles on your own computer, with one access key"
+        "description": "Rust Axum + Axa 0.25 + sqlx + Postgres personal store of IPS document Bundles on your own computer, with one access key"
       },
       {
         "name": "iOS app",

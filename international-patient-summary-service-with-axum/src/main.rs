@@ -23,7 +23,7 @@ async fn main() -> ExitCode {
 }
 
 async fn run() -> Result<()> {
-    // S-PQC-1: first, since Axa installs `ring` wherever no provider is installed yet.
+    // S-PQC-1: first, so that a provider without the hybrid is never installed unseen.
     crypto::install_provider()?;
     let cli = cli::parse(
         env!("CARGO_PKG_NAME"),

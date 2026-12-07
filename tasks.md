@@ -145,6 +145,25 @@ privacy rules or the mobile specs; patient-ID indexing and HTTP backup endpoints
 what the service holds or sends. Much of the rest was already done, or is promotion and
 documentation to take up only on request.
 
+## Audit of 2026-11-30 (`doc/audits/antigravity.md`, assessed 2026-12-06)
+
+The fixes its Part 5 reports are in the code (spot-checked). Its sign-in, role and
+container findings fell away with the single-user rework. Left:
+
+- [x] **AG1** `minimumReleaseAge: 2880` in both `pnpm-workspace.yaml` files; only pnpm's
+      own default applied before.
+- [x] **AG2** The unused iOS `ShareFile` and its test removed.
+- [ ] **AG3** Pin GitHub Actions to commit SHAs (Dependabot can keep them current).
+      Recommended.
+- [ ] **AG4** Retire `tools/gen_sitemap.py`: its output is ignored and never published,
+      and the site's `build-sitemap.mjs` does the job. Recommended; the owner's call.
+- [ ] **AG5** iOS declares `ITSAppUsesNonExemptEncryption = NO` while sealing files with
+      AES-256-GCM: check the export answer before release (owner).
+- [ ] **AG6** "Forget this person" does not say how many summaries it deletes (with D2).
+
+Not taken up: a database statement timeout (one local user; the request already times
+out).
+
 ## Post-quantum cryptography (assessed 2026-12-04)
 
 See the [inventory](spec/post-quantum-cryptography/inventory.md).
@@ -152,7 +171,8 @@ See the [inventory](spec/post-quantum-cryptography/inventory.md).
 - [x] **PQ1** Inventory, checked by `tools/check_crypto_inventory.py` in CI.
 - [x] **PQ2** The service offered `X25519MLKEM768` to Keycloak. Superseded 2026-12-05:
       the service no longer connects to an identity provider.
-- [ ] **PQ3** The service to Postgres hop: needs an Axa release (service P7-T2).
+- [x] **PQ3** The service to Postgres hop: closed 2026-12-06 with Axa 0.25.0 (service
+      P7-T2); the server's `ssl_groups` decides what is negotiated (PQ4).
 - [ ] **PQ4** Measure every hop of a real deployment, and record the negotiated group
       (service P7-T3). On a single computer that is its disk, Postgres `ssl_groups` and
       backups.

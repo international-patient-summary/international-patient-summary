@@ -74,12 +74,13 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
 ## P7 — Post-quantum key exchange (spec §6.3)
 
-- [x] **P7-T1** `aws-lc-rs` installed first (S-PQC-1, -2); the Postgres gap pinned
-      by a test (S-PQC-3). Verify: `tests/main/crypto.rs`.
-- [ ] **P7-T2** Axa: build sqlx and its own provider on `aws-lc-rs`
-      (`tls-rustls-aws-lc-rs`, `axa::tls::install_provider`), then take that
-      release, delete `src/crypto.rs`'s workaround, and update S-PQC-3, the
-      inventory and the README.
+- [x] **P7-T1** `aws-lc-rs` installed first (S-PQC-1); the Postgres gap pinned
+      by a test (S-PQC-3, closed by P7-T2). Verify: `tests/main/crypto.rs`.
+- [x] **P7-T2** Axa 0.25.0 (2026-12-06; the user lifted the cooldown, also for
+      the crates it requires, `axa-postgres-sqlx` 0.2.2 and `axa-api-tokens` 0.1.1,
+      and for `axa-test` 0.16.0): sqlx and Axa on `aws-lc-rs`, `ring` no longer
+      built, and the Postgres gap closed. `src/crypto.rs` stays as the check that
+      the hybrid is preferred. Verify: `tests/main/crypto.rs`.
 - [ ] **P7-T3** Record the negotiated group of each outbound connection as a metric
       (needs support in Axa or the libraries).
 

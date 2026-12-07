@@ -1,13 +1,11 @@
 //! The one place this service chooses its TLS cryptography (spec §6.3).
 //!
-//! rustls takes one provider per process. Axa installs `ring` when it connects, unless
-//! another is installed already, and `ring` has no post-quantum key exchange. So
-//! [`install_provider`] runs first, in `main`, and installs aws-lc-rs, whose first key
-//! exchange group is the hybrid `X25519MLKEM768`. The classical groups stay on offer
-//! for peers without it.
+//! rustls takes one provider per process. [`install_provider`] runs first, in `main`,
+//! installs aws-lc-rs and checks that its first key exchange group is the hybrid
+//! `X25519MLKEM768` (the `prefer-post-quantum` feature in `Cargo.toml`). The classical
+//! groups stay on offer for peers without it.
 //!
-//! This does not reach the Postgres connection: sqlx, as Axa builds it, names `ring`
-//! itself (spec S-PQC-3).
+//! The Postgres connection takes aws-lc-rs too, as sqlx is built with it (S-PQC-3).
 
 use rustls::{NamedGroup, crypto::CryptoProvider};
 
@@ -48,9 +46,12 @@ mod tests {
     fn only_a_provider_that_prefers_the_hybrid_is_accepted() {
         let aws_lc = rustls::crypto::aws_lc_rs::default_provider();
         assert!(prefers_hybrid(Some(&aws_lc)));
-        assert!(!prefers_hybrid(Some(
-            &rustls::crypto::ring::default_provider()
-        )));
+        // The same provider without the hybrid, standing for one that has none.
+        let mut classical = rustls::crypto::aws_lc_rs::default_provider();
+        classical
+            .kx_groups
+            .retain(|group| group.name() != super::PREFERRED_GROUP);
+        assert!(!prefers_hybrid(Some(&classical)));
         assert!(!prefers_hybrid(None));
     }
 }

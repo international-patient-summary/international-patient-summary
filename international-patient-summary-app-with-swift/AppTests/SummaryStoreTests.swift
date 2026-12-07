@@ -62,16 +62,4 @@ import Testing
         store.retry()
         #expect(heard == 3)
     }
-
-    @Test func theShareFileHoldsTheExactBytesAndGoesAway() throws {
-        let bytes = try #require(Examples.data().first)
-        let url = try ShareFile.write(bytes)
-        #expect(url.lastPathComponent == ShareFile.name)
-        #expect(try Data(contentsOf: url) == bytes)
-        let pdf = try ShareFile.write(Data([1, 2, 3]), name: "summary.pdf")
-        #expect(!FileManager.default.fileExists(atPath: url.path()), "one share at a time")
-        #expect(FileManager.default.fileExists(atPath: pdf.path()))
-        ShareFile.removeAll()
-        #expect(!FileManager.default.fileExists(atPath: pdf.path()))
-    }
 }

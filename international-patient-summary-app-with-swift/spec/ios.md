@@ -37,7 +37,7 @@ IPSKit/                    Swift package, no UIKit (spec §3, §4.2 readers)
 App/                       the app, SwiftUI and UIKit (file-system-synchronized group)
   AppDelegate.swift        @main; scene configuration in code; removes share files
   SceneDelegate.swift      window, navigation, M-PRIV-2 privacy cover
-  SummaryStore.swift       the open summaries, saved to the encrypted store (M-STORE-1), Examples, ShareFile
+  SummaryStore.swift       the open summaries, saved to the encrypted store (M-STORE-1), Examples
   KeychainKeys.swift       M-STORE-2: the store's key in the Keychain, this device only
   SplitViewController.swift         M-TAB-1, M-TAB-4: the list beside the open summary; ⌘O ⌘V ⌘E (M-TAB-2)
   SummaryListViewController.swift   §4.1, grouped by person (M-PEOPLE-2..4); ⌘⌫ and the drop delegate (M-TAB-2, M-TAB-3)

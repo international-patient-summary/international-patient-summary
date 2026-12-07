@@ -16,10 +16,10 @@ name = "international-patient-summary-service-with-axum"
 path = "src/main.rs"
 
 [dependencies]
-axa = { version = "0.23.1", features = ["postgres-sqlx", "api-tokens"] }
+axa = { version = "0.25.0", features = ["postgres-sqlx", "api-tokens"] }
 axum = "0.8"
 # The process's TLS provider (spec S-PQC-1, src/crypto.rs): aws-lc-rs, whose first key exchange
-# is the hybrid X25519MLKEM768. Axa otherwise installs ring, which has none.
+# is the hybrid X25519MLKEM768 with `prefer-post-quantum`, which sqlx's connection takes too.
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12"] }
 serde_json = { version = "1", features = ["arbitrary_precision"] }
 sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "macros", "migrate", "uuid", "json"] }
@@ -28,7 +28,7 @@ tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-axa-test = { version = "0.14.0", features = ["postgres-sqlx"] }
+axa-test = { version = "0.16.0", features = ["postgres-sqlx"] }
 
 [lints.rust]
 unsafe_code = "forbid"

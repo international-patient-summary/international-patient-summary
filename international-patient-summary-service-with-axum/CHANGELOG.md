@@ -4,6 +4,8 @@
 
 First implementation of the specification (spec/index.md).
 
+- Axa 0.25.0 (`axa-test` 0.16.0): every TLS connection, Postgres included, uses
+  `aws-lc-rs` and offers `X25519MLKEM768` first; `ring` is no longer built.
 - **Now a personal store for one person on their own computer** (2026-12-05).
   It listens only on loopback, and one access key lets the owner in (`task
   key-new`, `task key-revoke`; only a hash is stored). Keycloak, PASETO, roles,

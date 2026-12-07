@@ -81,9 +81,8 @@ fn offered_groups(stream: &mut TcpStream) -> Vec<NamedGroup> {
 }
 
 #[test]
-fn the_postgres_connection_does_not_offer_the_hybrid_yet() {
-    // S-PQC-3: a known gap, pinned so that closing it is noticed. When this fails because
-    // the hybrid is offered, update the spec, the inventory and the README.
+fn the_postgres_connection_offers_the_hybrid_first_and_still_a_classical_group() {
+    // S-PQC-3.
     let (database, port) = listen();
     let db_url = format!("postgres://ips:ips@127.0.0.1:{port}/ips?sslmode=require");
     let _service = spawn(
@@ -97,5 +96,10 @@ fn the_postgres_connection_does_not_offer_the_hybrid_yet() {
     assert_eq!(request, [0, 0, 0, 8, 4, 210, 22, 47]);
     stream.write_all(b"S").expect("an answer");
     let groups = offered_groups(&mut stream);
-    assert!(!groups.contains(&NamedGroup::X25519MLKEM768), "{groups:?}");
+    assert_eq!(
+        groups.first(),
+        Some(&NamedGroup::X25519MLKEM768),
+        "{groups:?}"
+    );
+    assert!(groups.contains(&NamedGroup::X25519), "{groups:?}");
 }
