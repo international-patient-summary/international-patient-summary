@@ -84,8 +84,11 @@ class AppViewModelFlowTest {
 
     private fun AppViewModel.openFixture(name: String) {
         val before = summaries.size
+        val shown = screen
         open { Fixtures.bytes(name) }
-        waitFor("open $name") { summaries.size == before + 1 }
+        // The screen changes last, after the save: waiting only for the list would
+        // let the test change things while the open is still saving on its thread.
+        waitFor("open $name") { summaries.size == before + 1 && screen != shown }
     }
 
     @Test fun openingSavesAndTheNextLaunchLoadsIt() {
