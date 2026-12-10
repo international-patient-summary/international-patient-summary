@@ -18,8 +18,26 @@ on it.
 
 ## 2. The database
 
-`compose.yml` runs Postgres 18, reachable only from this computer. Change its password
+`compose.yml` runs Postgres 19, reachable only from this computer. Change its password
 before the first start. You can instead use a Postgres you already run.
+
+**Moving from Postgres 18.** The image keeps each major version's data in its own
+folder (`/var/lib/postgresql/18/docker`, `/var/lib/postgresql/19/docker`), so Postgres
+19 starts with an empty database beside your old one: nothing is lost, and nothing is
+there. Before changing the image, dump with the old server, then restore into the new
+one:
+
+```sh
+podman compose exec -T postgres pg_dump -U ips --format=custom \
+  international_patient_summary_service_development > ips-18.dump
+podman compose down          # then set the image to postgres:19
+podman compose up -d
+podman compose exec -T postgres pg_restore -U ips --no-owner \
+  -d international_patient_summary_service_development < ips-18.dump
+```
+
+Check your summaries in the viewer, keep `ips-18.dump` with your backups, and only
+then remove the old `18/` folder from the volume.
 
 To limit what the running service can do, run migrations and `task` as the owner role,
 and `start` as a second login:

@@ -4,6 +4,8 @@
 
 First implementation of the specification (spec/index.md).
 
+- Postgres 19 (`compose.yml`, CI); `deployment.md` says how to move a Postgres 18
+  volume across with `pg_dump` and `pg_restore`.
 - `bundle` is stored as PostgreSQL `json` alongside a `listing` `jsonb`
   projection, preserving exponent number tokens such as `1.20e3` and `1e-21`
   across `POST` and `GET`; `GET /fhir/Bundle` resolves the subject across all

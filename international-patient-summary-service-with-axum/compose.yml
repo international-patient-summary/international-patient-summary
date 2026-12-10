@@ -3,7 +3,7 @@
 # computer; change the password before keeping real records in it.
 services:
   postgres:
-    image: docker.io/library/postgres:18
+    image: docker.io/library/postgres:19
     environment:
       POSTGRES_USER: ips
       POSTGRES_PASSWORD: ips

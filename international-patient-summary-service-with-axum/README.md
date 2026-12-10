@@ -18,7 +18,7 @@ Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
 
 ## Quick start
 
-Requires Rust 1.98 or newer, and Postgres 18 (Docker or Podman runs it for you).
+Requires Rust 1.98 or newer, and Postgres 19 (Docker or Podman runs it for you).
 
 ```sh
 podman compose up -d          # or: docker compose up -d
@@ -52,7 +52,7 @@ safe against a quantum computer.
 - **Service to Postgres.** With TLS, the service offers the hybrid first
   (S-PQC-3); it is used only if the server allows it (see `ssl_groups` below). The
   `compose.yml` database is on loopback.
-- **Other Postgres clients** (`psql`, `pg_dump`, replication). Postgres 18 sets
+- **Other Postgres clients** (`psql`, `pg_dump`, replication). Postgres 19, like 18, sets
   `ssl_groups` to `X25519:prime256v1`, so the server offers no hybrid until, with
   OpenSSL 3.5 or later, you set
   `ssl_groups = 'X25519MLKEM768:X25519:prime256v1'`. Test each client.

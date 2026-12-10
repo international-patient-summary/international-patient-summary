@@ -33,7 +33,7 @@ Run locally (Node 26, pnpm 11): `cd international-patient-summary-ui-with-svelte
 
 A personal store for one person on their own computer: it keeps IPS document Bundles in Postgres and serves them as FHIR JSON. It listens only on loopback, so a phone or another computer cannot reach it. Every `/fhir` request needs the one access key (`Authorization: Bearer ips_…`); `/_health/*` needs none. There are no users or roles. Every create, read, delete is written to an access log (the key's id, never names or documents).
 
-Quick start (Rust, Postgres 18): `cd international-patient-summary-service-with-axum && podman compose up -d && cp .env.example .env && set -a && . ./.env && set +a && cargo run -- db migrate && cargo run -- task key-new && cargo run -- start` (http://localhost:1241). `task key-new` prints the key once and replaces any earlier one; `task key-revoke` removes it. Also `cargo run -- check | health [--ready] | db status`. For real records, follow the service's `deployment.md`.
+Quick start (Rust, Postgres 19): `cd international-patient-summary-service-with-axum && podman compose up -d && cp .env.example .env && set -a && . ./.env && set +a && cargo run -- db migrate && cargo run -- task key-new && cargo run -- start` (http://localhost:1241). `task key-new` prints the key once and replaces any earlier one; `task key-revoke` removes it. Also `cargo run -- check | health [--ready] | db status`. For real records, follow the service's `deployment.md`.
 
 ## The mobile apps
 

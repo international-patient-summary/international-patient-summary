@@ -9,7 +9,7 @@
     "Axum 0.8",
     "Axa 0.25.0 (postgres-sqlx, api-tokens)",
     "sqlx 0.9",
-    "Postgres 18",
+    "Postgres 19",
     "axa-test 0.16"
   ],
   "commands": {
