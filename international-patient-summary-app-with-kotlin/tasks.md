@@ -149,5 +149,6 @@ See the [shared release checklist](../tasks.md) for cross-platform work.
 
 ## Maintenance
 
-- [x] 2026-12-10: Kotlin 2.5.0, Compose BOM 2026.12.00 and Gradle 9.9.3 (from Dependabot PR #18). AGP stays at 9.5.1: the Lily composite build uses 9.5.1, and Gradle refuses two AGP versions in one build. `kotlinx-coroutines-test` stays at 1.9.0, the `kotlinx-coroutines-core` that Compose BOM 2026.12.00 still brings.
+- [x] 2026-12-10: Compose BOM 2026.12.00 and Gradle 9.9.3 (from Dependabot PR #18). Kotlin stays at 2.4.21: CodeQL's Kotlin extractor supports only versions below 2.4.30, and with 2.5.0 the `codeql` workflow's Kotlin job fails. AGP stays at 9.5.1: the Lily composite build uses 9.5.1, and Gradle refuses two AGP versions in one build. `kotlinx-coroutines-test` stays at 1.9.0, the `kotlinx-coroutines-core` that Compose BOM 2026.12.00 still brings.
+- [ ] Move Kotlin to 2.5 once CodeQL supports it.
 - [ ] Move AGP to 9.5.3 together with `lily-design-system-kotlin`, and the Lily revision pinned in `android-check`.

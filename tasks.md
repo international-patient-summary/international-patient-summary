@@ -28,7 +28,7 @@ below. The website publishes on each push to `main` that changes it.
 **Open in the repository.**
 
 - [ ] Confirm on GitHub that CodeQL closes the three **CG1** alerts and every workflow passes on the pushed `main`.
-- [ ] Dependabot PR #18's AGP 9.5.3 waits for `lily-design-system-kotlin` (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
+- [ ] From Dependabot PR #18: AGP 9.5.3 waits for `lily-design-system-kotlin`, and Kotlin 2.5 for CodeQL, which supports only Kotlin below 2.4.30 (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Gate CodeQL's Swift job (macOS, about 24 minutes) inside the workflow for prose-only diffs, with an explicit allowlist; keep the required status and the scheduled and manual full runs; trial on a PR against branch protection first.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
