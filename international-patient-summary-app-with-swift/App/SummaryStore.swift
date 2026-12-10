@@ -13,7 +13,7 @@ final class SummaryStore {
         let saving = EncryptedStore(
             directory: SummaryStore.directory, keys: KeychainKeys(), writing: .completeFileProtection)
         // The UI tests start each run empty.
-        if CommandLine.arguments.contains("-startEmpty") { saving.clear() }
+        if CommandLine.arguments.contains("-startEmpty") { try? saving.clear() }
         return SummaryStore(saving: saving)
     }()
 
@@ -97,8 +97,16 @@ final class SummaryStore {
         documents.removeAll()
         relationships.removeAll()
         // M-STORE-4: every file, and the key.
-        saved?.clear()
-        changed()
+        if let saved {
+            do {
+                try saved.clear()
+                saving = .saved
+            } catch {
+                // Nothing is logged (M-PRIV-4); retry repeats erasure.
+                saving = .unsaved
+            }
+        }
+        NotificationCenter.default.post(name: Self.changed, object: self)
     }
 
     /// M-STORE-5 Try again: read the saved summaries again if they could not be

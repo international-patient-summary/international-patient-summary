@@ -65,6 +65,7 @@ sealed interface Entry {
         val details: List<Detail>,
         /** Set when the resource itself states an absence ("No known allergy"). */
         val absent: SectionState?,
+        val inactiveOrRefuted: Boolean = false,
     ) : Entry
 
     /** A reference that does not resolve in this Bundle (M-READ-1). */

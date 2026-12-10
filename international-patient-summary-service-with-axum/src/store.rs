@@ -101,6 +101,64 @@ pub async fn log_access(
     Ok(())
 }
 
+fn listing_projection(bundle: &Value) -> Value {
+    let Some(entries) = bundle.get("entry").and_then(Value::as_array) else {
+        return serde_json::json!({ "entry": [] });
+    };
+    let projected: Vec<Value> = entries
+        .iter()
+        .enumerate()
+        .map(|(index, entry)| project_entry(entry, index == 0))
+        .collect();
+    serde_json::json!({ "entry": projected })
+}
+
+fn project_entry(entry: &Value, is_first: bool) -> Value {
+    if !entry.is_object() {
+        return entry.clone();
+    }
+    let mut out = serde_json::Map::new();
+    if let Some(full_url) = entry.get("fullUrl") {
+        out.insert("fullUrl".to_owned(), full_url.clone());
+    }
+    if let Some(resource) = entry.get("resource") {
+        out.insert("resource".to_owned(), project_resource(resource, is_first));
+    }
+    Value::Object(out)
+}
+
+fn project_resource(resource: &Value, is_first: bool) -> Value {
+    let Some(obj) = resource.as_object() else {
+        return resource.clone();
+    };
+    let mut out = serde_json::Map::new();
+    for key in ["resourceType", "id", "name"] {
+        if let Some(val) = obj.get(key) {
+            out.insert(key.to_owned(), val.clone());
+        }
+    }
+    if let Some(version_id) = obj.get("meta").and_then(|m| m.get("versionId")) {
+        out.insert(
+            "meta".to_owned(),
+            serde_json::json!({ "versionId": version_id }),
+        );
+    }
+    if is_first {
+        for key in ["title", "date"] {
+            if let Some(val) = obj.get(key) {
+                out.insert(key.to_owned(), val.clone());
+            }
+        }
+        if let Some(reference) = obj.get("subject").and_then(|s| s.get("reference")) {
+            out.insert(
+                "subject".to_owned(),
+                serde_json::json!({ "reference": reference }),
+            );
+        }
+    }
+    Value::Object(out)
+}
+
 /// Store `bundle` under `id`.
 ///
 /// # Errors
@@ -111,9 +169,13 @@ pub async fn insert(
     id: Uuid,
     bundle: &Value,
 ) -> Result<(), sqlx::Error> {
-    sqlx::query("INSERT INTO ips_documents (id, bundle) VALUES ($1, $2)")
+    let listing = listing_projection(bundle);
+    let bundle_json =
+        serde_json::to_string(bundle).map_err(|err| sqlx::Error::Encode(Box::new(err)))?;
+    sqlx::query("INSERT INTO ips_documents (id, bundle, listing) VALUES ($1, $2::json, $3)")
         .bind(id)
-        .bind(Json(bundle))
+        .bind(bundle_json)
+        .bind(Json(listing))
         .execute(connection)
         .await?;
     Ok(())
@@ -125,12 +187,13 @@ pub async fn insert(
 ///
 /// A database error.
 pub async fn find(pool: &Db, id: Uuid) -> Result<Option<Value>, sqlx::Error> {
-    let row: Option<Json<Value>> =
-        sqlx::query_scalar("SELECT bundle FROM ips_documents WHERE id = $1")
+    let row: Option<String> =
+        sqlx::query_scalar("SELECT bundle::text FROM ips_documents WHERE id = $1")
             .bind(id)
             .fetch_optional(pool)
             .await?;
-    Ok(row.map(|Json(bundle)| bundle))
+    row.map(|raw| serde_json::from_str(&raw).map_err(|err| sqlx::Error::Decode(Box::new(err))))
+        .transpose()
 }
 
 /// What a list shows of a stored document (spec S-API-7): its id, its storage time in
@@ -172,33 +235,37 @@ macro_rules! list_select {
               s.entry \
             FROM ips_documents d \
             CROSS JOIN LATERAL ( \
-              SELECT d.bundle #> '{entry,0,resource}' AS resource, \
-                     d.bundle #>> '{entry,0,resource,subject,reference}' AS raw, \
-                     substring(d.bundle #>> '{entry,0,resource,subject,reference}' from '/_history/([^/]+)$') AS version, \
-                     regexp_replace(d.bundle #>> '{entry,0,resource,subject,reference}', '/_history/[^/]+$', '') AS reference, \
-                     CASE WHEN (d.bundle #>> '{entry,0,fullUrl}') ~ '^https?://' \
-                          THEN regexp_replace(d.bundle #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
+              SELECT d.listing #> '{entry,0,resource}' AS resource, \
+                     d.listing #>> '{entry,0,resource,subject,reference}' AS raw, \
+                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '/_history/([^/]+)$') AS version, \
+                     regexp_replace(d.listing #>> '{entry,0,resource,subject,reference}', '/_history/[^/]+$', '') AS reference, \
+                     CASE WHEN (d.listing #>> '{entry,0,fullUrl}') ~ '^https?://' \
+                          THEN regexp_replace(d.listing #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
                      END AS base, \
-                     (d.bundle #>> '{entry,0,resource,subject,reference}') IS NOT NULL \
-                       AND (d.bundle #>> '{entry,0,resource,subject,reference}') !~ '^(?:https?://|urn:)' AS is_relative \
+                     (d.listing #>> '{entry,0,resource,subject,reference}') IS NOT NULL \
+                       AND (d.listing #>> '{entry,0,resource,subject,reference}') !~ '^(?:https?://|urn:|#)' AS is_relative \
             ) c \
             LEFT JOIN LATERAL ( \
               SELECT ranked.entry FROM ( \
               SELECT matched.entry, \
+                     matched.is_patient, \
                      rank() OVER (ORDER BY matched.tier) AS place, \
                      count(*) OVER (PARTITION BY matched.tier) AS tied \
               FROM ( \
-              SELECT jsonb_strip_nulls(jsonb_build_object( \
-                       'fullUrl', e -> 'fullUrl', \
-                       'resource', jsonb_build_object( \
-                         'resourceType', e #> '{resource,resourceType}', \
-                         'id', e #> '{resource,id}', \
-                         'meta', CASE WHEN jsonb_typeof(e #> '{resource,meta,versionId}') = 'string' \
-                                       AND octet_length(e #>> '{resource,meta,versionId}') <= 64 \
-                                      THEN jsonb_build_object('versionId', e #> '{resource,meta,versionId}') END, \
-                         'name', CASE WHEN jsonb_typeof(e #> '{resource,name}') = 'array' \
-                                       AND octet_length((e #> '{resource,name}')::text) <= 8192 \
-                                      THEN e #> '{resource,name}' END))) AS entry, \
+              SELECT CASE WHEN (e #>> '{resource,resourceType}') = 'Patient' THEN \
+                       jsonb_strip_nulls(jsonb_build_object( \
+                         'fullUrl', e -> 'fullUrl', \
+                         'resource', jsonb_build_object( \
+                           'resourceType', e #> '{resource,resourceType}', \
+                           'id', e #> '{resource,id}', \
+                           'meta', CASE WHEN jsonb_typeof(e #> '{resource,meta,versionId}') = 'string' \
+                                         AND octet_length(e #>> '{resource,meta,versionId}') <= 64 \
+                                        THEN jsonb_build_object('versionId', e #> '{resource,meta,versionId}') END, \
+                           'name', CASE WHEN jsonb_typeof(e #> '{resource,name}') = 'array' \
+                                         AND octet_length((e #> '{resource,name}')::text) <= 8192 \
+                                        THEN e #> '{resource,name}' END))) \
+                     END AS entry, \
+                     (e #>> '{resource,resourceType}') = 'Patient' AS is_patient, \
                      CASE \
                        WHEN e ->> 'fullUrl' = c.raw THEN 0 \
                        WHEN e ->> 'fullUrl' = c.reference THEN 1 \
@@ -206,11 +273,13 @@ macro_rules! list_select {
                        ELSE 3 \
                      END AS tier \
               FROM jsonb_array_elements( \
-                     CASE WHEN jsonb_typeof(d.bundle -> 'entry') = 'array' \
-                          THEN d.bundle -> 'entry' ELSE '[]'::jsonb END \
-                   ) WITH ORDINALITY AS t(e, at) \
-              WHERE at > 1 \
-                AND (e #>> '{resource,resourceType}') = 'Patient' \
+                     CASE WHEN jsonb_typeof(d.listing -> 'entry') = 'array' \
+                          THEN d.listing -> 'entry' ELSE '[]'::jsonb END \
+                   ) AS t(e) \
+              WHERE c.raw IS NOT NULL \
+                AND c.raw !~ '^#' \
+                AND jsonb_typeof(e) = 'object' \
+                AND jsonb_typeof(e -> 'resource') = 'object' \
                 AND (c.version IS NULL OR e #>> '{resource,meta,versionId}' = c.version) \
                 AND ( \
                   e ->> 'fullUrl' = c.raw \
@@ -222,7 +291,7 @@ macro_rules! list_select {
                       AND right(e ->> 'fullUrl', length(c.reference) + 1) = '/' || c.reference)))) \
               ) matched \
               ) ranked \
-              WHERE ranked.place = 1 AND ranked.tied = 1) s ON true ",
+              WHERE ranked.place = 1 AND ranked.tied = 1 AND ranked.is_patient) s ON true ",
             $tail
         )
     };

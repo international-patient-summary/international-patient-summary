@@ -24,8 +24,12 @@ import type {
 	ObservationComponent,
 	Procedure
 } from 'fhir/r4';
-import { emptyReasonCoding } from './absent.ts';
+import { DATA_ABSENT_REASON_SYSTEM, emptyReasonCoding } from './absent.ts';
 import {
+	ALLERGY_CLINICAL_SYSTEM,
+	ALLERGY_VERIFICATION_SYSTEM,
+	CONDITION_CLINICAL_SYSTEM,
+	CONDITION_VERIFICATION_SYSTEM,
 	codeOf,
 	codesOf,
 	displayOf,
@@ -38,6 +42,7 @@ import {
 	formatRange,
 	formatRatio,
 	isoDatePart,
+	statusCodeOf,
 	summariseDosage,
 	type CodeLabel
 } from './format.ts';
@@ -317,8 +322,8 @@ function allergyModel(
 		.filter(Boolean)
 		.join(mixed ? '; ' : ', ');
 	const criticality = pick(r.criticality, ['low', 'high', 'unable-to-assess'] as const);
-	const clinical = codeOf(r.clinicalStatus);
-	const verification = codeOf(r.verificationStatus);
+	const clinical = statusCodeOf(r.clinicalStatus, ALLERGY_CLINICAL_SYSTEM);
+	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start ?? r.onsetString;
 	const m: AllergyModel = {
 		...base(entry, r, displayOf(r.code), t, r.code),
@@ -447,8 +452,8 @@ function medicationModel(
 
 function problemModel(entry: ResolvedEntry, r: Condition, ctx: FormatContext): ProblemModel {
 	const { t, locale } = ctx;
-	const clinical = codeOf(r.clinicalStatus);
-	const verification = codeOf(r.verificationStatus);
+	const clinical = statusCodeOf(r.clinicalStatus, CONDITION_CLINICAL_SYSTEM);
+	const verification = statusCodeOf(r.verificationStatus, CONDITION_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start;
 	const abatement = r.abatementDateTime ?? r.abatementPeriod?.end ?? r.abatementPeriod?.start;
 	const m: ProblemModel = {
@@ -680,7 +685,7 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	if (o.valuePeriod) return { value: formatPeriod(o.valuePeriod, locale, t) ?? '' };
 	if (o.valueDateTime) return { value: formatFhirDate(o.valueDateTime, locale) ?? o.valueDateTime };
 	if (o.valueTime) return { value: o.valueTime };
-	const absent = codeOf(o.dataAbsentReason);
+	const absent = statusCodeOf(o.dataAbsentReason, DATA_ABSENT_REASON_SYSTEM);
 	return { value: '', absent: absent ?? (o.dataAbsentReason ? 'unknown' : undefined) };
 }
 

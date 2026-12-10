@@ -73,10 +73,10 @@ public struct Document: Sendable, Identifiable {
             else { return nil }
             if reference.hasPrefix("#"), reference.count > 1 {
                 let targetId = String(reference.dropFirst())
-                if let hit = (fromResource?["contained"]?.items ?? []).first(where: { $0["id"]?.text == targetId }) {
-                    return IndexedEntry(resource: hit, fullUrl: fromFullUrl)
+                let hits = (fromResource?["contained"]?.items ?? []).filter {
+                    $0.isObject && $0["id"]?.text == targetId
                 }
-                return nil
+                return hits.count == 1 ? IndexedEntry(resource: hits[0], fullUrl: fromFullUrl) : nil
             }
             let versionId = Self.versionId(of: reference)
             let unversioned = versionId.map { _ in Self.stripVersion(reference) } ?? reference
@@ -219,11 +219,7 @@ public struct Document: Sendable, Identifiable {
     public var highCriticalityAllergies: [String] {
         sections.filter { $0.key == .allergies }.flatMap(\.entries)
             .filter { entry in
-                guard entry.resolved, entry.absent == nil, entry.criticality == "high" else { return false }
-                let clinical = entry.detail(.status)
-                let verification = entry.detail(.verification)
-                return clinical != "inactive" && clinical != "resolved"
-                    && verification != "refuted" && verification != "entered-in-error"
+                entry.resolved && entry.absent == nil && entry.criticality == "high" && !entry.isInactiveOrRefuted
             }
             .map(\.text)
     }
@@ -336,6 +332,7 @@ public struct Entry: Sendable {
     /// Set when the entry is itself a statement of absence ("no known allergies").
     public let absent: SectionState?
     public let criticality: String?
+    public let isInactiveOrRefuted: Bool
     /// The entry's own date as the document writes it (ISO 8601), for "most recent
     /// first" (M-PDF-2): effective, occurrence, performed, onset, timing, or date.
     public let date: String?
@@ -345,7 +342,8 @@ public struct Entry: Sendable {
 
     init(
         resourceType: String?, text: String, details: [(kind: DetailKind, value: String)],
-        resolved: Bool, absent: SectionState?, criticality: String?, date: String? = nil
+        resolved: Bool, absent: SectionState?, criticality: String?, isInactiveOrRefuted: Bool = false,
+        date: String? = nil
     ) {
         self.date = date
         self.resourceType = resourceType
@@ -354,6 +352,7 @@ public struct Entry: Sendable {
         self.resolved = resolved
         self.absent = absent
         self.criticality = criticality
+        self.isInactiveOrRefuted = isInactiveOrRefuted
     }
 
     init(resource r: JSON, resolve: (String?) -> JSON?) {
@@ -380,12 +379,24 @@ public struct Entry: Sendable {
         case "ImmunizationRecommendation": concept = r["recommendation"]?[0]?["vaccineCode"]?[0]
         default: concept = r["code"]
         }
-        let clinicalCode = statusCode(r["clinicalStatus"])
-        let verificationCode = statusCode(r["verificationStatus"])
+        let clinicalCode: String?
+        let verificationCode: String?
+        switch type {
+        case "AllergyIntolerance":
+            clinicalCode = fhirStatusCode(r["clinicalStatus"], system: allergyClinicalSystem)
+            verificationCode = fhirStatusCode(r["verificationStatus"], system: allergyVerificationSystem)
+        case "Condition":
+            clinicalCode = fhirStatusCode(r["clinicalStatus"], system: conditionClinicalSystem)
+            verificationCode = fhirStatusCode(r["verificationStatus"], system: conditionVerificationSystem)
+        default:
+            clinicalCode = nil
+            verificationCode = nil
+        }
         let inactiveOrRefuted =
             verificationCode == "refuted" || verificationCode == "entered-in-error"
             || clinicalCode == "inactive" || clinicalCode == "resolved"
             || r["status"]?.text == "entered-in-error"
+        self.isInactiveOrRefuted = inactiveOrRefuted
         absent = inactiveOrRefuted ? nil : absentState(ofConcept: concept)
         text =
             displayOf(concept) ?? r["medicationReference"]?["display"]?.text
@@ -396,8 +407,8 @@ public struct Entry: Sendable {
         func add(_ kind: DetailKind, _ value: String?) {
             if let value, !value.isEmpty { details.append((kind, value)) }
         }
-        add(.status, clinicalCode ?? r["status"]?.text)
-        add(.verification, verificationCode)
+        add(.status, clinicalCode ?? displayOf(r["clinicalStatus"]) ?? r["status"]?.text)
+        add(.verification, verificationCode ?? displayOf(r["verificationStatus"]))
         add(.criticality, criticality)
         if type == "AllergyIntolerance" { add(.type, r["type"]?.text) }
         for reaction in r["reaction"]?.items ?? [] {

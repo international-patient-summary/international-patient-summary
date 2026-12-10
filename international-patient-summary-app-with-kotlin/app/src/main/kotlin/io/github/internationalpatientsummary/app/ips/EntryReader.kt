@@ -8,8 +8,9 @@ import kotlinx.serialization.json.JsonObject
 object EntryReader {
     fun read(resource: JsonObject, index: BundleIndex, absent: SectionState?, fullUrl: String? = null): Entry.Resolved {
         val type = resource.string("resourceType") ?: ""
+        val (statusCodes, inactiveOrRefuted) = status(resource, type)
         val details = buildList {
-            status(resource).takeIf { it.isNotEmpty() }?.let { add(Detail(DetailKind.STATUS, it.joinToString(", "), it)) }
+            statusCodes.takeIf { it.isNotEmpty() }?.let { add(Detail(DetailKind.STATUS, it.joinToString(", "), it)) }
             if (type == "AllergyIntolerance") {
                 resource.text("criticality")?.let { add(Detail(DetailKind.CRITICALITY, it)) }
                 val reactions = resource.list("reaction").mapNotNull { reaction ->
@@ -26,7 +27,7 @@ object EntryReader {
             val interpretation = resource.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }
             interpretation?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
         }
-        return Entry.Resolved(type, concept(resource, type, index, fullUrl), details, absent)
+        return Entry.Resolved(type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted)
     }
 
     /** The entry's concept in words (M-VIEW-4, M-VIEW-7). */
@@ -51,12 +52,26 @@ object EntryReader {
     }
 
     /** Clinical then verification status codes, else the resource's own status code. */
-    private fun status(resource: JsonElement): List<String> {
-        val coded = listOfNotNull(
-            Format.statusCode(resource.field("clinicalStatus")),
-            Format.statusCode(resource.field("verificationStatus")),
-        )
-        return coded.ifEmpty { listOfNotNull(resource.text("status")) }
+    private fun status(resource: JsonElement, type: String): Pair<List<String>, Boolean> {
+        val (clinicalSystem, verificationSystem) = when (type) {
+            "AllergyIntolerance" -> Format.ALLERGY_CLINICAL_SYSTEM to Format.ALLERGY_VERIFICATION_SYSTEM
+            "Condition" -> Format.CONDITION_CLINICAL_SYSTEM to Format.CONDITION_VERIFICATION_SYSTEM
+            else -> {
+                val own = resource.text("status")
+                return listOfNotNull(own) to (own == "entered-in-error")
+            }
+        }
+        val clinicalCode = Format.fhirStatusCode(resource.field("clinicalStatus"), clinicalSystem)
+        val verificationCode = Format.fhirStatusCode(resource.field("verificationStatus"), verificationSystem)
+        val inactiveOrRefuted =
+            verificationCode == "refuted" || verificationCode == "entered-in-error" ||
+                clinicalCode == "inactive" || clinicalCode == "resolved" ||
+                resource.text("status") == "entered-in-error"
+        val shown = listOfNotNull(
+            clinicalCode ?: Format.displayOf(resource.field("clinicalStatus")),
+            verificationCode ?: Format.displayOf(resource.field("verificationStatus")),
+        ).ifEmpty { listOfNotNull(resource.text("status")) }
+        return shown to inactiveOrRefuted
     }
 
     private fun dosage(resource: JsonElement, type: String): String? {

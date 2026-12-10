@@ -190,4 +190,33 @@ test.describe('service', () => {
 			.analyze();
 		expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 	});
+
+	test('keeps a Home document across bad and good service sign-ins so it can be saved', async ({
+		page
+	}) => {
+		const { rows } = await standIns(page);
+		await page.goto('/?lang=en-US');
+		const chooser = page.waitForEvent('filechooser');
+		await page.locator('.file-upload button').click();
+		await (await chooser).setFiles(join(EXAMPLES_DIR, 'bundle-minimal.json'));
+		await page.locator('.patient-banner').waitFor();
+
+		await page.locator('.site-nav').getByRole('link', { name: 'Service' }).click();
+		await signIn(page, `ips_${'c'.repeat(32)}_${'d'.repeat(62)}`);
+		await expect(page.getByRole('alert')).toContainText('did not accept that key');
+
+		await page.locator('.site-nav').getByRole('link', { name: 'Home' }).click();
+		await expect(page.locator('.patient-banner')).toContainText(family('bundle-minimal'));
+
+		await page.locator('.site-nav').getByRole('link', { name: 'Service' }).click();
+		await signIn(page, KEY);
+		await signedIn(page);
+
+		await page.locator('.site-nav').getByRole('link', { name: 'Home' }).click();
+		await page.getByRole('button', { name: 'Save to service' }).click();
+		await expect(
+			page.getByRole('status').filter({ hasText: 'Saved to the service.' })
+		).toBeVisible();
+		expect(rows.size).toBe(1);
+	});
 });

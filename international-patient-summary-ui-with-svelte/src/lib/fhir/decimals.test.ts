@@ -5,6 +5,7 @@ import { viewer } from '../state.svelte.ts';
 import { context } from '../test-helpers.ts';
 import { TourService } from '../service/tour-service.ts';
 import { exportJson } from '../export/json.ts';
+import { exportYaml } from '../export/yaml.ts';
 import { formatWritten, recordDecimals, stringifyWritten, writtenNumber } from './decimals.ts';
 import { sectionModels } from './models.ts';
 import { parseText } from './parse.ts';
@@ -86,5 +87,51 @@ describe('written numbers', () => {
 		['1.50e3', 'en-US', '1.50e3']
 	])('writes %s in %s with every digit', (written, locale, shown) => {
 		expect(formatWritten(written, locale)).toBe(shown);
+	});
+});
+
+describe('exponent precision (1e-21, 1e+21)', () => {
+	const EXP_BUNDLE = `{"resourceType":"Bundle","type":"document","entry":[
+ {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+  "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+  "subject":{"reference":"urn:uuid:p"},
+  "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"30954-2"}]},
+   "entry":[{"reference":"urn:uuid:e1"},{"reference":"urn:uuid:e2"}]}]}},
+ {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient"}},
+ {"fullUrl":"urn:uuid:e1","resource":{"resourceType":"Observation","status":"final",
+  "code":{"text":"Trace"},"valueQuantity":{"value":1e-21,"comparator":"<","unit":"mmol/L"},
+  "referenceRange":[{"low":{"value":1e-21,"unit":"mmol/L"},"high":{"value":1e+21,"unit":"mmol/L"}}]}},
+ {"fullUrl":"urn:uuid:e2","resource":{"resourceType":"Observation","status":"final",
+  "code":{"text":"Count"},"valueQuantity":{"value":1e+21,"unit":"1/L"}}}
+]}`;
+
+	it('preserves 1e-21, 1e+21, comparator and reference bounds on screen, Markdown, JSON and YAML', () => {
+		const parsed = parseText(EXP_BUNDLE, { filename: 'exp.json' });
+		expect(viewer.open({ ...parsed, source: { kind: 'text' } })).toBe(true);
+		const doc = viewer.doc!;
+		const results = doc.sections.find((s) => s.key === 'results')!;
+		const screen = spaces(
+			JSON.stringify(sectionModels(results, doc, context()), (key, value) =>
+				key === 'resource' ? undefined : value
+			)
+		);
+		const md = spaces(exportMarkdown(doc, context(), { now: new Date(0) })).replaceAll('\\', '');
+		for (const token of ['<1e-21', '1e-21 mmol/L to 1e+21 mmol/L', '1e+21']) {
+			expect(screen).toContain(token);
+		}
+		expect(md).toContain('&lt;1e-21 mmol/L');
+		expect(md).toContain('1e-21 mmol/L to 1e+21 mmol/L');
+		expect(md).toContain('1e+21 1/L');
+		expect(exportJson(doc.bundle, viewer.loaded?.rawJson)).toContain('1e-21');
+		expect(exportYaml(doc.bundle, 'YAML', viewer.loaded?.rawJson)).toContain('1e-21');
+		expect(exportYaml(doc.bundle, 'YAML', viewer.loaded?.rawJson)).toContain('1e+21');
+	});
+
+	it('records exponent numbers even when String(Number(n)) === n', () => {
+		const text = '{"a":{"value":1e-21},"b":{"value":1e+21}}';
+		const data = JSON.parse(text);
+		recordDecimals(data, text);
+		expect(writtenNumber(data.a)).toBe('1e-21');
+		expect(writtenNumber(data.b)).toBe('1e+21');
 	});
 });

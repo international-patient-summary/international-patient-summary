@@ -33,9 +33,10 @@ describe('narrative', () => {
 		try {
 			expect(
 				narrativeToText(
-					'<div><script>alert(1)</script><style>.a{}</style><p>One &amp; two<br/>three &lt;4&gt;</p><ul><li>a</li><li>b</li></ul></div>'
+					'<div><script>alert(1)</script><style>.a{}</style><p>One &amp; two &amp;lt;<br/>three &lt;4&gt; &#65;&#x42; &#0; &bogus;</p><ul><li>a</li><li>b</li></ul>tail<unclosed'
 				)
-			).toBe('One & two\nthree <4>\na\nb');
+			).toBe('One & two &lt;\nthree <4> AB &#0; &bogus;\na\nb\ntail<unclosed');
+			expect(narrativeToText('<p>One</p>tail')).toBe('One\ntail');
 		} finally {
 			vi.unstubAllGlobals();
 		}

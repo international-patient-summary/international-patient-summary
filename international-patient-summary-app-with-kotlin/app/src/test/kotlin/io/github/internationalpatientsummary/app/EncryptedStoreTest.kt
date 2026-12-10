@@ -390,4 +390,45 @@ class EncryptedStoreTest {
         fallbackStore.save(mem.index(), mem.all().associate { it.id to it.bytes })
         assertEquals(1, load().items.size)
     }
+
+    @Test fun clearFailureSurfacesFileAndKeyErrorsUntilRetried() {
+        saved("bundle-minimal")
+        val failingKey = object : KeyProvider {
+            var failDelete = true
+            override fun key(): SecretKey = keys.key()
+            override fun delete() {
+                if (failDelete) throw java.security.KeyStoreException("locked")
+                keys.delete()
+            }
+        }
+        val store = newStore(failingKey)
+
+        // 1. Directory deletion fails: key is still destroyed, and clear() throws.
+        store.deleteTree = { false }
+        failingKey.failDelete = false
+        assertThrows(IOException::class.java) { store.clear() }
+        assertTrue(dir.exists())
+        assertEquals(1, keys.deletes)
+
+        // Restore real store and verify file deletion succeeds but key deletion fails.
+        store.deleteTree = { it.deleteRecursively() }
+        store.clear()
+        saved("bundle-minimal")
+        failingKey.failDelete = true
+        assertThrows(IOException::class.java) { store.clear() }
+        assertFalse(dir.exists())
+
+        // 2. Both file and key deletion fail: reopening still sees the saved document until retry.
+        saved("bundle-minimal")
+        store.deleteTree = { false }
+        assertThrows(IOException::class.java) { store.clear() }
+        assertEquals(1, load().items.size)
+
+        // Retry succeeds cleanly and a reopen starts empty.
+        store.deleteTree = { it.deleteRecursively() }
+        failingKey.failDelete = false
+        store.clear()
+        assertFalse(dir.exists())
+        assertTrue(load().items.isEmpty())
+    }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	ALLERGY_VERIFICATION_SYSTEM,
 	displayOf,
 	formatAge,
 	formatFhirDate,
@@ -9,6 +10,7 @@ import {
 	formatQuantityValue,
 	formatRange,
 	formatRatio,
+	statusCodeOf,
 	summariseDosage
 } from './format.ts';
 import { translator } from '../test-helpers.ts';
@@ -182,5 +184,29 @@ describe('formatters', () => {
 
 	it('never guesses an age from a date that is not a date', () => {
 		expect(formatAge('9999-99-99', t)).toBeUndefined();
+	});
+
+	it('selects status codes from the standard system or a bare coding only', () => {
+		expect(
+			statusCodeOf(
+				{
+					coding: [
+						{ system: 'http://example.org/local', code: 'R' },
+						{ system: ALLERGY_VERIFICATION_SYSTEM, code: 'refuted' }
+					]
+				},
+				ALLERGY_VERIFICATION_SYSTEM
+			)
+		).toBe('refuted');
+		expect(statusCodeOf({ coding: [{ code: 'confirmed' }] }, ALLERGY_VERIFICATION_SYSTEM)).toBe(
+			'confirmed'
+		);
+		expect(
+			statusCodeOf(
+				{ coding: [{ system: 'http://example.org/local', code: 'refuted' }] },
+				ALLERGY_VERIFICATION_SYSTEM
+			)
+		).toBeUndefined();
+		expect(statusCodeOf(undefined, ALLERGY_VERIFICATION_SYSTEM)).toBeUndefined();
 	});
 });

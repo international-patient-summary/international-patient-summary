@@ -138,10 +138,11 @@ async fn a_number_keeps_the_digits_it_was_sent_with() {
     sent.as_object_mut()
         .expect("an object")
         .insert("total".to_owned(), Value::Null);
-    let digits = "[1.2300,0.12345678901234567890]";
+    let sent_digits = "[1.2300,0.12345678901234567890,1.20e3,1e-21,1e+21]";
+    let stored_digits = "[1.2300,0.12345678901234567890,1.20e+3,1e-21,1e+21]";
     let text = sent
         .to_string()
-        .replace("\"total\":null", &format!("\"total\":{digits}"));
+        .replace("\"total\":null", &format!("\"total\":{sent_digits}"));
     let created = server
         .post("/fhir/Bundle")
         .bytes(text.into_bytes().into())
@@ -154,7 +155,7 @@ async fn a_number_keeps_the_digits_it_was_sent_with() {
         .expect("ascii")
         .to_owned();
     for answer in [created.text(), server.get(&location).await.text()] {
-        assert!(answer.contains(digits), "{answer}");
+        assert!(answer.contains(stored_digits), "{answer}");
     }
 }
 
@@ -480,18 +481,26 @@ async fn the_table_holds_only_a_document_bundle_with_an_entry_array() {
         }
         bundle
     };
-    for (entry, accepted) in [
-        (None, false),
-        (Some(Value::Null), false),
-        (Some(json!({})), false),
-        (Some(json!([])), true),
+    for (entry, listing, accepted) in [
+        (None, Some(json!([])), false),
+        (Some(Value::Null), Some(json!([])), false),
+        (Some(json!({})), Some(json!([])), false),
+        (Some(json!([])), Some(json!({})), false),
+        (Some(json!([])), Some(json!([])), true),
     ] {
-        let inserted = sqlx::query("INSERT INTO ips_documents (id, bundle) VALUES ($1::uuid, $2)")
-            .bind(id)
-            .bind(sqlx::types::Json(bundle(entry.clone())))
-            .execute(&db.pool)
-            .await;
-        assert_eq!(inserted.is_ok(), accepted, "{entry:?}: {inserted:?}");
+        let inserted = sqlx::query(
+            "INSERT INTO ips_documents (id, bundle, listing) VALUES ($1::uuid, $2, $3)",
+        )
+        .bind(id)
+        .bind(sqlx::types::Json(bundle(entry.clone())))
+        .bind(sqlx::types::Json(bundle(listing.clone())))
+        .execute(&db.pool)
+        .await;
+        assert_eq!(
+            inserted.is_ok(),
+            accepted,
+            "{entry:?} / {listing:?}: {inserted:?}"
+        );
     }
     db.close().await;
 }

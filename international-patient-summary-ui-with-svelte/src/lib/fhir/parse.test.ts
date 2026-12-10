@@ -135,4 +135,29 @@ describe('parseText errors', () => {
 		expect(error(() => assertJsonCompatible(new Set())).key).toBe('yamlUnsupportedType');
 		expect(error(() => assertJsonCompatible(1n)).key).toBe('yamlNonFinite');
 	});
+
+	it('keeps trailing zeros and exponents from YAML decimals including leading zeros', () => {
+		const yaml = [
+			'resourceType: Bundle',
+			'type: document',
+			'leading: 04.00',
+			'signed: -004.50',
+			'plus: +04.00',
+			'dotLead: .50',
+			'dotTrail: 4.',
+			'exp: 1e-21',
+			'hex: 0x10'
+		].join('\n');
+		const parsed = parseText(yaml, { filename: 'decimals.yaml' });
+		expect(parsed.rawJson).toBeDefined();
+		const roundTripped = JSON.parse(parsed.rawJson!);
+		expect(roundTripped).toEqual(parsed.data);
+		expect(parsed.rawJson).toContain('"leading":4.00');
+		expect(parsed.rawJson).toContain('"signed":-4.50');
+		expect(parsed.rawJson).toContain('"plus":4.00');
+		expect(parsed.rawJson).toContain('"dotLead":0.50');
+		expect(parsed.rawJson).toContain('"dotTrail":4');
+		expect(parsed.rawJson).toContain('"exp":1e-21');
+		expect(parsed.rawJson).toContain('"hex":16');
+	});
 });

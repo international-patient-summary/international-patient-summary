@@ -26,6 +26,7 @@
 	import EntrySource from '../EntrySource.svelte';
 	import ObservationValue from './ObservationValue.svelte';
 	import ResultsTable from './ResultsTable.svelte';
+	import { emptyReasonCode } from '#lib/fhir/absent.ts';
 	import { sectionModels, stateLabel, type EntryModel } from '#lib/fhir/models.ts';
 	import type { IpsDocument, IpsSection, SectionKey } from '#lib/fhir/types.ts';
 	import { formatContext, t } from '#lib/i18n.ts';
@@ -76,7 +77,7 @@
 		statusLabel={section.state === 'known' ? title : stateLabel(section, t)}
 		label={title}
 		{lang}
-		data-empty-reason={section.emptyReason?.coding?.[0]?.code}
+		data-empty-reason={emptyReasonCode(section.emptyReason)}
 	>
 		{#each models as m (m.id)}
 			{#if m.kind === 'allergy'}

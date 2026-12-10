@@ -109,10 +109,10 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 			const targetId = reference.slice(1);
 			const contained = (fromResource as { contained?: FhirResource[] } | undefined)?.contained;
 			if (Array.isArray(contained)) {
-				const hit = contained.find(
-					(item) => item && typeof item === 'object' && item.id === targetId
+				const hits = contained.filter(
+					(item) => item && typeof item === 'object' && !Array.isArray(item) && item.id === targetId
 				);
-				if (hit) return { resource: hit, fullUrl: fromFullUrl };
+				if (hits.length === 1) return { resource: hits[0], fullUrl: fromFullUrl };
 			}
 			return undefined;
 		}

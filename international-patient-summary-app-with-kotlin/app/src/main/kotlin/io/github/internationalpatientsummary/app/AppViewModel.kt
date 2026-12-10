@@ -79,6 +79,8 @@ class AppViewModel internal constructor(
 
     /** Done once the saved summaries are back (M-STORE-1, M-STORE-3); opening waits for it. */
     private val loaded: Job = load()
+    private var pendingClear = false
+    private var storageOp = 0L
 
     private fun load(): Job {
         val disk = disk ?: return CompletableDeferred(Unit)
@@ -112,21 +114,29 @@ class AppViewModel internal constructor(
             storageProblemVisible = true
             return
         }
+        val needsClear = pendingClear
         val index = store.index()
         // Always offer every exact byte. If an earlier summary write failed,
         // the next change or Retry can complete it rather than only its index.
         val bytes = store.all().associate { it.id to it.bytes }
+        val op = ++storageOp
         writer?.execute {
             val saved = try {
-                disk.save(index, bytes, removed)
+                if (needsClear) disk.clear()
+                if (index.entries.isNotEmpty() || !needsClear) {
+                    disk.save(index, bytes, removed)
+                }
                 true
             } catch (_: Exception) {
                 // Nothing is logged (M-PRIV-4); what is open stays in memory.
                 false
             }
             viewModelScope.launch {
-                saving = if (saved) Saving.SAVED else Saving.UNSAVED
-                storageProblemVisible = !saved
+                if (op == storageOp) {
+                    if (needsClear && saved) pendingClear = false
+                    saving = if (saved) Saving.SAVED else Saving.UNSAVED
+                    storageProblemVisible = !saved
+                }
             }
         }
     }
@@ -318,6 +328,24 @@ class AppViewModel internal constructor(
         screen = Screen.Summaries
         // Every file and the key (M-STORE-4).
         val disk = disk ?: return
-        writer?.execute { runCatching { disk.clear() } }
+        pendingClear = true
+        if (saving == Saving.UNAVAILABLE) saving = Saving.UNSAVED
+        val op = ++storageOp
+        writer?.execute {
+            val cleared = try {
+                disk.clear()
+                true
+            } catch (_: Exception) {
+                // Nothing is logged (M-PRIV-4); retry repeats erasure.
+                false
+            }
+            viewModelScope.launch {
+                if (op == storageOp) {
+                    pendingClear = !cleared
+                    saving = if (cleared) Saving.SAVED else Saving.UNSAVED
+                    storageProblemVisible = !cleared
+                }
+            }
+        }
     }
 }

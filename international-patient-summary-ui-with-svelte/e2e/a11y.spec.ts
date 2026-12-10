@@ -44,7 +44,14 @@ for (const theme of THEMES) {
 }
 
 test.describe('axe, every locale', () => {
-	for (const lang of ['cy-001', 'en-US', 'en-GB', 'zh-CN'])
+	// en-US is already scanned in both light and dark themes above.
+	test.beforeEach(async ({ page }) => {
+		await page.addInitScript(() =>
+			localStorage.setItem('international-patient-summary-ui.theme', 'light')
+		);
+	});
+
+	for (const lang of ['cy-001', 'en-GB', 'zh-CN'])
 		for (const name of FIXTURES)
 			test(`${lang} ${name}`, async ({ page }) => {
 				await openExample(page, name, lang);

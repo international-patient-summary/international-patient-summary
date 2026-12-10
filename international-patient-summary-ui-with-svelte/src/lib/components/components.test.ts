@@ -342,3 +342,66 @@ describe('the meter beside a result with a numeric reference range (Lily 0.12)',
 		expect(meters).toBeGreaterThan(0);
 	});
 });
+
+describe('nested observation panels in ResultsTable', () => {
+	it('renders leaf values inside a subpanel referenced by hasMember', () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					fullUrl: 'urn:uuid:c',
+					resource: {
+						resourceType: 'Composition',
+						type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+						subject: { reference: 'urn:uuid:p' },
+						section: [
+							{
+								code: { coding: [{ system: 'http://loinc.org', code: '30954-2' }] },
+								entry: [{ reference: 'urn:uuid:panel' }]
+							}
+						]
+					}
+				},
+				{
+					fullUrl: 'urn:uuid:p',
+					resource: { resourceType: 'Patient', name: [{ family: 'Test' }] }
+				},
+				{
+					fullUrl: 'urn:uuid:panel',
+					resource: {
+						resourceType: 'Observation',
+						status: 'final',
+						code: { text: 'Outer panel' },
+						hasMember: [{ reference: 'urn:uuid:subpanel' }]
+					}
+				},
+				{
+					fullUrl: 'urn:uuid:subpanel',
+					resource: {
+						resourceType: 'Observation',
+						status: 'final',
+						code: { text: 'Inner subpanel' },
+						component: [
+							{
+								code: { text: 'C-reactive protein' },
+								valueQuantity: { value: 42, unit: 'mg/L' }
+							}
+						]
+					}
+				}
+			]
+		});
+		const results = doc.sections.find((s) => s.key === 'results')!;
+		const models = sectionModels(results, doc, context('en-US')) as (
+			ObservationModel | ReportModel
+		)[];
+		const { container } = render(ResultsTable, { models, label: 'Results' });
+		const body = text(container);
+		expect(body).toContain('Outer panel');
+		expect(body).toContain('Inner subpanel');
+		expect(body).toContain('C-reactive protein');
+		expect(body).toContain('42');
+		expect(body).toContain('mg/L');
+	});
+});

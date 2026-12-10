@@ -64,23 +64,14 @@ export class HttpService implements IpsService {
 			body: rawJson ? compactRawJson(rawJson) : JSON.stringify(bundle),
 			headers: { 'content-type': FHIR_JSON }
 		});
-		return stored(await jsonBody(response));
+		return storedResponse(response);
 	}
 
 	async read(id: string): Promise<StoredSummary> {
 		// The service answers any id it never issued with a 404 (its S-API-5); so does this,
 		// without sending anything.
 		if (!isServiceId(id)) throw new ServiceError(404, 'not_found');
-		const response = await this.#call(`fhir/Bundle/${id}`);
-		let rawJson: string;
-		let body: unknown;
-		try {
-			rawJson = await response.text();
-			body = JSON.parse(rawJson);
-		} catch {
-			throw new ServiceError(502, 'not_a_bundle');
-		}
-		return { ...stored(body), rawJson };
+		return storedResponse(await this.#call(`fhir/Bundle/${id}`));
 	}
 
 	async remove(id: string): Promise<void> {
@@ -136,6 +127,18 @@ async function jsonBody(response: Response): Promise<unknown> {
 	} catch {
 		throw new ServiceError(502, 'not_a_bundle');
 	}
+}
+
+async function storedResponse(response: Response): Promise<StoredSummary> {
+	let rawJson: string;
+	let body: unknown;
+	try {
+		rawJson = await response.text();
+		body = JSON.parse(rawJson);
+	} catch {
+		throw new ServiceError(502, 'not_a_bundle');
+	}
+	return { ...stored(body), rawJson };
 }
 
 function stored(body: unknown): StoredSummary {

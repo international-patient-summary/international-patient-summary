@@ -63,10 +63,15 @@ object Absent {
     }
 
     private fun isInactiveOrRefuted(resource: JsonElement): Boolean {
-        val verification = Format.statusCode(resource.field("verificationStatus"))
-        if (verification == "refuted" || verification == "entered-in-error") return true
-        val clinical = Format.statusCode(resource.field("clinicalStatus"))
-        if (clinical == "inactive" || clinical == "resolved") return true
+        val type = resource.string("resourceType")
+        if (type == "AllergyIntolerance" || type == "Condition") {
+            val clinicalSystem = if (type == "AllergyIntolerance") Format.ALLERGY_CLINICAL_SYSTEM else Format.CONDITION_CLINICAL_SYSTEM
+            val verificationSystem = if (type == "AllergyIntolerance") Format.ALLERGY_VERIFICATION_SYSTEM else Format.CONDITION_VERIFICATION_SYSTEM
+            val verification = Format.fhirStatusCode(resource.field("verificationStatus"), verificationSystem)
+            if (verification == "refuted" || verification == "entered-in-error") return true
+            val clinical = Format.fhirStatusCode(resource.field("clinicalStatus"), clinicalSystem)
+            if (clinical == "inactive" || clinical == "resolved") return true
+        }
         return resource.text("status") == "entered-in-error"
     }
 

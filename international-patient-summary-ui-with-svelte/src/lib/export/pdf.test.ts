@@ -11,6 +11,7 @@ import {
 	scopedSafetyDoc
 } from '../test-helpers.ts';
 import { buildDocument } from '../fhir/composition.ts';
+import { recordDecimals } from '../fhir/decimals.ts';
 import { sectionModels } from '../fhir/models.ts';
 import type { IpsDocument } from '../fhir/types.ts';
 
@@ -97,7 +98,15 @@ describe('one-page PDF', () => {
 					resourceType: 'AllergyIntolerance',
 					id: 'refuted-1',
 					criticality: 'high',
-					verificationStatus: { coding: [{ code: 'refuted' }] },
+					verificationStatus: {
+						coding: [
+							{ system: 'http://example.org/local', code: 'R' },
+							{
+								system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification',
+								code: 'refuted'
+							}
+						]
+					},
 					code: { text: 'Refuted Latex Allergy' },
 					patient: { reference: 'Patient/p' }
 				}
@@ -193,6 +202,55 @@ describe('one-page PDF', () => {
 			squash('Test hives (Severe reaction); Test itch (Mild reaction)')
 		);
 		expect(squash(text)).toContain(squash('No known food allergy'));
+	});
+
+	it('keeps written exponent tokens (1e-21, 1e+21), comparator and reference bounds in the PDF', async () => {
+		const raw = JSON.stringify({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					fullUrl: 'urn:uuid:c',
+					resource: {
+						resourceType: 'Composition',
+						type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+						subject: { reference: 'urn:uuid:p' },
+						section: [
+							{
+								code: { coding: [{ system: 'http://loinc.org', code: '30954-2' }] },
+								entry: [{ reference: 'urn:uuid:e1' }]
+							}
+						]
+					}
+				},
+				{ fullUrl: 'urn:uuid:p', resource: { resourceType: 'Patient', name: [{ family: 'Exp' }] } },
+				{
+					fullUrl: 'urn:uuid:e1',
+					resource: {
+						resourceType: 'Observation',
+						status: 'final',
+						code: { text: 'Trace' },
+						valueQuantity: { value: 1e-21, comparator: '<', unit: 'mmol/L' },
+						referenceRange: [
+							{ low: { value: 1e-21, unit: 'mmol/L' }, high: { value: 1e21, unit: 'mmol/L' } }
+						]
+					}
+				}
+			]
+		});
+		const data = JSON.parse(raw);
+		recordDecimals(data, raw);
+		const doc = buildDocument(data);
+		const result = await exportPdf(
+			doc,
+			context('en-US'),
+			{ title: 'x.pdf', now: NOW },
+			await deps()
+		);
+		const { text } = await pdfText(result.bytes);
+		expect(text).toContain('<1e-21');
+		expect(text).toContain('1e-21');
+		expect(text).toContain('1e+21');
 	});
 
 	it('runs to two pages, never dropping an allergy, when must-show content cannot fit', async () => {

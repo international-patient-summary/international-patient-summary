@@ -56,6 +56,7 @@ describe('HttpService requests', () => {
 		const { sent, fetch } = fake(() => json(201, { resourceType: 'Bundle', id: ID }));
 		const stored = await service(fetch).create({ resourceType: 'Bundle' });
 		expect(stored.id).toBe(ID);
+		expect(stored.rawJson).toContain(ID);
 		const [{ url, init }] = sent;
 		expect(url).toBe('https://ips.example/api/fhir/Bundle');
 		expect(init.method).toBe('POST');

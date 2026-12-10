@@ -36,7 +36,7 @@ object SummaryReader {
             document = DocumentInfo(
                 title = composition.text("title"),
                 date = composition.text("date"),
-                authors = composition.list("author").mapNotNull { authorName(it, index, compositionFullUrl) },
+                authors = composition.list("author").mapNotNull { authorName(it, index, compositionFullUrl, composition) },
             ),
             sections = sections + missing,
             allergyAlert = AllergyAlert(
@@ -48,13 +48,11 @@ object SummaryReader {
         )
     }
 
-    private val INACTIVE_OR_REFUTED = setOf("inactive", "resolved", "refuted", "entered-in-error")
-
     private val Section.highCriticalityTexts: List<String>
         get() = entries.filterIsInstance<Entry.Resolved>().filter { entry ->
             entry.absent == null &&
-                entry.details.any { it.kind == DetailKind.CRITICALITY && it.value == "high" } &&
-                entry.details.none { it.kind == DetailKind.STATUS && it.codes.any { code -> code in INACTIVE_OR_REFUTED } }
+                !entry.inactiveOrRefuted &&
+                entry.details.any { it.kind == DetailKind.CRITICALITY && it.value == "high" }
         }.mapNotNull { it.text }
 
     private fun readPatient(patient: JsonObject) = PatientInfo(

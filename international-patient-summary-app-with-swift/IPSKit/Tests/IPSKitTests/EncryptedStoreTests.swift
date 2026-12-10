@@ -22,11 +22,14 @@ final class MemoryKeys: StoreKeys {
         return new
     }
 
-    func delete() {
+    func delete() throws {
+        if failDelete.withLock({ $0 }) { throw CocoaError(.fileWriteNoPermission) }
         key.withLock { $0 = nil }
         deletions.withLock { $0 += 1 }
     }
 
+    private let failDelete = Mutex(false)
+    func setFailDelete(_ value: Bool) { failDelete.withLock { $0 = value } }
     func lock(_ value: Bool) { locked.withLock { $0 = value } }
     func replace() { key.withLock { $0 = SymmetricKey(size: .bits256) } }
 }
@@ -64,13 +67,13 @@ final class MemoryKeys: StoreKeys {
     @Test func backupExclusionSurvivesClearingAndReimporting() throws {
         let document = try DocumentTests.open("bundle-minimal")
         let saved = store()
-        defer { saved.clear() }
+        defer { try? saved.clear() }
         for _ in 0..<2 {
             try saved.save([document], relationships: [:])
             let url = URL(fileURLWithPath: directory.path(percentEncoded: false))
             #expect(try url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
             #expect(saved.load().documents.map(\.id) == [document.id])
-            saved.clear()
+            try saved.clear()
         }
     }
 
@@ -128,7 +131,7 @@ final class MemoryKeys: StoreKeys {
 
     @Test func withoutTheKeyTheStoreIsDeleted() throws {
         try store().save(try examples(), relationships: [:])
-        keys.delete()
+        try keys.delete()
         #expect(store().load().documents.isEmpty)
         #expect(files().isEmpty)
     }
@@ -220,10 +223,47 @@ final class MemoryKeys: StoreKeys {
 
     @Test func clearAllDeletesEveryFileAndTheKey() throws {
         try store().save(try examples(), relationships: [:])
-        store().clear()
+        try store().clear()
         #expect(files().isEmpty)
         #expect(keys.deletions.withLock { $0 } == 1)
         #expect(try keys.existing() == nil)
+    }
+
+    @Test func clearAllFailurePreservesPendingErasureUntilRetried() throws {
+        let docs = try Array(examples().prefix(2))
+        let saved = store()
+        try saved.save([docs[0]], relationships: [:])
+
+        // Directory removal fails, key deletion succeeds.
+        saved.removeDirectory = { _ in throw CocoaError(.fileWriteNoPermission) }
+        #expect(throws: CocoaError.self) { try saved.clear() }
+        #expect(!files().isEmpty)
+        #expect(keys.deletions.withLock { $0 } == 1)
+
+        // Reset, save again, directory removal succeeds while key deletion fails.
+        saved.removeDirectory = { try FileManager.default.removeItem(at: $0) }
+        try saved.clear()
+        try saved.save([docs[0]], relationships: [:])
+        keys.setFailDelete(true)
+        #expect(throws: CocoaError.self) { try saved.clear() }
+        #expect(files().isEmpty)
+
+        // Save again, fail both directory and key deletion.
+        keys.setFailDelete(false)
+        try saved.clear()
+        try saved.save([docs[0]], relationships: [:])
+        saved.removeDirectory = { _ in throw CocoaError(.fileWriteNoPermission) }
+        keys.setFailDelete(true)
+        #expect(throws: CocoaError.self) { try saved.clear() }
+        #expect(store().load().documents.count == 1)
+
+        // Opening a new document while pending clear fails until erasure can succeed.
+        #expect(throws: CocoaError.self) { try saved.save([docs[1]], relationships: [:]) }
+        saved.removeDirectory = { try FileManager.default.removeItem(at: $0) }
+        keys.setFailDelete(false)
+        try saved.save([docs[1]], relationships: [:])
+        let reloaded = store().load()
+        #expect(reloaded.documents.map(\.data) == [docs[1].data])
     }
 
     @Test func aCorruptedKeyStartsEmptyAndStaysWritable() throws {

@@ -4,6 +4,10 @@
 
 First implementation of the specification (spec/index.md).
 
+- `bundle` is stored as PostgreSQL `json` alongside a `listing` `jsonb`
+  projection, preserving exponent number tokens such as `1.20e3` and `1e-21`
+  across `POST` and `GET`; `GET /fhir/Bundle` resolves the subject across all
+  entries at the best matching step before checking `Patient` (S-API-7).
 - Axa 0.25.0 (`axa-test` 0.16.0): every TLS connection, Postgres included, uses
   `aws-lc-rs` and offers `X25519MLKEM768` first; `ring` is no longer built.
 - **Now a personal store for one person on their own computer** (2026-12-05).

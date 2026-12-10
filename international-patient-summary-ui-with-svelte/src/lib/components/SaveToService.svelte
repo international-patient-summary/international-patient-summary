@@ -8,23 +8,27 @@
 	import { remote } from '#lib/remote.svelte.ts';
 	import { viewer } from '#lib/state.svelte.ts';
 
-	const offered = $derived(
-		remote.signedIn &&
-			!!viewer.loaded &&
+	const saveable = $derived(
+		!!viewer.loaded &&
 			viewer.loaded.source.kind !== 'service' &&
 			viewer.loaded.source.kind !== 'tour'
 	);
+	const offered = $derived(remote.signedIn && saveable);
 	const result = $derived(
-		remote.saveResult && remote.saveResult.for === viewer.loaded ? remote.saveResult : undefined
+		saveable && remote.saveResult && remote.saveResult.for === viewer.loaded
+			? remote.saveResult
+			: undefined
 	);
 </script>
 
-{#if offered && viewer.loaded}
+{#if (offered || result) && viewer.loaded}
 	{@const loaded = viewer.loaded}
 	<div class="save-to-service">
-		<Button disabled={remote.busy || !!result?.id} onclick={() => remote.save(loaded)}>
-			{t('service.save.button')}
-		</Button>
+		{#if offered}
+			<Button disabled={remote.busy || !!result?.id} onclick={() => remote.save(loaded)}>
+				{t('service.save.button')}
+			</Button>
+		{/if}
 		<p class="hint" role="status">
 			{#if result?.id}{t('service.save.done')}{/if}
 		</p>

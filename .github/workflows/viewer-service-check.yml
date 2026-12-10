@@ -54,9 +54,9 @@ jobs:
           cache: pnpm
           cache-dependency-path: international-patient-summary-ui-with-svelte/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
       # Built here so the test's server start does not wait on a first compile.
-      - run: cargo build --locked --all-targets
+      - run: cargo build --locked --bin international-patient-summary-service-with-axum
         working-directory: international-patient-summary-service-with-axum
       - run: pnpm run test:e2e:service
         env:

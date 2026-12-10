@@ -49,7 +49,7 @@ class TourSession {
 	async reset(exampleHref: (id: ExampleId) => string, fetchImpl: typeof fetch = fetch) {
 		const service = new TourService();
 		this.#service = service;
-		viewer.clear();
+		if (viewer.loaded?.source.kind === 'tour') viewer.clear();
 		await this.#run(async () => {
 			for (const id of EXAMPLES) {
 				const response = await fetchImpl(exampleHref(id));

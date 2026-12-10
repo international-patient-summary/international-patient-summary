@@ -62,16 +62,18 @@ the top down.
 
 Three tables. `ips_documents`:
 
-| Column       | Type          | Notes                                                   |
-| ------------ | ------------- | ------------------------------------------------------- |
-| `id`         | `uuid`        | Primary key, a random (v4) UUID the service issues      |
-| `bundle`     | `jsonb`       | The Bundle, with `id` set to the row's `id`             |
-| `created_at` | `timestamptz` | When it was stored                                      |
+| Column       | Type          | Notes                                                               |
+| ------------ | ------------- | ------------------------------------------------------------------- |
+| `id`         | `uuid`        | Primary key, a random (v4) UUID the service issues                  |
+| `bundle`     | `json`        | The Bundle as written, with `id` set to the row's `id`              |
+| `listing`    | `jsonb`       | Parsed subset of entries for `GET /fhir/Bundle` listing projection  |
+| `created_at` | `timestamptz` | When it was stored                                                  |
 
 A check constraint holds that `bundle` is an object with `resourceType =
 'Bundle'`, `type = 'document'`, `id` equal to the row's, and an array
-`entry`, each false rather than unknown when missing, so no path can store
-anything else. A migration that tightens it fails while a row breaks it.
+`entry`, and that `listing` is an object with an array `entry`, each false
+rather than unknown when missing, so no path can store anything else. A
+migration that tightens it fails while a row breaks it.
 
 `ips_access_log`, one row per request that reached a document's id
 (**S-AUDIT-1**):
@@ -91,11 +93,15 @@ It holds no document content, name, email, or key.
 `ips_access_key`, at most one row (**S-AUTH-2**): the key's `id`, the SHA-256
 `hash` of its secret, and `created_at`. The secret is never stored.
 
-`jsonb` keeps the document's JSON values but not its key order or
-whitespace. The round trip promise (**S-API-3**) is JSON equality, not byte
-equality. Laboratory result precision is always kept: numbers keep the digits they were sent with (`1.2300` stays
-`1.2300`; `serde_json`'s `arbitrary_precision` and `jsonb`'s `numeric`;
-test `a_number_keeps_the_digits_it_was_sent_with`).
+`bundle` is stored as PostgreSQL `json`, so laboratory result precision and
+exact JSON number tokens — including trailing zeroes (`1.2300`, `4.00`) and
+exponents (`1.20e+3`, `1e-21`, `1e+21`; `serde_json` normalizes an unsigned
+exponent like `1.20e3` to `1.20e+3` on input while preserving the mantissa and
+exponent) — survive round trips without expansion (`serde_json`'s
+`arbitrary_precision`; test `a_number_keeps_the_digits_it_was_sent_with`).
+Previously normalized tokens in older `jsonb` rows cannot be recovered from the
+stored value alone. The round trip promise (**S-API-3**) is JSON equality with
+exact number spellings.
 
 ## 4. API
 
@@ -152,9 +158,10 @@ it, or with a wrong one, `401`, before anything below.
   with only `resourceType`, `id`, `name` and `meta.versionId`. It is matched
   as the viewer matches it: first an exact `fullUrl`, then `Type/id` under
   the Composition's base, then `Type/id` or a `fullUrl` ending `/Type/id`; a
-  `/_history/{version}` must equal `meta.versionId`. When the best of these
-  matches more than one entry, no subject is listed. No section,
-  entry, birth date or identifier is listed. It has no `total`.
+  `/_history/{version}` must equal `meta.versionId`. Resolution considers every
+  entry at the best matching step, and includes the subject only when that sole
+  match is a `Patient`. No section, entry, birth date or identifier is listed.
+  It has no `total`.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`
   continues from the `next` link, which is present exactly when another
   page follows. A cursor is a storage time and an id, so it stays valid when

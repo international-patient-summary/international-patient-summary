@@ -1,5 +1,7 @@
+import CryptoKit
 import Foundation
 import IPSKit
+import Synchronization
 import Testing
 
 @testable import IPSApp
@@ -61,5 +63,38 @@ import Testing
         Examples.data().prefix(2).forEach { store.open($0) }
         store.retry()
         #expect(heard == 3)
+    }
+
+    @Test func clearAllFailureSetsUnsavedAndRetryCompletesErasure() throws {
+        final class FlakyKeys: StoreKeys {
+            private let value = Mutex<SymmetricKey?>(nil)
+            let failDelete = Mutex(true)
+            func existing() throws -> SymmetricKey? { value.withLock { $0 } }
+            func create() throws -> SymmetricKey {
+                let key = SymmetricKey(size: .bits256)
+                value.withLock { $0 = key }
+                return key
+            }
+            func delete() throws {
+                if failDelete.withLock({ $0 }) { throw CocoaError(.fileWriteNoPermission) }
+                value.withLock { $0 = nil }
+            }
+        }
+        let dir = FileManager.default.temporaryDirectory.appending(path: "summary-store-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let keys = FlakyKeys()
+        let store = SummaryStore(saving: EncryptedStore(directory: dir, keys: keys))
+        store.open(try #require(Examples.data().first))
+        #expect(store.saving == .saved)
+
+        store.clear()
+        #expect(store.documents.isEmpty)
+        #expect(store.saving == .unsaved)
+
+        keys.failDelete.withLock { $0 = false }
+        store.retry()
+        #expect(store.saving == .saved)
+        let reloaded = SummaryStore(saving: EncryptedStore(directory: dir, keys: keys))
+        #expect(reloaded.documents.isEmpty)
     }
 }

@@ -10,7 +10,7 @@ public protocol StoreKeys: Sendable {
     /// Make, keep, and return a new key.
     func create() throws -> SymmetricKey
     /// Delete the key, so nothing encrypted under it can be read again.
-    func delete()
+    func delete() throws
 }
 
 /// `save` was called while the saved summaries cannot be read (M-STORE-5).
@@ -36,10 +36,12 @@ public final class EncryptedStore {
     /// then nothing is written or deleted, so they are not lost (M-STORE-3,
     /// M-STORE-5). The next `load()` tries again.
     public private(set) var isWritable = true
+    private var pendingClear = false
 
-    /// Seams for the tests, which make a read or a write fail (M-STORE-5).
+    /// Seams for the tests, which make a read, write, or clear fail (M-STORE-5).
     var readFile: (URL) throws -> Data = { try Data(contentsOf: $0) }
     var writeFile: (Data, URL, Data.WritingOptions) throws -> Void = { try $0.write(to: $1, options: $2) }
+    var removeDirectory: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
 
     static let indexName = "index.sealed"
 
@@ -77,7 +79,7 @@ public final class EncryptedStore {
             }
             key = existing
         } catch is CorruptedStoreKey {
-            keys.delete()
+            try? keys.delete()
             removeFiles()
             return ([], [:])
         } catch {
@@ -88,7 +90,7 @@ public final class EncryptedStore {
             sealed = try readFile(file(Self.indexName))
         } catch where Self.isMissing(error) {
             // Reinstall leaves a Keychain item without an index; rotate the key cleanly.
-            keys.delete()
+            try? keys.delete()
             removeFiles()
             return ([], [:])
         } catch {
@@ -160,9 +162,12 @@ public final class EncryptedStore {
     /// summaries stay open in memory. Nothing is logged (M-PRIV-4).
     public func save(_ documents: [Document], relationships: [Document.ID: Relationship]) throws {
         guard isWritable else { throw StoreUnavailable() }
+        if pendingClear {
+            try eraseStorage()
+        }
         if documents.isEmpty {
             do {
-                try FileManager.default.removeItem(at: directory)
+                try removeDirectory(directory)
             } catch where Self.isMissing(error) {}
             return
         }
@@ -186,11 +191,30 @@ public final class EncryptedStore {
         }
     }
 
-    /// M-STORE-4: Clear all deletes every file and the key.
-    public func clear() {
-        removeFiles()
-        keys.delete()
+    /// M-STORE-4: Clear all deletes every file and the key, throwing if either fails.
+    public func clear() throws {
         isWritable = true
+        try eraseStorage()
+    }
+
+    private func eraseStorage() throws {
+        var firstError: (any Error)?
+        do {
+            try removeDirectory(directory)
+        } catch where Self.isMissing(error) {
+        } catch {
+            firstError = error
+        }
+        do {
+            try keys.delete()
+        } catch {
+            if firstError == nil { firstError = error }
+        }
+        if let firstError {
+            pendingClear = true
+            throw firstError
+        }
+        pendingClear = false
     }
 
     // MARK: Sealing

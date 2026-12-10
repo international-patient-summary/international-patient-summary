@@ -13,7 +13,7 @@ Each case has:
 | `bundle`    | The document                                                               |
 | `patient`   | The family name of the patient an opened document shows, or `null` for none |
 | `listed`    | The family name a list names (viewer and service), or `null` for none       |
-| `allergies` | When given: the section's state, and its entries' words                    |
+| `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while
 the mobile apps open it with no patient (mobile spec M-READ-1). A contained subject is

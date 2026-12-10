@@ -84,6 +84,30 @@ export function codeOf(concept: CodeableConcept | undefined, system?: string): s
 	return concept?.coding?.find((c) => c.code && (!system || c.system === system))?.code;
 }
 
+export const ALLERGY_CLINICAL_SYSTEM =
+	'http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical';
+export const ALLERGY_VERIFICATION_SYSTEM =
+	'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification';
+export const CONDITION_CLINICAL_SYSTEM = 'http://terminology.hl7.org/CodeSystem/condition-clinical';
+export const CONDITION_VERIFICATION_SYSTEM =
+	'http://terminology.hl7.org/CodeSystem/condition-ver-status';
+
+/**
+ * Code of a status concept from `system`, or a bare coding without a system
+ * when none matches `system`. A coding from another system is ignored.
+ */
+export function statusCodeOf(
+	concept: CodeableConcept | undefined,
+	system: string
+): string | undefined {
+	const codings = concept?.coding;
+	if (!codings) return undefined;
+	return (
+		codings.find((c) => c.system === system && c.code)?.code ??
+		codings.find((c) => !c.system && c.code)?.code
+	);
+}
+
 export interface CodeLabel {
 	system: string;
 	code: string;

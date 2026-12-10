@@ -2,35 +2,65 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-07
+## Handoff, 2026-12-08
 
-Start here. No work is half done: the `single-user` branch was merged into `main`.
+Start here. All work from the 2026-12-07 / 2026-12-08 audit, CodeQL, Dependabot,
+and backlog pass is complete and locally verified in the working tree, and left
+uncommitted (per `AGENTS.md`). When staging, include the new untracked files:
+`docs/audits/codex/testing.md`,
+`international-patient-summary-service-with-axum/migrations/20261207000000_preserve_ips_bundle_number_tokens.{up,down}.sql`,
+`international-patient-summary-ui-with-svelte/src/lib/privacy-logs.test.ts`,
+`international-patient-summary-app-with-swift/IPSKit/Tests/IPSKitTests/PrivacyLogTests.swift`,
+and `international-patient-summary-app-with-kotlin/app/src/test/kotlin/io/github/internationalpatientsummary/app/PrivacyLogTest.kt`.
 
 **Where things stand.** The project is a personal tool for one user (D1). Since
 2026-12-05: accounts, roles and sign-in were removed and the service takes one access
 key on loopback; the service moved to Axa 0.25.0, so nothing builds `ring`; GitHub
 Actions are pinned to commits; both phone apps say how many summaries "Forget this
-person" deletes.
+person" deletes. On 2026-12-07 / 2026-12-08: all 9 findings in
+[`docs/audits/codex/2026-12-07.md`](docs/audits/codex/2026-12-07.md), CodeQL's three
+high alerts (**CG1**), **Q3** no-PHI log/error canary tests across viewer and mobile,
+the deterministic CI optimizations from
+[`docs/audits/codex/testing.md`](docs/audits/codex/testing.md), and subproject `P14-T1`
+checklist ticks were completed and verified.
 
-**Last verified.** 2026-12-06: service fmt, clippy, 49 tests with Postgres, and the
-Rust 1.98 build; viewer 504 unit tests (9 skipped), 83 browser tests and 3 against the
-real service. 2026-12-07: IPSKit and iOS app tests (3 UI tests skipped), Android unit
-tests, build and lint, website lint, check and build, and the translation check.
+**Last verified.** 2026-12-08 (working tree): service `cargo fmt`, `clippy`, and 49
+nextest tests with Postgres; viewer `lint`, `check`, 531 unit tests (13 conditional
+shared-fixture cases skipped), 100% line coverage, 79 browser tests, and 3 against the
+real service; `IPSKit` 131 tests and iOS app 37 tests; Android 207 unit tests,
+`assembleDebug`, and `lintDebug`; website `lint`, `check`, and `build`; crypto
+inventory, shared mobile spec §1–§7 `diff -u`, and the 65-language translation check.
 
-**CI, 2026-12-07.** The first run of this work passed every workflow on `1589701`,
-including iOS, CodeQL and the site publish, except Android check: one flow test raced
-its own background save. Fixed in the test (the app was not at fault); Android check
-passed on `be439fc`.
+**CI, 2026-12-07.** On `main`, every workflow passed on `1589701` (including iOS,
+CodeQL, and site publish) except Android check (one flow test raced its own background
+save, fixed on `be439fc`).
+
+**Completed in the working tree (2026-12-07 / 2026-12-08).**
+
+- [x] **Audit of 2026-12-07** ([`docs/audits/codex/2026-12-07.md`](docs/audits/codex/2026-12-07.md)) — all 9 findings fixed across spec, code, shared fixtures, and tests:
+      1. *Exponent display (`F-VIEW-8`, `F-EXP-1`)*: viewer `decimals.ts` and `parse.ts` record `/[eE]/` tokens so values like `1e-21` and `1e+21` keep their written spelling in views, JSON/YAML/Markdown, and PDF.
+      2. *HL7 status `CodeSystem` selection (`F-VIEW-7`, `M-DOC-5`)*: viewer (`format.ts`, `models.ts`, `absent.ts`, `EntryList.svelte`), iOS (`Format.swift`, `Document.swift`), and Android (`Format.kt`, `Absent.kt`, `Summary.kt`, `EntryReader.kt`) match the standard HL7 system URL first, then a bare coding without `system`, ignoring local codings.
+      3. *YAML leading-zero decimals*: viewer `parse.ts` (`normalizeYamlNumber`) normalizes YAML tokens like `04.00` -> `4.00` and `.50` -> `0.50` into valid JSON number tokens while preserving trailing zeroes.
+      4. *Contained `#id` & subject ambiguity (`S-API-7`, `M-DOC-4`, viewer §6.2)*: duplicate `#id` contained resources are left unresolved across viewer (`bundle.ts`), iOS (`Document.swift`), and Android (`BundleIndex.kt`, plus `SummaryReader.kt` passing `composition` to `authorName`); service `list_select!` (`store.rs`) ranks all candidates at the winning tier before checking `resourceType = 'Patient'`; added 6 cases to [`spec/fixtures/readers.json`](spec/fixtures/readers.json) (20 cases total).
+      5. *Service number token persistence (`S-API-3`)*: reversible migration `20261207000000_preserve_ips_bundle_number_tokens` converts `ips_documents.bundle` to PostgreSQL `json` alongside a `listing` `jsonb` projection; `store::insert` and `store::find` bind `$2::json` / read `bundle::text` via `serde_json` (`arbitrary_precision`) so exponents (`1.20e+3`, `1e-21`, `1e+21`) round-trip without `jsonb` expansion (`http-service.ts` `create()` also captures `rawJson`).
+      6. *Nested `Observation.hasMember` panels (`F-VIEW-4`)*: `ObservationValue.svelte` renders nested member panels recursively with `.observation-components` indentation in `static/assets/style.css`.
+      7. *Mobile `Clear all` failure recovery (`M-STORE-4`, `M-STORE-5`)*: Android (`EncryptedStore.kt`, `AppViewModel.kt`) and iOS (`KeychainKeys.swift`, `EncryptedStore.swift`, `SummaryStore.swift`) surface file or key erasure failures and re-attempt full erasure on retry or before a subsequent save.
+      8. *Viewer service session & save confirmation (`F-SIGN-3`, `F-SIGN-6`)*: `remote.svelte.ts` separates internal `#clearSession()` from explicit `signOut()` so failed sign-ins and `401` responses leave the Home document intact, and `SaveToService.svelte` keeps the `201` save confirmation visible if the follow-up `list()` returns `401`.
+      9. *Viewer tour reset isolation (§6.9)*: `tour.svelte.ts` clears `viewer` on `reset()` only when `viewer.source?.kind === 'tour'`.
+- [x] **CG1** CodeQL's three "high" alerts fixed in code:
+      `SummaryListViewController.swift` (`removeInboxCopyIfOwned` enumerates `Documents/Inbox` and deletes only the matching owned entry); `narrative.ts` (linear `stripTagsWithoutDom` scanner and single-pass `decodeEntity`); `locales.test.ts` (static `WELSH_FORMS` regex patterns).
+- [x] **Dependabot PRs #16 to #19 reviewed**:
+      Cargo `rustls` `0.23.46 -> 0.23.48` is a clean patch (`aws-lc-rs` unchanged).
+      Viewer and website npm PRs bump `@lilydesignsystem/themes` `0.9.0 -> 0.10.0` without re-vendoring `static/assets/themes/` (`pnpm run sync:lily` required before merge, or `site-check` fails).
+      Android Gradle PR bumps `agp` `9.5.1 -> 9.5.3` and `kotlin` `2.4.21 -> 2.5.0`; check AGP 9.5.3 built-in Kotlin and `lily-design-system-kotlin` compatibility (and update the `1.9.0` comment on `kotlinxCoroutines = "1.11.0"`) before merging.
+- [x] **Q3 & checklist housekeeping**: added automated no-PHI console/log/error canary tests in viewer (`privacy-logs.test.ts`), iOS (`PrivacyLogTests.swift`), and Android (`PrivacyLogTest.kt`); ticked completed `P14-T1` items in [iOS `tasks.md`](international-patient-summary-app-with-swift/tasks.md) and [Android `tasks.md`](international-patient-summary-app-with-kotlin/tasks.md).
+- [x] **CI / test speedups** ([`docs/audits/codex/testing.md`](docs/audits/codex/testing.md)): applied deterministic changes — single `site-check` gate on `push` plus `bin/publish`/`publish-site.yml` on PRs, `--bin` prebuild in `viewer-service-check.yml`, `--only-shell chromium` in viewer workflows, and deduplicated 5 `en-US` light-theme axe scans in `e2e/a11y.spec.ts`.
 
 **Open in the repository.**
 
-- [ ] **CG1** Triage CodeQL's three "high" alerts. A first read suggests low risk, but
-      none is dismissed or fixed:
-      `SummaryListViewController.swift:146` (deletes the file the system picker handed
-      over, a copy); `narrative.ts:158` (the tag stripper used only without
-      `DOMParser`, whose output is plain text for exports, not `{@html}`);
-      `locales.test.ts:111` (test code).
-- [ ] Review Dependabot's pull requests #16 to #19.
+- [ ] Commit and push the working-tree changes when ready, then confirm on GitHub CI that CodeQL closes the three **CG1** alerts and all updated workflows (`viewer-check`, `viewer-service-check`, `site-check`, `mobile-parity`) pass.
+- [ ] Act on Dependabot PRs #16 to #19 per the review notes above.
+- [ ] Optional GitHub PR timing trials from [`docs/audits/codex/testing.md`](docs/audits/codex/testing.md) (only if measured CI wall-clock time justifies them): CodeQL prose-only gating / single-arch Swift build, iOS simulator pre-boot / paste interruption handler, and Cargo CI cache.
 
 **Next, for the owner.**
 
@@ -172,12 +202,13 @@ still open above); Android no longer rewrites every summary on save (IPS-14).
 ### From the quality roadmap
 
 - [x] **Q1** Shared cross-reader fixtures, starting with F1 to F3 and versioned references:
-      [`spec/fixtures`](spec/fixtures/index.md), 14 cases, all four readers agree.
+      [`spec/fixtures`](spec/fixtures/index.md), 20 cases, all four readers agree.
 - [x] **Q2** Test the viewer against the real service, not only a stand-in: viewer
-      `pnpm run test:e2e:service`, three browser tests, passed 2026-12-04.
+      `pnpm run test:e2e:service`, three browser tests, passed 2026-12-04 and
+      2026-12-08 (including decimal and exponent round-trip).
 - [x] **Q3** Automated check that logs carry no patient data (S-SAFE-2): the service's
-      `the_logs_carry_no_document_content`. Done 2026-12-04; no leak found. The viewer and
-      apps have no such check.
+      `the_logs_carry_no_document_content` (2026-12-04), plus viewer (`privacy-logs.test.ts`),
+      iOS (`PrivacyLogTests.swift`) and Android (`PrivacyLogTest.kt`) canary checks (2026-12-07).
 - [ ] **Q4** A data-flow document and a privacy statement matching what each project stores.
       The [data-flow document](spec/data-flow/index.md) is written (2026-12-04); the
       privacy statement is the owner's.
@@ -239,7 +270,7 @@ See the [inventory](spec/post-quantum-cryptography/inventory.md).
 
 ## Work in progress on 2026-11-20
 
-Superseded by the handoff of 2026-12-07 above; kept as a record.
+Superseded by the handoff of 2026-12-08 above; kept as a record.
 
 Implementation commit `1732dd7` is on `main` and has been pushed to GitHub, Codeberg and GitLab.
 

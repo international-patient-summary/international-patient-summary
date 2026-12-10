@@ -35,7 +35,7 @@ nonisolated struct KeychainKeys: StoreKeys {
     }
 
     func create() throws -> SymmetricKey {
-        delete()
+        try delete()
         let key = SymmetricKey(size: .bits256)
         var item = query
         item[kSecValueData] = key.withUnsafeBytes { Data($0) }
@@ -45,8 +45,11 @@ nonisolated struct KeychainKeys: StoreKeys {
         return key
     }
 
-    func delete() {
-        SecItemDelete(query as CFDictionary)
+    func delete() throws {
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError(status: status)
+        }
     }
 }
 

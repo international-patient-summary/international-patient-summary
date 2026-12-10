@@ -2,6 +2,7 @@
 
 ## 0.1.0 — unreleased
 
+- `clinicalStatus` and `verificationStatus` select from their HL7 `CodeSystem`; duplicate `#id` contained references stay unresolved; `Clear all` surfaces directory/Keychain erasure failures and retries on `Try again` (M-STORE-4/5); `openIncoming` removes only files inside `Documents/Inbox`; added `PrivacyLogTests`.
 - Forget this person now says how many summaries it deletes (M-PEOPLE-4).
 - An ambiguous reference now resolves to nothing, never to the first match; the
   Composition's own `#id` references resolve; and an `emptyReason` counts only

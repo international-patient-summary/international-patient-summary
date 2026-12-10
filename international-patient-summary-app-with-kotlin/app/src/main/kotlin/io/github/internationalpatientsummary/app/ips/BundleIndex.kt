@@ -40,7 +40,7 @@ class BundleIndex(bundle: JsonElement) {
         if (ref.startsWith("#") && ref.length > 1) {
             val targetId = ref.substring(1)
             val hit = fromResource?.list("contained")?.filterIsInstance<JsonObject>()
-                ?.firstOrNull { it.text("id") == targetId }
+                ?.filter { it.text("id") == targetId }?.singleOrNull()
             return hit?.let { IndexedEntry(it, fromFullUrl) }
         }
         val versionId = versionIdOf(ref)

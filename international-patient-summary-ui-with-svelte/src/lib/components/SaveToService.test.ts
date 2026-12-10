@@ -84,4 +84,18 @@ describe('SaveToService', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.getByRole('status').textContent?.trim()).toBe('');
 	});
+
+	it('keeps the save confirmation or expiry error when the session expires on save', () => {
+		const savedDoc = loadAs('file');
+		remote.saveResult = { for: savedDoc, id: 'saved-2' };
+		const { unmount } = render(SaveToService);
+		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
+		expect(screen.getByRole('status').textContent).toContain('Saved');
+		unmount();
+
+		remote.saveResult = { for: savedDoc, error: 'expired' };
+		render(SaveToService);
+		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
+		expect(screen.getByRole('alert').textContent).toBeTruthy();
+	});
 });

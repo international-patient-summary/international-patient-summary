@@ -76,9 +76,10 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     private val summaries = File(dir, "summaries")
     private val indexFile = File(dir, "index.bin")
 
-    /** Test seams for a temporary read failure or a failed summary/index write. */
+    /** Test seams for a temporary read failure, a failed write, or a failed clear. */
     internal var beforeRead: (File) -> Unit = {}
     internal var beforeWrite: (File) -> Unit = {}
+    internal var deleteTree: (File) -> Boolean = { it.deleteRecursively() }
     internal var atomicMove: (java.nio.file.Path, java.nio.file.Path) -> Unit = { from, to ->
         Files.move(from, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
     }
@@ -189,10 +190,16 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     }
 
     /** Delete every file and the key (M-PRIV-3, M-STORE-4); the next save makes a new key. */
-    override fun clear() = wipe()
+    override fun clear() {
+        val filesCleared = !dir.exists() || deleteTree(dir)
+        val keyFailure = runCatching { keys.delete() }.exceptionOrNull()
+        if (!filesCleared || dir.exists() || keyFailure != null) {
+            throw IOException("Store erasure failed", keyFailure)
+        }
+    }
 
     private fun wipe() {
-        dir.deleteRecursively()
+        deleteTree(dir)
         // Already gone, or the Keystore cannot be reached: the files are gone either way.
         runCatching { keys.delete() }
     }

@@ -18,7 +18,7 @@ export function recordDecimals(data: unknown, rawJson: string): void {
 		STRING_OR_NUMBER,
 		(_, text: string | undefined, number: string) => {
 			if (text) return text;
-			if (String(Number(number)) !== number) lossy = true;
+			if (String(Number(number)) !== number || /[eE]/.test(number)) lossy = true;
 			return `"${number}"`;
 		}
 	);
@@ -30,7 +30,7 @@ export function recordDecimals(data: unknown, rawJson: string): void {
 		for (const [key, child] of Object.entries(value)) {
 			const spelled = mirror[key];
 			if (typeof child !== 'number') pending.push([child, spelled]);
-			else if (typeof spelled === 'string' && spelled !== String(child)) {
+			else if (typeof spelled === 'string' && (spelled !== String(child) || /[eE]/.test(spelled))) {
 				let keys = written.get(value);
 				if (!keys) written.set(value, (keys = new Map()));
 				keys.set(key, spelled);

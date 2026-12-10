@@ -39,6 +39,12 @@ class SharedFixturesTest {
                 (allergies.getValue("entries") as JsonArray).map { it.jsonPrimitive.content },
                 section.entries.map { (it as Entry.Resolved).text },
             )
+            val alert = allergies["alert"] as? JsonArray ?: continue
+            assertEquals(
+                name,
+                alert.map { it.jsonPrimitive.content },
+                summary.allergyAlert.highCriticality,
+            )
         }
     }
 }

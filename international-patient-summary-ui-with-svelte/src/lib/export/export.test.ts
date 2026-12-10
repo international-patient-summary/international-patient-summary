@@ -8,6 +8,7 @@ import { lint } from 'markdownlint/sync';
 import { escapeMarkdown, exportMarkdown } from './markdown.ts';
 import { exportYaml } from './yaml.ts';
 import { parseText } from '../fhir/parse.ts';
+import { viewer } from '../state.svelte.ts';
 import {
 	context,
 	exampleDoc,
@@ -255,5 +256,51 @@ describe('allergy safety in Markdown', () => {
 		const md = exportMarkdown(scopedSafetyDoc(), context('en-US'), { now: NOW });
 		expect(md).toContain(escapeMarkdown('Test hives (Severe reaction); Test itch (Mild reaction)'));
 		expect(md).toContain('- No known food allergy');
+	});
+});
+
+describe('YAML to JSON round trip with leading-zero decimal', () => {
+	it('keeps 04.00 as 4.00 across YAML -> JSON -> reopen', () => {
+		const yaml = [
+			'resourceType: Bundle',
+			'type: document',
+			'entry:',
+			'  - fullUrl: urn:uuid:c',
+			'    resource:',
+			'      resourceType: Composition',
+			'      type:',
+			'        coding:',
+			'          - system: http://loinc.org',
+			'            code: 60591-5',
+			'      subject:',
+			'        reference: urn:uuid:p',
+			'      section:',
+			'        - code:',
+			'            coding:',
+			'              - system: http://loinc.org',
+			'                code: 30954-2',
+			'          entry:',
+			'            - reference: urn:uuid:o',
+			'  - fullUrl: urn:uuid:p',
+			'    resource:',
+			'      resourceType: Patient',
+			'  - fullUrl: urn:uuid:o',
+			'    resource:',
+			'      resourceType: Observation',
+			'      status: final',
+			'      code:',
+			'        text: Potassium',
+			'      valueQuantity:',
+			'        value: 04.00',
+			'        unit: mmol/L'
+		].join('\n');
+		const first = parseText(yaml, { filename: 'obs.yaml' });
+		expect(viewer.open({ ...first, source: { kind: 'text' } })).toBe(true);
+		const exported = exportJson(viewer.doc!.bundle, viewer.loaded?.rawJson);
+		expect(exported).toContain('"value": 4.00');
+		const reopened = parseText(exported, { filename: 'obs.json' });
+		expect(viewer.open({ ...reopened, source: { kind: 'text' } })).toBe(true);
+		const md = exportMarkdown(viewer.doc!, context('en-US'), { now: NOW });
+		expect(md).toContain('4.00');
 	});
 });

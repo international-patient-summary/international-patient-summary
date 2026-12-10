@@ -39,6 +39,7 @@ class AppViewModelFlowTest {
         val files = linkedMapOf<Long, ByteArray>()
         var loadFails = 0
         var saveFails = false
+        var clearFails = false
         var cleared = 0
 
         /** When set, a load waits for it, so the model is still loading while a test acts. */
@@ -62,6 +63,7 @@ class AppViewModelFlowTest {
         }
 
         override fun clear() {
+            if (clearFails) throw IOException("locked")
             cleared++
             files.clear()
             index = StoreIndex.EMPTY
@@ -256,5 +258,55 @@ class AppViewModelFlowTest {
         disk.gate!!.countDown()
         waitFor("cleared") { disk.cleared >= 1 }
         executor.shutdown()
+    }
+
+    @Test fun failedClearAllShowsStorageProblemAndRetriesBeforeSavingNewSummaries() {
+        val (vm, disk) = model()
+        vm.openFixture("bundle-minimal")
+        assertEquals(1, disk.files.size)
+
+        disk.clearFails = true
+        vm.clearAll()
+        assertTrue(vm.summaries.isEmpty())
+        assertEquals(Saving.UNSAVED, vm.saving)
+        assertTrue(vm.storageProblemVisible)
+        assertEquals(1, disk.files.size)
+
+        // Opening a new summary while erase is still pending must not drop the pending clear.
+        vm.openFixture("bundle-ips-all-sections")
+        assertEquals(Saving.UNSAVED, vm.saving)
+        assertTrue(vm.storageProblemVisible)
+        assertEquals(1, disk.files.size)
+
+        // Retrying once clear succeeds finishes erasure first, then saves only the new summary.
+        disk.clearFails = false
+        vm.retryStorage()
+        assertEquals(Saving.SAVED, vm.saving)
+        assertFalse(vm.storageProblemVisible)
+        assertEquals(1, disk.cleared)
+        val (reopened, _) = model(disk)
+        waitFor("reopened") { reopened.summaries.size == 1 }
+        assertEquals(vm.summaries.single().bytes.toList(), reopened.summaries.single().bytes.toList())
+    }
+
+    @Test fun clearAllWhileUnavailableRetriesErasureInsteadOfReloadingOldSummaries() {
+        val (first, disk) = model()
+        first.openFixture("bundle-minimal")
+        disk.loadFails = 1
+        val (vm, _) = model(disk)
+        assertEquals(Saving.UNAVAILABLE, vm.saving)
+
+        disk.clearFails = true
+        vm.clearAll()
+        assertEquals(Saving.UNSAVED, vm.saving)
+        assertTrue(vm.storageProblemVisible)
+
+        disk.clearFails = false
+        vm.retryStorage()
+        assertEquals(Saving.SAVED, vm.saving)
+        assertFalse(vm.storageProblemVisible)
+        assertTrue(vm.summaries.isEmpty())
+        assertTrue(disk.files.isEmpty())
+        assertEquals(1, disk.cleared)
     }
 }

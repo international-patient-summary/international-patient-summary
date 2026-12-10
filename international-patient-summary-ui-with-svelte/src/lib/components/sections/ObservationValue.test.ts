@@ -92,4 +92,33 @@ describe('ObservationValue', () => {
 		expect(container.querySelectorAll('li')).toHaveLength(1);
 		expect(words(container)).not.toContain('Heart rate');
 	});
+
+	it('renders nested subpanels recursively at every level', () => {
+		const { container } = render(ObservationValue, {
+			model: observation({
+				value: '',
+				components: [
+					observation({
+						id: 'subpanel',
+						title: 'Subpanel',
+						value: '',
+						components: [
+							observation({
+								id: 'leaf',
+								title: 'Analyte',
+								value: '42',
+								unit: 'mg/L'
+							})
+						]
+					})
+				]
+			})
+		});
+		const text = words(container);
+		expect(text).toContain('Subpanel');
+		expect(text).toContain('Analyte');
+		expect(text).toContain('42');
+		expect(text).toContain('mg/L');
+		expect(container.querySelectorAll('.observation-components')).toHaveLength(2);
+	});
 });

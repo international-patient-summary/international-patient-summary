@@ -142,9 +142,22 @@ final class SummaryListViewController: UITableViewController, UIDocumentPickerDe
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         open(readDocumentFile(at: url))
-        if url.path(percentEncoded: false).contains("/Documents/Inbox/") {
-            try? FileManager.default.removeItem(at: url)
-        }
+        removeInboxCopyIfOwned(url)
+    }
+
+    private func removeInboxCopyIfOwned(_ url: URL) {
+        guard
+            let inbox = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+                .appending(path: "Inbox", directoryHint: .isDirectory),
+            let entries = try? FileManager.default.contentsOfDirectory(
+                at: inbox, includingPropertiesForKeys: nil)
+        else { return }
+        let inboxRoot = inbox.resolvingSymlinksInPath().standardizedFileURL
+        let target = url.resolvingSymlinksInPath().standardizedFileURL
+        guard target.deletingLastPathComponent() == inboxRoot,
+            let owned = entries.first(where: { $0.resolvingSymlinksInPath().standardizedFileURL == target })
+        else { return }
+        try? FileManager.default.removeItem(at: owned)
     }
 
     /// A file's bytes, or why not (M-CHECK-2: an oversized file is refused before it is read).

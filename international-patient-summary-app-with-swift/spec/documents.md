@@ -29,10 +29,10 @@ service's and viewer's limit) is refused as `too_large` before it is parsed.
 `ResourceType/id` under the referring entry's own base, then by
 `ResourceType/id` anywhere; `#id` is what the referring resource contains. A
 `/_history/{version}` must equal `meta.versionId`, and an absolute reference
-only matches exactly. When the first step that matches finds more than one
-entry, the reference does not resolve, so entry order never chooses a patient.
-An entry whose reference does not resolve is shown as "Entry not found in this
-document", never dropped.
+only matches exactly. When the first step that matches (or `#id`) finds more
+than one match, the reference does not resolve, so entry order never chooses a
+patient. An entry whose reference does not resolve is shown as "Entry not found
+in this document", never dropped.
 
 **M-READ-2** The subject is the Patient the Composition's `subject`
 resolves to. If it does not resolve, the summary still opens, and the

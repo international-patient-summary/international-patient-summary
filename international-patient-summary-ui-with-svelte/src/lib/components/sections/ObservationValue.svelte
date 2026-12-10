@@ -6,6 +6,7 @@
 	import { ObservationView } from '@lilydesignsystem/svelte-headless';
 	import type { ObservationModel } from '#lib/fhir/models.ts';
 	import { t } from '#lib/i18n.ts';
+	import ObservationValue from './ObservationValue.svelte';
 
 	let { model, label }: { model: ObservationModel; label?: string } = $props();
 	const showMain = $derived(
@@ -37,22 +38,7 @@
 		{#each model.components as part (part.id)}
 			<li>
 				<span class="observation-component-name">{part.title}</span>
-				<ObservationView
-					value={part.value}
-					unit={part.unit}
-					interpretation={part.interpretation}
-					flagLabel={part.flagLabel}
-					range={part.range ? `(${t('fields.referenceRange')}: ${part.range})` : undefined}
-					meterValue={part.meter?.value}
-					meterMin={part.meter?.min}
-					meterMax={part.meter?.max}
-					meterLow={part.meter?.low}
-					meterHigh={part.meter?.high}
-					status={part.status}
-					statusLabel={part.status === 'final'
-						? undefined
-						: (part.statusLabel ?? t(`status.${part.status}`))}
-				/>
+				<ObservationValue model={part} />
 			</li>
 		{/each}
 	</ul>

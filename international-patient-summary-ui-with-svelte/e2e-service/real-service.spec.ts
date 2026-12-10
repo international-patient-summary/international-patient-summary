@@ -44,8 +44,14 @@ test('stores, lists, opens with its digits, and deletes', async ({ page }) => {
 	await expect(page.getByText('The service holds no summaries.')).toBeVisible();
 
 	const name = family('IPS-examples-Bundle-01');
-	const written = example('IPS-examples-Bundle-01').replace(/("value"\s*:\s*)7\.5(?!\d)/, '$17.50');
+	const written = example('IPS-examples-Bundle-01')
+		.replace(/("value"\s*:\s*)7\.5(?!\d)/, '$17.50')
+		.replace(
+			'"valueQuantity" :',
+			'"referenceRange" : [{"low":{"value":1.20e3,"unit":"%"}}], "valueQuantity" :'
+		);
 	expect(written).toContain('7.50');
+	expect(written).toContain('1.20e3');
 	await upload(page, written);
 	const item = rows(page).filter({ hasText: name });
 	await expect(item).toHaveCount(1);
@@ -53,6 +59,21 @@ test('stores, lists, opens with its digits, and deletes', async ({ page }) => {
 	await item.getByRole('button', { name: /^Open/ }).click();
 	await expect(page.locator('.patient-banner')).toContainText(name);
 	await expect(page.locator('.viewer-main')).toContainText('7.50');
+	await expect(page.locator('.viewer-main')).toContainText('1.20e+3');
+
+	for (const [format, token] of [
+		['JSON', '1.20e+3'],
+		['YAML', '1.20e+3'],
+		['Markdown', '7.50']
+	] as const) {
+		await page.getByRole('radio', { name: format, exact: true }).check();
+		const pending = page.waitForEvent('download');
+		await page.getByRole('button', { name: 'Download', exact: true }).click();
+		const path = await (await pending).path();
+		const exported = readFileSync(path, 'utf8');
+		expect(exported).toContain(token);
+		expect(exported).toContain('7.50');
+	}
 
 	await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
 	await item.getByRole('button', { name: 'Delete' }).click();

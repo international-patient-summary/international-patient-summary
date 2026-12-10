@@ -24,9 +24,12 @@ import Testing
             let document = try Document.open(bundle).get()
             #expect(document.patientName == item["patient"] as? String, name)
             guard let allergies = item["allergies"] as? [String: Any] else { continue }
-            let section = try #require(document.sections.first)
+            let section = try #require(document.sections.first { $0.key == .allergies })
             #expect(Self.states[section.state] == allergies["state"] as? String, name)
             #expect(section.entries.map(\.text) == allergies["entries"] as? [String], name)
+            if let alert = allergies["alert"] as? [String] {
+                #expect(document.highCriticalityAllergies == alert, name)
+            }
         }
     }
 }

@@ -137,6 +137,71 @@ export function sanitizeNarrative(div: string | undefined): string {
 	return holder.innerHTML.trim();
 }
 
+const NAMED_ENTITIES: Record<string, string> = {
+	amp: '&',
+	lt: '<',
+	gt: '>',
+	quot: '"',
+	apos: "'",
+	nbsp: '\u00a0'
+};
+
+const BLOCK_END_TAGS = new Set([
+	'p',
+	'div',
+	'li',
+	'tr',
+	'h1',
+	'h2',
+	'h3',
+	'h4',
+	'h5',
+	'h6',
+	'dt',
+	'dd'
+]);
+
+function decodeEntity(match: string, hex?: string, dec?: string, named?: string): string {
+	if (hex || dec) {
+		const code = parseInt(hex ?? dec!, hex ? 16 : 10);
+		return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+	}
+	return NAMED_ENTITIES[named!.toLowerCase()] ?? match;
+}
+
+function stripTagsWithoutDom(xhtml: string): string {
+	let out = '';
+	let skipUntil: 'script' | 'style' | undefined;
+	let i = 0;
+	while (i < xhtml.length) {
+		const lt = xhtml.indexOf('<', i);
+		if (lt === -1) {
+			if (!skipUntil) out += xhtml.slice(i);
+			break;
+		}
+		if (!skipUntil) out += xhtml.slice(i, lt);
+		const gt = xhtml.indexOf('>', lt + 1);
+		if (gt === -1) {
+			if (!skipUntil) out += xhtml.slice(lt);
+			break;
+		}
+		const rawTag = xhtml.slice(lt + 1, gt).trim();
+		const closing = rawTag.startsWith('/');
+		const name = (closing ? rawTag.slice(1) : rawTag).split(/[\s/]/, 1)[0].toLowerCase();
+		if (skipUntil) {
+			if (closing && name === skipUntil) skipUntil = undefined;
+		} else if ((name === 'script' || name === 'style') && !closing && !rawTag.endsWith('/')) {
+			skipUntil = name;
+		} else if (name === 'br' || (closing && BLOCK_END_TAGS.has(name))) {
+			out += '\n';
+		} else {
+			out += ' ';
+		}
+		i = gt + 1;
+	}
+	return out.replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|([a-zA-Z]+));/g, decodeEntity);
+}
+
 /** Narrative XHTML as plain text, for the Markdown and PDF exports. */
 export function narrativeToText(div: string | undefined): string {
 	if (!div) return '';
@@ -155,14 +220,7 @@ export function narrativeToText(div: string | undefined): string {
 			.filter(Boolean)
 			.join('\n');
 	}
-	return div
-		.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-		.replace(/<br\s*\/?>/gi, '\n')
-		.replace(/<\/(p|div|li|tr|h\d)>/gi, '\n')
-		.replace(/<[^>]*>/g, ' ')
-		.replace(/&lt;/g, '<')
-		.replace(/&gt;/g, '>')
-		.replace(/&amp;/g, '&')
+	return stripTagsWithoutDom(div)
 		.split('\n')
 		.map((l) => l.replace(/\s+/g, ' ').trim())
 		.filter(Boolean)

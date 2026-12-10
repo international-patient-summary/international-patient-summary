@@ -99,6 +99,15 @@ describe.each(Object.entries(DIRS))('locale %s', (tag, dir) => {
 	});
 });
 
+const WELSH_FORMS: [string, RegExp][] = [
+	['zero', /^\s*zero\s/m],
+	['one', /^\s*one\s/m],
+	['two', /^\s*two\s/m],
+	['few', /^\s*few\s/m],
+	['many', /^\s*many\s/m],
+	['*', /^\s*\*\s/m]
+];
+
 describe('Welsh plurals', () => {
 	const cy = load('cy-001');
 	const plurals = Object.entries(cy).filter(([, v]) => /\.match \$count/.test(v));
@@ -106,11 +115,8 @@ describe('Welsh plurals', () => {
 	it('cover zero, one, two, few, many and other', () => {
 		expect(plurals.length).toBeGreaterThan(0);
 		for (const [key, text] of plurals)
-			for (const form of ['zero', 'one', 'two', 'few', 'many', '*'])
-				expect(
-					new RegExp(`^\\s*${form.replace('*', '\\*')}\\s`, 'm').test(text),
-					`${key} lacks ${form}`
-				).toBe(true);
+			for (const [form, pattern] of WELSH_FORMS)
+				expect(pattern.test(text), `${key} lacks ${form}`).toBe(true);
 	});
 
 	it('select the CLDR form for 0, 1, 2, 3, 6 and 7', () => {

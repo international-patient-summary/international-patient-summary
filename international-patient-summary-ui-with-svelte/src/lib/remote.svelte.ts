@@ -81,7 +81,7 @@ export class RemoteSession {
 	 */
 	async signIn(entered: string): Promise<boolean> {
 		const key = entered.trim();
-		this.signOut();
+		this.#clearSession();
 		if (!this.config || !ACCESS_KEY.test(key)) {
 			this.error = 'badKey';
 			return false;
@@ -167,22 +167,36 @@ export class RemoteSession {
 		const gen = this.#generation;
 		this.saveResult = undefined;
 		let id: string | undefined;
-		await this.#run(async (runGen) => {
-			const created = await this.#require().create(loaded.data, loaded.rawJson);
-			if (runGen !== this.#generation) return;
-			id = created.id;
-			try {
-				const summaries = await this.#require().list();
-				if (runGen === this.#generation) this.summaries = summaries;
-			} catch {
-				// The document was already saved; keep its confirmation without masking it.
+		let expiredInRun = false;
+		await this.#run(
+			async (runGen) => {
+				const created = await this.#require().create(loaded.data, loaded.rawJson);
+				if (runGen !== this.#generation) return;
+				id = created.id;
+				try {
+					const summaries = await this.#require().list();
+					if (runGen === this.#generation) this.summaries = summaries;
+				} catch (error) {
+					// The document was already saved; keep its confirmation unless the key expired.
+					if (errorKey(error) === 'expired') throw error;
+				}
+			},
+			true,
+			() => {
+				expiredInRun = true;
 			}
-		});
-		if (gen === this.#generation)
+		);
+		const expectedGen = expiredInRun ? gen + 1 : gen;
+		if (expectedGen === this.#generation)
 			this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
 	}
 
 	signOut(): void {
+		this.#clearSession();
+		viewer.clear();
+	}
+
+	#clearSession(): void {
 		this.#generation++;
 		this.#controller?.abort();
 		this.#controller = undefined;
@@ -192,7 +206,7 @@ export class RemoteSession {
 		this.summaries = [];
 		this.error = undefined;
 		this.openErrors = [];
-		viewer.clear();
+		if (viewer.loaded?.source.kind === 'service') viewer.clear();
 	}
 
 	#require(): HttpService {
@@ -210,7 +224,11 @@ export class RemoteSession {
 		this.busy = this.#inFlight > 0;
 	}
 
-	async #run(task: (gen: number) => Promise<unknown>, clearError = true): Promise<void> {
+	async #run(
+		task: (gen: number) => Promise<unknown>,
+		clearError = true,
+		onExpired?: () => void
+	): Promise<void> {
 		const gen = this.#generation;
 		this.#beginBusy();
 		try {
@@ -231,6 +249,7 @@ export class RemoteSession {
 				this.summaries = [];
 				this.openErrors = [];
 				if (viewer.loaded?.source.kind === 'service') viewer.clear();
+				onExpired?.();
 			}
 		} finally {
 			this.#endBusy();

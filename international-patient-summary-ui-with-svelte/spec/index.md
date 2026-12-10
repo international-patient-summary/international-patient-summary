@@ -397,10 +397,11 @@ Principles:
 ### 6.2 Structural checks
 
 A reference resolves to an exact `fullUrl`, then `Type/id` under the referring
-resource's own base, then a `Type/id` anywhere; a `/_history/{version}` must
-equal `meta.versionId`, and an absolute reference only matches exactly. When
-the first of these steps that matches finds more than one entry, the reference
-is **unresolved**, so that entry order never chooses a patient.
+resource's own base, then a `Type/id` anywhere; `#id` resolves within the
+referring resource's `contained` entries. A `/_history/{version}` must equal
+`meta.versionId`, and an absolute reference only matches exactly. When the
+first of these steps that matches (or `#id`) finds more than one match, the
+reference is **unresolved**, so that entry order never chooses a patient.
 
 The viewer reports, but tolerates where it can:
 
@@ -448,7 +449,8 @@ Errors block rendering; warnings and info render in a collapsible
     severity, onset, abatement.
   - Immunizations: vaccine, date, dose number, status, lot, performer.
   - Results: observation name, value + unit, reference range,
-    interpretation, effective date; DiagnosticReports group their results.
+    interpretation, effective date; DiagnosticReports group their results,
+    and nested `hasMember` observation panels render at every depth.
   - Procedures, Devices, Vital signs, Social history, Pregnancy, Plan of
     care, Functional status, Advance directives, Alerts, Patient story.
   - Unknown section: generic renderer.
@@ -459,7 +461,10 @@ Errors block rendering; warnings and info render in a collapsible
   `Details` disclosure (a debugging aid for implementers).
 - **F-VIEW-7 Codes.** Display prefers `coding.display`, then
   `CodeableConcept.text`, then `system|code`. A toggle reveals code
-  systems and codes (SNOMED CT, LOINC, ATC, etc.).
+  systems and codes (SNOMED CT, LOINC, ATC, etc.). `clinicalStatus`,
+  `verificationStatus` and `dataAbsentReason` select from their standard HL7
+  code system (or a bare coding without `system`), never from another
+  `system`.
 - **F-VIEW-8 Laboratory result precision.** Always keep laboratory result
   precision and always display the full precision. An Observation's value,
   integer, range, ratio, components and reference range show every digit the
@@ -691,7 +696,9 @@ has a service.
 - **F-SIGN-1 Sign-in.** One password field for the access key (service
   S-AUTH-2). Text that is not shaped like a key is refused without sending
   anything; otherwise the key is kept only if the service accepts it for
-  listing. A refused key says so (`badKey`). The field is emptied once signed
+  listing. A refused key says so (`badKey`). Attempting sign-in keeps any
+  document already open from Home, so a person can open a document first and
+  sign in afterward to save it. The field is emptied once signed
   in. A password manager may keep the key; the viewer does not.
 - **F-SIGN-3 The key.** Held in memory only, spaces around it ignored, and
   sent only to the service root. A `401` from the service (the key was

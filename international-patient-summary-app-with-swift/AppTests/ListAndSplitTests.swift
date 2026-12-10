@@ -276,4 +276,27 @@ import UIKit
         try await settle()
         #expect(app.store.documents.count == 2)
     }
+
+    @Test func openIncomingRemovesInboxCopyOnly() throws {
+        let app = try launched()
+        defer { withExtendedLifetime(app.window) {} }
+        let docs = try #require(
+            FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first)
+        let inbox = docs.appending(path: "Inbox", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: inbox, withIntermediateDirectories: true)
+        let example = try #require(Examples.data().first)
+
+        let inboxFile = inbox.appending(path: "incoming-\(UUID().uuidString).json")
+        try example.write(to: inboxFile)
+        defer { try? FileManager.default.removeItem(at: inboxFile) }
+        app.list.openIncoming(inboxFile)
+        #expect(!FileManager.default.fileExists(atPath: inboxFile.path(percentEncoded: false)))
+
+        let outside = docs.appending(path: "outside-\(UUID().uuidString).json")
+        try example.write(to: outside)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        let traversal = inbox.appending(path: "../\(outside.lastPathComponent)")
+        app.list.openIncoming(traversal)
+        #expect(FileManager.default.fileExists(atPath: outside.path(percentEncoded: false)))
+    }
 }

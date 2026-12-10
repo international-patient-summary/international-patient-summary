@@ -830,6 +830,394 @@
 				"state": "none-known",
 				"entries": []
 			}
+		},
+		{
+			"name": "a refuted allergy with a local coding first is not in the banner alert",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "https://a.example/fhir/AllergyIntolerance/1"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/AllergyIntolerance/1",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"id": "1",
+							"criticality": "high",
+							"verificationStatus": {
+								"coding": [
+									{
+										"system": "http://example.org/local",
+										"code": "R"
+									},
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+										"code": "refuted"
+									}
+								]
+							},
+							"code": {
+								"text": "Penicillin"
+							},
+							"patient": {
+								"reference": "https://a.example/fhir/Patient/7"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Penicillin"
+				],
+				"alert": []
+			}
+		},
+		{
+			"name": "a refuted allergy with the standard coding first is not in the banner alert",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "https://a.example/fhir/AllergyIntolerance/1"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/AllergyIntolerance/1",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"id": "1",
+							"criticality": "high",
+							"verificationStatus": {
+								"coding": [
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+										"code": "refuted"
+									},
+									{
+										"system": "http://example.org/local",
+										"code": "R"
+									}
+								]
+							},
+							"code": {
+								"text": "Penicillin"
+							},
+							"patient": {
+								"reference": "https://a.example/fhir/Patient/7"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Penicillin"
+				],
+				"alert": []
+			}
+		},
+		{
+			"name": "duplicate contained patients leave #p unresolved (Alpha first)",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "#p"
+							},
+							"contained": [
+								{
+									"resourceType": "Patient",
+									"id": "p",
+									"name": [
+										{
+											"family": "Alpha"
+										}
+									]
+								},
+								{
+									"resourceType": "Patient",
+									"id": "p",
+									"name": [
+										{
+											"family": "Beta"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "duplicate contained patients leave #p unresolved (Beta first)",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "#p"
+							},
+							"contained": [
+								{
+									"resourceType": "Patient",
+									"id": "p",
+									"name": [
+										{
+											"family": "Beta"
+										}
+									]
+								},
+								{
+									"resourceType": "Patient",
+									"id": "p",
+									"name": [
+										{
+											"family": "Alpha"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "an exact subject URL shared with a Practitioner is unresolved (Practitioner first)",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Practitioner",
+							"id": "1",
+							"name": [
+								{
+									"family": "Doctor"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "an exact subject URL shared with a Practitioner is unresolved (Patient first)",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Practitioner",
+							"id": "1",
+							"name": [
+								{
+									"family": "Doctor"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
 		}
 	]
 }

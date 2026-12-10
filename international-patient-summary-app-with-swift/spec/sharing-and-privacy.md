@@ -109,13 +109,17 @@ saved on the device, encrypted.
 - **M-STORE-4 Deleting deletes.** Delete (M-LIST-2), Forget this person
   (M-PEOPLE-4) and Clear all (M-PRIV-3) remove those summaries' files at
   once, and the index with them. Clear all also deletes the key, so nothing
-  left on the device's storage can be read.
+  left on the device's storage can be read. If Clear all fails to erase the
+  files or the key, the app surfaces the storage problem and **Try again**
+  repeats erasure; any summary opened meanwhile completes erasure before
+  saving under a fresh key.
 - **M-STORE-5 Save failures can be retried.** If a summary or index write
-  fails, every summary remains open in memory and the app says, in the
-  selected language, that the changes are not saved. **Try again** writes the
-  complete current summaries, order and relationships, so a restart after a
-  successful retry restores their exact bytes and relationships. If the
-  saved store cannot temporarily be read, it is not overwritten: summaries
+  or store erasure fails, every remaining summary stays open in memory and
+  the app says, in the selected language, that the changes are not saved.
+  **Try again** repeats a pending erasure or writes the complete current
+  summaries, order and relationships, so a restart after a successful retry
+  restores that exact state (or starts empty after Clear all). If the saved
+  store cannot temporarily be read, it is not overwritten: summaries
   opened meanwhile remain in memory. Try again first reads the saved
   summaries, puts those opened meanwhile above them, then saves the combined
   state. None opened meanwhile is dropped unless it is the same document as a

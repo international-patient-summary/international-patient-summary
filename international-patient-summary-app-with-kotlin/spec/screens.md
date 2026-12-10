@@ -18,8 +18,9 @@
 - **M-VIEW-1 Banner.** Patient name, birth date and age (in years for an adult, in months, weeks or days for a child), gender,
   and identifiers with their system's short name (SNOMED CT, LOINC, NHS
   number, and so on, as the web viewer's `systemLabel`). Above everything
-  else, an alert box lists allergies with criticality `high`, and says so
-  when the allergies section is missing. Words, not colour alone.
+  else, an alert box lists active, unrefuted allergies with criticality
+  `high`, and says so when the allergies section is missing. Words, not colour
+  alone.
   For patient and author names, prefer a readable official name, then
   usual, then another use, then old or maiden. Use the first readable name
   within each group. Prefer its nonblank text as written, otherwise join
@@ -77,8 +78,10 @@
   `displayOf`). A status, verification status, allergy type or criticality
   is read as its code first ("active"), and shown in the app's own words in
   the reader's language when the app knows the code; an unknown code is
-  shown as the document wrote it. Codes shown on one line are joined with
-  the language's list separator.
+  shown as the document wrote it. `clinicalStatus` and `verificationStatus`
+  select from their standard HL7 code system (or a bare coding without a
+  `system`), never from another `system`. Codes shown on one line are joined
+  with the language's list separator.
 - **M-VIEW-8 Contents.** The summary offers its contents after the banner:
   one entry per section, in the summary's order, each named as its section
   is and labelled as a group in the reader's language. Choosing an entry

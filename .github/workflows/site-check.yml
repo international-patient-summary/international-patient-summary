@@ -4,19 +4,15 @@ name: Site check
 # so problems surface here before bin/publish pushes them to the site repository.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'international-patient-summary.github.io/**'
-      - 'locales/**'
-      - '.github/workflows/site-check.yml'
   pull_request:
     paths:
       - 'international-patient-summary.github.io/**'
       - 'locales/**'
+      - 'bin/publish'
       - '.github/workflows/site-check.yml'
+      - '.github/workflows/publish-site.yml'
   workflow_dispatch:
-  # publish-site runs these checks before it publishes.
+  # publish-site runs these checks on push to main before it publishes.
   workflow_call:
 
 permissions:

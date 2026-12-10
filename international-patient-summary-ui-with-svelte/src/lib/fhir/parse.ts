@@ -127,7 +127,28 @@ export function assertJsonCompatible(value: unknown, path = '', depth = 0): void
 		for (const [k, v] of Object.entries(value)) assertJsonCompatible(v, `${path}/${k}`, depth + 1);
 }
 
-const JSON_NUMBER = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/;
+const YAML_DECIMAL = /^([+-])?(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+
+function normalizeYamlNumber(source: string): string | undefined {
+	const parts = YAML_DECIMAL.exec(source);
+	if (!parts) return undefined;
+	const [, rawSign, rawBody, exp = ''] = parts;
+	const sign = rawSign === '-' ? '-' : '';
+	let body: string;
+	if (rawBody.startsWith('.')) {
+		body = `0${rawBody}`;
+	} else {
+		const dot = rawBody.indexOf('.');
+		if (dot === -1) {
+			body = rawBody.replace(/^0+(?=\d)/, '');
+		} else {
+			const intPart = rawBody.slice(0, dot).replace(/^0+(?=\d)/, '');
+			const fracPart = rawBody.slice(dot + 1);
+			body = fracPart ? `${intPart}.${fracPart}` : intPart;
+		}
+	}
+	return `${sign}${body}${exp}`;
+}
 
 /**
  * JSON text for a YAML document with its numbers spelled as written, or
@@ -140,9 +161,9 @@ function rawJsonOf(doc: Document): string | undefined {
 	visit(doc, {
 		Scalar(_, node) {
 			if (!isScalar(node) || typeof node.value !== 'number' || !node.source) return;
-			const written = node.source.replace(/^\+/, '').replace(/^(-?)\./, '$10.');
-			if (!JSON_NUMBER.test(written)) return;
-			if (written !== String(node.value)) lossy = true;
+			const written = normalizeYamlNumber(node.source);
+			if (written === undefined) return;
+			if (written !== String(node.value) || /[eE]/.test(written)) lossy = true;
 			node.value = mark + written;
 		}
 	});

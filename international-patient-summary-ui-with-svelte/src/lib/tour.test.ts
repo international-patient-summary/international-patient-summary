@@ -84,5 +84,8 @@ describe('tour session', () => {
 		const minimal = JSON.parse(readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8'));
 		viewer.open({ data: minimal, format: 'json', source: { kind: 'file', name: 'real.json' } });
 		expect(tour.step).toBe('summaries');
+		await tour.signIn(TOUR_KEY, href, fetchExamples);
+		expect(viewer.doc).toBeDefined();
+		expect(viewer.loaded?.source.kind).toBe('file');
 	});
 });

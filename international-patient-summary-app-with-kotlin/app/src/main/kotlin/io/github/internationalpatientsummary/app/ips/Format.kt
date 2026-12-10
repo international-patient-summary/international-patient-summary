@@ -76,6 +76,22 @@ object Format {
             ?: concept.text("text")
     }
 
+    const val ALLERGY_CLINICAL_SYSTEM = "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical"
+    const val ALLERGY_VERIFICATION_SYSTEM = "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification"
+    const val CONDITION_CLINICAL_SYSTEM = "http://terminology.hl7.org/CodeSystem/condition-clinical"
+    const val CONDITION_VERIFICATION_SYSTEM = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+
+    /**
+     * Status code from [system], or a bare coding without a `system`. Codings
+     * from other systems are ignored so local codes do not mask standard statuses.
+     */
+    fun fhirStatusCode(concept: JsonElement?, system: String): String? {
+        if (concept == null) return null
+        val codings = concept.list("coding")
+        return codings.firstOrNull { it.string("system") == system && it.text("code") != null }?.text("code")
+            ?: codings.firstOrNull { it.string("system") == null && it.text("code") != null }?.text("code")
+    }
+
     /** The name to show: official, then usual, then any current; text, else parts. */
     fun humanName(names: List<JsonElement>): String? {
         var best: String? = null

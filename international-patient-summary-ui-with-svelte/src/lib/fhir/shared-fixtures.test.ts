@@ -1,9 +1,13 @@
 // The cases every reader must agree on (spec/fixtures, at the repository root).
+import { render } from '@testing-library/svelte';
+import { locale, waitLocale } from '@sveltia/i18n';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import PatientBanner from '../components/PatientBanner.svelte';
 import { buildDocument, DocumentError } from './composition.ts';
 import { sectionModels } from './models.ts';
+import { setupI18n } from '../i18n.ts';
 import { listingOf } from '../service/service.ts';
 import { context } from '../test-helpers.ts';
 
@@ -12,8 +16,14 @@ interface Case {
 	bundle: Record<string, unknown>;
 	patient: string | null;
 	listed: string | null;
-	allergies?: { state: string; entries: string[] };
+	allergies?: { state: string; entries: string[]; alert?: string[] };
 }
+
+beforeAll(async () => {
+	setupI18n();
+	await locale.set('en-US');
+	await waitLocale();
+});
 
 const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
 const { cases } = JSON.parse(readFileSync(FILE, 'utf8')) as { cases: Case[] };
@@ -33,5 +43,13 @@ describe.each(cases)('$name', ({ bundle, patient, listed, allergies }) => {
 		const section = doc.sections.find((s) => s.key === 'allergies')!;
 		expect(section.state).toBe(allergies!.state);
 		expect(sectionModels(section, doc, context()).map((m) => m.title)).toEqual(allergies!.entries);
+		if (allergies!.alert) {
+			const { container, unmount } = render(PatientBanner, { doc });
+			const alertItems = [
+				...container.querySelectorAll('.patient-danger .allergy-record-list-item')
+			];
+			expect(alertItems.map((el) => el.textContent?.trim())).toEqual(allergies!.alert);
+			unmount();
+		}
 	});
 });

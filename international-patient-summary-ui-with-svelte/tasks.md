@@ -411,3 +411,7 @@ Rules for the executing agent:
       clinical reviewer.
 - [x] **P9-T13 Against the real service**: `pnpm run test:e2e:service` and the root
       `viewer-service-check` workflow. Passed locally 2026-12-04; not yet run on GitHub.
+- [x] **Audit 2026-12-07 & CodeQL / Q3**: fixed exponent precision (`1e-21`), leading-zero YAML
+      decimals (`04.00`), nested `Observation.hasMember` rendering, HL7 status `CodeSystem`
+      selection, duplicate `#id` ambiguity, `RemoteSession`/`SaveToService`/`TourSession`
+      transitions, non-DOM narrative scanner, static Welsh plural regexes, and `privacy-logs.test.ts`.

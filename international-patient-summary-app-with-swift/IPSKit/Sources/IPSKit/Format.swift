@@ -53,6 +53,19 @@ public func statusCode(_ concept: JSON?) -> String? {
         ?? codings.lazy.compactMap { $0["display"]?.text }.first ?? concept?["text"]?.text
 }
 
+public let allergyClinicalSystem = "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical"
+public let allergyVerificationSystem = "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification"
+public let conditionClinicalSystem = "http://terminology.hl7.org/CodeSystem/condition-clinical"
+public let conditionVerificationSystem = "http://terminology.hl7.org/CodeSystem/condition-ver-status"
+
+/// Status code from `system`, or a bare coding without a `system`. Codings from
+/// other systems are ignored so local codes do not mask standard FHIR statuses.
+public func fhirStatusCode(_ concept: JSON?, system: String) -> String? {
+    let codings = concept?["coding"]?.items ?? []
+    return codings.first { $0["system"]?.text == system && $0["code"]?.text != nil }?["code"]?.text
+        ?? codings.first { $0["system"]?.text == nil && $0["code"]?.text != nil }?["code"]?.text
+}
+
 /// The display of the first concept in an array that has one.
 public func displayOfAny(_ concepts: JSON?) -> String? {
     concepts?.items.lazy.compactMap(displayOf).first

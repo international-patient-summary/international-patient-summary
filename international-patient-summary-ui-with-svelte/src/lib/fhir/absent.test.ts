@@ -125,4 +125,35 @@ describe('absent kinds of resources with nothing to look at', () => {
 		const encounter = { resourceType: 'Encounter', status: 'finished' } as unknown as FhirResource;
 		expect(absentKindOfResource(encounter)).toBeUndefined();
 	});
+
+	it('ignores a local status code before the standard refuted code on an absent resource', () => {
+		const refutedAllergy = {
+			resourceType: 'AllergyIntolerance',
+			verificationStatus: {
+				coding: [
+					{ system: 'http://example.org/local', code: 'X' },
+					{
+						system: 'http://terminology.hl7.org/CodeSystem/allergyintolerance-verification',
+						code: 'refuted'
+					}
+				]
+			},
+			code: { coding: [{ system: ABSENT_UNKNOWN_SYSTEM, code: 'no-known-allergies' }] },
+			patient: {}
+		} as unknown as FhirResource;
+		expect(absentKindOfResource(refutedAllergy)).toBeUndefined();
+
+		const refutedCondition = {
+			resourceType: 'Condition',
+			clinicalStatus: {
+				coding: [
+					{ system: 'http://example.org/local', code: 'A' },
+					{ system: 'http://terminology.hl7.org/CodeSystem/condition-clinical', code: 'resolved' }
+				]
+			},
+			code: { coding: [{ system: ABSENT_UNKNOWN_SYSTEM, code: 'no-known-problems' }] },
+			subject: {}
+		} as unknown as FhirResource;
+		expect(absentKindOfResource(refutedCondition)).toBeUndefined();
+	});
 });

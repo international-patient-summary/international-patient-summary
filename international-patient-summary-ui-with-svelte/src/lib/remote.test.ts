@@ -16,7 +16,7 @@ const json = (body: unknown, status = 200) =>
 function world() {
 	const rows = new Map<string, Record<string, unknown>>();
 	let next = 1;
-	const state = { key: KEY, calls: 0, failList: false, down: false };
+	const state = { key: KEY, calls: 0, failList: false, revokeAfterPost: false, down: false };
 	const fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
 		state.calls++;
 		if (state.down) throw new TypeError('down');
@@ -32,6 +32,7 @@ function world() {
 				return json({ code: 'not_a_document', errors: [{ pointer: '#/type' }] }, 422);
 			const newId = `00000000-0000-4000-8000-${String(next++).padStart(12, '0')}`;
 			rows.set(newId, { ...bundle, id: newId });
+			if (state.revokeAfterPost) state.key = 'revoked';
 			return json(rows.get(newId), 201);
 		}
 		if (method === 'DELETE') return new Response(null, { status: rows.delete(id) ? 204 : 404 });
@@ -167,8 +168,39 @@ describe('RemoteSession', () => {
 		const { remote, state } = await signedIn();
 		state.failList = true;
 		await remote.save({ data: exampleJson('bundle-minimal') });
+		expect(remote.signedIn).toBe(true);
+		expect(remote.error).toBeUndefined();
 		expect(remote.saveResult?.id).toBeTruthy();
 		expect(remote.saveResult?.error).toBeUndefined();
+	});
+
+	it('ends the session on 401 after create while keeping the save confirmation', async () => {
+		const { remote, state } = await signedIn();
+		state.revokeAfterPost = true;
+		const doc = { data: exampleJson('bundle-minimal') };
+		await remote.save(doc);
+		expect(remote.signedIn).toBe(false);
+		expect(remote.summaries).toEqual([]);
+		expect(remote.error).toBe('expired');
+		expect(remote.saveResult?.for).toBe(doc);
+		expect(remote.saveResult?.id).toBeTruthy();
+		expect(remote.saveResult?.error).toBeUndefined();
+	});
+
+	it('keeps a Home document open when trying a bad or good key', async () => {
+		const w = world();
+		const remote = new RemoteSession(config, w.fetch);
+		viewer.open({
+			data: exampleJson('bundle-minimal'),
+			format: 'json',
+			source: { kind: 'file', name: 'home.json' }
+		});
+		expect(await remote.signIn('not-a-key')).toBe(false);
+		expect(viewer.doc).toBeDefined();
+		expect(remote.error).toBe('badKey');
+		expect(await remote.signIn(KEY)).toBe(true);
+		expect(viewer.doc).toBeDefined();
+		expect(viewer.loaded?.source.kind).toBe('file');
 	});
 
 	it('signs out, forgetting the key, the list and the open document', async () => {

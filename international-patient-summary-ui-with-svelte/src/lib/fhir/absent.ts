@@ -9,6 +9,13 @@
 //
 // Words are never chosen here; the UI says each state in its own words.
 import type { CodeableConcept, Coding, FhirResource } from 'fhir/r4';
+import {
+	ALLERGY_CLINICAL_SYSTEM,
+	ALLERGY_VERIFICATION_SYSTEM,
+	CONDITION_CLINICAL_SYSTEM,
+	CONDITION_VERIFICATION_SYSTEM,
+	statusCodeOf
+} from './format.ts';
 import type { SectionState } from './types.ts';
 
 export const ABSENT_UNKNOWN_SYSTEM = 'http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips';
@@ -95,9 +102,17 @@ function primaryConcept(resource: FhirResource): CodeableConcept | undefined {
 
 function isInactiveOrRefuted(resource: FhirResource): boolean {
 	if (resource.resourceType === 'AllergyIntolerance' || resource.resourceType === 'Condition') {
-		const verification = resource.verificationStatus?.coding?.find((c) => c.code)?.code;
+		const clinicalSystem =
+			resource.resourceType === 'AllergyIntolerance'
+				? ALLERGY_CLINICAL_SYSTEM
+				: CONDITION_CLINICAL_SYSTEM;
+		const verificationSystem =
+			resource.resourceType === 'AllergyIntolerance'
+				? ALLERGY_VERIFICATION_SYSTEM
+				: CONDITION_VERIFICATION_SYSTEM;
+		const verification = statusCodeOf(resource.verificationStatus, verificationSystem);
 		if (verification === 'refuted' || verification === 'entered-in-error') return true;
-		const clinical = resource.clinicalStatus?.coding?.find((c) => c.code)?.code;
+		const clinical = statusCodeOf(resource.clinicalStatus, clinicalSystem);
 		if (clinical === 'inactive' || clinical === 'resolved') return true;
 	}
 	if ('status' in resource && resource.status === 'entered-in-error') return true;

@@ -1244,6 +1244,10 @@ time {
 	list-style: none;
 }
 
+.observation-components .observation-components {
+	padding-inline-start: 1rem;
+}
+
 .observation-component-name {
 	margin-inline-end: 0.4rem;
 	color: var(--lily-text-muted);

@@ -2,6 +2,7 @@
 
 ## 0.1.0 — unreleased
 
+- Preserved written exponent tokens (`1e-21`, `1e+21`) and leading-zero YAML decimals (`04.00`) across screen, Markdown, PDF, JSON and YAML; rendered nested `Observation.hasMember` subpanels at every depth; selected `clinicalStatus`, `verificationStatus` and `dataAbsentReason` by HL7 `CodeSystem`; left duplicate `#id` contained references unresolved; preserved Home documents across service/tour sign-ins and kept save status/errors visible if a save triggers `401` expiry.
 - **For one person's own service** (2026-12-05): `/service/` takes an access key;
   OIDC sign-in, token renewal and provider sign-out are removed, with
   `VITE_IPS_OIDC_ISSUER` and `VITE_IPS_OIDC_CLIENT_ID`. A build may name a

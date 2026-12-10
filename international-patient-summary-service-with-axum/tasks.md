@@ -112,3 +112,4 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
       `main.rs` became an error; figures declared in spec §7.1. Left as the spec says: a malformed id is a
       `404` (S-API-5).
 - [x] **P6-T7** Tests run with cargo-nextest (`.config/nextest.toml`, profile `ci` in `service-check.yml`): one process per test, run in parallel, every failure reported. Same tests and coverage: nextest runs the unit, request, and binary tests and the ignored database tests (`--run-ignored all`); it does not run doc tests, and the crate has none. `cargo test` still works.
+- [x] **Audit 2026-12-07**: `bundle` stored as PostgreSQL `json` (`$2::json` / `bundle::text` via `serde_json` `arbitrary_precision`) with a `listing` `jsonb` projection to keep exponent number tokens (`1.20e+3`, `1e-21`, `1e+21`); listing resolves the subject across all entries at the winning tier before checking `Patient` (S-API-7).
