@@ -9,6 +9,7 @@
 - [Mobile release plan](plan.md) and [checklist](tasks.md) for the offline iOS and Android apps
 - [Mobile parity check](.github/workflows/mobile-parity.yml) verifies shared specifications and translation resources
 - [Dependabot](.github/dependabot.yml): weekly updates with a two-day cooldown
+- [Makefile](Makefile): `make ci-minimum-supported-rust-version`, `make test-benchmarks`, `make test-coverage` for the Rust service (scripts in `bin/`)
 
 ## Projects
 

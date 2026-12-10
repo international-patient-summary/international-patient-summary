@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Measure the service's line coverage with cargo-llvm-cov, running every test
+# (the database tests too) under cargo-nextest. Needs AXA_TEST_DB_URL: a Postgres
+# role that may create databases. Extra arguments go to cargo llvm-cov, e.g.
+# `bin/test-coverage --lcov --output-path lcov.info` for per-line misses.
+# Install the tools with: cargo install cargo-llvm-cov cargo-nextest --locked
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -z "${AXA_TEST_DB_URL:-}" ]]; then
+  echo "AXA_TEST_DB_URL is not set: the database tests need a Postgres role that may create databases" >&2
+  exit 2
+fi
+cd "${ROOT}/international-patient-summary-service-with-axum"
+if [[ $# -eq 0 ]]; then set -- --summary-only; fi
+cargo llvm-cov nextest --locked --run-ignored all "$@"

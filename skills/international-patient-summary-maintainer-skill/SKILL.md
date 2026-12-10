@@ -42,7 +42,7 @@ cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. &&
 cd international-patient-summary-app-with-kotlin && ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`, `android-check`, `site-check`, `mobile-parity` (compares shared specs and regenerates catalogs on mobile or translation changes), `publish-site`. `make test-minimum-supported-rust-version` runs `bin/test-minimum-supported-rust-version`.
+Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`, `android-check`, `site-check`, `mobile-parity` (compares shared specs and regenerates catalogs on mobile or translation changes), `publish-site`. `make ci-minimum-supported-rust-version` runs `bin/make-ci-minimum-supported-rust-version` (Rust N-2 and N-1); `make test-benchmarks` runs the service's criterion benchmarks (`benches/ips.rs`); `make test-coverage` runs cargo-llvm-cov over every test (needs `AXA_TEST_DB_URL`).
 
 ## Website, locales, publish
 

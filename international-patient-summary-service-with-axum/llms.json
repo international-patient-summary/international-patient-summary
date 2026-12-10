@@ -21,6 +21,9 @@
     "test": "cargo nextest run",
     "test-all": "AXA_TEST_DB_URL=postgres://... cargo nextest run --run-ignored all",
     "lint": "cargo clippy --all-targets -- -D warnings",
+    "benchmarks": "make test-benchmarks (from the repository root)",
+    "coverage": "AXA_TEST_DB_URL=postgres://... make test-coverage (from the repository root)",
+    "msrv": "make ci-minimum-supported-rust-version (from the repository root)",
     "key-new": "cargo run -- task key-new",
     "key-revoke": "cargo run -- task key-revoke"
   },

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run the service's criterion benchmarks (benches/), which need no database.
+# Extra arguments go to criterion, e.g. `bin/test-benchmarks -- --save-baseline main`
+# then `bin/test-benchmarks -- --baseline main` to compare a change against it.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT}/international-patient-summary-service-with-axum"
+cargo bench --locked --bench ips "$@"

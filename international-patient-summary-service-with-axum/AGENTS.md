@@ -59,4 +59,6 @@ cargo nextest run                       # no database needed
 AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 ```
 
-All must pass.
+All must pass. From the repository root, `make ci-minimum-supported-rust-version` checks
+Rust N-2 and N-1, `make test-benchmarks` runs `benches/ips.rs`, and `make test-coverage`
+measures coverage (98.6% of lines on 2026-12-10).

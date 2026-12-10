@@ -13,7 +13,9 @@ Thanks for helping improve this project.
 This repository holds several projects, each with its own `AGENTS.md` and `spec/`; read the root
 [AGENTS.md](AGENTS.md) and the project's own before changing it. The "Verify" section of the root
 `AGENTS.md` lists the exact lint and test commands per project (viewer, service, website, iOS, Android).
-The only root `make` target is `make test-minimum-supported-rust-version`.
+Root `make` targets, for the Rust service: `make ci-minimum-supported-rust-version` (check and test on
+Rust N-2 and N-1), `make test-benchmarks` (criterion) and `make test-coverage` (cargo-llvm-cov; needs
+`AXA_TEST_DB_URL`). Each runs the script of the same name in `bin/`.
 
 ## Code of conduct
 

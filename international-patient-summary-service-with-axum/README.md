@@ -41,6 +41,8 @@ Paste the key into the viewer's Service page. To keep real records, follow
 | `cargo run -- db migrate` / `status`  | Apply migrations / show which have run                   |
 | `cargo nextest run`                   | Unit and request tests that need no database             |
 | `cargo nextest run --run-ignored all` | Everything, with `AXA_TEST_DB_URL` set                   |
+| `make test-benchmarks` (from the root) | Criterion benchmarks of parsing and the IPS check        |
+| `make test-coverage` (from the root)   | Line coverage with cargo-llvm-cov; needs `AXA_TEST_DB_URL` |
 
 ## Key exchange
 

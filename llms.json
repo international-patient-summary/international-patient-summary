@@ -9,7 +9,8 @@
     "mobileReleasePlan": "plan.md",
     "mobileReleaseTasks": "tasks.md",
     "mobileParityCheck": ".github/workflows/mobile-parity.yml",
-    "dependabot": ".github/dependabot.yml"
+    "dependabot": ".github/dependabot.yml",
+    "makefile": "Makefile"
   },
   "sections": {
     "Projects": [
