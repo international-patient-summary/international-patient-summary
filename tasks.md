@@ -2,63 +2,33 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-08
+## Handoff, 2026-12-10
 
-Start here. All work from the 2026-12-07 / 2026-12-08 audit, CodeQL, Dependabot,
-and backlog pass is complete and locally verified in the working tree, and left
-uncommitted (per `AGENTS.md`). When staging, include the new untracked files:
-`international-patient-summary-service-with-axum/migrations/20261207000000_preserve_ips_bundle_number_tokens.{up,down}.sql`,
-`international-patient-summary-ui-with-svelte/src/lib/privacy-logs.test.ts`,
-`international-patient-summary-app-with-swift/IPSKit/Tests/IPSKitTests/PrivacyLogTests.swift`,
-and `international-patient-summary-app-with-kotlin/app/src/test/kotlin/io/github/internationalpatientsummary/app/PrivacyLogTest.kt`.
+Start here. Everything is committed on `main`.
 
-**Where things stand.** The project is a personal tool for one user (D1). Since
-2026-12-05: accounts, roles and sign-in were removed and the service takes one access
-key on loopback; the service moved to Axa 0.25.0, so nothing builds `ring`; GitHub
-Actions are pinned to commits; both phone apps say how many summaries "Forget this
-person" deletes. On 2026-12-07 / 2026-12-08: all 9 findings in
-`docs/audits/codex/2026-12-07.md` (deleted 2026-12-10; git keeps it), CodeQL's three
-high alerts (**CG1**), **Q3** no-PHI log/error canary tests across viewer and mobile,
-the deterministic CI optimizations from
-`docs/audits/codex/testing.md` (deleted 2026-12-10; git keeps it), and subproject `P14-T1`
-checklist ticks were completed and verified.
+**Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:
+the 7 December audit fixes, CodeQL's three high alerts (**CG1**), the no-PHI log canaries
+(**Q3**) and the CI speedups were committed (`9745da7`); both audit files in
+`docs/audits/codex/` were assessed and removed (git keeps them; their leftover CI trials
+are T1 to T6 below); the service moved to **Postgres 19** (`deployment.md` says how to carry
+a Postgres 18 volume across); dependencies were updated in every project; and the root
+`Makefile` gained `ci-minimum-supported-rust-version`, `test-benchmarks` (criterion) and
+`test-coverage` (cargo-llvm-cov). Licences were already `CC-BY-SA-4.0`, not
+`CC-BY-NC-SA-4.0`; private vulnerability reporting is on.
 
-**Last verified.** 2026-12-08 (working tree): service `cargo fmt`, `clippy`, and 49
-nextest tests with Postgres; viewer `lint`, `check`, 531 unit tests (13 conditional
-shared-fixture cases skipped), 100% line coverage, 79 browser tests, and 3 against the
-real service; `IPSKit` 131 tests and iOS app 37 tests; Android 207 unit tests,
-`assembleDebug`, and `lintDebug`; website `lint`, `check`, and `build`; crypto
-inventory, shared mobile spec §1–§7 `diff -u`, and the 65-language translation check.
+**Last verified.** 2026-12-10, local, with Postgres 19.0: service `fmt`, `clippy`, 49
+nextest tests and 98.58% line coverage, and Rust 1.98, 1.99 and 1.100.1; viewer `lint`,
+`check`, unit tests and 79 browser tests; website `lint`, `check`, `build`; IPSKit 131
+tests and the iOS app suite; Android unit tests, `assembleDebug`, `lintDebug`; the crypto
+inventory.
 
-**CI, 2026-12-07.** On `main`, every workflow passed on `1589701` (including iOS,
-CodeQL, and site publish) except Android check (one flow test raced its own background
-save, fixed on `be439fc`).
-
-**Completed in the working tree (2026-12-07 / 2026-12-08).**
-
-- [x] **Audit of 2026-12-07** (`docs/audits/codex/2026-12-07.md` (deleted 2026-12-10; git keeps it)) — all 9 findings fixed across spec, code, shared fixtures, and tests:
-      1. *Exponent display (`F-VIEW-8`, `F-EXP-1`)*: viewer `decimals.ts` and `parse.ts` record `/[eE]/` tokens so values like `1e-21` and `1e+21` keep their written spelling in views, JSON/YAML/Markdown, and PDF.
-      2. *HL7 status `CodeSystem` selection (`F-VIEW-7`, `M-DOC-5`)*: viewer (`format.ts`, `models.ts`, `absent.ts`, `EntryList.svelte`), iOS (`Format.swift`, `Document.swift`), and Android (`Format.kt`, `Absent.kt`, `Summary.kt`, `EntryReader.kt`) match the standard HL7 system URL first, then a bare coding without `system`, ignoring local codings.
-      3. *YAML leading-zero decimals*: viewer `parse.ts` (`normalizeYamlNumber`) normalizes YAML tokens like `04.00` -> `4.00` and `.50` -> `0.50` into valid JSON number tokens while preserving trailing zeroes.
-      4. *Contained `#id` & subject ambiguity (`S-API-7`, `M-DOC-4`, viewer §6.2)*: duplicate `#id` contained resources are left unresolved across viewer (`bundle.ts`), iOS (`Document.swift`), and Android (`BundleIndex.kt`, plus `SummaryReader.kt` passing `composition` to `authorName`); service `list_select!` (`store.rs`) ranks all candidates at the winning tier before checking `resourceType = 'Patient'`; added 6 cases to [`spec/fixtures/readers.json`](spec/fixtures/readers.json) (20 cases total).
-      5. *Service number token persistence (`S-API-3`)*: reversible migration `20261207000000_preserve_ips_bundle_number_tokens` converts `ips_documents.bundle` to PostgreSQL `json` alongside a `listing` `jsonb` projection; `store::insert` and `store::find` bind `$2::json` / read `bundle::text` via `serde_json` (`arbitrary_precision`) so exponents (`1.20e+3`, `1e-21`, `1e+21`) round-trip without `jsonb` expansion (`http-service.ts` `create()` also captures `rawJson`).
-      6. *Nested `Observation.hasMember` panels (`F-VIEW-4`)*: `ObservationValue.svelte` renders nested member panels recursively with `.observation-components` indentation in `static/assets/style.css`.
-      7. *Mobile `Clear all` failure recovery (`M-STORE-4`, `M-STORE-5`)*: Android (`EncryptedStore.kt`, `AppViewModel.kt`) and iOS (`KeychainKeys.swift`, `EncryptedStore.swift`, `SummaryStore.swift`) surface file or key erasure failures and re-attempt full erasure on retry or before a subsequent save.
-      8. *Viewer service session & save confirmation (`F-SIGN-3`, `F-SIGN-6`)*: `remote.svelte.ts` separates internal `#clearSession()` from explicit `signOut()` so failed sign-ins and `401` responses leave the Home document intact, and `SaveToService.svelte` keeps the `201` save confirmation visible if the follow-up `list()` returns `401`.
-      9. *Viewer tour reset isolation (§6.9)*: `tour.svelte.ts` clears `viewer` on `reset()` only when `viewer.source?.kind === 'tour'`.
-- [x] **CG1** CodeQL's three "high" alerts fixed in code:
-      `SummaryListViewController.swift` (`removeInboxCopyIfOwned` enumerates `Documents/Inbox` and deletes only the matching owned entry); `narrative.ts` (linear `stripTagsWithoutDom` scanner and single-pass `decodeEntity`); `locales.test.ts` (static `WELSH_FORMS` regex patterns).
-- [x] **Dependabot PRs #16 to #19 reviewed**:
-      Cargo `rustls` `0.23.46 -> 0.23.48` is a clean patch (`aws-lc-rs` unchanged).
-      Viewer and website npm PRs bump `@lilydesignsystem/themes` `0.9.0 -> 0.10.0` without re-vendoring `static/assets/themes/` (`pnpm run sync:lily` required before merge, or `site-check` fails).
-      Android Gradle PR bumps `agp` `9.5.1 -> 9.5.3` and `kotlin` `2.4.21 -> 2.5.0`; check AGP 9.5.3 built-in Kotlin and `lily-design-system-kotlin` compatibility (and update the `1.9.0` comment on `kotlinxCoroutines = "1.11.0"`) before merging.
-- [x] **Q3 & checklist housekeeping**: added automated no-PHI console/log/error canary tests in viewer (`privacy-logs.test.ts`), iOS (`PrivacyLogTests.swift`), and Android (`PrivacyLogTest.kt`); ticked completed `P14-T1` items in [iOS `tasks.md`](international-patient-summary-app-with-swift/tasks.md) and [Android `tasks.md`](international-patient-summary-app-with-kotlin/tasks.md).
-- [x] **CI / test speedups** (`docs/audits/codex/testing.md` (deleted 2026-12-10; git keeps it)): applied deterministic changes — single `site-check` gate on `push` plus `bin/publish`/`publish-site.yml` on PRs, `--bin` prebuild in `viewer-service-check.yml`, `--only-shell chromium` in viewer workflows, and deduplicated 5 `en-US` light-theme axe scans in `e2e/a11y.spec.ts`.
+**Versions.** Every project is still `0.1.0 — unreleased`; release waits on the owner items
+below. The website publishes on each push to `main` that changes it.
 
 **Open in the repository.**
 
-- [ ] Commit and push the working-tree changes when ready, then confirm on GitHub CI that CodeQL closes the three **CG1** alerts and all updated workflows (`viewer-check`, `viewer-service-check`, `site-check`, `mobile-parity`) pass.
-- [ ] Act on Dependabot PRs #16 to #19 per the review notes above.
+- [ ] Confirm on GitHub that CodeQL closes the three **CG1** alerts and every workflow passes on the pushed `main`.
+- [ ] Dependabot PR #18's AGP 9.5.3 waits for `lily-design-system-kotlin` (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Gate CodeQL's Swift job (macOS, about 24 minutes) inside the workflow for prose-only diffs, with an explicit allowlist; keep the required status and the scheduled and manual full runs; trial on a PR against branch protection first.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
@@ -66,6 +36,7 @@ save, fixed on `be439fc`).
       4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
       5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.
       6. **T6** Viewer: trial `vitest --no-isolate` (local coverage 18 s down to 7 s) under several shuffle seeds before adopting.
+- [ ] `chrono` reaches the service's tests only through `axa-test`; moving to `jiff` needs that change upstream (service `tasks.md`).
 
 **Next, for the owner.**
 
@@ -83,8 +54,7 @@ save, fixed on `be439fc`).
   `src/crypto.rs`; a new Axa feature needs the owner's approval first.
 - Local Android builds need `JAVA_HOME` set to a JDK directory and `ANDROID_HOME`
   set, because the Lily checkout has no `local.properties`.
-- `origin` has four push URLs (GitHub, GitLab, Codeberg, Codefloe); `AGENTS.md`
-  names three.
+- `origin` has four push URLs: GitHub, GitLab, Codeberg and Codefloe.
 - A push to `main` that touches the website or locales publishes the public site.
 
 ## Implemented in the readiness review

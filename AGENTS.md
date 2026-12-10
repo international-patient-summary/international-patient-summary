@@ -67,7 +67,7 @@ sign-in.
   versions in `gradle/libs.versions.toml`, each at least two days old.
 - Keep each `AGENTS.md` under 40 kB, and `llms.txt`/`llms.json` current when
   files, commands or features change.
-- Commit or push only when asked. `origin` pushes to GitHub, Codeberg and GitLab.
+- Commit or push only when asked. `origin` pushes to GitHub, GitLab, Codeberg and Codefloe.
 
 ## Verify
 
