@@ -35,7 +35,8 @@ final class IPSAppUITests: XCTestCase {
     /// Tap the one of these that is on screen (a table can keep an off-screen copy of a header).
     private func tapVisible(_ app: XCUIApplication, _ label: String, file: StaticString = #filePath, line: UInt = #line) {
         let matches = app.buttons.matching(NSPredicate(format: "label == %@", label))
-        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 5), label, file: file, line: line)
+        // Generous: CI's macOS simulators can take several seconds to settle after a sheet or a swipe back.
+        XCTAssertTrue(matches.firstMatch.waitForExistence(timeout: 15), label, file: file, line: line)
         let visible = matches.allElementsBoundByIndex.first { $0.isHittable } ?? matches.firstMatch
         visible.tap()
     }
@@ -246,7 +247,7 @@ final class IPSAppUITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 5) || app.sheets.firstMatch.waitForExistence(timeout: 2))
         // The sheet's caption names the file, never the patient, and types it JSON.
         let caption = app.otherElements["LP.CaptionBar.TopCaption"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 5))
+        XCTAssertTrue(caption.waitForExistence(timeout: 20))
         XCTAssertEqual(caption.label, "international-patient-summary")
         XCTAssertTrue(app.otherElements["LP.CaptionBar.BottomCaption"].label.hasPrefix("JSON"))
         screenshot(app, "8-share")
@@ -407,7 +408,7 @@ final class IPSAppUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.buttons["Share"].tap()
         let caption = app.otherElements["LP.CaptionBar.TopCaption"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 10))
+        XCTAssertTrue(caption.waitForExistence(timeout: 20))
         XCTAssertEqual(caption.label, "international-patient-summary-2024-09-13")
         XCTAssertTrue(app.otherElements["LP.CaptionBar.BottomCaption"].label.hasPrefix("PDF"))
         screenshot(app, "pdf-1-share")
