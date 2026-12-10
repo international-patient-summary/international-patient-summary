@@ -217,11 +217,17 @@ public struct Document: Sendable, Identifiable {
 
     /// Active, unrefuted allergies with criticality high: shown above everything else.
     public var highCriticalityAllergies: [String] {
-        sections.filter { $0.key == .allergies }.flatMap(\.entries)
-            .filter { entry in
-                entry.resolved && entry.absent == nil && entry.criticality == "high" && !entry.isInactiveOrRefuted
+        // A loop with declared types: the chained form took some Swift compilers too long to type-check.
+        var texts: [String] = []
+        for section in sections where section.key == .allergies {
+            for entry in section.entries {
+                let shown: Bool = entry.resolved && entry.absent == nil && !entry.isInactiveOrRefuted
+                if shown && entry.criticality == "high" {
+                    texts.append(entry.text)
+                }
             }
-            .map(\.text)
+        }
+        return texts
     }
 
     /// Whether the allergies section is missing from the Composition.
