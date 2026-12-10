@@ -7,7 +7,6 @@ These tasks track work that affects both apps. Platform-specific device steps an
 Start here. All work from the 2026-12-07 / 2026-12-08 audit, CodeQL, Dependabot,
 and backlog pass is complete and locally verified in the working tree, and left
 uncommitted (per `AGENTS.md`). When staging, include the new untracked files:
-`docs/audits/codex/testing.md`,
 `international-patient-summary-service-with-axum/migrations/20261207000000_preserve_ips_bundle_number_tokens.{up,down}.sql`,
 `international-patient-summary-ui-with-svelte/src/lib/privacy-logs.test.ts`,
 `international-patient-summary-app-with-swift/IPSKit/Tests/IPSKitTests/PrivacyLogTests.swift`,
@@ -18,10 +17,10 @@ and `international-patient-summary-app-with-kotlin/app/src/test/kotlin/io/github
 key on loopback; the service moved to Axa 0.25.0, so nothing builds `ring`; GitHub
 Actions are pinned to commits; both phone apps say how many summaries "Forget this
 person" deletes. On 2026-12-07 / 2026-12-08: all 9 findings in
-[`docs/audits/codex/2026-12-07.md`](docs/audits/codex/2026-12-07.md), CodeQL's three
+`docs/audits/codex/2026-12-07.md` (deleted 2026-12-10; git keeps it), CodeQL's three
 high alerts (**CG1**), **Q3** no-PHI log/error canary tests across viewer and mobile,
 the deterministic CI optimizations from
-[`docs/audits/codex/testing.md`](docs/audits/codex/testing.md), and subproject `P14-T1`
+`docs/audits/codex/testing.md` (deleted 2026-12-10; git keeps it), and subproject `P14-T1`
 checklist ticks were completed and verified.
 
 **Last verified.** 2026-12-08 (working tree): service `cargo fmt`, `clippy`, and 49
@@ -37,7 +36,7 @@ save, fixed on `be439fc`).
 
 **Completed in the working tree (2026-12-07 / 2026-12-08).**
 
-- [x] **Audit of 2026-12-07** ([`docs/audits/codex/2026-12-07.md`](docs/audits/codex/2026-12-07.md)) — all 9 findings fixed across spec, code, shared fixtures, and tests:
+- [x] **Audit of 2026-12-07** (`docs/audits/codex/2026-12-07.md` (deleted 2026-12-10; git keeps it)) — all 9 findings fixed across spec, code, shared fixtures, and tests:
       1. *Exponent display (`F-VIEW-8`, `F-EXP-1`)*: viewer `decimals.ts` and `parse.ts` record `/[eE]/` tokens so values like `1e-21` and `1e+21` keep their written spelling in views, JSON/YAML/Markdown, and PDF.
       2. *HL7 status `CodeSystem` selection (`F-VIEW-7`, `M-DOC-5`)*: viewer (`format.ts`, `models.ts`, `absent.ts`, `EntryList.svelte`), iOS (`Format.swift`, `Document.swift`), and Android (`Format.kt`, `Absent.kt`, `Summary.kt`, `EntryReader.kt`) match the standard HL7 system URL first, then a bare coding without `system`, ignoring local codings.
       3. *YAML leading-zero decimals*: viewer `parse.ts` (`normalizeYamlNumber`) normalizes YAML tokens like `04.00` -> `4.00` and `.50` -> `0.50` into valid JSON number tokens while preserving trailing zeroes.
@@ -54,13 +53,19 @@ save, fixed on `be439fc`).
       Viewer and website npm PRs bump `@lilydesignsystem/themes` `0.9.0 -> 0.10.0` without re-vendoring `static/assets/themes/` (`pnpm run sync:lily` required before merge, or `site-check` fails).
       Android Gradle PR bumps `agp` `9.5.1 -> 9.5.3` and `kotlin` `2.4.21 -> 2.5.0`; check AGP 9.5.3 built-in Kotlin and `lily-design-system-kotlin` compatibility (and update the `1.9.0` comment on `kotlinxCoroutines = "1.11.0"`) before merging.
 - [x] **Q3 & checklist housekeeping**: added automated no-PHI console/log/error canary tests in viewer (`privacy-logs.test.ts`), iOS (`PrivacyLogTests.swift`), and Android (`PrivacyLogTest.kt`); ticked completed `P14-T1` items in [iOS `tasks.md`](international-patient-summary-app-with-swift/tasks.md) and [Android `tasks.md`](international-patient-summary-app-with-kotlin/tasks.md).
-- [x] **CI / test speedups** ([`docs/audits/codex/testing.md`](docs/audits/codex/testing.md)): applied deterministic changes — single `site-check` gate on `push` plus `bin/publish`/`publish-site.yml` on PRs, `--bin` prebuild in `viewer-service-check.yml`, `--only-shell chromium` in viewer workflows, and deduplicated 5 `en-US` light-theme axe scans in `e2e/a11y.spec.ts`.
+- [x] **CI / test speedups** (`docs/audits/codex/testing.md` (deleted 2026-12-10; git keeps it)): applied deterministic changes — single `site-check` gate on `push` plus `bin/publish`/`publish-site.yml` on PRs, `--bin` prebuild in `viewer-service-check.yml`, `--only-shell chromium` in viewer workflows, and deduplicated 5 `en-US` light-theme axe scans in `e2e/a11y.spec.ts`.
 
 **Open in the repository.**
 
 - [ ] Commit and push the working-tree changes when ready, then confirm on GitHub CI that CodeQL closes the three **CG1** alerts and all updated workflows (`viewer-check`, `viewer-service-check`, `site-check`, `mobile-parity`) pass.
 - [ ] Act on Dependabot PRs #16 to #19 per the review notes above.
-- [ ] Optional GitHub PR timing trials from [`docs/audits/codex/testing.md`](docs/audits/codex/testing.md) (only if measured CI wall-clock time justifies them): CodeQL prose-only gating / single-arch Swift build, iOS simulator pre-boot / paste interruption handler, and Cargo CI cache.
+- [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
+      1. **T1** Gate CodeQL's Swift job (macOS, about 24 minutes) inside the workflow for prose-only diffs, with an explicit allowlist; keep the required status and the scheduled and manual full runs; trial on a PR against branch protection first.
+      2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
+      3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage.
+      4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
+      5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.
+      6. **T6** Viewer: trial `vitest --no-isolate` (local coverage 18 s down to 7 s) under several shuffle seeds before adopting.
 
 **Next, for the owner.**
 
