@@ -33,7 +33,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: none
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
 
@@ -64,7 +64,7 @@ jobs:
       # No build cache: a task restored from it compiles nothing for CodeQL to see.
       - run: ./gradlew --no-daemon --no-build-cache -Plily.dir=$GITHUB_WORKSPACE/lily/lily-design-system-kotlin :app:assembleDebug
         working-directory: international-patient-summary-app-with-kotlin
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:java-kotlin
 
@@ -96,6 +96,6 @@ jobs:
           xcodebuild build -project IPSApp.xcodeproj -scheme IPSApp \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:swift
