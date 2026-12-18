@@ -224,6 +224,27 @@ patient:
     one {{and {$count} more in the section below}}
     *   {{and {$count} more in the section below}}
 
+edit:
+  button: Edit patient details
+  close: Close
+  done: Done
+  cancel: Cancel
+  note: Changes stay in this tab until you export or save a copy. Only these details change, so the text written by the document’s authors may still show the old ones. The copy gets a new document identifier, and any digital signature is removed.
+  edited: Patient details edited here, not by the document’s authors. Export or save a copy to keep the changes.
+  given: Given names
+  family: Family name
+  phone: Phone
+  email: Email
+  otherContact: Other contact
+  numbered: '{$title} {$step}'
+  birthDateHint: Year, month and day, such as 1972-05-01. Use 1972-05 or 1972 if that is all you know.
+  errors:
+    nameRequired: Enter a name.
+    birthDateRequired: Enter a date of birth.
+    birthDateInvalid: Enter a real date, such as 1972-05-01, 1972-05 or 1972.
+    birthDateFuture: The date of birth cannot be in the future.
+    email: Enter an email address, such as name@example.org.
+
 document:
   heading: About this document
   label: Document details
@@ -526,6 +547,7 @@ export:
   formatLabel: Format
   json: JSON
   jsonDescription: The FHIR Bundle exactly as loaded.
+  jsonEdited: The FHIR Bundle with your changes to the patient details.
   yaml: YAML
   yamlDescription: The same Bundle as YAML. YAML is not an official FHIR format.
   markdown: Markdown
@@ -551,6 +573,7 @@ summary:
   generatedAt: 'Generated {$date}'
   sourceDocument: 'Source document {$identifier}, dated {$date}'
   sourceDate: 'Source document dated {$date}'
+  edited: Patient details were edited after the document was issued.
   notMedicalDevice: Not a medical device. Check clinical decisions against the source record.
   notShown: 'Not shown on this page: {$sections}'
   moreNotShown: |-
@@ -644,6 +667,7 @@ service:
     back: Back to the stored summaries
   save:
     button: Save to service
+    copy: Save a copy to the service
     done: Saved to the service.
   errors:
     badKey: "The service did not accept that key. Check that it is the current one, copied whole."

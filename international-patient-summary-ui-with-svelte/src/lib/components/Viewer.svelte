@@ -12,6 +12,7 @@
 	} from '@lilydesignsystem/svelte-headless';
 	import DocumentChecks from './DocumentChecks.svelte';
 	import DocumentMeta from './DocumentMeta.svelte';
+	import EditPatient from './EditPatient.svelte';
 	import ExportMenu from './ExportMenu.svelte';
 	import PatientBanner from './PatientBanner.svelte';
 	import SaveToService from './SaveToService.svelte';
@@ -47,8 +48,10 @@
 	}
 
 	// Move focus to the summary heading when a document opens, so it is announced.
+	// An edit keeps its source, and the focus where the editor returns it.
+	const opened = $derived(viewer.loaded?.source ?? doc);
 	function focusOnOpen(node: HTMLElement) {
-		void doc;
+		void opened;
 		node.focus();
 	}
 </script>
@@ -71,6 +74,8 @@
 	<SaveToService />
 
 	<PatientBanner {doc} />
+
+	<EditPatient {doc} />
 
 	<div class="viewer-layout">
 		<aside class="viewer-aside">

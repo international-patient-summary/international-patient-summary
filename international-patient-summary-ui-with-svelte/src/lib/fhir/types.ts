@@ -119,6 +119,8 @@ export interface IpsDocument {
 	declaresIps: boolean;
 	/** The document's language (Composition.language, then Bundle.language). */
 	language?: string;
+	/** True once the patient details were edited here (spec §6.11). */
+	edited?: boolean;
 	resolve: (
 		reference: string | undefined,
 		fromFullUrl?: string,

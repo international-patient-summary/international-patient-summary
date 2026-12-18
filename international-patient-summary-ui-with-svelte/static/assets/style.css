@@ -858,6 +858,58 @@ button:disabled {
 	border-style: dashed;
 }
 
+/* --- Edit patient details (spec §6.11); the Lily theme styles the dialog ---- */
+
+.edit-patient {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--lily-space-sm) var(--lily-space-md);
+	margin-top: var(--lily-space-sm);
+}
+
+.edit-patient button,
+.record-editor-cancel,
+.record-editor-dialog-close {
+	border-color: var(--lily-border-strong);
+	background-color: var(--lily-surface);
+	color: var(--lily-text);
+}
+
+.edit-patient-notice {
+	margin: 0;
+	font-weight: 600;
+}
+
+.edit-patient-note {
+	margin-top: 0;
+}
+
+.record-editor-hint,
+.record-editor-error {
+	margin: 0;
+}
+
+.record-editor-dialog {
+	width: min(36rem, calc(100vw - 2rem));
+	overflow-wrap: anywhere;
+}
+
+.record-editor-input,
+.record-editor-select {
+	width: 100%;
+	min-height: 2.75rem;
+	font: inherit;
+}
+
+.record-editor-select {
+	padding-inline: 0.5rem;
+	color: var(--lily-text);
+	background-color: var(--lily-surface);
+	border: 1px solid var(--lily-border-strong);
+	border-radius: var(--lily-radius-md);
+}
+
 .patient-name {
 	margin: 0 0 0.25rem;
 	font-size: 1.6em;
@@ -1440,6 +1492,7 @@ time {
 	.skip-link,
 	.viewer-aside,
 	.viewer-close,
+	.edit-patient button,
 	.export-menu,
 	.entry-source,
 	.site-footer nav {

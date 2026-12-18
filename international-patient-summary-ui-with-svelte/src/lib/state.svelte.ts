@@ -4,6 +4,7 @@ import { buildDocument, DocumentError } from './fhir/composition.ts';
 import { recordDecimals } from './fhir/decimals.ts';
 import type { LoadResult } from './fhir/load.ts';
 import { LoadError } from './fhir/parse.ts';
+import { editPatient, type PatientPatch } from './fhir/patient-edit.ts';
 import type { IpsDocument } from './fhir/types.ts';
 
 /** A problem to show in the ErrorSummary, as an i18n key and its values. */
@@ -64,6 +65,14 @@ class ViewerState {
 			this.fail(error);
 			return false;
 		}
+	}
+
+	/** Show a copy of the open document with these patient details (spec §6.11). */
+	editPatient(patch: PatientPatch): void {
+		if (!this.loaded || Object.keys(patch).length === 0) return;
+		const edited = editPatient(this.loaded.data, this.loaded.rawJson, patch);
+		this.doc = { ...buildDocument(edited.data), edited: true };
+		this.loaded = { ...this.loaded, ...edited, edited: true };
 	}
 
 	fail(error: unknown): void {

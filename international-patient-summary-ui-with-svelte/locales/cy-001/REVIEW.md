@@ -14,6 +14,10 @@ Please check in particular:
   rather than `blwyddyn` / `blynedd`.
 - FHIR resource names `Bundle` and `Composition` are left in English.
 
+## Changed 2026-12-18
+
+The `edit.*` strings, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.
+
 ## Changed 2026-12-05
 
 The `service.*` and `tour.*` strings about the access key are new machine drafts.

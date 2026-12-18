@@ -75,7 +75,26 @@ test('stores, lists, opens with its digits, and deletes', async ({ page }) => {
 		expect(exported).toContain('7.50');
 	}
 
+	// Edited patient details are saved as a copy; the stored summary stays (F-SIGN-7, F-EDIT-3).
+	const copy = page.getByRole('button', { name: 'Save a copy to the service' });
+	await expect(copy).toHaveCount(0);
+	await page.getByRole('button', { name: 'Edit patient details' }).click();
+	await page.getByRole('dialog').getByLabel('Family name').fill('Edited');
+	await page.getByRole('button', { name: 'Done' }).click();
+	await copy.click();
+	await expect(page.locator('.save-to-service')).toContainText('Saved to the service.');
 	await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
+	await expect(item).toHaveCount(1);
+	const edited = rows(page).filter({ hasText: 'Edited' });
+	await edited.getByRole('button', { name: /^Open/ }).click();
+	await expect(page.locator('.patient-name')).toContainText('Edited');
+	await expect(page.locator('.viewer-main')).toContainText('7.50');
+	await expect(page.locator('.viewer-main')).toContainText('1.20e+3');
+	await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
+	await edited.getByRole('button', { name: 'Delete' }).click();
+	await edited.getByRole('button', { name: 'Confirm delete' }).click();
+	await expect(edited).toHaveCount(0);
+
 	await item.getByRole('button', { name: 'Delete' }).click();
 	await item.getByRole('button', { name: 'Confirm delete' }).click();
 	await expect(page.getByText('The service holds no summaries.')).toBeVisible();

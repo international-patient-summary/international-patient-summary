@@ -220,6 +220,27 @@ patient:
     .match $count
     * {{另有 {$count} 项，见下方相应部分}}
 
+edit:
+  button: 编辑患者信息
+  close: 关闭
+  done: 完成
+  cancel: 取消
+  note: 在您导出或保存副本之前，更改仅保留在此标签页中。只有这些信息会更改，因此文档作者撰写的文字可能仍显示旧信息。副本将获得新的文档标识符，任何数字签名都会被移除。
+  edited: 患者信息已在此处编辑，并非由文档作者编辑。请导出或保存副本以保留更改。
+  given: 名
+  family: 姓
+  phone: 电话
+  email: 电子邮件
+  otherContact: 其他联系方式
+  numbered: '{$title} {$step}'
+  birthDateHint: 年、月、日，例如 1972-05-01。如果只知道部分日期，请填写 1972-05 或 1972。
+  errors:
+    nameRequired: 请输入姓名。
+    birthDateRequired: 请输入出生日期。
+    birthDateInvalid: 请输入真实日期，例如 1972-05-01、1972-05 或 1972。
+    birthDateFuture: 出生日期不能晚于今天。
+    email: 请输入电子邮件地址，例如 name@example.org。
+
 document:
   heading: 关于本文档
   label: 文档详情
@@ -509,6 +530,7 @@ export:
   formatLabel: 格式
   json: JSON
   jsonDescription: 与加载时完全一致的 FHIR Bundle。
+  jsonEdited: 包含您对患者信息所做更改的 FHIR Bundle。
   yaml: YAML
   yamlDescription: 以 YAML 格式表示的同一 Bundle。YAML 不是 FHIR 官方格式。
   markdown: Markdown
@@ -534,6 +556,7 @@ summary:
   generatedAt: '生成于 {$date}'
   sourceDocument: '源文档 {$identifier}，日期 {$date}'
   sourceDate: '源文档日期 {$date}'
+  edited: 患者信息在文档签发后经过编辑。
   notMedicalDevice: 不属于医疗器械。临床决策请以原始记录为准。
   notShown: '本页未显示：{$sections}'
   moreNotShown: |-
@@ -626,6 +649,7 @@ service:
     back: 返回已存储的摘要
   save:
     button: 保存到服务
+    copy: 将副本保存到服务
     done: 已保存到服务。
   errors:
     badKey: "服务未接受该密钥。请确认它是当前密钥且已完整复制。"

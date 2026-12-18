@@ -14,9 +14,10 @@ Open before release: clinical review of the cy-001 and zh-cn wording
 
 ## 1. Purpose
 
-A read-only, browser-based viewer that takes an HL7 FHIR International
+A browser-based viewer that takes an HL7 FHIR International
 Patient Summary (IPS) document and renders it as an accessible,
-clinician-friendly page. Its audience is a clinician seeing an unfamiliar
+clinician-friendly page. It never changes a clinical entry; the person may
+correct the patient details in a copy held in memory (§6.11). Its audience is a clinician seeing an unfamiliar
 patient — typically across a border or care setting — who needs the
 essentials fast: what the patient takes, what they react to, and what
 they have.
@@ -119,12 +120,16 @@ fixtures (§9).
 - Export the loaded summary as JSON, YAML, Markdown, or a one-page PDF,
   generated and downloaded entirely in the browser (§6.7).
 - Fully client-side: no document leaves the browser.
+- Edit the patient details (name, birth date, gender, contacts) of the open
+  document, in memory only (§6.11).
 - A public, backendless tour (§6.8): a demonstration sign-in with a public
   key, and an in-memory stand-in for the backend service.
 
 ### Out of scope (version 1)
 
-- Editing or authoring an IPS.
+- Editing clinical entries (allergies, medications, problems and the rest) or
+  authoring an IPS: they need a clinical-safety review and offline
+  terminology first.
 - FHIR XML input (JSON and YAML only), CDA IPS input.
 - Multi-page PDF layouts (only the one-page summary PDF; the full
   summary prints via the print stylesheet, §6.6).
@@ -171,14 +176,14 @@ fixtures (§9).
 
 ### 4.1 Lily Design System packages (npm, `@lilydesignsystem/*`)
 
-| Package                                     | Version (pinned) | Use                                                       |
-| ------------------------------------------- | ---------------- | --------------------------------------------------------- |
-| `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2)  |
-| `@lilydesignsystem/svelte-picker-bar`       | 0.12.0           | Header row: pages, theme, locale, text size, share        |
-| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Installed; no screen uses it yet, the viewer is read-only |
-| `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/`  |
-| `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                       |
-| `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed in v1 (viewer is read-only)                    |
+| Package                                     | Version (pinned) | Use                                                      |
+| ------------------------------------------- | ---------------- | -------------------------------------------------------- |
+| `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2) |
+| `@lilydesignsystem/svelte-picker-bar`       | 0.12.0           | Header row: pages, theme, locale, text size, share       |
+| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Edit patient details (§6.11)                             |
+| `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
+| `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
+| `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed: a birth date is typed, and may be partial    |
 
 Decision (P5-T2): Results use `DataTable` + `ObservationView`, not
 `svelte-data-grid`. Results arrive in clinical order (and grouped under
@@ -313,6 +318,7 @@ src/
     tour.svelte.ts   # tour session: demo sign-in, seeding, open/delete/reset, sign-out
     remote.svelte.ts # service session: sign-in, store, list, open, delete, sign-out (§6.10)
       summary.ts     # patient identity and document metadata in words
+      patient-edit.ts# the editable patient details, and a copy with them changed (§6.11)
     export/          # pure TypeScript, no Svelte; each returns a Blob
       json.ts        # canonical pretty JSON of the loaded Bundle
       yaml.ts        # YAML of the loaded Bundle, lossless round trip
@@ -321,6 +327,7 @@ src/
       filename.ts    # safe, non-identifying download names
     components/      # app components built on Lily headless
       PatientBanner.svelte
+      EditPatient.svelte          # the Lily record editor over the patient details (§6.11)
       DocumentMeta.svelte
       SectionView.svelte          # generic wrapper: heading, narrative, empty state
       sections/                   # EntryList (Lily record lists), ResultsTable, ObservationValue
@@ -546,7 +553,7 @@ downloads. Everything is generated in the browser; nothing is uploaded.
 | PDF      | One-page clinical summary                                     | `application/pdf`       | `.pdf`    |
 
 **F-EXP-1 Data exports (JSON, YAML).** Export the Bundle exactly as
-loaded — same resources, same field values; key order preserved. They
+loaded, or with the patient details edited here (F-EDIT-3) — same resources, same field values; key order preserved. They
 are data conversions, not summaries, so a JSON→YAML→JSON round trip must
 equal the original. YAML output quotes any string that YAML would
 otherwise read as another type. A YAML file starts with a comment
@@ -719,7 +726,10 @@ has a service.
   nowhere else.
 - **F-SIGN-7 Save to service.** While the tab is signed in, the viewer
   offers "Save to service" for a document it did not open from the service;
-  it stores the document as loaded and confirms "Saved to the service." The
+  it stores the document as loaded and confirms "Saved to the service." Once
+  its patient details are edited (§6.11), a document from the service is
+  offered too, as "Save a copy to the service": a new summary, the stored one
+  unchanged. The
   confirmation, or the reason it failed, shows only beside that document,
   never beside another, and never an error from the service page. The
   service page shows the viewer only for a document it opened itself. The
@@ -727,6 +737,39 @@ has a service.
 - **F-SIGN-6 Privacy.** Nothing about the session outlives a page load: no
   key, document or name is written to storage or cookies, and a reload signs
   out. Requests go only to the service root.
+
+### 6.11 Editing the patient details
+
+The person keeps their own summaries, so they may correct who the summary is
+about. Nothing clinical is edited.
+
+- **F-EDIT-1 What.** "Edit patient details", under the banner, opens the Lily
+  record editor in a modal dialog with: the given and family names of the name
+  the banner shows (one name field when the document has it only as text),
+  birth date, gender, and each of the patient's own contacts, with an empty
+  phone or email when there is none. Identifiers, addresses, other names and
+  contact persons are not edited.
+- **F-EDIT-2 Checks.** A birth date is a real `YYYY-MM-DD`, `YYYY-MM` or
+  `YYYY`, not in the future. A name or birth date may be corrected but not
+  removed. An email has an `@`. Each error is linked to its field, and the
+  first takes focus. Only a changed value is checked or written, so an odd
+  value in the document never blocks another correction.
+- **F-EDIT-3 The result.** Done shows a copy; the loaded document is not
+  altered. Everything else keeps its value, order and written digits
+  (F-VIEW-8). With a changed name, its old whole-name `text` goes, and
+  references that display the patient's name show the new one.
+- **F-EDIT-4 No longer the issued document.** The copy gets a new
+  `Bundle.identifier` (a `urn:uuid:`) and `timestamp` where it had them, and loses
+  `Bundle.signature` and `Patient.text`, the generated text that repeats the old
+  details. Section narratives are the authors' and stay, so they may show the
+  old details; the dialog says all this.
+- **F-EDIT-5 Said in words.** The viewer (and its printout) says the details were edited
+  here and not by the document's authors; Markdown and the PDF say they were
+  edited after the document was issued. JSON and YAML have no such mark beyond
+  F-EDIT-4, so the notice is gone when such a copy is opened again.
+- **F-EDIT-6 Privacy.** The copy lives in memory like any document (§5) until
+  exported or saved (F-SIGN-7); closing the document or the tab loses it. The
+  fields ask the browser for no form history and no spelling service.
 
 ## 7. Non-functional requirements
 
@@ -788,6 +831,9 @@ lossless.
   needed.
 - **i18n**: key parity and MF2 compile check across the four locales;
   plural rendering for Welsh counts 0, 1, 2, 3, 6, 7.
+- **Editing**: `src/lib/fhir/patient-edit.test.ts` (only the edit changes, digits
+  kept, F-EDIT-3 and -4), `src/lib/components/EditPatient.test.ts`, and
+  `e2e/edit.spec.ts` (focus, export, print, nothing sent or stored, axe).
 - **Sign-in**: `src/lib/remote.test.ts` and `src/lib/service/config.test.ts`
   (F-SIGN-1…6) and `e2e/service.spec.ts` (the whole flow against a stand-in
   service: nothing stored, no request elsewhere, a refused key, axe).

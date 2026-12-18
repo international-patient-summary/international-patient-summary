@@ -309,21 +309,24 @@ function nameText(name: HumanName): string | undefined {
 }
 
 /** First readable name in each use category, in the same order as the mobile readers. */
-export function formatHumanName(names: HumanName[] | undefined): string | undefined {
+export function chosenName(names: HumanName[] | undefined): HumanName | undefined {
 	if (!Array.isArray(names)) return undefined;
-	let usual: string | undefined;
-	let other: string | undefined;
-	let historical: string | undefined;
+	let usual: HumanName | undefined;
+	let other: HumanName | undefined;
+	let historical: HumanName | undefined;
 	for (const name of names) {
-		if (!name) continue;
-		const words = nameText(name);
-		if (!words) continue;
-		if (name.use === 'official') return words;
-		if (name.use === 'usual') usual ??= words;
-		else if (name.use === 'old' || name.use === 'maiden') historical ??= words;
-		else other ??= words;
+		if (!name || !nameText(name)) continue;
+		if (name.use === 'official') return name;
+		if (name.use === 'usual') usual ??= name;
+		else if (name.use === 'old' || name.use === 'maiden') historical ??= name;
+		else other ??= name;
 	}
 	return usual ?? other ?? historical;
+}
+
+export function formatHumanName(names: HumanName[] | undefined): string | undefined {
+	const name = chosenName(names);
+	return name && nameText(name);
 }
 
 export interface IdentifierLabel {

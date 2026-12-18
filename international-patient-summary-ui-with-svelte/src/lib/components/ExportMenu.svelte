@@ -38,7 +38,9 @@
 	let warning = $state(false);
 	let announcement = $state('');
 	/** A PDF that overflowed one page, held until the person confirms (F-EXP-3). */
-	let pending = $state.raw<{ blob: Blob; filename: string } | undefined>(undefined);
+	let pending = $state.raw<{ blob: Blob; filename: string; of: IpsDocument } | undefined>(
+		undefined
+	);
 
 	function save(blob: Blob, filename: string) {
 		downloadBlob(blob, filename);
@@ -55,6 +57,7 @@
 		pending = undefined;
 		announcement = '';
 		const filename = exportFilename(doc, format);
+		const of = doc;
 		try {
 			let blob: Blob;
 			const ctx = formatContext();
@@ -72,7 +75,7 @@
 				blob = new Blob([result.bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
 				if (result.overflow) {
 					warning = true;
-					pending = { blob, filename };
+					pending = { blob, filename, of };
 					return;
 				}
 			}
@@ -103,7 +106,9 @@
 					aria-describedby="export-{value}-description"
 				/>
 				<span class="export-format-name">{t(`export.${value}`)}</span>
-				<span class="hint" id="export-{value}-description">{t(`export.${value}Description`)}</span>
+				<span class="hint" id="export-{value}-description">
+					{t(value === 'json' && doc.edited ? 'export.jsonEdited' : `export.${value}Description`)}
+				</span>
 			</label>
 		{/each}
 	</RadioGroup>
@@ -150,14 +155,13 @@
 	{#if failed}
 		<Alert type="error">{t('export.failed')}</Alert>
 	{/if}
-	{#if warning}
+	<!-- Never a PDF made before the patient details were edited. -->
+	{#if warning && pending?.of === doc}
 		<Alert type="warning" role="alert">
 			<p>{t('export.overflowWarning')}</p>
-			{#if pending}
-				<Button onclick={() => pending && save(pending.blob, pending.filename)}>
-					{t('export.downloadAnyway')}
-				</Button>
-			{/if}
+			<Button onclick={() => pending && save(pending.blob, pending.filename)}>
+				{t('export.downloadAnyway')}
+			</Button>
 		</Alert>
 	{/if}
 	<p class="export-announcement" role="status" aria-live="polite">{announcement}</p>

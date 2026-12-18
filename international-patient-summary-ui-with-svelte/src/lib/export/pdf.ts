@@ -186,7 +186,8 @@ function definition(
 									patient.identifiers[0] ? identifierText(patient.identifiers[0]) : notStated
 								]
 							},
-							...(patient.deceasedLabel ? [{ text: patient.deceasedLabel, bold: true }] : [])
+							...(patient.deceasedLabel ? [{ text: patient.deceasedLabel, bold: true }] : []),
+							...(doc.edited ? [{ text: t('summary.edited') }] : [])
 						],
 						fillColor: '#e6f2f1',
 						margin: [6, 5, 6, 5]

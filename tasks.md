@@ -6,7 +6,7 @@ These tasks track work that affects both apps. Platform-specific device steps an
 
 Start here. Everything is committed on `main`. On 18 December: dependency updates in
 every project but iOS, Lily `svelte-headless` 0.23.0 with the fixes it needed, the record editor
-package (viewer P10-T1 waits for the owner), matched Dependabot groups, and the Android spec's
+editing patient details in the viewer (P10-T1), matched Dependabot groups, and the Android spec's
 store recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and coroutines-test, #30.
 
 **Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:

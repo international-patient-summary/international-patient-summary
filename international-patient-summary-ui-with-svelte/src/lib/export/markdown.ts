@@ -123,6 +123,7 @@ export function exportMarkdown(
 	out.push(
 		`- **${escapeMarkdown(t('patient.identifiers'))}:** ${escapeMarkdown(ids.length ? ids.join('; ') : notStated)}`
 	);
+	if (doc.edited) out.push(`- **${escapeMarkdown(t('summary.edited'))}**`);
 	out.push('');
 
 	out.push(`## ${escapeMarkdown(t('document.heading'))}`, '');

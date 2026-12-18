@@ -79,6 +79,15 @@ describe('one-page PDF', () => {
 		expect((await pdfText(result.bytes)).text).toContain('Sam Rivera');
 	});
 
+	it('says when the patient details were edited, still on one page', async () => {
+		const doc = { ...exampleDoc('bundle-ips-all-sections'), edited: true };
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		expect(result.pageCount).toBe(1);
+		expect((await pdfText(result.bytes)).text).toContain(
+			'Patient details were edited after the document was issued'
+		);
+	});
+
 	it('prints an impossible birth date as supplied without an age', async () => {
 		const doc = exampleDoc('bundle-minimal');
 		doc.patient!.birthDate = '2025-02-30';

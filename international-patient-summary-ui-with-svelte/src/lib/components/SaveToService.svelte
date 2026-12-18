@@ -1,8 +1,9 @@
 <script lang="ts">
 	// "Save to service" (spec §6.10, F-SIGN-7): when this tab is signed in to
 	// the service, store the document open in the viewer, exactly as it was
-	// loaded. Shown only for a document that did not come from the service; its
-	// confirmation or error is only ever this document's.
+	// loaded or with its patient details edited here. Shown only for a document
+	// the service does not hold as it is; its confirmation or error is only ever
+	// this document's.
 	import { Button } from '@lilydesignsystem/svelte-headless';
 	import { t } from '#lib/i18n.ts';
 	import { remote } from '#lib/remote.svelte.ts';
@@ -10,7 +11,7 @@
 
 	const saveable = $derived(
 		!!viewer.loaded &&
-			viewer.loaded.source.kind !== 'service' &&
+			(viewer.loaded.source.kind !== 'service' || !!viewer.loaded.edited) &&
 			viewer.loaded.source.kind !== 'tour'
 	);
 	const offered = $derived(remote.signedIn && saveable);
@@ -26,7 +27,7 @@
 	<div class="save-to-service">
 		{#if offered}
 			<Button disabled={remote.busy || !!result?.id} onclick={() => remote.save(loaded)}>
-				{t('service.save.button')}
+				{t(loaded.edited ? 'service.save.copy' : 'service.save.button')}
 			</Button>
 		{/if}
 		<p class="hint" role="status">

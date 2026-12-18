@@ -242,6 +242,27 @@ patient:
     many {{a {$count} arall yn yr adran isod}}
     *    {{a {$count} arall yn yr adran isod}}
 
+edit:
+  button: Golygu manylion y claf
+  close: Cau
+  done: Gorffen
+  cancel: Canslo
+  note: Mae newidiadau'n aros yn y tab hwn nes i chi allforio neu gadw copi. Dim ond y manylion hyn sy'n newid, felly gall y testun a ysgrifennwyd gan awduron y ddogfen ddangos yr hen rai o hyd. Mae'r copi'n cael dynodwr dogfen newydd, a chaiff unrhyw lofnod digidol ei dynnu.
+  edited: Golygwyd manylion y claf yma, nid gan awduron y ddogfen. Allforiwch neu cadwch gopi i gadw'r newidiadau.
+  given: Enwau cyntaf
+  family: Cyfenw
+  phone: Ffôn
+  email: E-bost
+  otherContact: Cyswllt arall
+  numbered: '{$title} {$step}'
+  birthDateHint: Blwyddyn, mis a diwrnod, fel 1972-05-01. Defnyddiwch 1972-05 neu 1972 os dyna'r cyfan rydych yn ei wybod.
+  errors:
+    nameRequired: Rhowch enw.
+    birthDateRequired: Rhowch ddyddiad geni.
+    birthDateInvalid: Rhowch ddyddiad go iawn, fel 1972-05-01, 1972-05 neu 1972.
+    birthDateFuture: Ni all y dyddiad geni fod yn y dyfodol.
+    email: Rhowch gyfeiriad e-bost, fel enw@example.org.
+
 document:
   heading: Ynglŷn â'r ddogfen hon
   label: Manylion y ddogfen
@@ -596,6 +617,7 @@ export:
   formatLabel: Fformat
   json: JSON
   jsonDescription: Y Bundle FHIR yn union fel y'i llwythwyd.
+  jsonEdited: Y Bundle FHIR gyda'ch newidiadau i fanylion y claf.
   yaml: YAML
   yamlDescription: Yr un Bundle fel YAML. Nid yw YAML yn fformat FHIR swyddogol.
   markdown: Markdown
@@ -621,6 +643,7 @@ summary:
   generatedAt: 'Crëwyd {$date}'
   sourceDocument: 'Dogfen ffynhonnell {$identifier}, dyddiedig {$date}'
   sourceDate: 'Dogfen ffynhonnell dyddiedig {$date}'
+  edited: Golygwyd manylion y claf ar ôl cyhoeddi'r ddogfen.
   notMedicalDevice: Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.
   notShown: 'Heb eu dangos ar y dudalen hon: {$sections}'
   moreNotShown: |-
@@ -718,6 +741,7 @@ service:
     back: Yn ôl i'r crynodebau wedi'u storio
   save:
     button: Cadw i'r gwasanaeth
+    copy: Cadw copi i'r gwasanaeth
     done: Wedi'i gadw i'r gwasanaeth.
   errors:
     badKey: "Ni dderbyniodd y gwasanaeth yr allwedd honno. Gwiriwch mai hon yw'r un gyfredol, wedi'i chopïo'n gyfan."

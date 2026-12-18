@@ -1,6 +1,6 @@
 # International Patient Summary viewer
 
-A browser-based, read-only viewer for HL7 FHIR **International Patient
+A browser-based viewer for HL7 FHIR **International Patient
 Summary** (IPS) documents. Open an IPS Bundle — JSON or YAML — and see who the
 patient is, what they take, what they react to, and what they have; then export
 it as JSON, YAML, Markdown, or a one-page PDF.
@@ -72,11 +72,15 @@ keys, a low alias limit, no tags, one document. The viewer targets IPS IG 2.0.1
 - "Document checks" for structural problems (unresolved references, missing
   required sections, unknown section codes). It is not a validator.
 
+**Edit.** "Edit patient details" corrects the name, date of birth, gender and
+contacts in a copy held in memory, until you export it or save it to your own
+service. Clinical entries are never edited.
+
 **Export.**
 
 | Format   | Content                                                           |
 | -------- | ----------------------------------------------------------------- |
-| JSON     | The Bundle exactly as loaded (lossless)                           |
+| JSON     | The Bundle as loaded, or with your patient details (lossless)     |
 | YAML     | The same Bundle as YAML (lossless; round-trips to the same JSON)  |
 | Markdown | A readable summary of every section; optional narrative and codes |
 | PDF      | A one-page clinical summary                                       |
