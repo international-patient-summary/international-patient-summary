@@ -2,9 +2,12 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-10
+## Handoff, 2026-12-18
 
-Start here. Everything is committed on `main`.
+Start here. Everything is committed on `main`. On 18 December: dependency updates in
+every project but iOS, Lily `svelte-headless` 0.23.0 with the fixes it needed, the record editor
+package (viewer P10-T1 waits for the owner), matched Dependabot groups, and the Android spec's
+store recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and coroutines-test, #30.
 
 **Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:
 the 7 December audit fixes, CodeQL's three high alerts (**CG1**), the no-PHI log canaries
@@ -16,7 +19,11 @@ a Postgres 18 volume across); dependencies were updated in every project; and th
 `test-coverage` (cargo-llvm-cov). Licences were already `CC-BY-SA-4.0`, not
 `CC-BY-NC-SA-4.0`; private vulnerability reporting is on.
 
-**Last verified.** 2026-12-10, local, with Postgres 19.0: service `fmt`, `clippy`, 49
+**Last verified.** 2026-12-18, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest tests,
+and Rust 1.98 and 1.99; viewer `lint`, `check`, unit tests, 79 browser tests and 3 against the real
+service; website `lint`, `check`, `build`; IPSKit tests; Android unit tests, `assembleDebug`,
+`lintDebug`; the crypto inventory. The iOS app suite was not run (nothing there changed), nor any CI.
+Before that, 2026-12-10, local, with Postgres 19.0: service `fmt`, `clippy`, 49
 nextest tests and 98.58% line coverage, and Rust 1.98, 1.99 and 1.100.1; viewer `lint`,
 `check`, unit tests and 79 browser tests; website `lint`, `check`, `build`; IPSKit 131
 tests and the iOS app suite; Android unit tests, `assembleDebug`, `lintDebug`; the crypto
@@ -34,8 +41,9 @@ below. The website publishes on each push to `main` that changes it.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
       3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage.
       4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
+         (Swift job, 2026-12-10 to 12-14: the build step alone takes 12 to 31 minutes, the analysis about 2.)
       5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.
-      6. **T6** Viewer: trial `vitest --no-isolate` (local coverage 18 s down to 7 s) under several shuffle seeds before adopting.
+      6. **T6** Not adopted, 2026-12-18: `vitest --no-isolate` passes under three shuffle seeds, but saved only 3 to 9 s on a busy machine; the CI step takes 27 to 49 s of a 2 to 3 minute job, not worth losing isolation.
 - [ ] `chrono` reaches the service's tests only through `axa-test`; moving to `jiff` needs that change upstream (service `tasks.md`).
 
 **Next, for the owner.**
