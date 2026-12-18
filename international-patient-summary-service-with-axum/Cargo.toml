@@ -16,7 +16,7 @@ name = "international-patient-summary-service-with-axum"
 path = "src/main.rs"
 
 [dependencies]
-axa = { version = "0.25.0", features = ["postgres-sqlx", "api-tokens"] }
+axa = { version = "0.26.0", features = ["postgres-sqlx", "api-tokens"] }
 axum = "0.8"
 # The process's TLS provider (spec S-PQC-1, src/crypto.rs): aws-lc-rs, whose first key exchange
 # is the hybrid X25519MLKEM768 with `prefer-post-quantum`, which sqlx's connection takes too.
@@ -28,7 +28,7 @@ tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-axa-test = { version = "0.16.0", features = ["postgres-sqlx"] }
+axa-test = { version = "0.17.0", features = ["postgres-sqlx"] }
 # Benchmarks only (benches/ips.rs, `make test-benchmarks`); no plots, no rayon.
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 
