@@ -88,7 +88,7 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
      * Read the store (M-STORE-1, M-STORE-3). [open] turns a summary's id and
      * bytes into a summary, checking it again; it returns null, or throws, to
      * refuse it. A summary that cannot be decrypted or is refused is left out
-     * and its file deleted, and the index is rewritten without it. When the
+     * and its file deleted, and the index is rewritten without it.
      * A missing or replaced key, an index that cannot be authenticated, or an
      * index that is not an index is confirmed damage: the store and key are
      * deleted. A key or file that cannot be accessed just now is not damage:

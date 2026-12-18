@@ -180,22 +180,24 @@ not.
   index is decrypted, then each summary, which goes through
   `SummaryReader.open` (M-CHECK-1, M-CHECK-2) again. A summary that fails to
   decrypt or is refused is left out and its file deleted, and the index is
-  rewritten. When the key cannot be had (for example
-  `KeyPermanentlyInvalidatedException`) or the index cannot be decrypted or
-  read (a replaced key, or a damaged index), the whole store and the key are
-  deleted and the app starts empty; it never crashes on a bad file. Summary
+  rewritten. When the key is gone for good
+  (`KeyPermanentlyInvalidatedException`) or the index cannot be authenticated
+  or decoded (a replaced key, or a damaged index), the whole store and the key
+  are deleted and the app starts empty; it never crashes on a bad file. Any
+  other key, provider or file-read failure is `StoreUnavailable`: no summary,
+  index or key is changed, and the app offers Try again (M-STORE-5). Summary
   files that the index does not list, and `.tmp` files, are deleted (a write
   that stopped half way).
 - **Writes and threading**: `AppViewModel` owns one single-thread executor.
   The load runs on it first; every change (open, examples, delete, forget a
   person, relationship) then queues a snapshot of `SummaryStore.index()`
-  with the summaries added and removed: new files first, removed files
-  deleted, then the index. Clear all queues `EncryptedStore.clear()`, which
+  with the summaries added and removed: new files first, then the index,
+  and only then are removed files deleted. Clear all queues `EncryptedStore.clear()`, which
   deletes the directory and the key; the next save makes a new key. One
   thread, in order, so a later change never overtakes an earlier one.
   Opening waits for the load; the list shows the busy indicator meanwhile.
-  A write that fails leaves what was saved before (the next change rewrites
-  the index).
+  A write that fails leaves what was saved before; the summaries stay open,
+  and Try again or the next change writes the complete state (M-STORE-5).
 - **Privacy cover** (M-PRIV-2): a plain surface with the app's name covers
   the window while the activity is paused **or has lost window focus**, on
   every API level; on Android 13 (API 33) and later
