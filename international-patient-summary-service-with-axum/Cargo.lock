@@ -218,6 +218,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "axa"
+version = "0.27.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "12be0f657c730ad6918d1c4a60f156753efd5cb25e070b4112c2b974d3b9b4d8"
+dependencies = [
+ "async-trait",
+ "axa-environment",
+ "axa-problem",
+ "axum",
+ "clap",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "ppp",
+ "rustls",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "thiserror 2.0.21",
+ "tokio",
+ "tower-http",
+ "tower-service",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "axa-api-tokens"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -256,11 +284,11 @@ dependencies = [
 
 [[package]]
 name = "axa-test"
-version = "0.17.1"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aba88103e0d72f5bf8345252f51c81e3fab6bec3d661f6c507cf9024ad00e0c9"
+checksum = "471968bc6af35fbb3832997bd322927d5b2d383ac898f1fd75cee75d2f64c89d"
 dependencies = [
- "axa",
+ "axa 0.27.0",
  "axa-postgres-sqlx",
  "axum-test",
  "serde_json",
@@ -1364,7 +1392,7 @@ dependencies = [
 name = "international-patient-summary-service-with-axum"
 version = "0.1.0"
 dependencies = [
- "axa",
+ "axa 0.26.1",
  "axa-test",
  "axum",
  "criterion",
