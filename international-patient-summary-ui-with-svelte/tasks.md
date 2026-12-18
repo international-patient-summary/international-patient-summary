@@ -409,6 +409,10 @@ Rules for the executing agent:
 - [x] **P5-T17 Reaction severity and scoped negation** (F-VIEW-4, §6.4): per-reaction
       severity; "No known …" kept in the banner, Markdown and PDF. Wording awaits a
       clinical reviewer.
+- [ ] **P10-T1 Edit with the Lily record editor.** `@lilydesignsystem/svelte-record-editor` 0.3.0 is
+      installed (2026-12-18); no screen uses it. The owner decides what it edits: patient details
+      only, or clinical entries too (those need the clinical-safety review the app plans ask for).
+      Then change spec §1, §3 and §5 with the code and tests.
 - [x] **P9-T13 Against the real service**: `pnpm run test:e2e:service` and the root
       `viewer-service-check` workflow. Passed locally 2026-12-04; not yet run on GitHub.
 - [x] **Audit 2026-12-07 & CodeQL / Q3**: fixed exponent precision (`1e-21`), leading-zero YAML

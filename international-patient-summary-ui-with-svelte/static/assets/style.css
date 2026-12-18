@@ -1632,7 +1632,7 @@ time {
 	margin: 0;
 }
 
-.tour-sign-in .field p[role='alert'],
+.tour-sign-in .field .field-error,
 .tour-error {
 	color: var(--lily-error-text, var(--lily-text));
 	font-weight: 600;

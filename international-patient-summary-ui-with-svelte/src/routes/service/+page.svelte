@@ -76,13 +76,17 @@
 	{#if remote.config && !remote.signedIn}
 		<Form class="loader-form" label={t('service.signInForm')} onsubmit={signIn}>
 			<Field label={t('service.key')} inputId="service-key" description={t('service.keyHint')}>
-				<PasswordInput
-					id="service-key"
-					label={t('service.key')}
-					bind:value={key}
-					required
-					autocomplete="current-password"
-				/>
+				{#snippet children({ id, describedBy, invalid })}
+					<PasswordInput
+						{id}
+						label={t('service.key')}
+						bind:value={key}
+						required
+						autocomplete="current-password"
+						aria-describedby={describedBy}
+						aria-invalid={invalid}
+					/>
+				{/snippet}
 			</Field>
 			<Button type="submit" disabled={remote.busy}>{t('service.signIn')}</Button>
 		</Form>

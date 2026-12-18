@@ -12,6 +12,12 @@
 	const showMain = $derived(
 		model.value !== '' || model.status !== 'final' || model.components.length === 0
 	);
+	// Any status but final comes with its words; Lily requires the pair.
+	const status = $derived(
+		model.status === 'final'
+			? { status: model.status }
+			: { status: model.status, statusLabel: model.statusLabel ?? t(`status.${model.status}`) }
+	);
 </script>
 
 {#if showMain}
@@ -27,10 +33,7 @@
 		meterMax={model.meter?.max}
 		meterLow={model.meter?.low}
 		meterHigh={model.meter?.high}
-		status={model.status}
-		statusLabel={model.status === 'final'
-			? undefined
-			: (model.statusLabel ?? t(`status.${model.status}`))}
+		{...status}
 	/>
 {/if}
 {#if model.components.length > 0}

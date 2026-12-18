@@ -2,6 +2,9 @@
 
 ## 0.1.0 — unreleased
 
+- Lily `svelte-headless` 0.23.0, `svelte-picker-bar` 0.12.0 and `themes` 0.16.0, and `svelte-record-editor` 0.3.0
+  installed for later use (no screen edits a record). The access key fields on the tour and service pages carry
+  their hint, error and invalid state, and a refused tour key returns focus to its field.
 - Preserved written exponent tokens (`1e-21`, `1e+21`) and leading-zero YAML decimals (`04.00`) across screen, Markdown, PDF, JSON and YAML; rendered nested `Observation.hasMember` subpanels at every depth; selected `clinicalStatus`, `verificationStatus` and `dataAbsentReason` by HL7 `CodeSystem`; left duplicate `#id` contained references unresolved; preserved Home documents across service/tour sign-ins and kept save status/errors visible if a save triggers `401` expiry.
 - **For one person's own service** (2026-12-05): `/service/` takes an access key;
   OIDC sign-in, token renewal and provider sign-out are removed, with

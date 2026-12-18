@@ -171,13 +171,14 @@ fixtures (§9).
 
 ### 4.1 Lily Design System packages (npm, `@lilydesignsystem/*`)
 
-| Package                                     | Version (pinned) | Use                                                      |
-| ------------------------------------------- | ---------------- | -------------------------------------------------------- |
-| `@lilydesignsystem/svelte-headless`         | 0.12.0           | All page components, incl. the medical components (§4.2) |
-| `@lilydesignsystem/svelte-picker-bar`       | 0.8.0            | Header row: pages, theme, locale, text size, share       |
-| `@lilydesignsystem/themes`                  | 0.7.0 (dev)      | Theme stylesheets, vendored into `static/assets/themes/` |
-| `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
-| `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed in v1 (viewer is read-only)                   |
+| Package                                     | Version (pinned) | Use                                                       |
+| ------------------------------------------- | ---------------- | --------------------------------------------------------- |
+| `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2)  |
+| `@lilydesignsystem/svelte-picker-bar`       | 0.12.0           | Header row: pages, theme, locale, text size, share        |
+| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Installed; no screen uses it yet, the viewer is read-only |
+| `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/`  |
+| `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                       |
+| `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed in v1 (viewer is read-only)                    |
 
 Decision (P5-T2): Results use `DataTable` + `ObservationView`, not
 `svelte-data-grid`. Results arrive in clinical order (and grouped under

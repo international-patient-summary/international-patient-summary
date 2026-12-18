@@ -124,7 +124,9 @@
 							severityLabel={a.severityLabel}
 							criticality={a.criticality}
 							criticalityLabel={a.criticalityLabel}
-							verificationStatus={a.verificationStatus}
+							verificationStatus={a.verificationStatus === 'confirmed'
+								? undefined
+								: a.verificationStatus}
 							verificationStatusLabel={a.verificationStatus === 'confirmed'
 								? undefined
 								: a.verificationStatusLabel}

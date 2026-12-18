@@ -47,7 +47,8 @@
 	}
 
 	async function signIn() {
-		await tour.signIn(key, exampleHref);
+		// A refused key: back to its field, which is described by the error.
+		if (!(await tour.signIn(key, exampleHref))) document.getElementById('tour-key')?.focus();
 	}
 
 	function signOut() {
@@ -116,13 +117,17 @@
 					description={t('tour.signIn.hint', { key: TOUR_KEY })}
 					error={tour.error === 'signIn' ? t('tour.errors.signIn') : undefined}
 				>
-					<PasswordInput
-						id="tour-key"
-						label={t('tour.signIn.key')}
-						bind:value={key}
-						required
-						autocomplete="off"
-					/>
+					{#snippet children({ id, describedBy, invalid })}
+						<PasswordInput
+							{id}
+							label={t('tour.signIn.key')}
+							bind:value={key}
+							required
+							autocomplete="off"
+							aria-describedby={describedBy}
+							aria-invalid={invalid}
+						/>
+					{/snippet}
 				</Field>
 				<Button type="submit" disabled={tour.busy}>{t('tour.signIn.submit')}</Button>
 			</Form>

@@ -27,7 +27,12 @@ test.describe('tour', () => {
 		await page.goto('/tour/?lang=en-US');
 		await page.locator('#tour-key').fill('another');
 		await page.locator('.tour-sign-in button[type="submit"]').click();
-		await expect(page.locator('.tour-sign-in [role="alert"]')).toContainText('not the tour’s key');
+		// Focus returns to the field, whose description holds the error, so it is read out.
+		const key = page.locator('#tour-key');
+		await expect(key).toBeFocused();
+		await expect(key).toHaveAttribute('aria-invalid', 'true');
+		await expect(key).toHaveAccessibleDescription(/not the tour’s key/);
+		await expect(page.locator('.tour-sign-in .field-error')).toBeVisible();
 	});
 
 	test('signs in, lists every example, opens, deletes, resets and signs out, with no backend', async ({
