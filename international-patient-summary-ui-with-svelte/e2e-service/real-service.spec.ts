@@ -81,6 +81,10 @@ test('stores, lists, opens with its digits, and deletes', async ({ page }) => {
 	await page.getByRole('button', { name: 'Edit patient details' }).click();
 	await page.getByRole('dialog').getByLabel('Family name').fill('Edited');
 	await page.getByRole('button', { name: 'Done' }).click();
+	// A clinical entry too: its mark is in the document, so the service keeps it (F-ENTRY-4).
+	await page.locator('[data-section="allergies"] .edit-entry button').first().click();
+	await page.getByRole('dialog').getByLabel('Criticality').selectOption('low');
+	await page.getByRole('button', { name: 'Done' }).click();
 	await copy.click();
 	await expect(page.locator('.save-to-service')).toContainText('Saved to the service.');
 	await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
@@ -88,6 +92,7 @@ test('stores, lists, opens with its digits, and deletes', async ({ page }) => {
 	const edited = rows(page).filter({ hasText: 'Edited' });
 	await edited.getByRole('button', { name: /^Open/ }).click();
 	await expect(page.locator('.patient-name')).toContainText('Edited');
+	await expect(page.locator('[data-section="allergies"]')).toContainText('Stated by the patient');
 	await expect(page.locator('.viewer-main')).toContainText('7.50');
 	await expect(page.locator('.viewer-main')).toContainText('1.20e+3');
 	await page.getByRole('button', { name: 'Back to the stored summaries' }).click();

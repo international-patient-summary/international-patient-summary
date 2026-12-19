@@ -42,6 +42,7 @@ import {
 	formatRange,
 	formatRatio,
 	isoDatePart,
+	patientAsserted,
 	statusCodeOf,
 	summariseDosage,
 	type CodeLabel
@@ -66,6 +67,8 @@ interface BaseModel {
 	resource: FhirResource;
 	/** True for an entered-in-error record, which must never read as a plain one. */
 	enteredInError: boolean;
+	/** "Stated by the patient", when the entry's security label says so. */
+	sourceLabel?: string;
 }
 
 export interface AllergyModel extends BaseModel {
@@ -1074,6 +1077,16 @@ function genericModel(
 
 /** The view model of one resolved entry. */
 export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
+	const model = kindOf(entry, doc, ctx);
+	// What a person said of themselves never reads as a clinician's entry (spec §6.12).
+	if (patientAsserted(model.resource)) {
+		model.sourceLabel = ctx.t('values.patientStated');
+		model.fields.push(...field(ctx.t, 'source', model.sourceLabel));
+	}
+	return model;
+}
+
+function kindOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
 	const r = entry.resource as FhirResource;
 	switch (r.resourceType) {
 		case 'AllergyIntolerance':

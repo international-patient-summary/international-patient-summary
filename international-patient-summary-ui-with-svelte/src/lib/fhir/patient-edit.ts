@@ -1,9 +1,17 @@
 // Editing the patient details of an open document (spec §6.11). The loaded
 // document is never changed: an edit answers a new one, with every other value
 // and every number's written digits as they were.
-import type { Bundle, ContactPoint, FhirResource, Patient } from 'fhir/r4';
-import { buildDocument } from './composition.ts';
-import { recordDecimals, stringifyWritten } from './decimals.ts';
+import type { ContactPoint, FhirResource, Patient } from 'fhir/r4';
+import {
+	list,
+	openCopy,
+	reissue,
+	renameReferences,
+	setPrimitive,
+	words,
+	type Edited,
+	type Patch
+} from './edit.ts';
 import { chosenName, formatHumanName } from './format.ts';
 
 /** What a field is, which names its label. */
@@ -20,10 +28,7 @@ export interface PatientField {
 }
 
 /** New values by field key; `''` clears the field. */
-export type PatientPatch = Partial<Record<string, string>>;
-
-const words = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-const list = <T>(value: T[] | undefined): T[] => (Array.isArray(value) ? value : []);
+export type PatientPatch = Patch;
 
 function contactPart(contact: ContactPoint): PatientFieldPart {
 	return contact.system === 'phone' || contact.system === 'email' ? contact.system : 'otherContact';
@@ -58,14 +63,6 @@ export function patientFields(patient: Patient): PatientField[] {
 		if (same.length === 0 && part !== 'otherContact') contacts.push({ key: part, part, value: '' });
 	}
 	return [...fields, ...contacts];
-}
-
-/** Set or clear a FHIR primitive, with the `_key` extensions that described its old value. */
-function setPrimitive(holder: object, key: string, value: string | string[]): void {
-	const target = holder as Record<string, unknown>;
-	delete target[`_${key}`];
-	if (value.length > 0) target[key] = value;
-	else delete target[key];
 }
 
 function setName(patient: Patient, patch: PatientPatch): void {
@@ -104,41 +101,14 @@ function setContacts(patient: Patient, patch: PatientPatch): void {
 	else delete patient.telecom;
 }
 
-/** Every Reference that resolves to the patient and names them gets the new name. */
-function renameReferences(
-	value: unknown,
-	isPatient: (reference: string) => boolean,
-	name: string
-): void {
-	if (typeof value !== 'object' || value === null) return;
-	const holder = value as Record<string, unknown>;
-	// A `#id` means something only inside its own resource.
-	if (
-		typeof holder.reference === 'string' &&
-		typeof holder.display === 'string' &&
-		!holder.reference.startsWith('#') &&
-		isPatient(holder.reference)
-	)
-		setPrimitive(holder, 'display', name);
-	for (const child of Object.values(holder)) renameReferences(child, isPatient, name);
-}
-
-/**
- * A copy of the document with `patch` applied to its patient. It is no longer
- * the document its authors issued, so what would claim that goes too: the
- * Bundle's identifier is new, and its signature and the patient's own generated
- * narrative, which repeats the old details, are removed.
- */
+/** A copy of the document with `patch` applied to its patient. */
 export function editPatient(
 	data: unknown,
 	rawJson: string | undefined,
 	patch: PatientPatch
-): { data: unknown; rawJson: string } {
-	const raw = rawJson ?? JSON.stringify(data);
-	const bundle = JSON.parse(raw) as Bundle;
-	recordDecimals(bundle, raw);
-	const { patient, composition, resolve } = buildDocument(bundle) as ReturnType<
-		typeof buildDocument
+): Edited {
+	const { bundle, patient, composition, resolve } = openCopy(data, rawJson) as ReturnType<
+		typeof openCopy
 	> & { patient: Patient };
 
 	const renamed = ['given', 'family', 'name'].some((key) => patch[key] !== undefined);
@@ -146,20 +116,11 @@ export function editPatient(
 	if (patch.birthDate !== undefined) setPrimitive(patient, 'birthDate', patch.birthDate);
 	if (patch.gender !== undefined) setPrimitive(patient, 'gender', patch.gender);
 	setContacts(patient, patch);
-	delete patient.text;
 
 	const name = formatHumanName(patient.name);
 	if (renamed && name) {
 		if (composition.subject?.display) composition.subject.display = name;
 		renameReferences(bundle, (reference) => resolve(reference) === (patient as FhirResource), name);
 	}
-
-	if (bundle.identifier)
-		bundle.identifier = {
-			system: 'urn:ietf:rfc:3986',
-			value: `urn:uuid:${crypto.randomUUID()}`
-		};
-	if (bundle.timestamp) bundle.timestamp = new Date().toISOString();
-	delete bundle.signature;
-	return { data: bundle, rawJson: stringifyWritten(bundle) };
+	return reissue(bundle, patient);
 }

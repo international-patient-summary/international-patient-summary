@@ -16,8 +16,9 @@ Open before release: clinical review of the cy-001 and zh-cn wording
 
 A browser-based viewer that takes an HL7 FHIR International
 Patient Summary (IPS) document and renders it as an accessible,
-clinician-friendly page. It never changes a clinical entry; the person may
-correct the patient details in a copy held in memory (§6.11). Its audience is a clinician seeing an unfamiliar
+clinician-friendly page. The person may
+correct the patient details (§6.11) and their allergies, problems and
+medication statements (§6.12) in a copy held in memory. Its audience is a clinician seeing an unfamiliar
 patient — typically across a border or care setting — who needs the
 essentials fast: what the patient takes, what they react to, and what
 they have.
@@ -122,12 +123,14 @@ fixtures (§9).
 - Fully client-side: no document leaves the browser.
 - Edit the patient details (name, birth date, gender, contacts) of the open
   document, in memory only (§6.11).
+- Edit an allergy, a problem or a medication statement the document has, in
+  memory only (§6.12).
 - A public, backendless tour (§6.8): a demonstration sign-in with a public
   key, and an in-memory stand-in for the backend service.
 
 ### Out of scope (version 1)
 
-- Editing clinical entries (allergies, medications, problems and the rest) or
+- Adding entries, editing other kinds of entry, choosing medical codes, or
   authoring an IPS: they need a clinical-safety review and offline
   terminology first.
 - FHIR XML input (JSON and YAML only), CDA IPS input.
@@ -180,7 +183,7 @@ fixtures (§9).
 | ------------------------------------------- | ---------------- | -------------------------------------------------------- |
 | `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2) |
 | `@lilydesignsystem/svelte-picker-bar`       | 0.12.0           | Header row: pages, theme, locale, text size, share       |
-| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Edit patient details (§6.11)                             |
+| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Edit patient details and entries (§6.11, §6.12)          |
 | `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
 | `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
 | `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed: a birth date is typed, and may be partial    |
@@ -319,6 +322,8 @@ src/
     remote.svelte.ts # service session: sign-in, store, list, open, delete, sign-out (§6.10)
       summary.ts     # patient identity and document metadata in words
       patient-edit.ts# the editable patient details, and a copy with them changed (§6.11)
+      entry-edit.ts  # one allergy, problem or medication statement, changed in a copy (§6.12)
+      edit.ts        # what both edits share: the copy, its new identity, its references
     export/          # pure TypeScript, no Svelte; each returns a Blob
       json.ts        # canonical pretty JSON of the loaded Bundle
       yaml.ts        # YAML of the loaded Bundle, lossless round trip
@@ -328,6 +333,7 @@ src/
     components/      # app components built on Lily headless
       PatientBanner.svelte
       EditPatient.svelte          # the Lily record editor over the patient details (§6.11)
+      EditEntry.svelte            # the same over one clinical entry (§6.12)
       DocumentMeta.svelte
       SectionView.svelte          # generic wrapper: heading, narrative, empty state
       sections/                   # EntryList (Lily record lists), ResultsTable, ObservationValue
@@ -553,7 +559,7 @@ downloads. Everything is generated in the browser; nothing is uploaded.
 | PDF      | One-page clinical summary                                     | `application/pdf`       | `.pdf`    |
 
 **F-EXP-1 Data exports (JSON, YAML).** Export the Bundle exactly as
-loaded, or with the patient details edited here (F-EDIT-3) — same resources, same field values; key order preserved. They
+loaded, or as edited here (F-EDIT-3, F-ENTRY-3) — same resources, same field values; key order preserved. They
 are data conversions, not summaries, so a JSON→YAML→JSON round trip must
 equal the original. YAML output quotes any string that YAML would
 otherwise read as another type. A YAML file starts with a comment
@@ -727,7 +733,7 @@ has a service.
 - **F-SIGN-7 Save to service.** While the tab is signed in, the viewer
   offers "Save to service" for a document it did not open from the service;
   it stores the document as loaded and confirms "Saved to the service." Once
-  its patient details are edited (§6.11), a document from the service is
+  it is edited (§6.11, §6.12), a document from the service is
   offered too, as "Save a copy to the service": a new summary, the stored one
   unchanged. The
   confirmation, or the reason it failed, shows only beside that document,
@@ -741,7 +747,7 @@ has a service.
 ### 6.11 Editing the patient details
 
 The person keeps their own summaries, so they may correct who the summary is
-about. Nothing clinical is edited.
+about. Clinical entries are §6.12.
 
 - **F-EDIT-1 What.** "Edit patient details", under the banner, opens the Lily
   record editor in a modal dialog with: the given and family names of the name
@@ -763,13 +769,56 @@ about. Nothing clinical is edited.
   `Bundle.signature` and `Patient.text`, the generated text that repeats the old
   details. Section narratives are the authors' and stay, so they may show the
   old details; the dialog says all this.
-- **F-EDIT-5 Said in words.** The viewer (and its printout) says the details were edited
+- **F-EDIT-5 Said in words.** The viewer (and its printout) says it was edited
   here and not by the document's authors; Markdown and the PDF say they were
   edited after the document was issued. JSON and YAML have no such mark beyond
   F-EDIT-4, so the notice is gone when such a copy is opened again.
 - **F-EDIT-6 Privacy.** The copy lives in memory like any document (§5) until
   exported or saved (F-SIGN-7); closing the document or the tab loses it. The
   fields ask the browser for no form history and no spelling service.
+
+### 6.12 Editing a clinical entry
+
+The owner decided this on 2026-12-19, before any clinical-safety review. **No
+clinician has reviewed it**; the hazards below are the project's own assessment.
+
+- **F-ENTRY-1 What.** "Edit" on an AllergyIntolerance, Condition or
+  MedicationStatement the viewer has open. An allergy: substance, criticality,
+  statuses, onset, and its reaction and severity when it has at most one
+  reaction. A condition: name, statuses, onset, date resolved. A medicine: name,
+  dosage, status, dates. A part is left out when one field cannot say it whole:
+  an onset that is not a date, or a dosage with anything the viewer does not
+  show. A prescription (MedicationRequest) is its prescriber's order and is not
+  edited, nor is an entry with a `modifierExtension`. Entries are not added or
+  deleted: one made in error is marked "Entered in error".
+- **F-ENTRY-2 Checks.** A name may be corrected, not removed. Dates are real; an
+  onset or date resolved is not in the future, and no end is before its start.
+  An active condition has no date resolved, an entry in error has no clinical
+  status, and one that stops being in error needs one (FHIR con-4, con-5,
+  ait-1, ait-2). Nothing checks that a change is medically right, and the dialog
+  says so first.
+- **F-ENTRY-3 The result.** As F-EDIT-3, F-EDIT-4 and F-EDIT-6, for the entry. A
+  new name is text alone: the old code goes, with a reaction's old substance, or
+  the old Medication unless something else uses it. An edited dosage is text
+  alone. The entry's `asserter` or `informationSource` goes, as they did not say
+  this; its `recorder` stays.
+- **F-ENTRY-4 Marked for good.** The entry gets the security label `PATAST`
+  ("patient asserted", v3-ObservationValue). The viewer, Markdown and PDF say
+  "Stated by the patient" of any entry with it, in any document, so the mark
+  outlives an export. A carer's edit on the patient's behalf carries it too.
+- **F-ENTRY-5 Noted in the section.** A dated note first in the section's text
+  says what changed, from what and to what, in the language of the screen; the
+  authors' words after it stay. A reader that shows only that text shows both.
+
+| Hazard                                                  | Control                                                         | Left                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| A wrong edit is taken for a clinician's record          | F-ENTRY-4, F-ENTRY-5, no asserter, no signature                 | A reader that ignores labels and section text           |
+| An allergy stops being warned of                        | The status fields say it leaves the banner and PDF; the note    | The person may still do it                              |
+| A renamed entry keeps the old code, or the old strength | Both are removed                                                | Without a code, another system may not match an allergy |
+| A clinician's "Confirmed" stays on changed words        | The field says to choose it only if a clinician confirmed them  | The person may leave it                                 |
+| A new dose sits beside an old structured one            | The whole dosage is replaced, and only when all of it was shown | The viewer cannot judge the dose                        |
+| The section's text still says the old fact              | The note comes first and says both                              | The old words remain below it                           |
+| The summary differs from the clinician's own record     | The original is not altered; the copy has its own identifier    | The person must tell their clinician                    |
 
 ## 7. Non-functional requirements
 
@@ -834,6 +883,8 @@ lossless.
 - **Editing**: `src/lib/fhir/patient-edit.test.ts` (only the edit changes, digits
   kept, F-EDIT-3 and -4), `src/lib/components/EditPatient.test.ts`, and
   `e2e/edit.spec.ts` (focus, export, print, nothing sent or stored, axe).
+  For entries (§6.12), `entry-edit.test.ts`, `EditEntry.test.ts` and
+  `e2e/edit-entry.spec.ts`.
 - **Sign-in**: `src/lib/remote.test.ts` and `src/lib/service/config.test.ts`
   (F-SIGN-1…6) and `e2e/service.spec.ts` (the whole flow against a stand-in
   service: nothing stored, no request elsewhere, a refused key, axe).

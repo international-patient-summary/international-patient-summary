@@ -869,11 +869,16 @@ button:disabled {
 }
 
 .edit-patient button,
+.edit-entry > button,
 .record-editor-cancel,
 .record-editor-dialog-close {
 	border-color: var(--lily-border-strong);
 	background-color: var(--lily-surface);
 	color: var(--lily-text);
+}
+
+.edit-entry {
+	margin-block: var(--lily-space-sm);
 }
 
 .edit-patient-notice {
@@ -1309,6 +1314,8 @@ time {
 
 .summary-list {
 	display: grid;
+	/* One item a row; the theme's three columns gave some values no width. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0;
 	margin: 0;
 }
@@ -1493,6 +1500,7 @@ time {
 	.viewer-aside,
 	.viewer-close,
 	.edit-patient button,
+	.edit-entry,
 	.export-menu,
 	.entry-source,
 	.site-footer nav {

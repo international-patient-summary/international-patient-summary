@@ -119,7 +119,7 @@ export interface IpsDocument {
 	declaresIps: boolean;
 	/** The document's language (Composition.language, then Bundle.language). */
 	language?: string;
-	/** True once the patient details were edited here (spec §6.11). */
+	/** True once it was edited here (spec §6.11, §6.12). */
 	edited?: boolean;
 	resolve: (
 		reference: string | undefined,

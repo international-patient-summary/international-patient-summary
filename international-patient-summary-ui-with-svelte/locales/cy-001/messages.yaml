@@ -248,7 +248,7 @@ edit:
   done: Gorffen
   cancel: Canslo
   note: Mae newidiadau'n aros yn y tab hwn nes i chi allforio neu gadw copi. Dim ond y manylion hyn sy'n newid, felly gall y testun a ysgrifennwyd gan awduron y ddogfen ddangos yr hen rai o hyd. Mae'r copi'n cael dynodwr dogfen newydd, a chaiff unrhyw lofnod digidol ei dynnu.
-  edited: Golygwyd manylion y claf yma, nid gan awduron y ddogfen. Allforiwch neu cadwch gopi i gadw'r newidiadau.
+  edited: 'Golygwyd yma, nid gan awduron y ddogfen. Allforiwch neu cadwch gopi i gadw''r newidiadau.'
   given: Enwau cyntaf
   family: Cyfenw
   phone: Ffôn
@@ -262,6 +262,27 @@ edit:
     birthDateInvalid: Rhowch ddyddiad go iawn, fel 1972-05-01, 1972-05 neu 1972.
     birthDateFuture: Ni all y dyddiad geni fod yn y dyfodol.
     email: Rhowch gyfeiriad e-bost, fel enw@example.org.
+
+editEntry:
+  button: 'Golygu'
+  heading: 'Golygu {$title}'
+  advice: 'Nid yw''r ap hwn yn gwirio bod newid yn gywir yn feddygol. Gwiriwch ef gyda''ch meddyg neu fferyllydd.'
+  note: 'Bydd y cofnod yn dweud iddo gael ei nodi gan y claf, ac ychwanegir nodyn am y newid at destun yr adran. Mae newidiadau''n aros yn y tab hwn nes i chi allforio neu gadw copi. Mae''r copi''n cael dynodwr dogfen newydd, a chaiff unrhyw lofnod digidol ei dynnu.'
+  nameHint: 'Mae enw newydd yn tynnu''r cod meddygol, felly efallai na fydd systemau eraill yn adnabod y cofnod hwn.'
+  dosageHint: 'Ysgrifennwch y cyfarwyddyd cyfan. Mae''n disodli popeth a gofnodwyd am y dos, sut y caiff ei gymryd a phryd.'
+  dateHint: 'Blwyddyn, mis a diwrnod, fel 2024-05-01. Defnyddiwch 2024-05 neu 2024 os dyna''r cyfan rydych yn ei wybod.'
+  allergyStatusHint: 'Mae alergedd anweithredol, wedi''i ddatrys, wedi''i wrthbrofi neu a gofnodwyd mewn camgymeriad yn gadael y blwch rhybudd ar y brig a''r PDF un dudalen.'
+  verificationHint: 'Dewiswch “Wedii gadarnhau” dim ond os yw clinigydd wedi cadarnhau''r hyn y mae''r cofnod yn ei ddweud nawr.'
+  start: 'Dyddiad dechrau'
+  end: 'Dyddiad gorffen'
+  change: '{$title}: newidiwyd “{$from}” i “{$to}”.'
+  changed: '{$title}: newidiwyd ar {$date}, ar ôl cyhoeddi''r ddogfen ac nid gan ei hawduron. {$changes}'
+  errors:
+    dateFuture: 'Ni all y dyddiad fod yn y dyfodol.'
+    endBeforeStart: 'Ni all y dyddiad hwn fod cyn y dyddiad dechrau.'
+    statusRequired: 'Dewiswch statws clinigol.'
+    activeResolved: 'Ni all cyflwr gweithredol fod â dyddiad datrys. Newidiwch y statws clinigol neu gliriwch y dyddiad hwn.'
+    reactionRequired: 'Rhowch yr adwaith, neu gosodwch y difrifoldeb i heb ei nodi.'
 
 document:
   heading: Ynglŷn â'r ddogfen hon
@@ -281,6 +302,7 @@ document:
   identifier: Dynodwr
 
 fields:
+  source: 'Ffynhonnell'
   substance: Sylwedd
   reaction: Adwaith
   severity: Difrifoldeb
@@ -456,6 +478,7 @@ format:
       *    {{{$count} o flynyddoedd}}
 
 values:
+  patientStated: 'Nodwyd gan y claf'
   notStated: Heb ei nodi
   yes: Ie
   no: Na
@@ -617,7 +640,7 @@ export:
   formatLabel: Fformat
   json: JSON
   jsonDescription: Y Bundle FHIR yn union fel y'i llwythwyd.
-  jsonEdited: Y Bundle FHIR gyda'ch newidiadau i fanylion y claf.
+  jsonEdited: 'Y Bundle FHIR gyda''ch newidiadau.'
   yaml: YAML
   yamlDescription: Yr un Bundle fel YAML. Nid yw YAML yn fformat FHIR swyddogol.
   markdown: Markdown
@@ -643,7 +666,7 @@ summary:
   generatedAt: 'Crëwyd {$date}'
   sourceDocument: 'Dogfen ffynhonnell {$identifier}, dyddiedig {$date}'
   sourceDate: 'Dogfen ffynhonnell dyddiedig {$date}'
-  edited: Golygwyd manylion y claf ar ôl cyhoeddi'r ddogfen.
+  edited: 'Golygwyd y crynodeb hwn ar ôl cyhoeddi''r ddogfen.'
   notMedicalDevice: Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.
   notShown: 'Heb eu dangos ar y dudalen hon: {$sections}'
   moreNotShown: |-

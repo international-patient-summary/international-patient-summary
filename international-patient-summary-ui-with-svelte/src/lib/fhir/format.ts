@@ -14,6 +14,7 @@ import type {
 	CodeableConcept,
 	Coding,
 	Dosage,
+	FhirResource,
 	HumanName,
 	Identifier,
 	Period,
@@ -105,6 +106,21 @@ export function statusCodeOf(
 	return (
 		codings.find((c) => c.system === system && c.code)?.code ??
 		codings.find((c) => !c.system && c.code)?.code
+	);
+}
+
+/** "Patient asserted": the security label of what the person said, not a clinician (spec §6.12). */
+export const PATIENT_ASSERTED = {
+	system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationValue',
+	code: 'PATAST',
+	display: 'patient asserted'
+};
+
+export function patientAsserted(resource: FhirResource): boolean {
+	const labels = resource.meta?.security;
+	return (
+		Array.isArray(labels) &&
+		labels.some((l) => l?.system === PATIENT_ASSERTED.system && l.code === PATIENT_ASSERTED.code)
 	);
 }
 

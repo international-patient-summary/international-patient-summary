@@ -4,6 +4,8 @@ import { buildDocument, DocumentError } from './fhir/composition.ts';
 import { recordDecimals } from './fhir/decimals.ts';
 import type { LoadResult } from './fhir/load.ts';
 import { LoadError } from './fhir/parse.ts';
+import type { Edited } from './fhir/edit.ts';
+import { editEntry, type EditableEntry, type EntryPatch } from './fhir/entry-edit.ts';
 import { editPatient, type PatientPatch } from './fhir/patient-edit.ts';
 import type { IpsDocument } from './fhir/types.ts';
 
@@ -70,9 +72,22 @@ class ViewerState {
 	/** Show a copy of the open document with these patient details (spec §6.11). */
 	editPatient(patch: PatientPatch): void {
 		if (!this.loaded || Object.keys(patch).length === 0) return;
-		const edited = editPatient(this.loaded.data, this.loaded.rawJson, patch);
+		this.#showEdited(editPatient(this.loaded.data, this.loaded.rawJson, patch));
+	}
+
+	/** Show a copy of the open document with this entry changed (spec §6.12). */
+	editEntry(
+		resource: EditableEntry,
+		patch: EntryPatch,
+		note: { text: string; locale: string }
+	): void {
+		if (!this.doc || !this.loaded || Object.keys(patch).length === 0) return;
+		this.#showEdited(editEntry(this.doc, this.loaded.rawJson, resource, patch, note));
+	}
+
+	#showEdited(edited: Edited): void {
 		this.doc = { ...buildDocument(edited.data), edited: true };
-		this.loaded = { ...this.loaded, ...edited, edited: true };
+		this.loaded = { ...this.loaded!, ...edited, edited: true };
 	}
 
 	fail(error: unknown): void {

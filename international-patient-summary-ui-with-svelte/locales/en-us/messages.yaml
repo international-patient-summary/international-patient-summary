@@ -230,7 +230,7 @@ edit:
   done: Done
   cancel: Cancel
   note: Changes stay in this tab until you export or save a copy. Only these details change, so the text written by the document’s authors may still show the old ones. The copy gets a new document identifier, and any digital signature is removed.
-  edited: Patient details edited here, not by the document’s authors. Export or save a copy to keep the changes.
+  edited: 'Edited here, not by the document’s authors. Export or save a copy to keep the changes.'
   given: Given names
   family: Family name
   phone: Phone
@@ -244,6 +244,27 @@ edit:
     birthDateInvalid: Enter a real date, such as 1972-05-01, 1972-05 or 1972.
     birthDateFuture: The date of birth cannot be in the future.
     email: Enter an email address, such as name@example.org.
+
+editEntry:
+  button: 'Edit'
+  heading: 'Edit {$title}'
+  advice: 'This app does not check that a change is medically right. Check it with your doctor or pharmacist.'
+  note: 'The entry will say it was stated by the patient, and a note of the change is added to the section’s text. Changes stay in this tab until you export or save a copy. The copy gets a new document identifier, and any digital signature is removed.'
+  nameHint: 'A new name removes the medical code, so other systems may not recognize this entry.'
+  dosageHint: 'Write the whole instruction. It replaces everything recorded about the dose, how it is taken and when.'
+  dateHint: 'Year, month and day, such as 2024-05-01. Use 2024-05 or 2024 if that is all you know.'
+  allergyStatusHint: 'An inactive, resolved, refuted or mistaken allergy leaves the warning box at the top and the one-page PDF.'
+  verificationHint: 'Choose Confirmed only if a clinician has confirmed what the entry now says.'
+  start: 'Start date'
+  end: 'End date'
+  change: '{$title}: “{$from}” changed to “{$to}”.'
+  changed: '{$title}: changed on {$date}, after the document was issued and not by its authors. {$changes}'
+  errors:
+    dateFuture: 'The date cannot be in the future.'
+    endBeforeStart: 'This date cannot be before the start or onset date.'
+    statusRequired: 'Choose a clinical status.'
+    activeResolved: 'An active condition cannot have a date resolved. Change the clinical status or clear this date.'
+    reactionRequired: 'Enter the reaction, or set the severity to not stated.'
 
 document:
   heading: About this document
@@ -263,6 +284,7 @@ document:
   identifier: Identifier
 
 fields:
+  source: 'Source'
   substance: Substance
   reaction: Reaction
   severity: Severity
@@ -386,6 +408,7 @@ format:
       *   {{{$count} years}}
 
 values:
+  patientStated: 'Stated by the patient'
   notStated: Not stated
   yes: Yes
   no: No
@@ -547,7 +570,7 @@ export:
   formatLabel: Format
   json: JSON
   jsonDescription: The FHIR Bundle exactly as loaded.
-  jsonEdited: The FHIR Bundle with your changes to the patient details.
+  jsonEdited: 'The FHIR Bundle with your changes.'
   yaml: YAML
   yamlDescription: The same Bundle as YAML. YAML is not an official FHIR format.
   markdown: Markdown
@@ -573,7 +596,7 @@ summary:
   generatedAt: 'Generated {$date}'
   sourceDocument: 'Source document {$identifier}, dated {$date}'
   sourceDate: 'Source document dated {$date}'
-  edited: Patient details were edited after the document was issued.
+  edited: 'This summary was edited after the document was issued.'
   notMedicalDevice: Not a medical device. Check clinical decisions against the source record.
   notShown: 'Not shown on this page: {$sections}'
   moreNotShown: |-

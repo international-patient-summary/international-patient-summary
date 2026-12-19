@@ -74,13 +74,16 @@ keys, a low alias limit, no tags, one document. The viewer targets IPS IG 2.0.1
 
 **Edit.** "Edit patient details" corrects the name, date of birth, gender and
 contacts in a copy held in memory, until you export it or save it to your own
-service. Clinical entries are never edited.
+service. "Edit" on an allergy, a
+problem or a medication statement does the same for that entry, marks it
+"Stated by the patient" and notes the change in its section. No clinician has
+reviewed this feature: check changes with your doctor or pharmacist.
 
 **Export.**
 
 | Format   | Content                                                           |
 | -------- | ----------------------------------------------------------------- |
-| JSON     | The Bundle as loaded, or with your patient details (lossless)     |
+| JSON     | The Bundle as loaded, or with your edits (lossless)               |
 | YAML     | The same Bundle as YAML (lossless; round-trips to the same JSON)  |
 | Markdown | A readable summary of every section; optional narrative and codes |
 | PDF      | A one-page clinical summary                                       |

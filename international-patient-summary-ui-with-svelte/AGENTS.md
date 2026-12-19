@@ -23,9 +23,11 @@ commit.
   missing key, an extra key, a placeholder mismatch, an MF2 compile error, or
   a Welsh plural message without all six forms.
 - Clinical content is never translated, and carries the document's `lang`.
-- Only the patient details are editable (spec §6.11), in a copy in memory. Never
-  make a clinical entry editable without the owner's decision and a
-  clinical-safety review.
+- Editable, in a copy in memory: the patient details (spec §6.11), and an
+  allergy, problem or medication statement (§6.12). An edited entry always keeps
+  its "patient asserted" label and the note in its section. Adding entries,
+  choosing codes or editing other kinds needs the owner's decision; a
+  clinical-safety review of §6.12 is still open (P10-T4).
 - Never persist or transmit patient data: no localStorage/IndexedDB/cookies,
   no document in a URL, no network request except a URL the person asks to
   fetch, or the person's own service once they give its access key (spec

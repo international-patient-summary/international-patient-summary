@@ -214,7 +214,7 @@ describe('editPatient', () => {
 
 it('says in the Markdown export that the details were edited', () => {
 	const doc = buildDocument(exampleJson('bundle-minimal'));
-	const words = 'Patient details were edited after the document was issued';
+	const words = 'This summary was edited after the document was issued';
 	expect(exportMarkdown(doc, context())).not.toContain(words);
 	expect(exportMarkdown({ ...doc, edited: true }, context())).toContain(words);
 });

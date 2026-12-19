@@ -23,6 +23,7 @@
 	} from '@lilydesignsystem/svelte-headless';
 	import type { Component } from 'svelte';
 	import Codes from '../Codes.svelte';
+	import EditEntry from '../EditEntry.svelte';
 	import EntrySource from '../EntrySource.svelte';
 	import ObservationValue from './ObservationValue.svelte';
 	import ResultsTable from './ResultsTable.svelte';
@@ -61,7 +62,9 @@
 
 {#snippet extras(m: EntryModel)}
 	{#if m.enteredInError}<strong class="entered-in-error">{t('viewer.enteredInError')}</strong>{/if}
+	{#if m.sourceLabel}<span class="record-detail">{t('fields.source')}: {m.sourceLabel}</span>{/if}
 	<Codes codes={m.codes} />
+	<EditEntry model={m} {doc} />
 	<EntrySource resource={m.resource} />
 {/snippet}
 

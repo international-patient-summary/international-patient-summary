@@ -84,7 +84,7 @@ describe('one-page PDF', () => {
 		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
 		expect(result.pageCount).toBe(1);
 		expect((await pdfText(result.bytes)).text).toContain(
-			'Patient details were edited after the document was issued'
+			'This summary was edited after the document was issued'
 		);
 	});
 

@@ -243,3 +243,13 @@ test('the banner keeps each reaction severity and a scoped "no known"', async ({
 	await expect(banner).toContainText('Test hives (Severe reaction); Test itch (Mild reaction)');
 	await expect(banner).toContainText('No known food allergy');
 });
+
+for (const width of [320, 1000])
+	test(`document details have room for every value at ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await openExample(page, 'bundle-minimal');
+		const narrow = await page
+			.locator('.document-meta dd')
+			.evaluateAll((all) => all.filter((d) => d.clientWidth < 100).map((d) => d.textContent));
+		expect(narrow).toEqual([]);
+	});

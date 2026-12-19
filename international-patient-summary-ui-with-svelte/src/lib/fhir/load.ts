@@ -5,7 +5,7 @@ import { LoadError, MAX_INPUT_BYTES, parseText, type ParseResult } from './parse
 export interface LoadResult extends ParseResult {
 	/** Where it came from, for display only: a filename, "pasted text", or the URL. */
 	source: { kind: 'file' | 'text' | 'url' | 'example' | 'service' | 'tour'; name?: string };
-	/** The patient details were edited here since it was loaded (spec §6.11). */
+	/** It was edited here since it was loaded (spec §6.11, §6.12). */
 	edited?: boolean;
 }
 

@@ -26,7 +26,7 @@ test('edits the patient details in memory, and exports them', async ({ page, bas
 	await expect(dialog).toHaveCount(0);
 	await expect(edit).toBeFocused();
 	await expect(page.locator('.patient-name')).toHaveText('Maria DeLarosa');
-	await expect(page.locator('.edit-patient-notice')).toContainText('edited here');
+	await expect(page.locator('.edit-patient-notice')).toContainText('Edited here');
 
 	await page.getByRole('radio', { name: 'JSON', exact: true }).check();
 	const pending = page.waitForEvent('download');

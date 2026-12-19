@@ -2,9 +2,13 @@
 
 ## 0.1.0 — unreleased
 
+- **Edit an allergy, a problem or a medication statement** (spec §6.12), in memory. The entry is marked "Stated by the
+  patient" (security label `PATAST`), loses a code that no longer matches, and the change is noted in the section's
+  text. Any entry with that label now says so on screen and in the Markdown and PDF. Not reviewed by a clinician.
+- The document details no longer overlap: each has its own row.
 - **Edit patient details** (spec §6.11): name, date of birth, gender and contacts, in a copy held in memory until
   exported or saved. The copy gets a new document identifier and loses any signature; the viewer, print, Markdown and
-  PDF say it was edited. Clinical entries stay read-only.
+  PDF say it was edited.
 - Lily `svelte-headless` 0.23.0, `svelte-picker-bar` 0.12.0 and `themes` 0.16.0, and `svelte-record-editor` 0.3.0. The access key fields on the tour and service pages carry
   their hint, error and invalid state, and a refused tour key returns focus to its field.
 - Preserved written exponent tokens (`1e-21`, `1e+21`) and leading-zero YAML decimals (`04.00`) across screen, Markdown, PDF, JSON and YAML; rendered nested `Observation.hasMember` subpanels at every depth; selected `clinicalStatus`, `verificationStatus` and `dataAbsentReason` by HL7 `CodeSystem`; left duplicate `#id` contained references unresolved; preserved Home documents across service/tour sign-ins and kept save status/errors visible if a save triggers `401` expiry.

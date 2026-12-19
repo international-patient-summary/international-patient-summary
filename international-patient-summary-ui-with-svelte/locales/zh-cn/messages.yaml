@@ -226,7 +226,7 @@ edit:
   done: 完成
   cancel: 取消
   note: 在您导出或保存副本之前，更改仅保留在此标签页中。只有这些信息会更改，因此文档作者撰写的文字可能仍显示旧信息。副本将获得新的文档标识符，任何数字签名都会被移除。
-  edited: 患者信息已在此处编辑，并非由文档作者编辑。请导出或保存副本以保留更改。
+  edited: '已在此处编辑，并非由文档作者编辑。请导出或保存副本以保留更改。'
   given: 名
   family: 姓
   phone: 电话
@@ -240,6 +240,27 @@ edit:
     birthDateInvalid: 请输入真实日期，例如 1972-05-01、1972-05 或 1972。
     birthDateFuture: 出生日期不能晚于今天。
     email: 请输入电子邮件地址，例如 name@example.org。
+
+editEntry:
+  button: '编辑'
+  heading: '编辑{$title}'
+  advice: '本应用不会检查更改在医学上是否正确。请向您的医生或药剂师核实。'
+  note: '该条目将标明由患者陈述，并会在该部分的文字中添加更改说明。在您导出或保存副本之前，更改仅保留在此标签页中。副本将获得新的文档标识符，任何数字签名都会被移除。'
+  nameHint: '更改名称会移除医学代码，因此其他系统可能无法识别该条目。'
+  dosageHint: '请写出完整的用药说明。它将替换有关剂量、用法和时间的所有记录。'
+  dateHint: '年、月、日，例如 2024-05-01。如果只知道部分日期，请填写 2024-05 或 2024。'
+  allergyStatusHint: '非活动、已缓解、已排除或误录的过敏将不再显示在顶部警告框和单页 PDF 中。'
+  verificationHint: '仅当临床医生已确认该条目当前内容时，才选择“已确认”。'
+  start: '开始日期'
+  end: '结束日期'
+  change: '{$title}：“{$from}”已更改为“{$to}”。'
+  changed: '{$title}：于 {$date} 更改，在文档签发之后，并非由文档作者更改。{$changes}'
+  errors:
+    dateFuture: '日期不能晚于今天。'
+    endBeforeStart: '此日期不能早于开始日期。'
+    statusRequired: '请选择临床状态。'
+    activeResolved: '活动性疾病不能有缓解日期。请更改临床状态或清除此日期。'
+    reactionRequired: '请输入反应，或将严重程度设为未说明。'
 
 document:
   heading: 关于本文档
@@ -259,6 +280,7 @@ document:
   identifier: 标识符
 
 fields:
+  source: '来源'
   substance: 过敏物质
   reaction: 反应
   severity: 严重程度
@@ -369,6 +391,7 @@ format:
       * {{{$count} 岁}}
 
 values:
+  patientStated: '由患者陈述'
   notStated: 未注明
   yes: 是
   no: 否
@@ -530,7 +553,7 @@ export:
   formatLabel: 格式
   json: JSON
   jsonDescription: 与加载时完全一致的 FHIR Bundle。
-  jsonEdited: 包含您对患者信息所做更改的 FHIR Bundle。
+  jsonEdited: '包含您所做更改的 FHIR Bundle。'
   yaml: YAML
   yamlDescription: 以 YAML 格式表示的同一 Bundle。YAML 不是 FHIR 官方格式。
   markdown: Markdown
@@ -556,7 +579,7 @@ summary:
   generatedAt: '生成于 {$date}'
   sourceDocument: '源文档 {$identifier}，日期 {$date}'
   sourceDate: '源文档日期 {$date}'
-  edited: 患者信息在文档签发后经过编辑。
+  edited: '本摘要在文档签发后经过编辑。'
   notMedicalDevice: 不属于医疗器械。临床决策请以原始记录为准。
   notShown: '本页未显示：{$sections}'
   moreNotShown: |-

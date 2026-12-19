@@ -75,7 +75,7 @@ it('shows the edited details, marked as edited, and keeps where the document cam
 	expect(viewer.loaded).toMatchObject({ edited: true, format: 'json' });
 	expect(viewer.loaded!.source).toBe(source);
 	await view.rerender({ doc: viewer.doc! });
-	expect(screen.getByRole('status').textContent).toContain('edited here');
+	expect(screen.getByRole('status').textContent).toContain('Edited here');
 	expect(screen.queryByRole('dialog')).toBeNull();
 });
 

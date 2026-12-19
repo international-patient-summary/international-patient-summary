@@ -1,6 +1,6 @@
 # international-patient-summary-ui-with-svelte
 
-> Browser-only viewer for HL7 FHIR International Patient Summary documents (JSON or YAML), with patient details editing (in memory), JSON/YAML/Markdown/one-page PDF export, four locales, and a public backendless tour.
+> Browser-only viewer for HL7 FHIR International Patient Summary documents (JSON or YAML), with editing of patient details, allergies, problems and medication statements (in memory), JSON/YAML/Markdown/one-page PDF export, four locales, and a public backendless tour.
 
 ## Docs
 
@@ -41,6 +41,7 @@
 - [Tour session](src/lib/tour.svelte.ts): demo sign-in, seeding, open, delete, sign-out
 - [Viewer state](src/lib/state.svelte.ts): the open document, in memory only
 - [Patient editing](src/lib/fhir/patient-edit.ts): the editable patient details, and a copy with them changed (spec §6.11)
+- [Entry editing](src/lib/fhir/entry-edit.ts): the editable parts of a clinical entry, and a copy with them changed (spec §6.12)
 
 ## Locales
 

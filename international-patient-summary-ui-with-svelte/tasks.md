@@ -411,9 +411,15 @@ Rules for the executing agent:
       clinical reviewer.
 - [x] **P10-T1 Edit with the Lily record editor** (2026-12-18, the owner's decision: patient details
       only; spec §6.11). Verify: `patient-edit.test.ts`, `EditPatient.test.ts`, `e2e/edit.spec.ts`.
-- [ ] **P10-T2 Edit clinical entries**: only after a clinical-safety review and offline terminology,
-      and the owner's decision.
-- [ ] **P10-T3 Translation review** of the new `edit.*` strings in cy-001 and zh-cn (part of P7-T4).
+- [x] **P10-T2 Edit clinical entries** (2026-12-19, the owner's decision, before a review: allergies,
+      problems and medication statements; spec §6.12). Verify: `entry-edit.test.ts`,
+      `EditEntry.test.ts`, `e2e/edit-entry.spec.ts`.
+- [ ] **P10-T4 Clinical-safety review** of §6.12 and its hazards, by a clinician (owner).
+- [ ] **P10-T5 Add entries, and choose codes**: needs offline terminology and P10-T4.
+- [ ] **P10-T6 The mobile apps** do not yet say "Stated by the patient" of an entry labelled
+      `PATAST`; they show the note in the section's text. Add the rule to the mobile spec, with a
+      shared reader fixture.
+- [ ] **P10-T3 Translation review** of the new `edit.*` and `editEntry.*` strings in cy-001 and zh-cn (part of P7-T4).
 - [x] **P9-T13 Against the real service**: `pnpm run test:e2e:service` and the root
       `viewer-service-check` workflow. Passed locally 2026-12-04; not yet run on GitHub.
 - [x] **Audit 2026-12-07 & CodeQL / Q3**: fixed exponent precision (`1e-21`), leading-zero YAML

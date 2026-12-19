@@ -16,7 +16,7 @@ Please check in particular:
 
 ## Changed 2026-12-18
 
-The `edit.*` strings, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.
+The `edit.*` and `editEntry.*` strings (19 December), `fields.source`, `values.patientStated`, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.
 
 ## Changed 2026-12-05
 

@@ -35,7 +35,7 @@ Static pages: the introduction, no patient data.
 types, or a service. Fetching a web address tells that server the request and the
 visitor's network address; the viewer sends no credentials and caches nothing.
 
-**Kept:** the open document, in memory only, with any patient details the person edits;
+**Kept:** the open document, in memory only, with any patient details and entries the person edits;
 closing or reloading loses it. The browser
 keeps only the language, theme and text size (`localStorage`). The service's access key
 stays in memory (a password manager may keep it, if the person lets it).
