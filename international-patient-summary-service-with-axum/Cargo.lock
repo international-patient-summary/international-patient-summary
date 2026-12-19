@@ -187,9 +187,9 @@ dependencies = [
 
 [[package]]
 name = "axa"
-version = "0.26.1"
+version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "465d628b3364c1574131ab51d5e28b946fefa7d5516b1b8667fe80cd9289f629"
+checksum = "12be0f657c730ad6918d1c4a60f156753efd5cb25e070b4112c2b974d3b9b4d8"
 dependencies = [
  "async-trait",
  "axa-api-tokens",
@@ -256,9 +256,9 @@ dependencies = [
 
 [[package]]
 name = "axa-test"
-version = "0.17.1"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aba88103e0d72f5bf8345252f51c81e3fab6bec3d661f6c507cf9024ad00e0c9"
+checksum = "471968bc6af35fbb3832997bd322927d5b2d383ac898f1fd75cee75d2f64c89d"
 dependencies = [
  "axa",
  "axa-postgres-sqlx",
@@ -2566,9 +2566,9 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracing"
-version = "0.1.44"
+version = "0.1.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
+checksum = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"
 dependencies = [
  "log",
  "pin-project-lite",
@@ -2578,13 +2578,13 @@ dependencies = [
 
 [[package]]
 name = "tracing-attributes"
-version = "0.1.31"
+version = "0.1.32"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7490cfa5ec963746568740651ac6781f701c9c5ea257c58e057f3ba8cf69e8da"
+checksum = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]

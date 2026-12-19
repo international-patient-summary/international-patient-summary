@@ -4,7 +4,7 @@
 
 First implementation of the specification (spec/index.md).
 
-- Axa 0.26.1 (`axa-test` 0.17.1), rustls 0.23.49 and tokio 1.54.2. No behaviour change.
+- Axa 0.27.0 (`axa-test` 0.18.0), tracing 0.1.45, rustls 0.23.49 and tokio 1.54.2. No behaviour change.
 - Postgres 19 (`compose.yml`, CI); `deployment.md` says how to move a Postgres 18
   volume across with `pg_dump` and `pg_restore`.
 - `bundle` is stored as PostgreSQL `json` alongside a `listing` `jsonb`

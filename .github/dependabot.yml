@@ -41,6 +41,16 @@ updates:
     cooldown: { default-days: 2 }
     groups:
       minor-and-patch: { update-types: [minor, patch] }
+    # Held back on purpose; the Android tasks.md (Maintenance) says when to lift each.
+    ignore:
+      # The Lily composite build uses 9.5.1, and Gradle refuses two AGP versions in one build.
+      - dependency-name: com.android.application
+        versions: ['>=9.5.2']
+      # CodeQL's Kotlin extractor supports only versions below 2.4.30.
+      - dependency-name: org.jetbrains.kotlin.plugin.compose
+        versions: ['>=2.4.30']
+      # Moves with the kotlinx-coroutines-core that Compose brings.
+      - dependency-name: org.jetbrains.kotlinx:kotlinx-coroutines-test
 
   - package-ecosystem: github-actions
     directories:

@@ -47,7 +47,7 @@ Not in scope yet (see [plans.md](../plans.md)):
 | Concern        | Choice                                                         |
 | -------------- | -------------------------------------------------------------- |
 | Language       | Rust, edition 2024, `rust-version` 1.98 (stable minus two)     |
-| HTTP           | Axum 0.8, through Axa 0.26.1 (`postgres-sqlx`, `api-tokens`)  |
+| HTTP           | Axum 0.8, through Axa 0.27.0 (`postgres-sqlx`, `api-tokens`)  |
 | TLS            | `rustls` 0.23 with `aws-lc-rs` as the process's provider (§6.3); the service listens in plain HTTP |
 | Auth           | One access key, an `axa::api_tokens` token, checked by `src/auth.rs`       |
 | Database       | Postgres (16 or newer; developed on 19) through sqlx 0.9       |
@@ -238,7 +238,7 @@ and its [inventory](../../spec/post-quantum-cryptography/inventory.md).
   anything of Axa's. The provider's first key exchange group must be
   `X25519MLKEM768`, or the command fails. No group list is pinned.
 - **S-PQC-3** The Postgres connection offers `X25519MLKEM768` first and keeps
-  the classical groups: sqlx, as Axa 0.26 builds it, uses `aws-lc-rs`. What is
+  the classical groups: sqlx, as Axa 0.27 builds it, uses `aws-lc-rs`. What is
   negotiated also depends on the server. `ring` is not built.
 - The service makes no other outbound connection, and accepts none from
   another machine (S-SAFE-1). It does no signing; the access key is random

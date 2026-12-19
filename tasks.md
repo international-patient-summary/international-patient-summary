@@ -8,6 +8,7 @@ Start here. Everything is committed on `main`. On 18 December: dependency update
 every project but iOS, Lily `svelte-headless` 0.23.0 with the fixes it needed, the record editor
 editing patient details in the viewer (P10-T1), matched Dependabot groups, and the Android spec's
 store recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and coroutines-test, #30.
+On 19 December: Dependabot PRs #24, #26 and #31 to #35 (Axa 0.27, Svelte 5.61, Vite 8.4.4, tracing, CI actions); #36 is held back.
 
 **Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:
 the 7 December audit fixes, CodeQL's three high alerts (**CG1**), the no-PHI log canaries
