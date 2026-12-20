@@ -6,6 +6,8 @@
 		ContentsListItem,
 		ContentsNav
 	} from '@lilydesignsystem/svelte-headless';
+	import JsonLd from '#lib/JsonLd.svelte';
+	import { localeJsonLd } from '#lib/schema.js';
 	import { ui } from '#lib/i18n.js';
 	import { SITE_TITLE, SITE_URL } from '#lib/site.js';
 
@@ -16,7 +18,18 @@
 	// list longer than some of the sections it points at.
 	const sections = $derived(data.headings.filter((heading) => heading.depth === 2));
 	const hreflangOf = (code) => (code.endsWith('-001') ? code.slice(0, -4) : code);
+	const schema = $derived(
+		localeJsonLd({
+			locale: data.locale,
+			inLanguage: hreflangOf(data.locale),
+			title: data.title,
+			summary: data.summary,
+			sections
+		})
+	);
 </script>
+
+<JsonLd {schema} />
 
 <svelte:head>
 	<title>{data.title.startsWith(SITE_TITLE) ? data.title : `${data.title} — ${SITE_TITLE}`}</title>

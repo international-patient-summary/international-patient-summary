@@ -1,6 +1,11 @@
-// Builds build/search-index.json from the generated HTML. The search picker sends queries to /?<query>, which SearchGate answers from this index.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+// Builds a compact build/search-index.json manifest and per-locale files under
+// build/search-index/<locale>.json from the generated HTML. The search picker
+// sends queries to /?<query>, which SearchGate answers by loading only the
+// reader's locale index first (falling back to the remaining canonical locales
+// when a query has no local hits).
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { DEFAULT_LOCALE } from '../src/lib/locales.js';
 
 const BUILD = process.argv[2] ?? 'build';
 const MAX_TEXT = 20000;
@@ -62,16 +67,48 @@ for (const file of walk(BUILD)) {
 	pages.push({ url, locale: localeOf(url), title, headings, text: strip(main).slice(0, MAX_TEXT) });
 }
 
-// Every introduction is searchable, in its own language. Regional pages often repeat
-// the general one word for word, so one copy of each text is kept: the "-001" page
-// where there is one.
-const preference = (p) => (!p.locale ? 0 : p.locale.endsWith('-001') ? 1 : 2);
-const seen = new Set();
-const entries = pages
-	.sort((a, b) => preference(a) - preference(b) || (a.url < b.url ? -1 : 1))
-	.filter((p) => (p.title || p.text) && !seen.has(p.text) && seen.add(p.text))
-	.map((p) => ({ u: p.url, l: p.locale, t: p.title, h: p.headings.join(' | '), x: p.text }))
-	.sort((a, b) => (a.u < b.u ? -1 : 1));
+const toEntry = (p) => ({
+	u: p.url,
+	l: p.locale,
+	t: p.title,
+	h: p.headings.join(' | '),
+	x: p.text
+});
 
-writeFileSync(join(BUILD, 'search-index.json'), JSON.stringify(entries));
-console.log(`search index: ${entries.length} of ${pages.length} pages (repeated texts left out)`);
+const localeCodes = [...new Set(pages.map((p) => p.locale).filter(Boolean))].sort();
+const sitePages = pages.filter((p) => !p.locale && (p.title || p.text));
+
+const indexDir = join(BUILD, 'search-index');
+mkdirSync(indexDir, { recursive: true });
+
+for (const code of localeCodes) {
+	const localPages = pages.filter((p) => p.locale === code && (p.title || p.text));
+	const combined = code.startsWith('en-') ? [...sitePages, ...localPages] : localPages;
+	const entries = combined.map(toEntry).sort((a, b) => (a.u < b.u ? -1 : 1));
+	writeFileSync(join(indexDir, `${code}.json`), JSON.stringify(entries));
+}
+
+// Every introduction is searchable, in its own language. Regional pages often repeat
+// the general one word for word, so canonical holds one copy of each text: the "-001"
+// locale where there is one.
+const preference = (p) => (p.locale.endsWith('-001') ? 0 : 1);
+const seen = new Set();
+const canonical = pages
+	.filter((p) => p.locale && (p.title || p.text))
+	.sort((a, b) => preference(a) - preference(b) || (a.url < b.url ? -1 : 1))
+	.filter((p) => !seen.has(p.text) && seen.add(p.text))
+	.map((p) => p.locale)
+	.sort();
+
+const manifest = {
+	version: 2,
+	defaultLocale: DEFAULT_LOCALE,
+	pathPattern: '/search-index/{locale}.json',
+	locales: localeCodes,
+	canonical
+};
+
+writeFileSync(join(BUILD, 'search-index.json'), JSON.stringify(manifest));
+console.log(
+	`search index: ${localeCodes.length} locale files (${canonical.length} canonical, ${sitePages.length} site pages)`
+);

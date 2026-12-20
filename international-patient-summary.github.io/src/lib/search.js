@@ -1,4 +1,59 @@
-// Client-side search over /search-index.json. The search picker sends queries to /?<query>, which SearchGate answers from this index.
+// Client-side search over /search-index.json (manifest) and per-locale files
+// /search-index/<locale>.json. The search picker sends queries to /?<query>,
+// which SearchGate answers from these indexes.
+
+import { DEFAULT_LOCALE, matchLocale } from './locales.js';
+
+/**
+ * The initial per-locale search index codes to load for a reader: any saved
+ * locale, each browser language matched against the manifest, and the default
+ * locale, deduplicated in priority order.
+ */
+export function preferredSearchLocales(manifest, languages = [], savedLocale = null) {
+	const available = Array.isArray(manifest?.locales) ? manifest.locales : [];
+	if (!available.length) return [];
+	const availableSet = new Set(available);
+	const picked = [];
+	const add = (code) => {
+		if (code && availableSet.has(code) && !picked.includes(code)) picked.push(code);
+	};
+	if (savedLocale) add(matchLocale([savedLocale], available));
+	for (const tag of languages) add(matchLocale([tag], available));
+	add(manifest?.defaultLocale ?? DEFAULT_LOCALE);
+	if (!picked.length) add(available[0]);
+	return picked;
+}
+
+/** Deduplicate search index entries by URL. */
+export function dedupeByUrl(lists) {
+	const seen = new Set();
+	const out = [];
+	for (const list of lists) {
+		for (const entry of list) {
+			if (!seen.has(entry.u)) {
+				seen.add(entry.u);
+				out.push(entry);
+			}
+		}
+	}
+	return out;
+}
+
+/** Deduplicate search index entries by URL and body text. */
+export function dedupeByUrlAndText(lists) {
+	const seenUrls = new Set();
+	const seenTexts = new Set();
+	const out = [];
+	for (const list of lists) {
+		for (const entry of list) {
+			if (seenUrls.has(entry.u) || seenTexts.has(entry.x)) continue;
+			seenUrls.add(entry.u);
+			seenTexts.add(entry.x);
+			out.push(entry);
+		}
+	}
+	return out;
+}
 
 /** The search target from a query string, or '' when there is none. */
 export function targetFromSearch(search) {

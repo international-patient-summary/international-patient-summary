@@ -1,9 +1,14 @@
 <script>
 	import { resolve } from '$app/paths';
+	import JsonLd from '#lib/JsonLd.svelte';
+	import { aboutJsonLd } from '#lib/schema.js';
 	import { SITE_REPO, SOURCE_REPO } from '#lib/site.js';
 
 	let { data } = $props();
+	const schema = $derived(aboutJsonLd({ localeCount: data.localeCount }));
 </script>
+
+<JsonLd {schema} />
 
 <svelte:head>
 	<title>About — International Patient Summary</title>

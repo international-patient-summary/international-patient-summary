@@ -33,18 +33,18 @@ make dev         # pnpm run dev
 
 Run `make help` for the full list.
 
-| Make                | pnpm                    | What it does                                                                                        |
-| ------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `make sync`         | `pnpm run sync`         | Vendor content and Lily themes                                                                      |
-| `make sync-content` | `pnpm run sync:content` | Copy `../locales/*/index.md` into `content/`                                                        |
-| `make sync-lily`    | `pnpm run sync:lily`    | Copy Lily themes into `static/assets/themes/`                                                       |
-| `make build`        | `pnpm run build`        | Prerender into `build/`, then write `search-index.json`, `llms.txt`, `llms.json`, and `sitemap.xml` |
-| `make preview`      | `pnpm run preview`      | Serve the built site                                                                                |
-| `make lint`         | `pnpm run lint`         | Prettier check, then ESLint                                                                         |
-| `make format`       | `pnpm run format`       | Rewrite files with Prettier                                                                         |
-| `make check`        | `pnpm run check`        | svelte-check                                                                                        |
-| `make test`         |                         | Lint, check, and build                                                                              |
-| `make publish`      |                         | Push this folder to the site repository                                                             |
+| Make                | pnpm                    | What it does                                                                                                                       |
+| ------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `make sync`         | `pnpm run sync`         | Vendor content and Lily themes                                                                                                     |
+| `make sync-content` | `pnpm run sync:content` | Copy `../locales/*/index.md` into `content/`                                                                                       |
+| `make sync-lily`    | `pnpm run sync:lily`    | Copy Lily themes into `static/assets/themes/`                                                                                      |
+| `make build`        | `pnpm run build`        | Prerender into `build/`, then write `search-index.json` + `search-index/<locale>.json`, `llms.txt`, `llms.json`, and `sitemap.xml` |
+| `make preview`      | `pnpm run preview`      | Serve the built site                                                                                                               |
+| `make lint`         | `pnpm run lint`         | Prettier check, then ESLint                                                                                                        |
+| `make format`       | `pnpm run format`       | Rewrite files with Prettier                                                                                                        |
+| `make check`        | `pnpm run check`        | svelte-check                                                                                                                       |
+| `make test`         |                         | Lint, check, and build                                                                                                             |
+| `make publish`      |                         | Push this folder to the site repository                                                                                            |
 
 `sync:content` reads the parent directory by default. Point it elsewhere with `SOURCE`:
 
@@ -66,7 +66,10 @@ src/lib/locales.js       locale labels and browser-language matching
 src/lib/i18n.js          interface strings, with English fallback
 src/lib/markdown.js      Markdown -> HTML with heading ids
 src/lib/server/          content access (server-only, build time)
-src/lib/SearchGate.svelte  search results for /?<query>, over every language's introduction
+src/lib/schema.js        Schema.org JSON-LD entity and FAQ builders
+src/lib/JsonLd.svelte    head injector for safely serialized JSON-LD
+src/lib/search.js        locale selection and client-side search scoring
+src/lib/SearchGate.svelte  search results for /?<query>, loading per-locale indexes first and falling back across canonical locales
 src/routes/              home, /<locale>/, /about/, error page
 static/assets/style.css  the site's own styling; Lily ships none
 static/assets/themes/    vendored Lily themes

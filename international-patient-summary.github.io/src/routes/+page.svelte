@@ -1,11 +1,18 @@
 <script>
 	import { resolve } from '$app/paths';
 	import { SectionList, SectionListItem } from '@lilydesignsystem/svelte-headless';
+	import JsonLd from '#lib/JsonLd.svelte';
+	import { homeJsonLd } from '#lib/schema.js';
 	import { ui } from '#lib/i18n.js';
 
 	let { data } = $props();
 	const t = $derived(ui(data.defaultLocale));
+	const schema = $derived(
+		homeJsonLd({ title: data.title, summary: data.summary, locales: data.locales })
+	);
 </script>
+
+<JsonLd {schema} />
 
 <svelte:head>
 	<title>{data.title}</title>

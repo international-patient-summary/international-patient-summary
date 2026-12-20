@@ -48,9 +48,10 @@ txt += `\n## Locales\n\n`;
 for (const l of locales)
 	txt += `- [${l.name} (${l.code})](${l.url}): [Markdown source](${l.source})\n`;
 txt += `\n## Optional\n\n`;
+txt += `- [About](${SITE_URL}/about/): what this site is and how it is built\n`;
 txt += `- [Site index as JSON](${SITE_URL}/llms.json): machine-readable index with source Markdown URLs\n`;
 txt += `- [Sitemap](${SITE_URL}/sitemap.xml): every published page\n`;
-txt += `- [Search index](${SITE_URL}/search-index.json): full text of every page\n`;
+txt += `- [Search index manifest](${SITE_URL}/search-index.json): lists per-locale indexes at ${SITE_URL}/search-index/<locale>.json\n`;
 txt += `- [Source repository](${SOURCE_REPO}): Markdown source, one directory per locale\n`;
 
 const json = {
@@ -61,9 +62,15 @@ const json = {
 	defaultLocale: DEFAULT_LOCALE,
 	pageUrlPattern: `${SITE_URL}/{locale}/`,
 	sourceUrlPattern: `${RAW}/content/locales/{locale}/index.md`,
+	searchIndexPattern: `${SITE_URL}/search-index/{locale}.json`,
 	sections: sections.map((s) => ({ title: s, url: `${SITE_URL}/${DEFAULT_LOCALE}/#${slug(s)}` })),
 	locales,
-	links: { searchIndex: `${SITE_URL}/search-index.json`, llmsTxt: `${SITE_URL}/llms.txt` }
+	links: {
+		about: `${SITE_URL}/about/`,
+		sitemap: `${SITE_URL}/sitemap.xml`,
+		searchIndex: `${SITE_URL}/search-index.json`,
+		llmsTxt: `${SITE_URL}/llms.txt`
+	}
 };
 
 writeFileSync(join(BUILD, 'llms.txt'), txt);

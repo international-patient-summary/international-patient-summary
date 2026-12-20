@@ -2,7 +2,14 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { targetFromSearch, search } from '#lib/search.js';
+	import {
+		dedupeByUrl,
+		dedupeByUrlAndText,
+		preferredSearchLocales,
+		targetFromSearch,
+		search
+	} from '#lib/search.js';
+	import { STORAGE_PREFIX } from '#lib/site.js';
 
 	let { children } = $props();
 
@@ -10,14 +17,66 @@
 	let input = $state('');
 	let results = $state(null);
 	let failed = $state(false);
-	/** @type {Promise<any[]> | null} */
-	let indexPromise = null;
+	/** @type {Promise<any> | null} */
+	let manifestPromise = null;
+	/** @type {Record<string, Promise<any[]>>} */
+	let localeIndexPromises = Object.create(null);
 
 	const homePath = resolve('');
 	const basePrefix = homePath === '/' ? '' : homePath.replace(/\/$/, '');
 	const onHome = $derived(
 		page.url.pathname === homePath || (basePrefix !== '' && page.url.pathname === `${basePrefix}/`)
 	);
+
+	function readSavedLocale() {
+		try {
+			return typeof localStorage === 'undefined'
+				? null
+				: localStorage.getItem(`${STORAGE_PREFIX}.locale`);
+		} catch {
+			return null;
+		}
+	}
+
+	function loadManifest() {
+		manifestPromise ??= fetch(resolve('search-index.json')).then((r) => {
+			if (!r.ok) throw new Error(String(r.status));
+			return r.json();
+		});
+		return manifestPromise;
+	}
+
+	function loadLocaleIndex(code) {
+		let pending = localeIndexPromises[code];
+		if (!pending) {
+			pending = fetch(resolve(`search-index/${code}.json`)).then((r) => {
+				if (!r.ok) throw new Error(String(r.status));
+				return r.json();
+			});
+			localeIndexPromises[code] = pending;
+		}
+		return pending;
+	}
+
+	async function runSearch(q) {
+		const manifest = await loadManifest();
+		const languages = [...(navigator.languages ?? [])];
+		// Defensive compatibility if a legacy flat array index is served.
+		if (Array.isArray(manifest)) {
+			return search(manifest, q, 50, languages);
+		}
+		const savedLocale = readSavedLocale();
+		const preferred = preferredSearchLocales(manifest, languages, savedLocale);
+		const preferredLists = await Promise.all(preferred.map(loadLocaleIndex));
+		const rankingLangs = savedLocale ? [savedLocale, ...languages] : languages;
+		const localHits = search(dedupeByUrl(preferredLists), q, 50, rankingLangs);
+		if (localHits.length > 0) return localHits;
+
+		const remaining = (manifest.canonical ?? []).filter((code) => !preferred.includes(code));
+		if (!remaining.length) return localHits;
+		const otherLists = await Promise.all(remaining.map(loadLocaleIndex));
+		return search(dedupeByUrlAndText([...preferredLists, ...otherLists]), q, 50, rankingLangs);
+	}
 
 	// Client-only: the home page is prerendered, so the query is read here.
 	$effect(() => {
@@ -32,17 +91,15 @@
 			return;
 		}
 		failed = false;
-		indexPromise ??= fetch(resolve('search-index.json')).then((r) => {
-			if (!r.ok) throw new Error(String(r.status));
-			return r.json();
-		});
-		indexPromise.then(
-			(index) => {
-				if (q === target) results = search(index, q, 50, navigator.languages);
+		results = null;
+		runSearch(q).then(
+			(hits) => {
+				if (q === target) results = hits;
 			},
 			() => {
-				indexPromise = null;
-				failed = true;
+				manifestPromise = null;
+				localeIndexPromises = Object.create(null);
+				if (q === target) failed = true;
 			}
 		);
 	});
