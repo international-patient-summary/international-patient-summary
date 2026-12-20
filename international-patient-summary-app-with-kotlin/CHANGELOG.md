@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — 2026-12-20
 
 - Forget this person now says how many summaries it deletes (M-PEOPLE-4).
 - Starting another share no longer removes the file an earlier one is still reading.
@@ -79,6 +79,8 @@ Fixed after a first run on an API 33 emulator:
 - The app switcher showed the open record: the cover now also appears when
   the window loses focus (the Pixel launcher keeps the app live there).
 - Each list row's delete button now names its summary for TalkBack.
+
+## 0.1.0
 
 First implementation of the specification (spec/index.md).
 

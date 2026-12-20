@@ -10,7 +10,7 @@ the same day (see [../CHANGELOG.md](../CHANGELOG.md)). The backend is
 [`international-patient-summary-service-with-axum`](../../international-patient-summary-service-with-axum/);
 this viewer works without it.
 Open before release: clinical review of the cy-001 and zh-cn wording
-(P7-T4), clinical-safety review of entry editing (§6.12, P10-T4), and the v0.1.0 tag.
+(P7-T4) and clinical-safety review of entry editing (§6.12, P10-T4) before clinical release.
 
 ## 1. Purpose
 

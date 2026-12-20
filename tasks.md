@@ -20,8 +20,9 @@ All seven `LICENSE.md` files were harmonized to the exact 7-license list and SPD
 expression in `spec/licenses/index.md` (removing stray Lily boilerplate from four
 subproject files); specs, plans, `llms.txt`/`llms.json`, root `AGENTS.md`, and both
 `skills/*/SKILL.md` files were updated; stale root `target/` and empty `.claude/` were
-removed; and the three unread Dependabot notification threads (#16, #18, #36) were cleared
-on GitHub.
+removed; the three unread Dependabot notification threads (#16, #18, #36) were cleared
+on GitHub; and the `0.1.0 — unreleased` version bump hold was removed, bumping all five
+projects to `0.2.0` (mobile build numbers `1` → `2`).
 
 Earlier, on 18 December: dependency updates in every project but iOS, Lily
 `svelte-headless` 0.23.0 with the fixes it needed, the record editor editing patient
@@ -61,8 +62,9 @@ nextest tests and 98.58% line coverage, and Rust 1.98, 1.99 and 1.100.1; viewer 
 tests and the iOS app suite; Android unit tests, `assembleDebug`, `lintDebug`; the crypto
 inventory.
 
-**Versions.** Every project is still `0.1.0 — unreleased`; release waits on the owner items
-below. The website publishes on each push to `main` that changes it.
+**Versions.** Every project is `0.2.0` (bumped 2026-12-20; packages stay private in
+`Cargo.toml` and `package.json`). Clinical and app-store distribution still wait on the
+owner items below. The website publishes on each push to `main` that changes it.
 
 **Open in the repository.**
 

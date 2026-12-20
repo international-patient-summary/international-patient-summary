@@ -1,8 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
-
-First implementation of the specification (spec/index.md).
+## 0.2.0 — 2026-12-20
 
 - `Cargo.lock` refresh within the two-day publish age (`aws-lc-rs` 1.20.0, `aws-lc-sys` 0.48.0, `axum-test` 21.1.0, `serde` 1.0.230, `tracing-subscriber` 0.3.24, `rand` 0.10.5). No behaviour change.
 - Axa 0.27.0 (`axa-test` 0.18.0), tracing 0.1.45, rustls 0.23.49 and tokio 1.54.2. No behaviour change.
@@ -24,6 +22,10 @@ First implementation of the specification (spec/index.md).
   gap in the entry-array constraint.
 - TLS the service starts uses `aws-lc-rs`, which prefers the hybrid
   `X25519MLKEM768` (spec §6.3). The Postgres connection is not covered yet.
+## 0.1.0
+
+First implementation of the specification (spec/index.md).
+
 - Axum 0.8 service on Axa 0.23 with sqlx 0.9 and Postgres (`axa-test` 0.14).
 - Authentication (spec §6.1): Keycloak access tokens, PASETO `v4.public`
   tokens, or both, on every `/fhir` route; one access policy by role

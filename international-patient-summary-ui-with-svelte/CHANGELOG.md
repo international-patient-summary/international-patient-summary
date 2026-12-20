@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — 2026-12-20
 
 - `@playwright/test` 1.66.1; removed the stale `dompurify@3.4.18` release-age exemption.
 - **Edit an allergy, a problem or a medication statement** (spec §6.12), in memory. The entry is marked "Stated by the
@@ -53,6 +53,8 @@
 - Markdown export passes markdownlint (checked in the tests): URLs in clinical text are
   escaped so they never become links, absent states are plain words, and empty table
   cells use the compact `| |` (F-EXP-2).
+
+## 0.1.0
 
 First implementation of the specification (spec/index.md).
 

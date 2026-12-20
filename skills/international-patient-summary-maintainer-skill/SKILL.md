@@ -60,7 +60,7 @@ Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `viewer-serv
 
 ## Release and versioning
 
-There are no tagged releases yet: the viewer (`package.json`) and service (`Cargo.toml`) are `0.1.0`, with an "unreleased" CHANGELOG. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
+Projects are versioned together (currently `0.2.0`, recorded in each `CHANGELOG.md`); `Cargo.toml` keeps `publish = false` and `package.json` keeps `"private": true`, while `bin/publish` publishes the website. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
 
 ## Pitfalls
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — 2026-12-20
 
 - `clinicalStatus` and `verificationStatus` select from their HL7 `CodeSystem`; duplicate `#id` contained references stay unresolved; `Clear all` surfaces directory/Keychain erasure failures and retries on `Try again` (M-STORE-4/5); `openIncoming` removes only files inside `Documents/Inbox`; added `PrivacyLogTests`.
 - Forget this person now says how many summaries it deletes (M-PEOPLE-4).
@@ -39,6 +39,8 @@
   repository's `locales/` folder (spec M-I18N-2). Machine-translated and
   marked `needs_review`; `CatalogTests` checks every key and placeholder.
 - The home-screen name in every language (`App/InfoPlist.xcstrings`).
+
+## 0.1.0
 
 First implementation of the specification (spec/index.md).
 
