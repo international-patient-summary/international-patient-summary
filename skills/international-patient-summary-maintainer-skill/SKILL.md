@@ -12,43 +12,51 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 
 - Root `AGENTS.md` (`CLAUDE.md` is just `@AGENTS.md`): rules for every project, supply-chain policy, verify commands.
 - The project's own `AGENTS.md` before touching it: `international-patient-summary-ui-with-svelte/`, `-service-with-axum/`, `-app-with-swift/`, `-app-with-kotlin/`. The translations project has only a README; the website has a README and Makefile.
-- `spec/`: cross-project specs (`github-discussions-for-organization-repository`, `locales-for-global-sharing-with-svelte` with `locales.tsv`, `licenses`).
+- `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `licenses`, `github-discussions-for-organization-repository`, `locales-for-global-sharing-with-svelte` with `locales.tsv`).
 - Root `plan.md` (mobile release plan) and `tasks.md` (release checklist: mostly done; open items are language review for release and device/distribution checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
 
 ## Rules (from AGENTS.md; confirm there)
 
-- A behavior change ships a spec edit, a code edit, and a test edit in one commit, and updates `plans.md`/`tasks.md`.
+- A behavior change ships a spec edit, a code edit, and a test edit in one commit, and updates `plans.md`/`tasks.md` (and `spec/data-flow/index.md` when what any project holds or sends changes).
+- Always keep laboratory result precision and display full precision: `4.00` is never stored, exported, or shown as `4` (viewer F-VIEW-8, mobile M-VIEW-4).
+- Readers agree: `spec/fixtures/readers.json` holds cases the viewer, both apps, and the service list must read alike.
+- Cryptography follows `spec/post-quantum-cryptography/index.md`: no custom crypto, no pinned key exchange groups, no "quantum-safe" claim; keep `inventory.md` passing `python3 tools/check_crypto_inventory.py`.
 - Frontend and backend share one API contract: service spec section 4 and viewer spec section 6.8 (`src/lib/service/`). Change together.
 - One IPS check everywhere: service S-API-2, viewer `checkIps`, both apps' M-CHECK-1 (same order, codes, pointers).
 - The two mobile apps share spec sections 1-7 word for word; change both. After changing an English string: `python3 translations.py source`, add the string to every `languages/*.json` (`python3 translations.py missing` lists them), then `python3 translations.py generate` (run in `international-patient-summary-app-translations/`).
 - Patient data is never sent anywhere it was not asked to go and never logged. Web viewer: memory only. Apps: on device only, encrypted at rest, out of backups. The tour uses only published fictional examples.
 - Supply chain: Cargo has a two-day minimum publish age and pnpm a minimum release age; never disable either; exempt only an exact version the user names (`pnpm-workspace.yaml` `minimumReleaseAgeExclude`; for Cargo lock that crate alone). Dependabot (`.github/dependabot.yml`) uses the same two-day cooldown weekly.
-- Toolchains: Rust edition 2024, `rust-toolchain.toml` pins the channel; Node 26, pnpm 11, TypeScript 6; iOS Swift 6 mode; Android Kotlin only, versions in `gradle/libs.versions.toml`.
+- Toolchains: Rust edition 2024, `rust-toolchain.toml` pins `1.100.1` (`rust-version = "1.98"`, stable minus two); Axa `0.27`, Postgres `19`; Node 26, pnpm 11, TypeScript 6; iOS Swift 6 mode; Android Kotlin only, versions in `gradle/libs.versions.toml`.
 - Keep each `AGENTS.md` under 40 kB; keep `llms.txt`/`llms.json` current when files, commands, or features change.
-- **Commit or push only when asked.** `origin` pushes to GitHub, Codeberg, and GitLab.
+- **Commit or push only when asked.** `origin` pushes to GitHub, GitLab, Codeberg, and Codefloe.
 
 ## Verify (per project; CI runs these on PRs and on main pushes touching the folder)
 
 ```sh
+# cross-project
+python3 tools/check_crypto_inventory.py
+python3 international-patient-summary-app-translations/translations.py check
 # viewer
 cd international-patient-summary-ui-with-svelte && pnpm run lint && pnpm run check && pnpm test && pnpm run test:e2e
-# service (AXA_TEST_DB_URL: Postgres role that may create databases)
+# viewer against the real service (IPS_E2E_DB_URL: throwaway Postgres 19 database)
+cd international-patient-summary-ui-with-svelte && pnpm run test:e2e:service
+# service (AXA_TEST_DB_URL: Postgres 19 role that may create databases)
 cd international-patient-summary-service-with-axum && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo nextest run --run-ignored all
 # website
-cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build   # make test = lint, check, build
+cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && node scripts/test-site.mjs
 # iOS
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android
 cd international-patient-summary-app-with-kotlin && ./gradlew testDebugUnitTest assembleDebug lintDebug
 ```
 
-Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `ios-check`, `android-check`, `site-check`, `mobile-parity` (compares shared specs and regenerates catalogs on mobile or translation changes), `publish-site`. `make ci-minimum-supported-rust-version` runs `bin/make-ci-minimum-supported-rust-version` (Rust N-2 and N-1); `make test-benchmarks` runs the service's criterion benchmarks (`benches/ips.rs`); `make test-coverage` runs cargo-llvm-cov over every test (needs `AXA_TEST_DB_URL`).
+Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `viewer-service-check`, `ios-check`, `android-check`, `site-check`, `publish-site`, `mobile-parity`, `crypto-inventory`, and `codeql`. `make ci-minimum-supported-rust-version` runs `bin/make-ci-minimum-supported-rust-version` (Rust N-2 and N-1); `make test-benchmarks` runs the service's criterion benchmarks (`benches/ips.rs`); `make test-coverage` runs cargo-llvm-cov over every test (needs `AXA_TEST_DB_URL`).
 
 ## Website, locales, publish
 
-- Locale content is `locales/<code>/index.md` (`<language>-<region>` codes; many locales); the site vendors it into `international-patient-summary.github.io/content/` with `make sync` (`SOURCE=...` to override). `content/` and `static/assets/themes/` are generated; change upstream and re-sync. Build writes search index, `llms.txt`/`llms.json`, `sitemap.xml`.
+- Locale content is `locales/<code>/index.md` (`<language>-<region>` codes; 127 locales; 65 mobile app languages in `international-patient-summary-app-translations/`); the site vendors it into `international-patient-summary.github.io/content/` with `make sync` (`SOURCE=...` to override). `content/` and `static/assets/themes/` are generated; change upstream and re-sync. Build writes per-locale search indexes (`search-index.json` manifest + `search-index/<locale>.json`), Schema.org JSON-LD entity/FAQ markup, `llms.txt`/`llms.json`, and `sitemap.xml`.
 - Publish the site with `bin/publish [--dry-run]`: it refuses uncommitted changes under the site folder, runs a deterministic `git subtree split`, and pushes the split to the site repository's `main` (`SITE_REMOTE` overrides). CI does the same through `publish-site.yml` on pushes touching the site; `make publish` in the site folder is the local wrapper.
-- Local service dev: `compose.yml` gives Postgres on loopback; `cargo run -- task key-new` makes the access key; use podman, not Docker Desktop.
+- Local service dev: `compose.yml` gives Postgres 19 on loopback; `cargo run -- task key-new` makes the access key; use podman, not Docker Desktop.
 
 ## Release and versioning
 

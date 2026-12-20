@@ -1,6 +1,6 @@
 ---
 name: international-patient-summary-skill
-description: Help someone use the International Patient Summary (IPS) projects - the one-page IPS introduction in many locales, the browser viewer (frontend) with its backendless tour, the Rust Axum storage service (backend), and the offline iOS and Android apps - to open, read, export, or share an HL7 FHIR IPS document, or run the viewer and service locally. Use when a user asks how to open an IPS file, what the viewer or apps show or refuse, how to export JSON/YAML/Markdown/PDF, how the service's access key works, or how to run the pieces. Not a medical device; not for changing the repo's code - see international-patient-summary-maintainer-skill.
+description: Help someone use the International Patient Summary (IPS) projects - the one-page IPS introduction in 127 locales, the browser viewer (frontend) with in-memory editing and its backendless tour, the Rust Axum storage service (backend), and the offline iOS and Android apps - to open, read, edit in memory, export, or share an HL7 FHIR IPS document, or run the viewer and service locally. Use when a user asks how to open an IPS file, what the viewer or apps show or refuse, how to export JSON/YAML/Markdown/PDF, how the service's access key works, or how to run the pieces. Not a medical device; not for changing the repo's code - see international-patient-summary-maintainer-skill.
 ---
 
 # international-patient-summary-skill - using the IPS projects
@@ -11,21 +11,21 @@ specialty-agnostic health record extract meant to travel across borders:
 
 | Project (folder) | What it is |
 | --- | --- |
-| `locales/<code>/index.md` | One-page IPS introduction in many locales; website <https://international-patient-summary.github.io/> |
-| `international-patient-summary-ui-with-svelte/` | Viewer (frontend): Svelte 5, SvelteKit 3, Lily Design System; backendless tour at `/tour/` |
-| `international-patient-summary-service-with-axum/` | Service (backend): Rust, Axum, Axa, sqlx, Postgres; stores IPS Bundles, serves FHIR JSON |
+| `locales/<code>/index.md` | One-page IPS introduction in 127 locales; website <https://international-patient-summary.github.io/> (per-locale search indexes, Schema.org JSON-LD) |
+| `international-patient-summary-ui-with-svelte/` | Viewer (frontend): Svelte 5, SvelteKit 3, Lily Design System; in-memory editing (patient details, allergies, problems, medication statements) and backendless tour at `/tour/` |
+| `international-patient-summary-service-with-axum/` | Service (backend): Rust 1.98+ (pinned 1.100.1), Axum 0.8, Axa 0.27, sqlx 0.9, Postgres 19; stores IPS Bundles, serves FHIR JSON |
 | `international-patient-summary-app-with-swift/` | iOS/iPadOS app (Swift, SwiftUI first) |
 | `international-patient-summary-app-with-kotlin/` | Android app (Kotlin, Jetpack Compose) |
 | `international-patient-summary-app-translations/` | Both apps' translations (65 languages besides US English) |
 
-**Safety.** These are viewing tools, **not medical devices**. They show what a
+**Safety.** These are viewing tools (plus experimental in-memory editing in the web viewer, awaiting clinical-safety review), **not medical devices**. They show what a
 document says; clinical decisions belong to the clinician reading the source
 record. Never use real patient records for testing: use the five published,
 fictional IG examples that ship with the viewer and apps.
 
 ## The viewer
 
-Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). Absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). Export: JSON, YAML, Markdown, and a one-page PDF. Patient documents and the service's access key stay in memory only (nothing in cookies or IndexedDB, no patient data in URLs; `localStorage` holds only theme/text-size/locale preferences). The tour at `/tour/` signs in with the public key `example`. Giving your key at `/service/` or using **Save to service** sends documents only to your own service.
+Input: a FHIR `Bundle` of type `document` whose first entry is a `Composition` (IPS IG 2.0.1, FHIR R4; 1.x tolerated), via file (`.json`, `.yaml`, `.yml`), drag-and-drop, pasted text, an `https://` URL, or a bundled example. It shows a patient banner, a never-collapsed danger box of active allergies and alerts, and every section in Composition order (the three required sections - medications, allergies, problems - always show). absent data is stated in words: none known, not recorded, information unavailable, section missing. "Document checks" report structural problems (it is not a validator). In the viewer, you can edit patient details (spec §6.11) and allergies, problems, and medication statements (spec §6.12) in a copy held in memory; edited entries are marked `PATAST` (stated by the patient), drop non-matching codes, strip any signature, get a new Bundle id, and note the change in the section text. Export: JSON, YAML, Markdown, and a one-page PDF. Patient documents and the service's access key stay in memory only (nothing in cookies or IndexedDB, no patient data in URLs; `localStorage` holds only theme/text-size/locale preferences). The tour at `/tour/` signs in with the public key `example`. Giving your key at `/service/` or using **Save to service** sends documents only to your own service.
 
 Run locally (Node 26, pnpm 11): `cd international-patient-summary-ui-with-svelte && pnpm install && pnpm run dev` (http://localhost:5173). Other commands: `pnpm run build`, `pnpm test`, `pnpm run test:e2e`, `pnpm run check`, `pnpm run lint`.
 

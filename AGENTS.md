@@ -73,10 +73,12 @@ sign-in.
 ## Verify
 
 GitHub runs only the root `.github/workflows/`: `viewer-check`, `service-check`,
-`ios-check`, `android-check` and `site-check` run these on pull requests and on
-pushes to `main` that change their folder; `viewer-service-check` runs the two
-together, and `codeql` analyses every language. On mobile app or translation changes,
-`mobile-parity` also compares the shared specs and regenerates the catalogs.
+`ios-check`, `android-check`, `site-check` and `publish-site` run these on pull
+requests and on pushes to `main` that change their folder;
+`viewer-service-check` runs the two together, `crypto-inventory` checks the
+cryptography inventory, and `codeql` analyses every language. On mobile app or
+translation changes, `mobile-parity` also compares the shared specs and
+regenerates the catalogs.
 
 ```sh
 # viewer

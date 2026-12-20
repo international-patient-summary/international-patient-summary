@@ -339,7 +339,7 @@ There is no account and no server.
 
 **Can I edit a summary, or write my own?**
 Not yet. The app shows a summary exactly as written. Writing your own
-summary, SMART Health Links and QR codes, and PDF export are on the
+summary and SMART Health Links and QR codes are on the
 [roadmap](plans.md).
 
 **Can I print a summary?**
@@ -399,7 +399,10 @@ and [tasks.md](tasks.md) say what is built and what comes next.
 
 ### Build and test
 
-Requires Xcode 27.2 or later (Swift 6.4).
+Requires Xcode 27.2 or later (Swift 6.4), and a sibling checkout of
+`lily-design-system-swift` at
+`../../../lilydesignsystem/lily-design-system/lily-design-system-swift`
+(see [spec/ios.md](spec/ios.md) §8.3).
 
 ```sh
 # the core, on the Mac, no simulator
@@ -425,7 +428,8 @@ keep one. The manual checks are in [spec/verification.md](spec/verification.md).
 
 ```text
 IPSKit/        Swift package with no UIKit: check, document reader, formatting, tests
-App/           the UIKit app (Xcode synchronized folder: add files, no project edits)
+App/           the app (SwiftUI first, UIKit fallback; Xcode synchronized folder)
+AppTests/      IPSAppTests hosted unit tests
 UITests/       XCUITest end-to-end tests
 screenshots/   the pictures in this README: the newest runtime and iPhone (spec §8.4)
 spec/          the specification, one file per section; index.md is the contents

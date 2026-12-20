@@ -9,12 +9,14 @@
   "stack": [
     "SwiftUI",
     "UIKit (fallback, programmatic)",
-    "IPSKit local Swift package (Foundation, CryptoKit)",
-    "Swift Testing",
+    "IPSKit local Swift package (Foundation, CryptoKit, LilyCore)",
+    "Lily Design System (LilyCore, LilyUI, LilyThemes)",
+    "Swift Testing (IPSKitTests, IPSAppTests)",
     "XCUITest"
   ],
   "commands": {
     "test-core": "cd IPSKit && swift test",
+    "test-unit": "xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -only-testing:IPSAppTests CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO",
     "test-app": "xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO",
     "open": "open IPSApp.xcodeproj"
   },

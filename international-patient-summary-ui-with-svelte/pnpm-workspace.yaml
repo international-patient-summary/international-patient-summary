@@ -3,4 +3,3 @@ minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   # Every @lilydesignsystem package, approved by the owner on 2026-12-18.
   - '@lilydesignsystem/*'
-  - dompurify@3.4.18

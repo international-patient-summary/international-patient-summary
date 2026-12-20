@@ -98,3 +98,22 @@ failed write leaves the summaries open and offers a localized retry of the
 complete state. A temporary key or file access failure preserves every
 encrypted file until the store can be read and merged.
 
+## Phase 13 — Test coverage
+
+Measure line coverage for `IPSKit` and `IPSApp`, add edge-case suites in
+`IPSKitTests`, and add hosted Swift Testing unit tests in `IPSAppTests`
+(`AppTests/`).
+
+## Phase 14 — SwiftUI first and Lily Design System
+
+Adopt `LilyCore` in `IPSKit` and `LilyUI` / `LilyThemes` on the SwiftUI summary
+and About screens, keeping UIKit only where SwiftUI cannot handle the job (the
+list screen's drop target, split-view selection, swipe/context menus, VoiceOver
+actions, and keyboard shortcuts). Format infant and child ages in days, weeks,
+months, or years by band.
+
+## Phase 15 — Forgetting a person
+
+Confirmations for Forget this person state how many summaries will be deleted
+(M-PEOPLE-4).
+

@@ -490,6 +490,11 @@ sdk.dir=/path/to/Android/sdk
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
+Requires JDK 21 or later, the Android SDK (`ANDROID_HOME`), and a sibling
+checkout of `lily-design-system-kotlin` at
+`../../../lilydesignsystem/lily-design-system/lily-design-system-kotlin` (or
+pass `-Plily.dir=<path>`).
+
 The first three must pass before a change is finished; run the smoke test
 too when a screen changes. The manual checks are in
 [spec/verification.md](spec/verification.md).

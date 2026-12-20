@@ -109,3 +109,23 @@ retry that writes its exact bytes and relationships. Delete, Forget this
 person and Clear all delete the files at once; Clear all deletes the key.
 `AppViewModel` loads and saves on one background thread, in order. Backup
 and device transfer stay off.
+
+## Phase 13 — Test coverage
+
+Measure unit-test line coverage with AGP's JaCoCo report, cover core edge cases
+on the JVM, and cover Android-bound UI and PDF drawing with Robolectric 4.18.1
+(`OnePagePdfJvmTest`, `AppScreensTest`, `AndroidShareTest`).
+
+## Phase 14 — Lily Design System
+
+Adopt `lily-core`, `lily-compose`, and `lily-compose-themes` from the local
+composite build (`-Plily.dir` or sibling checkout), using
+`InternationalPatientSummaryLazy`, `InternationalPatientSummarySection`,
+`LilyAlert`, `RecordList`, `LilyTheme`, and the contents navigation. Format
+infant and child ages in days, weeks, months, or years by band with ICU
+`MeasureFormat`.
+
+## Phase 15 — Forgetting a person
+
+Confirmations for Forget this person state how many summaries will be deleted
+(M-PEOPLE-4).

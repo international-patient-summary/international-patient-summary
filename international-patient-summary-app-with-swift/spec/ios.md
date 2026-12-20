@@ -9,8 +9,8 @@
 | Language      | Swift 6 language mode, strict concurrency; Xcode 27.2 (Swift 6.4)        |
 | Interface     | SwiftUI first; UIKit, built in code, as the fallback; no storyboards     |
 | Deployment    | iOS 18.0 and later (current iOS 27 minus two majors), iPhone (including the folding iPhone Duo) and iPad |
-| Core          | `IPSKit`, a local Swift package: Foundation, and CryptoKit for the store; no UIKit |
-| Tests         | Swift Testing for `IPSKit` (`swift test`); XCUITest for the app          |
+| Core          | `IPSKit`, a local Swift package: Foundation, CryptoKit for the store, and `LilyCore`; no UIKit |
+| Tests         | Swift Testing for `IPSKit` (`swift test`) and `IPSAppTests` (`AppTests/`, hosted in the app); XCUITest for the app |
 | Design system | The [Lily Design System](https://lilydesignsystem.com): `LilyCore`, `LilyUI` and `LilyThemes` from `lily-design-system-swift`, as a local Swift package path (not published) |
 | Dependencies  | Lily, and nothing else outside Apple's SDKs                              |
 | Strings       | `App/Localizable.xcstrings`: English and 65 localizations (M-I18N-2), state `needs_review`; `App/InfoPlist.xcstrings` names the app on the home screen in each; `knownRegions` lists them |
@@ -32,6 +32,7 @@ IPSKit/                    Swift package, no UIKit (spec §3, §4.2 readers)
     DocumentFile.swift     readDocumentFile: size first, then bytes (Import and drop)
     People.swift           M-PEOPLE-1, M-PEOPLE-3: people(_:), Person, Relationship, Relationships
     EncryptedStore.swift   M-STORE-1..5: sealed summary files and index, StoreKeys
+    TemporaryShare.swift   isolated per-export directory and cleanup (M-PRIV-1, M-PDF-3)
     PDFPlan.swift          M-PDF-1/2: sections in priority order, the plans tried, fit(_:pageCount:)
   Tests/IPSKitTests/       Swift Testing suites + the five fixtures
 App/                       the app, SwiftUI and UIKit (file-system-synchronized group)
@@ -44,12 +45,14 @@ App/                       the app, SwiftUI and UIKit (file-system-synchronized 
   SummaryViewController.swift       §4.2, M-SHARE-1 (Share: the file or a PDF)
   SummaryPDF.swift         M-PDF-1..3: measures and draws the PDF (UIGraphicsPDFRenderer, system fonts)
   AboutViewController.swift         §4.3, M-PRIV-3
+  LilyAppearance.swift     Lily theme on the SwiftUI screens, light or dark tokens
   L10n.swift               string lookup; a missing key shows as ⟦key⟧
   Localizable.xcstrings    every interface string
   InfoPlist.xcstrings      the home-screen name in every language (generated)
   PrivacyInfo.xcprivacy    no tracking, no collected data, no required-reason APIs
   Assets.xcassets          AppIcon (1024 px, drawn by bin/draw-app-icon.swift), AccentColor #0B5CAD
   Examples/                the five IG examples (M-LOAD-3)
+AppTests/                  IPSAppTests hosted Swift Testing unit tests
 UITests/                   XCUITest end-to-end tests
 IPSApp-Info.plist          merged into the generated Info.plist: document types (M-LOAD-4)
 IPSApp.xcodeproj           project (objectVersion 77, synchronized folders)
@@ -162,8 +165,7 @@ from `xcrun simctl io <device> screenshot` while the test runs, because
 XCUITest's landscape capture is clipped. They show only the five published,
 fictional examples.
 
-The iPhone Duo is the newest iPhone by model number, but no simulator
-runtime that runs it can be downloaded yet (Xcode 27.2's device profile
-needs runtime 24B8118; 24B8117 is offered, and refuses it). Until one can,
-the Duo is checked by hand (§9), and its screenshots wait.
+The iPhone Duo simulator boots on iOS 27.2 (runtime `24B91016s`); its
+folding/unfolding poses are still checked by hand (§9), and its screenshots
+are taken once the pose check is recorded.
 

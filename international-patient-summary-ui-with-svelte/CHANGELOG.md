@@ -2,6 +2,7 @@
 
 ## 0.1.0 — unreleased
 
+- `@playwright/test` 1.66.1; removed the stale `dompurify@3.4.18` release-age exemption.
 - **Edit an allergy, a problem or a medication statement** (spec §6.12), in memory. The entry is marked "Stated by the
   patient" (security label `PATAST`), loses a code that no longer matches, and the change is noted in the section's
   text. Any entry with that label now says so on screen and in the Markdown and PDF. Not reviewed by a clinician.

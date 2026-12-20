@@ -7,7 +7,7 @@
 - [README](README.md): what it does, quick start, architecture
 - [AGENTS](AGENTS.md): rules: runes, i18n, privacy, YAML, statuses
 - [Specification](spec/index.md): single source of truth; §6.8 is the tour
-- [Plan](plans.md): phases 1-9
+- [Plan](plans.md): phases 1-10
 - [Tasks](tasks.md): checklist with verify steps
 - [Changelog](CHANGELOG.md)
 

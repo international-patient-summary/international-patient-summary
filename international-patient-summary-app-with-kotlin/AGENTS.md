@@ -15,7 +15,7 @@ edit and a test edit in the same commit, and updates `tasks.md`.
   the Compose compiler plugin at the Kotlin version.
 - The core, `app/src/main/kotlin/.../app/ips/`, imports no Android UI/Context
   or `androidx.*` (only `android.icu.*` in `Format.kt` for localized age
-  units): Kotlin, `java.*` and kotlinx-serialization. Every rule
+  units): Kotlin, `java.*`, kotlinx-serialization, and `lily-core`. Every rule
   that decides what a document says lives there and has a JVM unit test.
   Screens in `ui/` only lay out what `SummaryReader` returns.
 - The check (`ips/Check.kt`) mirrors the service's S-API-2

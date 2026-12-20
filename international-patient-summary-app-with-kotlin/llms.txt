@@ -16,7 +16,7 @@
 - [Spec §7](spec/fixtures.md): The five IG examples
 - [Spec §8](spec/android.md): Stack, architecture, platform notes
 - [Spec §9](spec/verification.md): Requirement-to-test map, manual checks
-- [Plan](plans.md): phases 1-11
+- [Plan](plans.md): phases 1-15
 - [Tasks](tasks.md): checklist
 - [Changelog](CHANGELOG.md)
 

@@ -12,7 +12,9 @@ it as JSON, YAML, Markdown, or a one-page PDF.
 
 > **Privacy.** Everything happens in your browser. A document is never
 > uploaded, stored (no localStorage, IndexedDB or cookies), or put in a URL.
-> The only network request it makes for you is a URL you ask it to fetch.
+> The only network request it makes for you is a URL you ask it to fetch, or
+> a request to your own local service when you connect on `/service/` or click
+> **Save to service**.
 
 Built with **Svelte 5** (runes), **SvelteKit 3**, and the **Lily Design
 System**, including its medical components (`AllergyRecordList`,
@@ -39,7 +41,7 @@ pnpm run dev        # http://localhost:5173
 | `pnpm run build`            | Static, fully prerendered site in `build/`                                                   |
 | `pnpm run preview`          | Serve the built site                                                                         |
 | `pnpm test`                 | Unit, component, locale and export tests (vitest)                                            |
-| `pnpm run test:coverage`    | The same tests with a 95% line-coverage gate over `src/lib`                                  |
+| `pnpm run test:coverage`    | The same tests with a 100% line-coverage gate over `src/lib`                                 |
 | `pnpm run test:e2e`         | End-to-end, accessibility, privacy and budget tests (Playwright + axe)                       |
 | `pnpm run test:e2e:service` | The viewer against the real service (needs Rust, and `IPS_E2E_DB_URL`, a throwaway database) |
 | `pnpm run check`            | Type-check (svelte-check)                                                                    |
@@ -125,8 +127,12 @@ src/lib/fhir/        framework-free FHIR layer
   models.ts          view models: exactly what the Lily medical components take
   summary.ts         patient identity and document metadata in words
   narrative.ts       DOMPurify allowlist; narrative → plain text
+  edit.ts            shared helpers for copying a Bundle with edits
+  patient-edit.ts    in-memory editing of patient details (spec §6.11)
+  entry-edit.ts      in-memory editing of allergies, problems, and medication statements (spec §6.12)
 src/lib/export/      framework-free exporters (json, yaml, markdown, pdf, filename)
-src/lib/service/     the backend's API as an interface; TourService, in memory
+src/lib/service/     the backend's API as an interface; TourService and HttpService (http-service.ts)
+src/lib/remote.svelte.ts  the tab's local service session behind /service/ and Save to service
 src/lib/tour.svelte.ts  the tour's session (demo sign-in, open, delete, sign-out)
 src/lib/components/  Svelte components on Lily headless
 src/routes/          / (loader + viewer), /examples/, /tour/, /service/

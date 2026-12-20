@@ -10,7 +10,7 @@ the same day (see [../CHANGELOG.md](../CHANGELOG.md)). The backend is
 [`international-patient-summary-service-with-axum`](../../international-patient-summary-service-with-axum/);
 this viewer works without it.
 Open before release: clinical review of the cy-001 and zh-cn wording
-(P7-T4), CI green on the published repository (P1-T8), and the v0.1.0 tag.
+(P7-T4), clinical-safety review of entry editing (§6.12, P10-T4), and the v0.1.0 tag.
 
 ## 1. Purpose
 
@@ -148,7 +148,7 @@ fixtures (§9).
 
 - **Svelte 5** with runes (`$state`, `$derived`, `$props`, `$bindable`,
   `$effect`); no legacy Svelte 4 syntax.
-- **SvelteKit 3** (3.2), TypeScript everywhere, Vite 8. Configuration is
+- **SvelteKit 3** (3.5), TypeScript everywhere, Vite 8. Configuration is
   passed to the `sveltekit()` plugin in `vite.config.ts` (SvelteKit 3 has
   no `svelte.config.js`); `#lib/*` subpath imports replace `$lib`, and
   `browser` comes from `$app/env`. Built with `@sveltejs/adapter-static`
@@ -208,7 +208,8 @@ following the pattern of `lily-design-system-svelte-sveltekit-examples`.
 ### 4.2 Lily component mapping
 
 All names below are verified exports of `@lilydesignsystem/svelte-headless`
-0.9.0. Version 0.9.0 adds medical components built for the IPS (its
+0.23.0 (plus `RecordEditor` from `@lilydesignsystem/svelte-record-editor`
+0.3.0). Version 0.9.0 added medical components built for the IPS (its
 healthcare pattern maps every IPS section and absent code to them); the
 viewer uses them for every section. `src/lib/fhir/models.ts` maps FHIR to
 their props, and every status code they receive comes with words.

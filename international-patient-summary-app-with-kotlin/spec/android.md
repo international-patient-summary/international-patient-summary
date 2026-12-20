@@ -10,14 +10,15 @@ Every version was published at least two days before it was adopted
 | Concern        | Choice                                                                   |
 | -------------- | ------------------------------------------------------------------------ |
 | Language       | Kotlin 2.4.21 only: no Java source files                                 |
-| Build          | Gradle 9.9.1 (wrapper), Kotlin DSL, version catalog `gradle/libs.versions.toml` |
+| Build          | Gradle 9.9.4 (wrapper), Kotlin DSL, version catalog `gradle/libs.versions.toml` |
 | Android plugin | AGP 9.5.1 with built-in Kotlin (no `org.jetbrains.kotlin.android`)       |
-| Compose        | Compose BOM 2026.09.00 (UI 1.12.1, Material 3 1.4.0), compiler plugin 2.4.21 |
-| AndroidX       | activity-compose 1.13.0, core-ktx 1.19.1, lifecycle-viewmodel-compose 2.11.0 |
+| Compose        | Compose BOM 2026.12.00, compiler plugin 2.4.21                           |
+| AndroidX       | activity-compose 1.13.0, core-ktx 1.20.0, lifecycle-viewmodel-compose 2.11.0 |
+| Design system  | The [Lily Design System](https://lilydesignsystem.com): `lily-core`, `lily-compose` and `lily-compose-themes` from a local `lily-design-system-kotlin` checkout (composite build, `-Plily.dir=...`) |
 | JSON           | kotlinx-serialization-json 1.13.0, `Json.parseToJsonElement` only (no plugin) |
-| SDK            | compileSdk 37 (Compose UI 1.12 and core-ktx 1.19 require it), targetSdk 36, minSdk 29 |
+| SDK            | compileSdk 37.2 (required by Lily Design System), targetSdk 36, minSdk 29 |
 | JVM            | Java and Kotlin bytecode 21; builds on JDK 21 or later                   |
-| Tests          | JUnit 4.13.2 on the JVM (`testDebugUnitTest`); on an emulator (`connectedDebugAndroidTest`), Compose UI Test `ui-test-junit4` from the BOM, androidx.test runner 1.7.0, ext-junit 1.3.0 and espresso-core 3.7.0 (3.5.0, which ui-test-junit4 brings, fails on API 36+); test dependencies are `androidTestImplementation` only, in the test APK, never the app |
+| Tests          | JUnit 4.13.2, Robolectric 4.18.1, `androidx.test:core` 1.7.0 and `kotlinx-coroutines-test` 1.9.0 on the JVM (`testDebugUnitTest`); on an emulator (`connectedDebugAndroidTest`), Compose UI Test `ui-test-junit4` from the BOM, androidx.test runner 1.7.0, ext-junit 1.3.0 and espresso-core 3.7.0 (3.5.0, which ui-test-junit4 brings, fails on API 36+); test dependencies are `testImplementation`/`androidTestImplementation` only, never in the app |
 | Lint           | `lintDebug`, warnings are errors; version-freshness checks off (age rule) |
 | Strings        | `res/values/strings.xml` (English) and 65 `values-*/` folders (M-I18N-2), plurals for counts; `generateLocaleConfig` for Android 13's per-app language |
 
@@ -28,7 +29,7 @@ One module, `:app`, package `io.github.internationalpatientsummary.app`
 
 ```text
 app/src/main/kotlin/io/github/internationalpatientsummary/app/
-  ips/                   the core: Kotlin, kotlinx-serialization, and android.icu for age units (no UI/Context)
+  ips/                   the core: Kotlin, kotlinx-serialization, lily-core, and android.icu for age units (no UI/Context)
     JsonAccess.kt        null-safe reading of untyped FHIR JSON
     Check.kt             M-CHECK-1/2: Refusal codes and pointers, IpsCheck.parse, readCapped
     BundleIndex.kt       M-READ-1: by fullUrl, then Type/id

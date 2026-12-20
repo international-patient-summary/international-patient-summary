@@ -10,19 +10,21 @@
     "mobileReleaseTasks": "tasks.md",
     "mobileParityCheck": ".github/workflows/mobile-parity.yml",
     "dependabot": ".github/dependabot.yml",
-    "makefile": "Makefile"
+    "makefile": "Makefile",
+    "userSkill": "skills/international-patient-summary-skill/SKILL.md",
+    "maintainerSkill": "skills/international-patient-summary-maintainer-skill/SKILL.md"
   },
   "sections": {
     "Projects": [
       {
         "name": "Website",
         "path": "international-patient-summary.github.io/README.md",
-        "description": "SvelteKit 3 + Lily Design System site on GitHub Pages; builds its own llms.txt"
+        "description": "SvelteKit 3 + Lily Design System site on GitHub Pages; per-locale search indexes, Schema.org JSON-LD, builds its own llms.txt"
       },
       {
         "name": "Viewer (frontend)",
         "path": "international-patient-summary-ui-with-svelte/llms.txt",
-        "description": "Svelte 5 IPS viewer with JSON/YAML/Markdown/PDF export and a backendless tour"
+        "description": "Svelte 5 IPS viewer with in-memory editing (patient details, allergies, problems, medication statements), JSON/YAML/Markdown/PDF export, and a backendless tour"
       },
       {
         "name": "Service (backend)",
@@ -78,6 +80,11 @@
         "name": "Shared reader fixtures",
         "path": "spec/fixtures/index.md",
         "description": "cases the viewer, both apps and the service must read alike (spec/fixtures/readers.json)"
+      },
+      {
+        "name": "Licenses",
+        "path": "spec/licenses/index.md",
+        "description": "SPDX license choice and consistency rules"
       }
     ]
   }

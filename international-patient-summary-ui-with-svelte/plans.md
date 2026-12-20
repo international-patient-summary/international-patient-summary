@@ -12,7 +12,7 @@ YAML, Markdown, or a one-page PDF.
 - Checklist: [tasks.md](tasks.md) — task IDs (`P1-T1`), acceptance
   criteria, and verify commands.
 
-Revision: 2026-11-15 (implemented on SvelteKit 3 and Lily 0.9.0 with its new medical components; initial plan 2026-09-30).
+Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.5 and Lily headless 0.23.0 / record-editor 0.3.0; initial plan 2026-09-30).
 
 ## Goal
 
@@ -56,7 +56,7 @@ register them in `src/lib/i18n.ts`; detect locale client-side in the
 root `+layout.ts`; wire the PickerBar locale picker to `locale.set()`
 and all PickerBar labels to `_()`; add the key-parity/MF2 check. Add a
 strict CSP and CI
-(`pnpm run test:coverage` with a 95% line-coverage floor, `pnpm run check`,
+(`pnpm run test:coverage` with a 100% line-coverage floor over `src/lib`, `pnpm run check`,
 `pnpm run build`, e2e).
 
 Exit: `pnpm run dev` shows an empty, themed, keyboard-navigable shell
@@ -162,6 +162,16 @@ examples, then opens a summary in the ordinary viewer. `IpsService`
 a later `HttpService` against `international-patient-summary-service-with-axum`
 is a second implementation of the same interface, not a new design. Built
 from Lily `Tour`, `StepList`, `Form`, `PasswordInput` and `DocumentList`.
+
+### Phase 10 — In-memory editing of patient details and entries
+
+Edit patient details (spec §6.11, `src/lib/fhir/patient-edit.ts`, `EditPatient.svelte`)
+and allergies, problems and medication statements (spec §6.12,
+`src/lib/fhir/entry-edit.ts`, `EditEntry.svelte`) in a copy held in memory using
+`@lilydesignsystem/svelte-record-editor` 0.3.0. Edited entries are marked as stated
+by the patient (`PATAST`), drop codes that no longer match, strip any signature,
+assign a new Bundle identifier, and note the change in the section narrative.
+Clinical-safety review of §6.12 (P10-T4) remains open before release.
 
 ## Later (post-v1, see spec §11)
 

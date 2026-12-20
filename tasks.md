@@ -2,14 +2,35 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-18
+## Handoff, 2026-12-20
 
-Start here. Everything is committed on `main`. On 18 December: dependency updates in
-every project but iOS, Lily `svelte-headless` 0.23.0 with the fixes it needed, the record editor
-editing patient details in the viewer (P10-T1), matched Dependabot groups, and the Android spec's
-store recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and coroutines-test, #30.
-On 19 December: Dependabot PRs #24, #26 and #31 to #35 (Axa 0.27, Svelte 5.61, Vite 8.4.4, tracing, CI actions); #36 is held back;
-the viewer edits allergies, problems and medication statements (P10-T2), not yet reviewed by a clinician (P10-T4, owner).
+Start here. Everything is committed on `main`. On 20 December: the website's search index
+was split per locale (compact 1.8 KB `search-index.json` manifest + 127
+`search-index/<locale>.json` files, 69 canonical, down from a single 2.05 MB file) with
+preferred-locale loading and canonical cross-language fallback, and Schema.org JSON-LD
+entity/FAQ markup was added (`src/lib/schema.js`, `JsonLd.svelte`, `scripts/test-site.mjs`;
+English `FAQPage` emitted on English pages only). In the service, `Cargo.lock` refreshed
+within the two-day publish age (`aws-lc-rs` 1.20.0, `aws-lc-sys` 0.48.0, `axum-test`
+21.1.0, `serde` 1.0.230, `tracing-subscriber` 0.3.24, `rand` 0.10.5), and `Cargo.toml`,
+`README.md`, `spec/index.md`, `llms.txt`, `llms.json`, and
+`spec/post-quantum-cryptography/inventory.md` were aligned with Axa 0.27, `axa-test` 0.18,
+`benches/ips.rs`, and the folded `tests/main/` suite. In the viewer, `@playwright/test`
+moved to 1.66.1 and the stale `dompurify@3.4.18` release-age exemption was removed.
+All seven `LICENSE.md` files were harmonized to the exact 7-license list and SPDX
+expression in `spec/licenses/index.md` (removing stray Lily boilerplate from four
+subproject files); specs, plans, `llms.txt`/`llms.json`, root `AGENTS.md`, and both
+`skills/*/SKILL.md` files were updated; stale root `target/` and empty `.claude/` were
+removed; and the three unread Dependabot notification threads (#16, #18, #36) were cleared
+on GitHub.
+
+Earlier, on 18 December: dependency updates in every project but iOS, Lily
+`svelte-headless` 0.23.0 with the fixes it needed, the record editor editing patient
+details in the viewer (P10-T1), matched Dependabot groups, and the Android spec's store
+recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and
+coroutines-test, #30. On 19 December: Dependabot PRs #24, #26 and #31 to #35 (Axa 0.27,
+Svelte 5.61, Vite 8.4.4, tracing, CI actions); #36 is held back; the viewer edits
+allergies, problems and medication statements (P10-T2), not yet reviewed by a clinician
+(P10-T4, owner).
 
 **Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:
 the 7 December audit fixes, CodeQL's three high alerts (**CG1**), the no-PHI log canaries
@@ -21,7 +42,16 @@ a Postgres 18 volume across); dependencies were updated in every project; and th
 `test-coverage` (cargo-llvm-cov). Licences were already `CC-BY-SA-4.0`, not
 `CC-BY-NC-SA-4.0`; private vulnerability reporting is on.
 
-**Last verified.** 2026-12-18, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest tests,
+**Last verified.** 2026-12-20, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest
+tests, 98.58% line coverage (902/915), criterion benchmarks (`parse` 322 us, `check`
+150 ns, NUL scan 21.1 us), and Rust 1.98, 1.99 (`make ci-minimum-supported-rust-version`)
+and 1.100.1; viewer `lint`, `check`, 599 unit tests (13 skipped), 90 browser tests
+(171.6 KB gzipped initial JS) and 3 against the real service; website `lint`, `check`,
+`build` and 7 site tests; IPSKit 131 tests and the iOS app suite on `iPhone 18 Pro Max`
+(13 UI tests: 10 passed, 3 expected device/runtime skips); Android unit tests,
+`assembleDebug` and `lintDebug`; mobile spec §1–§7 parity, 65 translation catalogs,
+`AGENTS.md` sizes (all < 8 KB), and the crypto inventory.
+Before that, 2026-12-18, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest tests,
 and Rust 1.98 and 1.99; viewer `lint`, `check`, unit tests, 79 browser tests and 3 against the real
 service; website `lint`, `check`, `build`; IPSKit tests; Android unit tests, `assembleDebug`,
 `lintDebug`; the crypto inventory. The iOS app suite was not run (nothing there changed), nor any CI.
