@@ -101,7 +101,17 @@
         "description": "sqlx reversible migrations"
       },
       {
+        "name": "benchmarks",
+        "path": "benches/ips.rs",
+        "description": "Criterion benchmarks of JSON parsing, the IPS check, and NUL scanning"
+      },
+      {
         "name": "tests",
+        "path": "tests/main.rs",
+        "description": "folded integration test binary (api.rs, auth.rs, binary.rs, crypto.rs, units.rs); fixtures in tests/fixtures/"
+      },
+      {
+        "name": "request tests",
         "path": "tests/main/api.rs",
         "description": "request tests; fixtures in tests/fixtures/"
       },
@@ -111,9 +121,19 @@
         "description": "the access key and the access log"
       },
       {
-        "name": "binary and unit tests",
+        "name": "binary tests",
         "path": "tests/main/binary.rs",
-        "description": "CLI commands, health checks, and unit tests in tests/main/units.rs"
+        "description": "CLI commands, loopback check, and no-PHI log canary checks"
+      },
+      {
+        "name": "crypto tests",
+        "path": "tests/main/crypto.rs",
+        "description": "Postgres TLS hybrid key exchange offer check"
+      },
+      {
+        "name": "unit tests",
+        "path": "tests/main/units.rs",
+        "description": "module unit test entry point"
       }
     ]
   }

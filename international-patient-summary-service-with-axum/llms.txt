@@ -45,4 +45,5 @@
 - [ips](src/ips.rs): structural IPS check and refusal codes
 - [store](src/store.rs): SQL
 - [migrations](migrations/): sqlx reversible migrations
-- [tests](tests/main/api.rs): request tests; [auth tests](tests/main/auth.rs): the access key and access log; fixtures in tests/fixtures/
+- [benchmarks](benches/ips.rs): Criterion benchmarks of JSON parsing, the IPS check, and NUL scanning
+- [tests](tests/main.rs): folded integration test binary (`tests/main/api.rs`, `tests/main/auth.rs`, `tests/main/binary.rs`, `tests/main/crypto.rs`, `tests/main/units.rs`); fixtures in tests/fixtures/

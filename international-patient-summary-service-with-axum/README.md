@@ -11,7 +11,7 @@ computer, one **access key** lets you in, and every create, read and delete is
 written to an access log. There are no other users, accounts or roles.
 
 Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
-0.25, **sqlx** 0.9, and **Postgres**.
+0.27, **sqlx** 0.9, and **Postgres**.
 
 - Specification: [spec/index.md](spec/index.md)
 - Plan: [plans.md](plans.md) · Checklist: [tasks.md](tasks.md)
@@ -111,7 +111,9 @@ Set `CORS_ALLOWED_ORIGINS` to the viewer's origin
 - `src/routes.rs`: handlers. `src/ips.rs`: the IPS check. `src/store.rs`: SQL.
 - `migrations/`: sqlx reversible migrations.
 - `compose.yml`: Postgres, reachable only from this computer.
-- `tests/api.rs`: request tests; `tests/auth.rs`: the key and the access log;
+- `benches/ips.rs`: Criterion benchmarks of JSON parsing, the IPS check, and NUL scanning.
+- `tests/main.rs`: folded integration test binary with `tests/main/` modules
+  (`api.rs`, `auth.rs`, `binary.rs`, `crypto.rs`, `units.rs`);
   `tests/fixtures/`: the IPS IG examples.
 
 ## License

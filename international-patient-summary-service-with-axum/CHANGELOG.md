@@ -4,6 +4,7 @@
 
 First implementation of the specification (spec/index.md).
 
+- `Cargo.lock` refresh within the two-day publish age (`aws-lc-rs` 1.20.0, `aws-lc-sys` 0.48.0, `axum-test` 21.1.0, `serde` 1.0.230, `tracing-subscriber` 0.3.24, `rand` 0.10.5). No behaviour change.
 - Axa 0.27.0 (`axa-test` 0.18.0), tracing 0.1.45, rustls 0.23.49 and tokio 1.54.2. No behaviour change.
 - Postgres 19 (`compose.yml`, CI); `deployment.md` says how to move a Postgres 18
   volume across with `pg_dump` and `pg_restore`.

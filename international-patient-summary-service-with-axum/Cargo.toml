@@ -82,7 +82,7 @@ split-debuginfo = "unpacked"
 debug = false
 
 # cargo-mutants builds every mutant once in a throwaway copy of the tree: no debug information and no
-# incremental state make each build quicker and smaller. `.cargo/mutants.toml` selects it.
+# incremental state make each build quicker and smaller. `cargo mutants --profile mutants` selects it.
 [profile.mutants]
 inherits = "test"
 debug = "none"

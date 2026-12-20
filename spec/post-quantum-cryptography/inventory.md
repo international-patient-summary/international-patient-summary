@@ -1,7 +1,7 @@
 # Cryptography inventory
 
 What this repository uses, for [index.md](index.md) ("Inventory", rule 11).
-Written 2026-12-04; updated 2026-12-06 for Axa 0.25.0, and 2026-12-05 when the service became a single-owner store
+Written 2026-12-04; updated 2026-12-06 for Axa 0.25.0, 2026-12-20 for Axa 0.27.0, and 2026-12-05 when the service became a single-owner store
 on loopback (Keycloak, PASETO and OIDC sign-in removed).
 Not reviewed by a cryptographer or security officer. It says
 what was found and measured; it makes no claim that any project is safe against a
