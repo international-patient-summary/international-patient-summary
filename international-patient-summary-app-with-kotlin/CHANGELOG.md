@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-23
 
 - The PDF prints the text of a section that has no entries, the allergies box included, and the app says "No structured
   entries" there, not "Not recorded".

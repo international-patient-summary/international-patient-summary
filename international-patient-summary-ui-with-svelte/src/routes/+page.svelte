@@ -29,6 +29,11 @@
 	onDestroy(() => viewer.cancelLoad());
 </script>
 
+<svelte:head>
+	<!-- Its own, or coming here from another page leaves that page's title. Never the patient's name. -->
+	<title>{t('app.title')}</title>
+</svelte:head>
+
 {#if viewer.doc}
 	<Viewer doc={viewer.doc} />
 {:else}

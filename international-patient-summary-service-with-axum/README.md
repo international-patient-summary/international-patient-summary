@@ -28,6 +28,10 @@ cargo run -- task key-new     # prints your access key once: keep it safe
 cargo run -- start            # http://localhost:1241, this computer only
 ```
 
+Without a checkout, `cargo install --locked international-patient-summary-service-with-axum` installs the same
+command line from [crates.io](https://crates.io/crates/international-patient-summary-service-with-axum); it takes the
+settings in `.env.example` from the environment.
+
 Use `localhost` as written: on some computers it listens on `::1` alone, where `127.0.0.1` does not answer.
 
 Paste the key into the viewer's Service page. To keep real records, follow

@@ -4,8 +4,10 @@ These tasks track work that affects both apps. Platform-specific device steps an
 
 ## Handoff, 2026-12-20
 
-Start here. **Newest work: [the audit of 22 December](#audit-follow-up-2026-12-22)**, AU1 to AU40,
-started. Everything else is committed on `main`. On 20 December: the website's search index
+Start here. **Newest work: [the audit of 22 December](#audit-follow-up-2026-12-22)**, AU1 to AU40;
+what is left there waits on wording, fonts or others' releases. On 23 December: release 0.2.1 of every
+project, the service on crates.io, dependencies updated (Axa 0.28 and `axa-test` 0.19 wait for the two-day
+age), Codefloe in place of Codeberg on the website, and the viewer's Home page title. On 20 December: the website's search index
 was split per locale (compact 1.8 KB `search-index.json` manifest + 127
 `search-index/<locale>.json` files, 69 canonical, down from a single 2.05 MB file) with
 preferred-locale loading and canonical cross-language fallback, and Schema.org JSON-LD
@@ -63,8 +65,8 @@ nextest tests and 98.58% line coverage, and Rust 1.98, 1.99 and 1.100.1; viewer 
 tests and the iOS app suite; Android unit tests, `assembleDebug`, `lintDebug`; the crypto
 inventory.
 
-**Versions.** Every project is `0.2.0` (bumped 2026-12-20; packages stay private in
-`Cargo.toml` and `package.json`). Clinical and app-store distribution still wait on the
+**Versions.** Every project is `0.2.1` (bumped 2026-12-23). The service is published on
+crates.io; the `package.json` packages stay private. Clinical and app-store distribution still wait on the
 owner items below. The website publishes on each push to `main` that changes it.
 
 **Open in the repository.**
@@ -173,10 +175,10 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [ ] **AU27** CI: (done 2026-12-23: a website `test` script, run by `site-check`, which `publish-site`
       calls; an iPad run of the two UI tests an iPhone skips; line coverage limits: service 98%, IPSKit 98%, iOS
       app 90%, Android 98%, website 98%, and viewer branches 95%). Left: the site repository's own `pages`.
-- [ ] **AU28** GitHub (done 2026-12-23: Dependabot alerts, secret scanning, and `main` refuses force pushes
-      and deletion). Owner: Dependabot security updates and secret push protection are still off.
-- [x] **AU29** Codeberg: the repository and organisation return 404, so its push URL, website link and
-      mentions are gone (D7).
+- [x] **AU28** GitHub (done 2026-12-23): Dependabot alerts and security updates, secret scanning and push
+      protection are on, and `main` refuses force pushes and deletion.
+- [x] **AU29** Codeberg: the repository and organisation return 404, so its push URL is gone and the
+      website links to Codefloe instead (D7).
 - [x] **AU30** Website: section links keep their anchor.
 - [x] **AU31** Website: English pages are marked English, whatever language is saved.
 - [x] **AU32** Website: `?utm_source=` and similar do not start a search.
@@ -217,7 +219,7 @@ Measured 2026-12-22. Lines unless said.
 ### Decisions for the owner
 
 - [ ] **D6 Clinical wording** for RR-1, RR-2, RR-4, RR-6 and RR-10, with a clinical reviewer (beside D4).
-- [x] **D7 Codeberg**: dropped, 2026-12-23.
+- [x] **D7 Codeberg**: replaced by Codefloe, 2026-12-23.
 
 ## Implemented in the readiness review
 

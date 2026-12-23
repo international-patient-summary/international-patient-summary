@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-23
 
+- Published on crates.io.
+- Axa 0.27.1 (`axa-test` 0.18.1), tokio 1.55.0 and smaller lockfile updates. No behaviour change.
 - The list matches a document's patient by exactly the viewer's rule, so it no longer names one for a document the
   viewer refuses.
 - A number too large for PostgreSQL's `jsonb` no longer stops a document being stored, and a document that its new `id`

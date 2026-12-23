@@ -101,7 +101,7 @@
 			class="site-controls"
 			{links}
 			linkProps={{ navigate: (href: string) => goto(href) }}
-			labels={{
+			messages={{
 				link: t('picker.links'),
 				theme: t('picker.theme'),
 				locale: t('picker.locale'),

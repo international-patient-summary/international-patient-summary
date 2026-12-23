@@ -182,7 +182,7 @@ fixtures (§9).
 | Package                                     | Version (pinned) | Use                                                      |
 | ------------------------------------------- | ---------------- | -------------------------------------------------------- |
 | `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2) |
-| `@lilydesignsystem/svelte-picker-bar`       | 0.12.0           | Header row: pages, theme, locale, text size, share       |
+| `@lilydesignsystem/svelte-picker-bar`       | 0.13.0           | Header row: pages, theme, locale, text size, share       |
 | `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Edit patient details and entries (§6.11, §6.12)          |
 | `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
 | `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
@@ -286,7 +286,7 @@ Rules:
   `English (UK)`, `简体中文`); its locale picker's `onChange` calls
   `locale.set(code)`. Only one party manages `<html lang dir>`:
   Sveltia does, so pass `applyDir={false}` via `localeProps`.
-- `PickerBar` `labels` and every other accessible name come from `_()`.
+- `PickerBar` `messages` and every other accessible name come from `_()`.
 - Dates, numbers, and quantities use Sveltia's `date()`, `time()`,
   `number()` (Intl-backed) in the active UI locale.
 - **Clinical content is never translated.** Codes, displays, and
@@ -546,7 +546,7 @@ says the allergies section is missing.
 ### 6.5 Header controls (PickerBar)
 
 - Theme, language, text size, and share, via
-  `@lilydesignsystem/svelte-picker-bar` with app-supplied `labels`.
+  `@lilydesignsystem/svelte-picker-bar` with app-supplied `messages`.
 - Share must **not** share patient data. It shares the app URL only; a
   loaded document is never encoded into the URL.
 - Preference persistence (theme, locale, text size) via each picker's
@@ -848,6 +848,9 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   `h1`, sections as `h2`; full keyboard operation; colour never the only
   signal (criticality, status, absent states); zero axe-core violations
   on every route and every fixture.
+- **Page titles**: every page sets its own title, however it is reached, since
+  the browser tab shows it and a screen reader announces it. No title names
+  the patient.
 - **Internationalisation**: every UI string in `./locales/*/messages.yaml`
   via Sveltia I18n (§4.3), in `cy-001`, `en-US`, `en-GB`, `zh-CN`; no
   hard-coded UI text in components. Clinical content is shown in the

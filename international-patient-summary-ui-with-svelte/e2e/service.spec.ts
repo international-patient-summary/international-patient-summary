@@ -124,6 +124,8 @@ test.describe('service', () => {
 		await signedIn(page);
 		// Within the app, so the session (in memory) is kept.
 		await page.locator('.site-nav').getByRole('link', { name: 'Home' }).click();
+		// The Service page has a file button too: wait for Home's.
+		await expect(page.getByRole('tab', { name: 'File' })).toBeVisible();
 		const chooser = page.waitForEvent('filechooser');
 		await page.locator('.file-upload button').click();
 		await (await chooser).setFiles(join(EXAMPLES_DIR, 'bundle-minimal.json'));

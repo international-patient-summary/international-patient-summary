@@ -153,8 +153,8 @@
 				{#if tour.summaries.length}
 					<DocumentList class="example-cards" label={t('tour.summaries.list')}>
 						{#each tour.summaries as summary (summary.id)}
-							{@const title = summary.title ?? t('tour.summaries.untitled')}
-							{@const name = summary.patient ?? title}
+							{const title = $derived(summary.title ?? t('tour.summaries.untitled'))}
+							{const name = $derived(summary.patient ?? title)}
 							<DocumentListItem class="example-card">
 								<h3>{name}</h3>
 								{#if summary.patient}<p>{title}</p>{/if}

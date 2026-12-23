@@ -9,6 +9,7 @@
 	import { targetFromSearch } from '#lib/search.js';
 	import { ui } from '#lib/i18n.js';
 	import {
+		CODEFLOE_REPO,
 		GITLAB_REPO,
 		SITE_REPO,
 		SITE_TITLE,
@@ -48,6 +49,7 @@
 		// Absolute, so the prerender crawler does not treat this generated file as a route.
 		{ id: 'llms', label: 'llms.txt', href: `${SITE_URL}/llms.txt` },
 		{ id: 'github', label: 'GitHub', href: SOURCE_REPO, newTab: true },
+		{ id: 'codefloe', label: 'Codefloe', href: CODEFLOE_REPO, newTab: true },
 		{ id: 'gitlab', label: 'GitLab', href: GITLAB_REPO, newTab: true }
 	]);
 
@@ -207,7 +209,7 @@
 				// Routes navigate in-app; the static llms.txt file is a plain load.
 				navigate: (href) => (href.endsWith('.txt') ? location.assign(href) : goto(href))
 			}}
-			labels={{
+			messages={{
 				link: t.pickerLinks,
 				search: t.navSearch,
 				searchInput: t.searchInputLabel,

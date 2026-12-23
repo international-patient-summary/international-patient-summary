@@ -1,11 +1,14 @@
 [package]
 name = "international-patient-summary-service-with-axum"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.98"
 description = "Backend service that stores and serves HL7 FHIR International Patient Summary documents."
 license = "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0"
-publish = false
+repository = "https://github.com/international-patient-summary/international-patient-summary"
+homepage = "https://international-patient-summary.github.io/"
+keywords = ["fhir", "health", "patient", "axum", "postgres"]
+categories = ["web-programming::http-server"]
 
 [lib]
 name = "ips_service"
@@ -16,7 +19,7 @@ name = "international-patient-summary-service-with-axum"
 path = "src/main.rs"
 
 [dependencies]
-axa = { version = "0.27.0", features = ["postgres-sqlx", "api-tokens"] }
+axa = { version = "0.27.1", features = ["postgres-sqlx", "api-tokens"] }
 axum = "0.8"
 # The process's TLS provider (spec S-PQC-1, src/crypto.rs): aws-lc-rs, whose first key exchange
 # is the hybrid X25519MLKEM768 with `prefer-post-quantum`, which sqlx's connection takes too.
@@ -28,7 +31,7 @@ tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-axa-test = { version = "0.18.0", features = ["postgres-sqlx"] }
+axa-test = { version = "0.18.1", features = ["postgres-sqlx"] }
 # Benchmarks only (benches/ips.rs, `make test-benchmarks`); no plots, no rayon.
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 

@@ -23,7 +23,7 @@
 </script>
 
 {#if (offered || result) && viewer.loaded}
-	{@const loaded = viewer.loaded}
+	{const loaded = $derived(viewer.loaded)}
 	<div class="save-to-service">
 		{#if offered}
 			<Button disabled={remote.busy || !!result?.id} onclick={() => remote.save(loaded)}>
