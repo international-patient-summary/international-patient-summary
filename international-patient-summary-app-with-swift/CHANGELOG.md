@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-23
 
 - The PDF's box prints the text of an allergies or alerts section that has no entries, and keeps a scoped "no known"
   listed beside other allergies.

@@ -2,7 +2,7 @@
 //! Patient Summary (IPS) document Bundles for the `international-patient-summary-ui-with-svelte`
 //! viewer. Built on Axum with Axa and sqlx over Postgres.
 //!
-//! [`main`](../src/main.rs) is ordinary Axa: configuration, logging, the pool, the
+//! `src/main.rs` is ordinary Axa: configuration, logging, the pool, the
 //! routes of [`app_routes`], and the server. The specification is `spec/index.md`.
 
 pub mod auth;

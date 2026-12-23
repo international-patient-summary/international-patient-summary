@@ -129,8 +129,8 @@
 				{#if remote.summaries.length}
 					<DocumentList class="example-cards" label={t('service.summaries.list')}>
 						{#each remote.summaries as summary (summary.id)}
-							{@const title = summary.title ?? t('service.summaries.untitled')}
-							{@const name = summary.patient ?? title}
+							{const title = $derived(summary.title ?? t('service.summaries.untitled'))}
+							{const name = $derived(summary.patient ?? title)}
 							<DocumentListItem class="example-card">
 								<h3>{name}</h3>
 								{#if summary.patient}<p>{title}</p>{/if}

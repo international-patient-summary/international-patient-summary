@@ -126,7 +126,7 @@
 		<div class="patient-danger-group">
 			<p class="patient-danger-heading"><strong>{t('patient.allergies')}</strong></p>
 			{#each allergySections as section (section.id)}
-				{@const content = danger(section)}
+				{const content = $derived(danger(section))}
 				<AllergyRecordList
 					status={section.state}
 					statusLabel={section.state === 'known' ? t('patient.allergies') : stateLabel(section, t)}
@@ -169,7 +169,7 @@
 			<div class="patient-danger-group">
 				<p class="patient-danger-heading"><strong>{t('patient.alerts')}</strong></p>
 				{#each alertSections as section (section.id)}
-					{@const content = danger(section)}
+					{const content = $derived(danger(section))}
 					<RecordList
 						status={section.state}
 						statusLabel={section.state === 'known' ? t('patient.alerts') : stateLabel(section, t)}

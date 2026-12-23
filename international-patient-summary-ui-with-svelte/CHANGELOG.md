@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-23
 
+- Going to Home from another page sets the page title again, so the browser tab and screen readers no longer name the page left.
+- Lily `svelte-picker-bar` 0.13.0 (`labels` is now `messages`), Svelte 5.63.0, Vite 8.4.5, DOMPurify 3.5.2. No behaviour change.
 - The PDF writes `>=`, `<=` and `~`: its fonts draw ≥, ≤ and ≈ as the same empty box.
 - The banner and the PDF say when an allergy or alert could not be found, and name an entry of another type; "No active
   allergies" never appears while one is unresolved. The PDF prints an allergies or alerts section written only as text.

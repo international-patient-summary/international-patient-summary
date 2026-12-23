@@ -63,3 +63,21 @@ test.describe('axe, every locale', () => {
 				expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
 			});
 });
+
+test('each page sets its own title, however it is reached (spec §7)', async ({ page }) => {
+	const app = 'International Patient Summary viewer';
+	await page.goto('/?lang=en-US');
+	await expect(page).toHaveTitle(app);
+	const nav = page.locator('.site-nav');
+	for (const [name, heading] of [
+		['Examples', 'Example documents'],
+		['Tour', 'Tour'],
+		['Service', 'Service']
+	]) {
+		await nav.getByRole('link', { name }).click();
+		await expect(page).toHaveTitle(`${heading} — ${app}`);
+		await nav.getByRole('link', { name: 'Home' }).click();
+		await expect(page).toHaveTitle(app);
+		await expect(page.locator('#svelte-announcer')).toHaveText(app);
+	}
+});
