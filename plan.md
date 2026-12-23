@@ -20,7 +20,7 @@ Work in this order:
 1. **Stop the PDF and the banner misleading.** AU1, AU3, AU4, AU5, AU7, AU8 and AU12: small fixes that need no new clinical wording. AU2 follows, because it needs a choice of fonts.
 2. **Agree what every reader must show.** Settle the proposed [clinical reading rules](spec/clinical-reading/index.md) with a clinical reviewer, add each as shared fixtures, then change the readers together: AU6, AU9, AU10, AU11, then AU16 to AU20.
 3. **Protect the record.** AU13 to AU15 and AU21 to AU25: strict parsing, edits that lose nothing, no crash on odd input, and no plaintext copy left behind.
-4. **Guard the repository.** AU27 to AU29 can start at once, beside step 1: CI for the website's tests, coverage gates, GitHub's protections and the Codeberg mirror.
+4. **Guard the repository.** AU27 to AU29 can start at once, beside step 1: CI for the website's tests, coverage gates and GitHub's protections.
 5. **Speed, website and the rest.** AU26, AU30 to AU34, then the low items AU35 to AU40.
 
 Hold clinical use of the PDFs, and of the mobile apps for medicines and results, until steps 1 and 2 are done.
