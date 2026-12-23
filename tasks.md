@@ -4,7 +4,8 @@ These tasks track work that affects both apps. Platform-specific device steps an
 
 ## Handoff, 2026-12-20
 
-Start here. Everything is committed on `main`. On 20 December: the website's search index
+Start here. **Newest work: [the audit of 22 December](#audit-follow-up-2026-12-22)**, AU1 to AU40,
+started. Everything else is committed on `main`. On 20 December: the website's search index
 was split per locale (compact 1.8 KB `search-index.json` manifest + 127
 `search-index/<locale>.json` files, 69 canonical, down from a single 2.05 MB file) with
 preferred-locale loading and canonical cross-language fallback, and Schema.org JSON-LD
@@ -96,8 +97,114 @@ owner items below. The website publishes on each push to `main` that changes it.
   `src/crypto.rs`; a new Axa feature needs the owner's approval first.
 - Local Android builds need `JAVA_HOME` set to a JDK directory and `ANDROID_HOME`
   set, because the Lily checkout has no `local.properties`.
-- `origin` has four push URLs: GitHub, GitLab, Codeberg and Codefloe.
+- `origin` has four push URLs: GitHub, GitLab, Codeberg and Codefloe. Codeberg returns 404
+  (AU29), so `git push` reports failure even when the other three succeed.
 - A push to `main` that touches the website or locales publishes the public site.
+
+## Audit follow-up, 2026-12-22
+
+From the [audit of 22 December](docs/audits/2026-12-22.md), which gives the evidence and the
+place in the code for each. [plan.md](plan.md) gives the order. Each behaviour fix carries its
+spec, code and test edits together; the two mobile apps share spec §1–§7. **RR** numbers are the
+proposed [clinical reading rules](spec/clinical-reading/index.md).
+
+### First: no new wording needed
+
+Fixed 2026-12-22, each with its spec and tests: AU1, AU3 (viewer), AU4, AU5, AU7, AU8 and AU12, and
+AU19 from the next list. AU2 is left: it needs a choice of fonts.
+
+- [x] **AU1** Viewer PDF: `≤`, `≥` and `≈` print as the same empty box. Accept: `>=90` and `<=90`
+      read differently in the PDF, and a test fails when the formatter can write a symbol that
+      no bundled font has.
+- [x] **AU3** Viewer banner and PDF: say when an allergy or alert entry could not be found, or is
+      of another type (RR-1). Accept: one allergy and one broken reference warns in both, and "no
+      active allergies" never appears while any entry is unresolved. Done in the viewer. The mobile alerts have the
+      same gap (their PDFs do not); it waits on RR-1's wording (D6).
+- [x] **AU4** Viewer: a repeated reference must not stop the document showing. Accept: the same
+      reference twice, in a section and in a report's results, renders in a production build.
+- [x] **AU5** Viewer: opening a stored summary keeps the Home document unless the new one can be
+      shown, and a late answer never replaces a later document. Accept: a test for each.
+- [x] **AU7** Both apps: the PDF prints the narrative of a section that has no entries, the
+      allergies box included (RR-2). Accept: tests read the PDF's text, not only its page count.
+- [x] **AU8** Android: a high-criticality allergy with no name still raises the alert, as on iOS (RR-3).
+- [x] **AU12** Android: `nameKey` keeps vowel signs, tone marks and voicing marks. Accept: `राम` and
+      `रमा` born the same day stay two people on both apps; `José` and `Jose` are still one.
+- [ ] **AU2** Viewer PDF: a script with no glyphs is drawn, or the person is warned before the
+      download. Accept: Arabic, Hebrew, Devanagari, Thai and Hangul names, and `Siân Ŵyn 王`.
+
+### Next: one rule for every reader
+
+Agree the rule and its wording (D6), add the shared fixture, then change every reader.
+
+- [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android.
+- [ ] **AU9** Report results, conclusions and panel members in both apps (RR-5).
+- [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6).
+- [ ] **AU11** Date, time and period results in both apps (RR-7).
+- [ ] **AU16** Onset and end given as an age or a range (RR-8), in all three. Android shows no end date at all.
+- [ ] **AU17** The detail both apps drop: components beside a value, ends of periods, consent
+      provisions, forecast status, every interpretation (RR-5, RR-9).
+- [ ] **AU18** Both apps say when the patient has died (RR-10).
+- [x] **AU19** iOS PDF: keep a scoped "no known" listed beside real allergies.
+- [ ] **AU20** Android: a unit with no value does not hide why the result is absent.
+
+### Record safety
+
+- [ ] **AU13** Android: refuse text that is not JSON, and invalid UTF-8. Accept: `4d`, `NaN`,
+      `0x1p3` and an unquoted word are `not_json`, as on iOS.
+- [ ] **AU14** Viewer editing never deletes what it does not show: the author's narrative, a given
+      name, a reaction's description. An untouched date does not block another correction.
+- [ ] **AU15** Viewer: null items and very small results do not throw; an error boundary says so
+      if anything else does.
+- [ ] **AU21** Viewer: "Stated by the patient" in every view; one report component, so status and
+      conclusion always show.
+- [ ] **AU22** Viewer: no PDF downloads once its document is closed or changed.
+- [ ] **AU23** Android survives a failing file provider and a full disk; both apps say when a share failed.
+- [ ] **AU24** Both apps: sweep leftover plaintext at every launch (Android `cacheDir/share`, iOS
+      `Documents/Inbox`), and open every incoming file. Update [data-flow](spec/data-flow/index.md).
+- [ ] **AU25** iOS: reuse date formatters, and load the store off the main thread.
+
+### Service, website and repository
+
+- [ ] **AU26** Service: `OFFSET 0` in the list query's lateral subquery, a benchmark or test over
+      documents of 400 entries, and a statement timeout below the request timeout. This reopens "Not
+      taken up" in the 30 November audit below: the request timeout does not stop the query.
+- [ ] **AU27** CI: a website `test` script run by `site-check` and `pages`; coverage gates for the
+      service, both apps and the website; a branch threshold for the viewer; an iPad run for
+      the two skipped UI tests.
+- [ ] **AU28** GitHub (owner): turn on Dependabot alerts and security updates, secret scanning and
+      push protection, and protect `main`.
+- [ ] **AU29** Codeberg (owner, D7): the repository and organisation return 404.
+- [ ] **AU30** Website: section links keep their anchor.
+- [ ] **AU31** Website: English pages are marked English, whatever language is saved.
+- [ ] **AU32** Website: `?utm_source=` and similar do not start a search.
+- [ ] **AU33** Website: cite ISO 27269:2025, which replaced the withdrawn 2021 edition, in every locale.
+- [ ] **AU34** Service list and viewer agree on a reference's base URL (see the
+      [planned fixtures](spec/fixtures/index.md)).
+
+### Coverage, to 99%
+
+Measured 2026-12-22. Lines unless said.
+
+- [ ] Service 98.79%: `store.rs` 106, 118, 123, 126, 132, 157; `crypto.rs` 28–30.
+- [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
+- [ ] Android 99.31%, but 83.72% of branches.
+- [ ] Viewer 100%, but 95.12% of branches: `remote.svelte.ts` and `EntryList.svelte` first.
+- [ ] Website 93.50% of four modules: bring in the rest, and a browser test for AU30 to AU32.
+- [ ] `translations.py` about 26%; `tools/` and `bin/` have no tests.
+
+### Low
+
+- [ ] **AU35** Viewer, **AU36** service, **AU37** mobile text, **AU38** website: the lists in the audit.
+- [ ] **AU39** Name an OS in the iOS test command; make CI's Rust version and MSRV tests match the
+      docs; document the Cargo age rule for contributors; rewrite or remove the Discussions
+      and locales specs, which describe things this repository does not have.
+- [ ] **AU40** Take `katex` 0.18.2 when `markdownlint` allows it; fix the `grep -q` pipe in
+      `bin/make-ci-minimum-supported-rust-version`. `chrono` (RUSTSEC-2026-0543) waits on `axa-test`.
+
+### Decisions for the owner
+
+- [ ] **D6 Clinical wording** for RR-1, RR-2, RR-4, RR-6 and RR-10, with a clinical reviewer (beside D4).
+- [ ] **D7 Codeberg**: restore the mirror, or drop its push URL, website link and mentions.
 
 ## Implemented in the readiness review
 

@@ -87,6 +87,14 @@ does with it is beyond the app.
 
 **Removed:** Delete, Forget this person and Clear all remove the files at once.
 
+**Known gaps** (found by reading the code, 2026-12-22; root `tasks.md`, AU24). An unencrypted copy
+can stay in the app's own storage longer than this page says:
+
+- Android: a shared file, if the system ends the app while the share sheet is open, until a
+  later fresh start.
+- iOS: a document opened from another app, if several arrive at once or the app stops before
+  reading it. That folder is included in device backups.
+
 ## Not yet decided
 
 Retention and erasure, and how people are grouped on a device (root `tasks.md`, D2 and

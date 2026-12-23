@@ -30,6 +30,8 @@
 - [Post-quantum cryptography](spec/post-quantum-cryptography/index.md): guidance; the [inventory](spec/post-quantum-cryptography/inventory.md) of this repository, checked by `tools/check_crypto_inventory.py`
 - [Where patient data goes](spec/data-flow/index.md): what each project holds and sends
 - [Shared reader fixtures](spec/fixtures/index.md): cases the viewer, both apps and the service must read alike
+- [Clinical reading rules](spec/clinical-reading/index.md): proposed, partly implemented; what every reader must show or say it left out
+- [Audit, 2026-12-22](docs/audits/2026-12-22.md): findings AU1 to AU40; the work is in tasks.md
 - [Licenses](spec/licenses/index.md): SPDX license choice and consistency rules
 - [GitHub Discussions](spec/github-discussions-for-organization-repository/index.md)
 - [Locales](spec/locales-for-global-sharing-with-svelte/index.md)
