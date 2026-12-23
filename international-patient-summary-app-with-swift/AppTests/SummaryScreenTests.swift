@@ -127,6 +127,13 @@ import UIKit
         #expect(!page.contains(L10n.text("state.notRecorded")))
     }
 
+    @Test func anEntryNothingNamesSaysSo() throws {
+        let page = try pdfText(
+            allergies: #""entry":[{"reference":"urn:uuid:a"}]"#,
+            #",{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance"}}"#)
+        #expect(page.contains(L10n.text("entry.noConcept", "AllergyIntolerance")))
+    }
+
     @Test func aScopedNoKnownBesideAnAllergyIsOnThePage() throws {
         let page = try pdfText(
             allergies: #""entry":[{"reference":"urn:uuid:a"},{"reference":"urn:uuid:n"}]"#,
@@ -164,6 +171,26 @@ import UIKit
         // Each share owns a directory of its own (M-PDF-3).
         let files = FileManager.default.enumerator(at: AppDelegate.shareDirectory, includingPropertiesForKeys: nil)
         return (files?.allObjects as? [URL] ?? []).map(\.lastPathComponent)
+    }
+
+    @Test func aShareThatCannotBeWrittenSaysSo() async throws {
+        let store = SummaryStore.shared
+        store.clear()
+        defer { store.clear() }
+        let document = try #require(try documents().first)
+        store.open(document.data)
+        let (window, _, screen) = shown(document)
+        defer { withExtendedLifetime(window) {} }
+        // A file where the share directory should be: nothing can be written under it.
+        try? FileManager.default.removeItem(at: AppDelegate.shareDirectory)
+        try Data("x".utf8).write(to: AppDelegate.shareDirectory.deletingLastPathComponent().appending(path: "share", directoryHint: .notDirectory))
+        defer { try? FileManager.default.removeItem(at: AppDelegate.shareDirectory) }
+        try perform(L10n.text("summary.share.file"), in: screen)
+        try await settle()
+        let alert = try #require(screen.presentedViewController as? UIAlertController)
+        #expect(alert.title == L10n.text("share.failed"))
+        screen.dismiss(animated: false)
+        try await settle()
     }
 
     @Test func sharingWritesTheFileOrThePDFAndAsksFirstWithSeveralPeople() async throws {

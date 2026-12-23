@@ -165,7 +165,7 @@ private fun ProblemAlert(problem: Problem, onDismiss: () -> Unit) {
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.problem_ok)) } },
         title = {
             TrackPopupFocus()
-            Text(stringResource(R.string.problem_title))
+            Text(stringResource(if (problem == Problem.ShareFailed) R.string.share_title else R.string.problem_title))
         },
         text = {
             val message = stringResource(problemText(problem))

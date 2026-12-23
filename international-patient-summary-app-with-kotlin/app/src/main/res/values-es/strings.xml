@@ -172,4 +172,5 @@
     <string name="share_confirm_title">¿Compartir el resumen de %1$s?</string>
     <string name="share_confirm_body">Hay resúmenes abiertos de más de una persona. Comprueba que esta es la persona cuyo resumen quieres compartir.</string>
     <string name="share_confirm_action">Compartir</string>
+    <string name="share_failed">No se ha podido compartir el resumen. Inténtelo de nuevo.</string>
 </resources>

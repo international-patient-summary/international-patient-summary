@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Taqsam is-sommarju ta’ %1$s?</string>
     <string name="share_confirm_body">Huma miftuħa sommarji ta’ aktar minn persuna waħda. Iċċekkja li din hija l-persuna li trid taqsam is-sommarju tagħha.</string>
     <string name="share_confirm_action">Aqsam</string>
+    <string name="share_failed">Is-sommarju ma setax jinqasam. Erġa’ pprova.</string>
 </resources>

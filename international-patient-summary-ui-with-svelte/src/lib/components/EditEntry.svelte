@@ -39,7 +39,10 @@
 	};
 
 	const fields = $derived(
-		viewer.doc === doc ? entryFields(model.resource, doc, formatContext()) : undefined
+		// An entry of a known type shown generically could not be read, so it is not edited.
+		viewer.doc === doc && model.kind !== 'generic'
+			? entryFields(model.resource, doc, formatContext())
+			: undefined
 	);
 	const heading = $derived(t('editEntry.heading', { title: model.title }));
 	let draft = $state.raw<RecordDraft<EntryPart> | undefined>(undefined);
@@ -75,11 +78,16 @@
 		return end.slice(0, length) < start.slice(0, length);
 	}
 
-	function dateError(key: EntryPart, value: string, all: Record<string, string>) {
+	function dateError(key: EntryPart, value: string, all: Record<string, string>, typed: boolean) {
 		if (!value) return undefined;
-		if (!formatCalendarDate(value, 'en')) return t('edit.errors.birthDateInvalid');
+		// What the document has, such as a time of day, is not the person's to correct.
+		if (typed && !formatCalendarDate(value, 'en')) return t('edit.errors.birthDateInvalid');
 		// A course of medicine can be planned; the rest has happened.
-		if ((key === 'onset' || key === 'abatement') && value > localToday().slice(0, value.length))
+		if (
+			typed &&
+			(key === 'onset' || key === 'abatement') &&
+			value > localToday().slice(0, value.length)
+		)
 			return t('editEntry.errors.dateFuture');
 		const start = key === 'abatement' ? all.onset : key === 'end' ? all.start : '';
 		return start && isBefore(value, start) ? t('editEntry.errors.endBeforeStart') : undefined;
@@ -111,7 +119,7 @@
 		)
 			return t('editEntry.errors.activeResolved');
 		const pair = key === 'abatement' ? ['onset'] : key === 'end' ? ['start'] : [];
-		return changed(key, ...pair) ? dateError(key, value, all) : undefined;
+		return changed(key, ...pair) ? dateError(key, value, all, changed(key)) : undefined;
 	}
 
 	function recordField(field: EntryField, opened: Record<string, string>): RecordField<EntryPart> {

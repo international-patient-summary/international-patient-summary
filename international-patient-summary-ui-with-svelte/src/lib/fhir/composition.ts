@@ -65,6 +65,28 @@ function slug(value: string): string {
 }
 
 /**
+ * Take null items out of arrays, which FHIR allows only where a `_name` array beside
+ * it says why (a given name withheld). They say nothing, and no reader expects them.
+ */
+function dropNullItems(root: object): void {
+	const waiting: object[] = [root];
+	while (waiting.length > 0) {
+		const holder = waiting.pop() as Record<string, unknown>;
+		for (const [key, value] of Object.entries(holder)) {
+			if (typeof value !== 'object' || value === null) continue;
+			if (
+				Array.isArray(value) &&
+				value.includes(null) &&
+				!key.startsWith('_') &&
+				!holder[`_${key}`]
+			)
+				holder[key] = value.filter((item) => item !== null);
+			waiting.push(holder[key] as object);
+		}
+	}
+}
+
+/**
  * Turn parsed JSON or YAML into an IpsDocument. Throws DocumentError when the
  * input is not something the viewer can render (not a document Bundle, no
  * Composition first, no resolvable subject).
@@ -78,6 +100,7 @@ export function buildDocument(data: unknown): IpsDocument {
 		]);
 	}
 	const bundle = data as unknown as Bundle;
+	dropNullItems(bundle);
 	if (bundle.type !== 'document')
 		errors.push({
 			severity: 'error',

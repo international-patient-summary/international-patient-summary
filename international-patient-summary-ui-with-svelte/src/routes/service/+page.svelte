@@ -13,6 +13,7 @@
 		Loading,
 		PasswordInput
 	} from '@lilydesignsystem/svelte-headless';
+	import { tick } from 'svelte';
 	import ErrorList from '#lib/components/ErrorList.svelte';
 	import Viewer from '#lib/components/Viewer.svelte';
 	import { formatFhirDate } from '#lib/fhir/format.ts';
@@ -36,9 +37,19 @@
 
 	let confirmingDelete = $state<string | undefined>(undefined);
 
+	// Each step replaces the button that was used, so focus moves to the one in its place.
+	async function askRemove(id: string | undefined, focusOn: string) {
+		confirmingDelete = id;
+		await tick();
+		document.getElementById(focusOn)?.focus();
+	}
+
 	async function confirmRemove(id: string) {
 		confirmingDelete = undefined;
 		await remote.remove(id);
+		await tick();
+		const left = document.getElementById(`delete-${id}`);
+		(left ?? document.getElementById('service-summaries-heading'))?.focus();
 	}
 
 	// Only a document this page opened: one open on Home stays Home's.
@@ -114,7 +125,7 @@
 			</section>
 
 			<section class="tour-summaries" aria-labelledby="service-summaries-heading">
-				<h2 id="service-summaries-heading">{t('service.summaries.heading')}</h2>
+				<h2 id="service-summaries-heading" tabindex="-1">{t('service.summaries.heading')}</h2>
 				{#if remote.summaries.length}
 					<DocumentList class="example-cards" label={t('service.summaries.list')}>
 						{#each remote.summaries as summary (summary.id)}
@@ -141,20 +152,26 @@
 									{#if confirmingDelete === summary.id}
 										<Button
 											class="tour-delete"
+											id="delete-{summary.id}"
+											label={t('service.summaries.confirmDeleteNamed', { title: name })}
 											disabled={remote.busy}
 											onclick={() => confirmRemove(summary.id)}
 										>
 											{t('service.summaries.confirmDelete')}
 										</Button>
-										<Button disabled={remote.busy} onclick={() => (confirmingDelete = undefined)}>
+										<Button
+											disabled={remote.busy}
+											onclick={() => askRemove(undefined, `delete-${summary.id}`)}
+										>
 											{t('service.summaries.cancelDelete')}
 										</Button>
 									{:else}
 										<Button
 											class="tour-delete"
 											label={t('service.summaries.deleteNamed', { title: name })}
+											id="delete-{summary.id}"
 											disabled={remote.busy}
-											onclick={() => (confirmingDelete = summary.id)}
+											onclick={() => askRemove(summary.id, `delete-${summary.id}`)}
 										>
 											{t('service.summaries.delete')}
 										</Button>

@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Share the summary o %1$s?</string>
     <string name="share_confirm_body">Summaries o mair nor ae person are open. Check that this is the person ye mean tae share.</string>
     <string name="share_confirm_action">Share</string>
+    <string name="share_failed">The summary couldna be shared. Try again.</string>
 </resources>

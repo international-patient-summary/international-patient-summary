@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Jaetaanko henkilön %1$s yhteenveto?</string>
     <string name="share_confirm_body">Useamman kuin yhden henkilön yhteenvedot ovat auki. Tarkista, että tämä on henkilö, jonka yhteenvedon haluat jakaa.</string>
     <string name="share_confirm_action">Jaa</string>
+    <string name="share_failed">Yhteenvetoa ei voitu jakaa. Yritä uudelleen.</string>
 </resources>

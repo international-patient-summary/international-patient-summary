@@ -172,4 +172,5 @@
     <string name="share_confirm_title">A tura taƙaitaccen bayanin %1$s?</string>
     <string name="share_confirm_body">Taƙaitattun bayanan mutane fiye da ɗaya suna buɗe. Ku tabbatar cewa wannan shi ne mutumin da kuke son turawa.</string>
     <string name="share_confirm_action">Tura</string>
+    <string name="share_failed">Ba a iya raba taƙaitaccen bayanin ba. Sake gwadawa.</string>
 </resources>

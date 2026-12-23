@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Vil du dele oversigten for %1$s?</string>
     <string name="share_confirm_body">Oversigter for mere end én person er åbne. Kontrollér, at det er den person, du vil dele.</string>
     <string name="share_confirm_action">Del</string>
+    <string name="share_failed">Resuméet kunne ikke deles. Prøv igen.</string>
 </resources>

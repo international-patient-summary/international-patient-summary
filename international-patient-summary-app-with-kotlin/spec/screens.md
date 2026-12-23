@@ -51,10 +51,12 @@
 - **M-VIEW-4 Entries.** One row per entry. Main text: the entry's concept
   (`code`, `medicationCodeableConcept` or the referenced Medication's
   `code`, `vaccineCode`, the referenced Device's `type`; for an allergy with
-  no `code`, the first `substance` its reactions name). Detail lines, when
+  no `code`, the first `substance` its reactions name); an entry nothing
+  names shows its resource type and says it has no description. Detail
+  lines, when
   present: status (clinical, verification, or `status`); criticality and
   reactions (allergies); dosage text (medications); onset or effective or
-  occurrence date; value with unit, or value text, and interpretation
+  occurrence date, else `date` or `recordedDate`; value with unit, or value text, and interpretation
   (observations). A JSON numeric clinical value is written with its exact
   source token, including trailing zeroes, precision and exponent, without
   rounding or normalisation. The detail shown on screen and in the PDF is
@@ -73,7 +75,10 @@
   web viewer's `src/lib/fhir/absent.ts`.
 - **M-VIEW-6 Narrative.** A section's narrative is shown as plain text, with
   the markup removed; no web view renders it, so nothing in it runs or
-  loads. A section with narrative but no entries shows the narrative, and
+  loads. Each block is a line of its own, a list item starts with "•", and
+  a row's cells are joined by " | ". Comments, scripts and styles are left
+  out, HTML's entities are decoded, and text that only looks like markup
+  ("<5 mmol/L") stays. A section with narrative but no entries shows the narrative, and
   where its state would read "Not recorded" (M-VIEW-5) it says instead that
   there are no structured entries and the document's text follows.
 - **M-VIEW-7 Codes.** Display prefers `coding.display`, then

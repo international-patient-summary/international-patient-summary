@@ -172,4 +172,5 @@
     <string name="share_confirm_title">An achoimre ar %1$s a chomhroinnt?</string>
     <string name="share_confirm_body">Tá achoimrí ar níos mó ná duine amháin oscailte. Seiceáil gurb é seo an duine ar mian leat a achoimre a chomhroinnt.</string>
     <string name="share_confirm_action">Comhroinn</string>
+    <string name="share_failed">Níorbh fhéidir an achoimre a chomhroinnt. Bain triail eile as.</string>
 </resources>

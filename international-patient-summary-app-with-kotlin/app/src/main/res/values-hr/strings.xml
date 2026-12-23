@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Podijeliti sažetak za osobu %1$s?</string>
     <string name="share_confirm_body">Otvoreni su sažeci više osoba. Provjerite je li to osoba čiji sažetak želite podijeliti.</string>
     <string name="share_confirm_action">Podijeli</string>
+    <string name="share_failed">Sažetak se nije mogao podijeliti. Pokušajte ponovno.</string>
 </resources>

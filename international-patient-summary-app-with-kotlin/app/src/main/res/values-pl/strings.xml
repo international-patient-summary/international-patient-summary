@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Udostępnić podsumowanie osoby %1$s?</string>
     <string name="share_confirm_body">Otwarte są podsumowania więcej niż jednej osoby. Sprawdź, czy to osoba, której podsumowanie chcesz udostępnić.</string>
     <string name="share_confirm_action">Udostępnij</string>
+    <string name="share_failed">Nie udało się udostępnić podsumowania. Spróbuj ponownie.</string>
 </resources>

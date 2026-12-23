@@ -1304,6 +1304,275 @@
 					"Penicillin"
 				]
 			}
+		},
+		{
+			"name": "a Composition URL that is not Type/id gives no base",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "https://a.example/fhir/documents/1",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://b.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Beta"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a scheme in capitals is still a server's base",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "HTTPS://b.example/fhir/Composition/1",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "HTTPS://b.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Beta"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Beta",
+			"listed": "Beta"
+		},
+		{
+			"name": "an id with a character FHIR does not allow is no reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/a_b"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/a_b",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "a_b",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "an id alone is no reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a reference may start with a slash",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha"
+		},
+		{
+			"name": "a patient with no id is known by a versioned URL",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7/_history/1",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha"
 		}
 	]
 }

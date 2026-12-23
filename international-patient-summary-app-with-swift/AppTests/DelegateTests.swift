@@ -65,6 +65,17 @@ import UIKit
         #expect(window.rootViewController is SplitViewController)
     }
 
+    @Test func launchRemovesFilesLeftInTheInbox() throws {
+        let scene = try scene()
+        try FileManager.default.createDirectory(at: AppDelegate.inbox, withIntermediateDirectories: true)
+        let left = AppDelegate.inbox.appending(path: "left-\(UUID().uuidString).json")
+        try Data("{}".utf8).write(to: left)
+        let delegate = SceneDelegate()
+        delegate.scene(scene, willConnectTo: scene.session, options: options())
+        #expect(!FileManager.default.fileExists(atPath: left.path(percentEncoded: false)))
+        withExtendedLifetime(delegate) {}
+    }
+
     @Test func theAppSwitcherSeesACoverUntilTheAppIsActiveAgain() throws {
         let scene = try scene()
         let delegate = SceneDelegate()

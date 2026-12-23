@@ -27,7 +27,9 @@ service's and viewer's limit) is refused as `too_large` before it is parsed.
 
 **M-READ-1** References resolve within the Bundle by exact `fullUrl`, then by
 `ResourceType/id` under the referring entry's own base, then by
-`ResourceType/id` anywhere; `#id` is what the referring resource contains. A
+`ResourceType/id` anywhere; `#id` is what the referring resource contains. An
+`id` is letters, digits, `-` and `.`, at most 64, and a `fullUrl` that does not
+end in `ResourceType/id` has no base. A
 `/_history/{version}` must equal `meta.versionId`, and an absolute reference
 only matches exactly. When the first step that matches (or `#id`) finds more
 than one match, the reference does not resolve, so entry order never chooses a
@@ -76,4 +78,6 @@ A section with another code is shown with its own title ("generic").
   read when over 10 MB (M-CHECK-2), then the same check (M-CHECK-1); a
   refusal shows the same alert (M-LIST-3) and the list does not change. A
   summary that opens is saved like any other (M-STORE-1); the app keeps no
-  other copy of the file.
+  other copy of the file. When several files arrive at once, each is opened.
+  A file that the sending app fails to deliver shows the same alert as one
+  that cannot be read.

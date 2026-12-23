@@ -12,7 +12,13 @@ export interface LoadResult extends ParseResult {
 /** Load a File chosen by the picker or dropped on the page. */
 export async function loadFile(file: File, maxBytes = MAX_INPUT_BYTES): Promise<LoadResult> {
 	if (file.size > maxBytes) throw new LoadError('tooLarge', { size: file.size, max: maxBytes });
-	const text = await file.text();
+	// Not `file.text()`, which would replace the letters of a file in another encoding.
+	let text: string;
+	try {
+		text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+	} catch {
+		throw new LoadError('notJsonOrYaml');
+	}
 	return {
 		...parseText(text, { filename: file.name, mimeType: file.type }, maxBytes),
 		source: { kind: 'file', name: file.name }

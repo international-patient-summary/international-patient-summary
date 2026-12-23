@@ -71,7 +71,7 @@ enum SummaryPDF {
 
         /// One entry: its concept in bold, then its details joined with " · " (M-PDF-1).
         private func entry(_ entry: Entry, size: Double, boxed: Bool = false) -> Block {
-            let line = NSMutableAttributedString(attributedString: text(isolate(entry.text), size: size, bold: true))
+            let line = NSMutableAttributedString(attributedString: text(isolate(L10n.name(entry)), size: size, bold: true))
             let details = entry.details.map { isolate(L10n.detail($0.kind, $0.value)) }
             if !details.isEmpty { line.append(text("  " + details.joined(separator: " · "), size: size)) }
             return Block(text: line, boxed: boxed, spaceBefore: size * 0.15)

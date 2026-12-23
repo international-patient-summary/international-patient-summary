@@ -7,6 +7,18 @@
   allergies" never appears while one is unresolved. The PDF prints an allergies or alerts section written only as text.
 - An entry or a result listed twice no longer stops the document showing.
 - Opening a stored summary that cannot be shown keeps the document on Home, and a late answer never replaces a later one.
+- Editing keeps what it does not show: the authors' section text however it begins, a given name only the whole-name text
+  has, and a reaction's description. An untouched time of day no longer blocks correcting the other date.
+- A null in a list, an entry of an unknown shape or a very small number no longer stops the page; what cannot be shown is
+  named in its place.
+- "Stated by the patient" also shows in the banner, results and timeline, and a report's status and conclusion in every layout.
+- A file that is not UTF-8 is refused, not opened with damaged letters. A document too large for the service is said to be so.
+- Markdown prints the text of a section that has no entries, and the PDF says to see it, not "Recorded".
+- Deleting a stored summary names it and keeps keyboard focus; a failed save shows only beside its document.
+- The timeline shows the date of every entry that has one.
+- The app's own words inside a document of another language are marked with the app's language, and Arabic, Hebrew or Urdu
+  text runs from the right while numbers and English beside it stay in order.
+- No PDF downloads once its document is closed or edited.
 - An allergy with no code takes the name of the substance its reaction gives.
 
 ## 0.2.0 — 2026-12-20

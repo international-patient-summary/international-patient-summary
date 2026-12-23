@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Želite deliti povzetek osebe %1$s?</string>
     <string name="share_confirm_body">Odprti so povzetki več kot ene osebe. Preverite, ali je to oseba, katere povzetek želite deliti.</string>
     <string name="share_confirm_action">Deli</string>
+    <string name="share_failed">Povzetka ni bilo mogoče deliti. Poskusite znova.</string>
 </resources>

@@ -149,13 +149,18 @@ export function localeLabel(code) {
 }
 
 // Browser language tags that name a locale family under a different code.
-const LANGUAGE_ALIASES = { no: 'nb', nn: 'nb' };
+// 'iw' and 'in' are the old tags for Hebrew and Indonesian.
+const LANGUAGE_ALIASES = { no: 'nb', nn: 'nb', fil: 'tl', bho: 'bh', iw: 'he', in: 'id' };
+
+// A Chinese tag whose script or region is Traditional, as Hong Kong and Macau write.
+const TRADITIONAL_CHINESE = /^zh(?!.*-hans)-(?:.*-)?(?:hant|hk|mo)(?:-|$)/;
 
 /**
  * The available locale code that best matches the browser's language tags
  * (navigator.languages), or null. A tag is normalised ('cy_GB' → 'cy-gb'),
  * then tried as an exact locale, then by its language alone: '<lang>-001',
- * then '<lang>-<lang>', then any '<lang>-*' locale. Earlier tags win.
+ * then '<lang>-<lang>', then any '<lang>-*' locale. Earlier tags win. Traditional
+ * Chinese, by script or region, is 'zh-tw' and never the Simplified general page.
  */
 export function matchLocale(tags, codes) {
 	const available = new Set(codes);
@@ -165,6 +170,7 @@ export function matchLocale(tags, codes) {
 			.replace(/_/g, '-');
 		if (!normalised) continue;
 		if (available.has(normalised)) return normalised;
+		if (TRADITIONAL_CHINESE.test(normalised) && available.has('zh-tw')) return 'zh-tw';
 		const language = normalised.split('-')[0];
 		const family = LANGUAGE_ALIASES[language] ?? language;
 		if (available.has(`${family}-001`)) return `${family}-001`;
@@ -173,4 +179,16 @@ export function matchLocale(tags, codes) {
 		if (any) return any;
 	}
 	return null;
+}
+
+const RTL_LANGUAGES = new Set(['ar', 'ur', 'he', 'fa', 'ps', 'sd', 'yi']);
+
+/** The page's `lang` (a BCP 47 tag) and `dir` for a locale code; English on a route with none. */
+export function htmlAttributes(code) {
+	if (!code) return { lang: 'en', dir: 'ltr' };
+	const [language, region] = code.split('-');
+	// '001' is the UN M.49 code for "world": the language alone is the tag.
+	// 'en-gb-oxendict' is not a valid region; keep the language and region.
+	const lang = !region || /^\d{3}$/.test(region) ? language : `${language}-${region.toUpperCase()}`;
+	return { lang, dir: RTL_LANGUAGES.has(language) ? 'rtl' : 'ltr' };
 }

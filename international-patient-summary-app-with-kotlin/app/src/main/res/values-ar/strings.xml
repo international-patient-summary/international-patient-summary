@@ -172,4 +172,5 @@
     <string name="share_confirm_title">مشاركة ملخص %1$s؟</string>
     <string name="share_confirm_body">ملخصات أكثر من شخص واحد مفتوحة. تحقّق من أن هذا هو الشخص الذي تقصد مشاركة ملخصه.</string>
     <string name="share_confirm_action">مشاركة</string>
+    <string name="share_failed">تعذّرت مشاركة الملخص. حاول مرة أخرى.</string>
 </resources>

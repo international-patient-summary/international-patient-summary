@@ -46,11 +46,5 @@ and what the PDF box says:
 - An estimated delivery date as `valueDateTime` (RR-7); an `onsetAge` with an `abatementAge` (RR-8).
 - A consent that refuses; a vaccine forecast of "Contraindicated"; two interpretations (RR-9).
 
-These fit the present fields (AU34; the viewer and the service disagree today):
-
-- A Composition `fullUrl` that is not `Type/id`, with subject `Patient/7` and two servers' patients.
-- Subjects `Patient/a_b`, `7` and `/Patient/7`.
-- A patient whose `fullUrl` ends `/_history/1` and who has no `id`.
-
 Text that is not JSON (`4d`, `NaN`, `0x1p3`, an unquoted word) cannot be held in a JSON file as a
 `bundle`, so each reader tests it as a string (AU13).

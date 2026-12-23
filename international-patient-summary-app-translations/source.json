@@ -80,6 +80,7 @@
   "document.date": "Date",
   "document.heading": "Document",
   "document.title": "Title",
+  "entry.noConcept": "%1$@, no description",
   "entry.unresolved": "Entry not found in this document",
   "gender.female": "Female",
   "gender.male": "Male",
@@ -157,6 +158,7 @@
   "share.confirm.action": "Share",
   "share.confirm.body": "Summaries of more than one person are open. Check that this is the person you mean to share.",
   "share.confirm.title": "Share the summary of %@?",
+  "share.failed": "The summary could not be shared. Try again.",
   "state.narrativeOnly": "No structured entries. The document's narrative follows.",
   "state.noneKnown": "None known",
   "state.notRecorded": "Not recorded",
@@ -344,7 +346,8 @@
    "patient_relationship": "Relationship: %1$s",
    "share_confirm_title": "Share the summary of %1$s?",
    "share_confirm_body": "Summaries of more than one person are open. Check that this is the person you mean to share.",
-   "share_confirm_action": "Share"
+   "share_confirm_action": "Share",
+   "share_failed": "The summary could not be shared. Try again."
   },
   "plurals": {}
  },

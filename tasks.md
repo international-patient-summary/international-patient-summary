@@ -145,41 +145,44 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
       provisions, forecast status, every interpretation (RR-5, RR-9).
 - [ ] **AU18** Both apps say when the patient has died (RR-10).
 - [x] **AU19** iOS PDF: keep a scoped "no known" listed beside real allergies.
-- [ ] **AU20** Android: a unit with no value does not hide why the result is absent.
+- [x] **AU20** Android: a unit with no value does not hide why the result is absent.
 
 ### Record safety
 
-- [ ] **AU13** Android: refuse text that is not JSON, and invalid UTF-8. Accept: `4d`, `NaN`,
+- [x] **AU13** Android: refuse text that is not JSON, and invalid UTF-8. Accept: `4d`, `NaN`,
       `0x1p3` and an unquoted word are `not_json`, as on iOS.
-- [ ] **AU14** Viewer editing never deletes what it does not show: the author's narrative, a given
+- [x] **AU14** Viewer editing never deletes what it does not show: the author's narrative, a given
       name, a reaction's description. An untouched date does not block another correction.
-- [ ] **AU15** Viewer: null items and very small results do not throw; an error boundary says so
+- [x] **AU15** Viewer: null items and very small results do not throw; an error boundary says so
       if anything else does.
-- [ ] **AU21** Viewer: "Stated by the patient" in every view; one report component, so status and
+- [x] **AU21** Viewer: "Stated by the patient" in every view; one report component, so status and
       conclusion always show.
-- [ ] **AU22** Viewer: no PDF downloads once its document is closed or changed.
-- [ ] **AU23** Android survives a failing file provider and a full disk; both apps say when a share failed.
-- [ ] **AU24** Both apps: sweep leftover plaintext at every launch (Android `cacheDir/share`, iOS
+- [x] **AU22** Viewer: no PDF downloads once its document is closed or changed.
+- [x] **AU23** Android survives a failing file provider and a full disk; both apps say when a share failed.
+- [x] **AU24** Both apps: sweep leftover plaintext at every launch (Android `cacheDir/share`, iOS
       `Documents/Inbox`), and open every incoming file. Update [data-flow](spec/data-flow/index.md).
-- [ ] **AU25** iOS: reuse date formatters, and load the store off the main thread.
+- [x] **AU25** iOS: date formatters are reused, which was most of the time. Loading off the main thread is
+      not taken up: on a Mac, 20 example summaries now load in 0.03 s and one of 3,000 entries in
+      0.05 s (release build, 2026-12-23), and a store still loading while a summary is opened or
+      deleted could lose one. Measure on an iPhone before reopening this.
 
 ### Service, website and repository
 
-- [ ] **AU26** Service: `OFFSET 0` in the list query's lateral subquery, a benchmark or test over
+- [x] **AU26** Service: `OFFSET 0` in the list query's lateral subquery, a benchmark or test over
       documents of 400 entries, and a statement timeout below the request timeout. This reopens "Not
       taken up" in the 30 November audit below: the request timeout does not stop the query.
-- [ ] **AU27** CI: a website `test` script run by `site-check` and `pages`; coverage gates for the
-      service, both apps and the website; a branch threshold for the viewer; an iPad run for
-      the two skipped UI tests.
+- [ ] **AU27** CI: (done 2026-12-23: a website `test` script, run by `site-check`, which `publish-site`
+      calls; an iPad run of the two UI tests an iPhone skips; line coverage limits: service 98%, IPSKit 98%, iOS
+      app 90%, Android 98%, website 98%, and viewer branches 95%). Left: the site repository's own `pages`.
 - [ ] **AU28** GitHub (owner): turn on Dependabot alerts and security updates, secret scanning and
       push protection, and protect `main`.
 - [ ] **AU29** Codeberg (owner, D7): the repository and organisation return 404.
-- [ ] **AU30** Website: section links keep their anchor.
-- [ ] **AU31** Website: English pages are marked English, whatever language is saved.
-- [ ] **AU32** Website: `?utm_source=` and similar do not start a search.
-- [ ] **AU33** Website: cite ISO 27269:2025, which replaced the withdrawn 2021 edition, in every locale.
-- [ ] **AU34** Service list and viewer agree on a reference's base URL (see the
-      [planned fixtures](spec/fixtures/index.md)).
+- [x] **AU30** Website: section links keep their anchor.
+- [x] **AU31** Website: English pages are marked English, whatever language is saved.
+- [x] **AU32** Website: `?utm_source=` and similar do not start a search.
+- [x] **AU33** Website: cite ISO 27269:2025, which replaced the withdrawn 2021 edition, in every locale.
+- [x] **AU34** Service list and viewer agree on a reference's base URL; so does iOS, which took ids
+      FHIR does not allow. Six cases joined the [shared fixtures](spec/fixtures/index.md).
 
 ### Coverage, to 99%
 
@@ -194,12 +197,22 @@ Measured 2026-12-22. Lines unless said.
 
 ### Low
 
-- [ ] **AU35** Viewer, **AU36** service, **AU37** mobile text, **AU38** website: the lists in the audit.
-- [ ] **AU39** Name an OS in the iOS test command; make CI's Rust version and MSRV tests match the
-      docs; document the Cargo age rule for contributors; rewrite or remove the Discussions
+- [x] **AU36** Service: numbers `jsonb` cannot hold, a document its `id` takes past 10 MiB, and which
+      address `localhost` is. Left: `db down` to before 7 December fails, changing nothing, once such
+      a number is stored; that schema cannot hold it.
+- [ ] **AU35** Viewer (done 2026-12-23: all but these). Status words inside a Lily record list item still
+      carry the document's language, as Lily takes them as strings; a second interpretation or reference range is lost, which waits on RR-9.
+- [ ] **AU37** Mobile text (done 2026-12-23: narrative as plain text by one set of rules in both apps, an
+      entry nothing names, a vaccine forecast's date). Left for the clinical reviewer: reaction severity
+      stays in English, and an interpretation with only a code shows as `system|code` (M-VIEW-7).
+- [ ] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
+      Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling). Owner: which of 45
+      groups of identical pages is canonical, and whether to show the FAQ on the page or drop its markup.
+- [ ] **AU39** (Done 2026-12-23: the iOS simulator's OS, CI's Rust version and MSRV tests, the Cargo age
+      rule in CONTRIBUTING.) Owner: rewrite or remove the Discussions
       and locales specs, which describe things this repository does not have.
-- [ ] **AU40** Take `katex` 0.18.2 when `markdownlint` allows it; fix the `grep -q` pipe in
-      `bin/make-ci-minimum-supported-rust-version`. `chrono` (RUSTSEC-2026-0543) waits on `axa-test`.
+- [ ] **AU40** Take `katex` 0.18.2 when `markdownlint` allows it; (done 2026-12-23: the `grep -q` pipe in
+      `bin/make-ci-minimum-supported-rust-version`). `chrono` (RUSTSEC-2026-0543) waits on `axa-test`.
 
 ### Decisions for the owner
 

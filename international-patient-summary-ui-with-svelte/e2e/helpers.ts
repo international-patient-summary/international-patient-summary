@@ -44,3 +44,13 @@ export async function uploadFixture(page: Page, file: string) {
 	await (await chooser).setFiles(join(EXAMPLES_DIR, file));
 	await page.locator('.patient-banner').waitFor();
 }
+
+/** Wait for `theme` to be applied and its colour transitions to end, so a check sees the final colours. */
+export async function themeSettled(page: Page, theme: string) {
+	await page.waitForFunction(
+		(name) =>
+			[...document.styleSheets].some((sheet) => sheet.href?.endsWith(`/themes/${name}.css`)) &&
+			document.getAnimations().every((animation) => animation.playState !== 'running'),
+		theme
+	);
+}

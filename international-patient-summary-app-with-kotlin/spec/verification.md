@@ -38,7 +38,7 @@ on to three pages, each marked CONTINUED); with
 
 | Requirement           | Test                                                                     |
 | --------------------- | ------------------------------------------------------------------------ |
-| M-CHECK-1             | `ips.CheckTest` (each code with a minimal failing document, `not_json`, the order, `codesAndPointersMatchTheService`) |
+| M-CHECK-1             | `ips.CheckTest` (each code with a minimal failing document, `not_json`, bare words and invalid UTF-8, the order, `codesAndPointersMatchTheService`) |
 | M-CHECK-2             | `ips.CheckTest.refusesTooLargeBeforeParsing`                             |
 | M-READ-1              | `ips.BundleIndexTest`; `ips.SummaryReaderTest.resolvesByFullUrlAndByTypeAndId`, `anUnresolvedReferenceIsShownNotDropped`; `ips.IdentitySafetyTest`, `ips.SharedFixturesTest` |
 | M-READ-2              | `ips.SummaryReaderTest.anUnresolvedSubjectStillOpens`                    |
@@ -52,7 +52,7 @@ on to three pages, each marked CONTINUED); with
 | M-VIEW-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder`, `missingRequiredSectionsComeLast` |
 | M-VIEW-4              | `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
 | M-VIEW-5              | `ips.SummaryReaderTest.noInfoSectionsAreUnavailable`, `emptyReasonsAndAbsentCodesMapToTheirStates`; `ips.IdentitySafetyTest` |
-| M-VIEW-6              | `ips.FormatTest.narrativeBecomesPlainText`; `ips.SummaryReaderTest.narrativeWithoutEntriesIsKept`; `ips.OnePageTest.aNarrativeWithNoEntriesIsPrintedAfterTheStateInTheBoxAndTheBody`; `OnePagePdfJvmTest.anAllergyWrittenOnlyAsTextIsOnThePage` |
+| M-VIEW-6              | `ips.FormatTest.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; `ips.SummaryReaderTest.narrativeWithoutEntriesIsKept`; `ips.OnePageTest.aNarrativeWithNoEntriesIsPrintedAfterTheStateInTheBoxAndTheBody`; `OnePagePdfJvmTest.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `ips.FormatTest.displayPrefersCodingDisplayThenTextThenSystemAndCode`, `statusIsAWordNotAUri`, `systemLabels` |
 | M-VIEW-8              | `ContentsTest.choosingAnEntryMovesToItsSection`, `anEntryNamesTheItemAfterTheBannerAndTheContents` |
 | M-TAB-4               | `AppViewModelTest.theOpenSummaryOutlivesARecreatedActivity` (summaries, relationships and the open summary are `AppViewModel` state); manual (fold) |
@@ -60,12 +60,12 @@ on to three pages, each marked CONTINUED); with
 | M-PEOPLE-2            | `SummaryStoreTest.peopleAreInTheOrderOfTheirNewestSummary`; `SmokeTest.loadOpenAndClearAll` (three headings, Martha's three rows); manual (TalkBack) |
 | M-PEOPLE-3            | `SummaryStoreTest.aRelationshipIsKeptWhenASummaryJoinsAndGoesWithTheLast`, `onlyOnePersonIsMe`; manual (menu, banner) |
 | M-PEOPLE-4            | `SummaryStoreTest.forgetAPersonForgetsTheirSummariesAndRelationshipOnly`; `AppScreensTest.relationshipsAndForgettingAPerson` (the count) |
-| M-SHARE-1             | `ips.SummaryReaderTest.keepsTheExactBytes`; `SmokeTest.loadOpenAndClearAll` (the menu offers the file and the PDF); manual |
+| M-SHARE-1             | `ips.SummaryReaderTest.keepsTheExactBytes`; `MainActivityTest.aShareThatCannotBeWrittenSaysSo`; `SmokeTest.loadOpenAndClearAll` (the menu offers the file and the PDF); manual |
 | M-SHARE-2             | `SmokeTest.loadOpenAndClearAll` (asked first with three people); manual (`AppViewModel.shareAsksFirst` is more than one person) |
 | M-PDF-1               | `ips.OnePageTest` (`sectionsAreInPdfPriorityOrderOutsideTheBox`, `priorityIsTheWebViewers`, `theBoxHasTheAlertsSectionThenAllergiesThenTheMissingNotice`, `everyFixtureHasAPage`, `paperIsLetterOnlyForUsEnglish`, `fileNameHasTheDocumentDateOnly`, `titleIsAddedAsAnIncrementalUpdate`); `ips.SummaryReaderTest.bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `OnePagePdfTest.everyExampleIsOnePageWithItsTitle`; manual 14 |
 | M-PDF-2               | `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage` |
 | M-PDF-3               | `ShareFilesTest` (isolated PDF/JSON lifetimes and cleanup); `SmokeTest.loadOpenAndClearAll`; manual 14 |
-| M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); `ShareLifetimeTest`; summaries and relationships are written only by `EncryptedStore` |
+| M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); `ShareLifetimeTest`; `MainActivityTest.aLeftoverShareIsRemovedAtEveryLaunchButNotWhileItsShareIsOpen`; summaries and relationships are written only by `EncryptedStore` |
 | M-PRIV-3              | `SummaryStoreTest.newestFirstAndClearAll`, `clearAllForgetsEveryRelationship`; `SmokeTest.loadOpenAndClearAll` (About, confirm, empty state); manual |
 | M-STORE-1             | `EncryptedStoreTest.aRoundTripKeepsOrderIdsRelationshipsAndBytes`, `nothingSavedLoadsEmpty`, `aRelationshipChangeWritesOnlyTheIndex`; manual 12 |
 | M-STORE-2             | `EncryptedStoreTest.theFilesHoldNoPlaintext`, `eachWriteHasAFreshNonce`, `aSwappedSummaryFileIsDropped`; `ManifestTest.theBackupRulesExcludeEveryDomain`; manual 12 (`run-as` shows no plaintext) |

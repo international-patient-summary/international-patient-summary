@@ -78,7 +78,7 @@ export default defineConfig(({ command, mode }) => ({
 			reporter: ['text', 'html'],
 			include: ['src/lib/**/*.{ts,svelte}'],
 			exclude: ['src/**/*.test.ts', 'src/lib/test-helpers.ts', 'src/lib/**/*.d.ts'],
-			thresholds: { lines: 100, statements: 99, functions: 99 }
+			thresholds: { lines: 100, statements: 99, functions: 99, branches: 95 }
 		}
 	},
 	resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined

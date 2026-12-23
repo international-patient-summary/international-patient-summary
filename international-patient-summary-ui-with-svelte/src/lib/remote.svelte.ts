@@ -17,13 +17,14 @@ export type RemoteError =
 	| 'refused'
 	| 'unreachable'
 	| 'unreadable'
-	| 'service';
+	| 'service'
+	| 'tooLarge';
 
 /** The shape of a service access key (its S-AUTH-2): prefix, id, secret. */
 const ACCESS_KEY = /^ips_[0-9a-f]{32}_[0-9a-f]{62}$/;
 
 export function errorKey(error: unknown): RemoteError {
-	if (error instanceof LoadError) return 'unreadable';
+	if (error instanceof LoadError) return error.key === 'tooLarge' ? 'tooLarge' : 'unreadable';
 	if (!(error instanceof ServiceError)) return 'service';
 	switch (error.status) {
 		case 0:
@@ -35,6 +36,7 @@ export function errorKey(error: unknown): RemoteError {
 		case 404:
 			return 'notFound';
 		case 413:
+			return 'tooLarge';
 		case 415:
 		case 422:
 			return 'refused';
@@ -185,8 +187,10 @@ export class RemoteSession {
 			}
 		);
 		const expectedGen = expiredInRun ? gen + 1 : gen;
-		if (expectedGen === this.#generation)
-			this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
+		if (expectedGen !== this.#generation) return;
+		this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
+		// Said beside the document, so not on the service page too, unless the session ended.
+		if (!expiredInRun) this.error = undefined;
 	}
 
 	signOut(): void {

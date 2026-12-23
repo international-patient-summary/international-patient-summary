@@ -54,9 +54,10 @@ test.describe('loading and rendering', () => {
 		// Hold the first file read until the second fictional patient is on screen.
 		await page.evaluate(
 			(contents) => {
-				File.prototype.text = () =>
-					new Promise<string>((resolve) => {
-						document.addEventListener('finish-file-read', () => resolve(contents), { once: true });
+				const bytes = new TextEncoder().encode(contents).buffer;
+				File.prototype.arrayBuffer = () =>
+					new Promise((resolve) => {
+						document.addEventListener('finish-file-read', () => resolve(bytes), { once: true });
 					});
 			},
 			readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8')

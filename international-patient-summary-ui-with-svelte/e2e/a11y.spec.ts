@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { FIXTURES, openExample } from './helpers.ts';
+import { FIXTURES, openExample, themeSettled } from './helpers.ts';
 
 const THEMES = ['light', 'dark'];
 
@@ -22,6 +22,7 @@ for (const theme of THEMES) {
 			test(`route ${path}`, async ({ page }) => {
 				await page.goto(path);
 				await page.locator('h1').waitFor();
+				await themeSettled(page, theme);
 				const results = await new AxeBuilder({ page })
 					.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 					.analyze();
@@ -31,6 +32,7 @@ for (const theme of THEMES) {
 		for (const name of FIXTURES)
 			test(`fixture ${name}`, async ({ page }) => {
 				await openExample(page, name);
+				await themeSettled(page, theme);
 				const results = await new AxeBuilder({ page })
 					.withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
 					.analyze();

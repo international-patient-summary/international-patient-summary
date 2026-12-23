@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Bagèkaké ringkesan %1$s?</string>
     <string name="share_confirm_body">Ringkesan luwih saka siji wong lagi kabukak. Priksa manawa iki wong sing arep panjenengan bagèkaké.</string>
     <string name="share_confirm_action">Bagèkaké</string>
+    <string name="share_failed">Ringkesan ora bisa dibagekake. Coba maneh.</string>
 </resources>

@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Kas jagada inimese %1$s kokkuvõtet?</string>
     <string name="share_confirm_body">Avatud on rohkem kui ühe inimese kokkuvõtted. Kontrolli, et see on inimene, kelle kokkuvõtet soovid jagada.</string>
     <string name="share_confirm_action">Jaga</string>
+    <string name="share_failed">Kokkuvõtet ei saanud jagada. Proovige uuesti.</string>
 </resources>

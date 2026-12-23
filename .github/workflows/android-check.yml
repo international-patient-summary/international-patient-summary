@@ -43,4 +43,5 @@ jobs:
           java-version: "21"
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew --no-daemon -Plily.dir=$GITHUB_WORKSPACE/lily/lily-design-system-kotlin :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
+      - run: ./gradlew --no-daemon -Plily.dir=$GITHUB_WORKSPACE/lily/lily-design-system-kotlin :app:createDebugUnitTestCoverageReport :app:assembleDebug :app:lintDebug
+      - run: python3 ../tools/check_coverage.py app/build/reports/coverage/test/debug/report.xml 98

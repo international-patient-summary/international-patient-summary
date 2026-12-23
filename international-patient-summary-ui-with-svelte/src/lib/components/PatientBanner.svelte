@@ -15,6 +15,7 @@
 		RecordList,
 		RecordListItem
 	} from '@lilydesignsystem/svelte-headless';
+	import SourceLabel from './SourceLabel.svelte';
 	import {
 		dangerContent,
 		scopedAbsentModels,
@@ -25,7 +26,7 @@
 	} from '#lib/fhir/models.ts';
 	import { patientSummary } from '#lib/fhir/summary.ts';
 	import type { IpsDocument, IpsSection } from '#lib/fhir/types.ts';
-	import { formatContext, t } from '#lib/i18n.ts';
+	import { currentLocale, formatContext, t } from '#lib/i18n.ts';
 
 	let { doc }: { doc: IpsDocument } = $props();
 
@@ -48,7 +49,7 @@
 <!-- Entries of another type, then scoped "no known" statements, in the document's words. -->
 {#snippet rest(section: IpsSection, others: EntryModel[])}
 	{#each [...others, ...scopedAbsentModels(section, doc, ctx)] as item, i (`${item.id}#${i}`)}
-		<li>{item.title}</li>
+		<li>{item.title} <SourceLabel model={item} /></li>
 	{/each}
 {/snippet}
 
@@ -67,7 +68,9 @@
 	data-deceased={patient.deceased || undefined}
 >
 	<AddressographBox class="patient-identity" label={t('patient.identityLabel')}>
-		<p class="patient-name" lang={doc.language}>{patient.name ?? t('patient.notStated')}</p>
+		<p class="patient-name" lang={patient.name ? doc.language : undefined} dir="auto">
+			{patient.name ?? t('patient.notStated')}
+		</p>
 		{#if patient.deceasedLabel}
 			<p class="patient-deceased"><strong>{patient.deceasedLabel}</strong></p>
 		{/if}
@@ -128,7 +131,7 @@
 					status={section.state}
 					statusLabel={section.state === 'known' ? t('patient.allergies') : stateLabel(section, t)}
 					label={t('patient.allergies')}
-					lang={doc.language}
+					lang={section.state === 'known' ? doc.language : undefined}
 				>
 					{#each content.allergies as a, i (`${a.id}#${i}`)}
 						<AllergyRecordListItem
@@ -144,9 +147,13 @@
 							verificationStatusLabel={a.verificationStatus === 'confirmed'
 								? undefined
 								: a.verificationStatusLabel}
-						/>
+						>
+							<SourceLabel model={a} />
+						</AllergyRecordListItem>
 					{/each}
-					{#if content.noneActive}<li>{t('patient.noActiveAllergies')}</li>{/if}
+					{#if content.noneActive}<li lang={currentLocale()}>
+							{t('patient.noActiveAllergies')}
+						</li>{/if}
 					{@render rest(section, content.others)}
 				</AllergyRecordList>
 				{@render notFound(section)}
@@ -167,7 +174,7 @@
 						status={section.state}
 						statusLabel={section.state === 'known' ? t('patient.alerts') : stateLabel(section, t)}
 						label={t('patient.alerts')}
-						lang={doc.language}
+						lang={section.state === 'known' ? doc.language : undefined}
 					>
 						{#each content.alerts as alert, i (`${alert.id}#${i}`)}
 							<RecordListItem
@@ -175,9 +182,12 @@
 								statusLabel={alert.categoryLabel ?? alert.statusLabel}
 							>
 								<span class="record-title">{alert.title}</span>
+								<SourceLabel model={alert} />
 							</RecordListItem>
 						{/each}
-						{#if content.noneActive}<li>{t('patient.noActiveAlerts')}</li>{/if}
+						{#if content.noneActive}<li lang={currentLocale()}>
+								{t('patient.noActiveAlerts')}
+							</li>{/if}
 						{@render rest(section, content.others)}
 					</RecordList>
 					{@render notFound(section)}

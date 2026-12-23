@@ -27,6 +27,10 @@ Also check: `format.frequency` word order (每 {$periodLabel} {$frequency} 次),
 `format.age.years` using 岁 rather than 年, and `fields.performer` (接种者),
 which assumes the label is shown only for immunizations.
 
+## Changed 2026-12-23
+
+`viewer.documentFailed`, `values.resourceUnreadable`, `service.summaries.confirmDeleteNamed` and `service.errors.tooLarge` are new machine drafts.
+
 ## Changed 2026-12-18
 
 The `edit.*` and `editEntry.*` strings (19 December), `fields.source`, `values.patientStated`, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.

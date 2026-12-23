@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Share di summary of %1$s?</string>
     <string name="share_confirm_body">Summaries of more than one person dey open. Check say na dis person summary you wan share.</string>
     <string name="share_confirm_action">Share</string>
+    <string name="share_failed">E no fit share di summary. Try again.</string>
 </resources>

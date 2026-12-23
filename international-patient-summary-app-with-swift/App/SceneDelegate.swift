@@ -15,12 +15,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         self.window = window
         // M-LOAD-4: launched by "Open in" from another app.
-        if let url = connectionOptions.urlContexts.first?.url { open(url) }
+        connectionOptions.urlContexts.forEach { open($0.url) }
+        // M-PRIV-1: whatever is left there is from a launch that ended before reading it.
+        AppDelegate.clearInbox()
     }
 
     // M-LOAD-4: "Open in" while the app is running.
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        if let url = URLContexts.first?.url { open(url) }
+        URLContexts.forEach { open($0.url) }
     }
 
     func open(_ url: URL) {

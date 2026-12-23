@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Споделяне на резюмето на %1$s?</string>
     <string name="share_confirm_body">Отворени са резюмета на повече от един човек. Проверете дали това е човекът, чието резюме искате да споделите.</string>
     <string name="share_confirm_action">Споделяне</string>
+    <string name="share_failed">Резюмето не можа да бъде споделено. Опитайте отново.</string>
 </resources>

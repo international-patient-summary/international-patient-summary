@@ -148,13 +148,30 @@ public func formatFHIRDate(_ text: String?, locale: Locale = .current) -> String
     calendar.timeZone = TimeZone(identifier: "UTC")!
     let components = DateComponents(year: date.year, month: date.month ?? 1, day: date.day ?? 1)
     guard let instant = calendar.date(from: components) else { return nil }
-    let formatter = DateFormatter()
-    formatter.calendar = calendar
-    formatter.timeZone = calendar.timeZone
-    formatter.locale = locale
     let template = date.day != nil ? "dMMMMy" : date.month != nil ? "MMMMy" : "y"
-    formatter.setLocalizedDateFormatFromTemplate(template)
-    return formatter.string(from: instant)
+    return DateFormatters.shared.string(from: instant, template: template, calendar: calendar, locale: locale)
+}
+
+/// One formatter for each locale and template: making one costs far more than using it,
+/// and a long document has thousands of dates.
+private final class DateFormatters: @unchecked Sendable {
+    static let shared = DateFormatters()
+    private let lock = NSLock()
+    private var made: [String: DateFormatter] = [:]
+
+    func string(from date: Date, template: String, calendar: Calendar, locale: Locale) -> String {
+        lock.withLock {
+            let key = "\(locale.identifier) \(template)"
+            if let formatter = made[key] { return formatter.string(from: date) }
+            let formatter = DateFormatter()
+            formatter.calendar = calendar
+            formatter.timeZone = calendar.timeZone
+            formatter.locale = locale
+            formatter.setLocalizedDateFormatFromTemplate(template)
+            made[key] = formatter
+            return formatter.string(from: date)
+        }
+    }
 }
 
 /// The age for a clinician (spec M-VIEW-1): days under 28 days; weeks and days under a year; months and days under
@@ -238,58 +255,4 @@ public func formatRange(_ range: JSON?) -> String? {
     case let (nil, high?): return "≤\(high)"
     default: return nil
     }
-}
-
-/// An XHTML narrative as plain text (spec M-VIEW-6): markup removed, entities
-/// decoded, blocks on lines of their own. Nothing in it is run or loaded.
-public func plainText(fromXHTML xhtml: String?) -> String? {
-    guard var text = xhtml, !text.isEmpty else { return nil }
-    let rules: [(String, String)] = [
-        ("(?is)<(script|style)\\b.*?</\\1\\s*>", ""),
-        ("(?i)<br\\s*/?>", "\n"),
-        ("(?i)<li\\b[^>]*>", "\n• "),
-        ("(?i)</t[dh]\\s*>", "\t"),
-        ("(?i)</?(p|div|tr|table|thead|tbody|ul|ol|h[1-6])\\b[^>]*>", "\n"),
-        ("<[^>]*>", ""),
-    ]
-    for (pattern, replacement) in rules {
-        text = text.replacingOccurrences(of: pattern, with: replacement, options: .regularExpression)
-    }
-    text = decodeEntities(text)
-    let lines = text.components(separatedBy: "\n").map {
-        $0.replacingOccurrences(of: "[ \\t\\u00A0]+", with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespaces)
-    }
-    let result = lines.filter { !$0.isEmpty }.joined(separator: "\n")
-    return result.isEmpty ? nil : result
-}
-
-func decodeEntities(_ text: String) -> String {
-    guard text.contains("&") else { return text }
-    let named = ["amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": "\u{00A0}"]
-    var result = ""
-    var rest = Substring(text)
-    while let ampersand = rest.firstIndex(of: "&") {
-        result += rest[..<ampersand]
-        let after = rest[rest.index(after: ampersand)...]
-        if let semicolon = after.prefix(10).firstIndex(of: ";") {
-            let name = after[..<semicolon]
-            var scalar: String?
-            if name.hasPrefix("#x") || name.hasPrefix("#X") {
-                scalar = UInt32(name.dropFirst(2), radix: 16).flatMap(Unicode.Scalar.init).map { String($0) }
-            } else if name.hasPrefix("#") {
-                scalar = UInt32(name.dropFirst()).flatMap(Unicode.Scalar.init).map { String($0) }
-            } else {
-                scalar = named[String(name)]
-            }
-            if let scalar {
-                result += scalar
-                rest = after[after.index(after: semicolon)...]
-                continue
-            }
-        }
-        result += "&"
-        rest = after
-    }
-    return result + rest
 }

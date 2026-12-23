@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Partager le résumé de %1$s ?</string>
     <string name="share_confirm_body">Des résumés de plusieurs personnes sont ouverts. Vérifiez qu’il s’agit bien de la personne dont vous voulez partager le résumé.</string>
     <string name="share_confirm_action">Partager</string>
+    <string name="share_failed">Le résumé n’a pas pu être partagé. Réessayez.</string>
 </resources>

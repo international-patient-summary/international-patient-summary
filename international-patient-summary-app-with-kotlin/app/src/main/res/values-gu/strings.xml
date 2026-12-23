@@ -172,4 +172,5 @@
     <string name="share_confirm_title">%1$s નો સારાંશ શેર કરીએ?</string>
     <string name="share_confirm_body">એક કરતાં વધુ વ્યક્તિના સારાંશ ખુલ્લા છે. ખાતરી કરો કે તમે જે વ્યક્તિનો સારાંશ શેર કરવા માગો છો તે આ જ છે.</string>
     <string name="share_confirm_action">શેર કરો</string>
+    <string name="share_failed">સારાંશ શેર કરી શકાયો નથી. ફરી પ્રયાસ કરો.</string>
 </resources>

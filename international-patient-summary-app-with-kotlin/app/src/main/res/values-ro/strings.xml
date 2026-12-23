@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Partajați rezumatul pentru %1$s?</string>
     <string name="share_confirm_body">Sunt deschise rezumate pentru mai multe persoane. Verificați dacă aceasta este persoana al cărei rezumat doriți să îl partajați.</string>
     <string name="share_confirm_action">Partajați</string>
+    <string name="share_failed">Rezumatul nu a putut fi partajat. Încercați din nou.</string>
 </resources>

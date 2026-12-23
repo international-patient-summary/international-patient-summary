@@ -80,6 +80,64 @@ import Testing
         #expect(formatRange(Self.json(#"{"low":{"value":4},"high":{"value":10,"unit":"%"}}"#)) == "4–10\u{00A0}%")
     }
 
+    /// The same cases as the Android app's `FormatTest`.
+    @Test func narrativeIsReadAsTheOtherAppReadsIt() {
+        let cases: [(String, String)] = [
+            (
+                "<div>Allergies<p>Penicillin</p>Rash<h3>Notes</h3>None</div>",
+                "Allergies\nPenicillin\nRash\nNotes\nNone"
+            ),
+            (
+                "<table><caption>Results</caption><tr><th>Test</th><th>Value</th></tr><tr><td>Potassium</td><td>4.00 mmol/L</td></tr></table>",
+                "Results\nTest | Value\nPotassium | 4.00 mmol/L"
+            ),
+            (
+                "<dl><dt>Dose</dt><dd>5.0 mg</dd></dl><blockquote>Take with food</blockquote>",
+                "Dose\n5.0 mg\nTake with food"
+            ),
+            (
+                "<ul><li>Rash</li><li></li><li><p>Hives</p></li></ul>",
+                "• Rash\n• Hives"
+            ),
+            (
+                "a<!-- <p>hidden</p> -->b",
+                "ab"
+            ),
+            (
+                "<a title=\"x > y\" href='z'>shown</a>",
+                "shown"
+            ),
+            (
+                "<style>p { color: red }</style><SCRIPT>if (a < b) alert(1)</SCRIPT>text",
+                "text"
+            ),
+            (
+                "Sodium <5 mmol/L and > 3 &lt;b&gt;",
+                "Sodium <5 mmol/L and > 3 <b>"
+            ),
+            (
+                "&eacute;&alpha;&mu;&nbsp;&le;&#8805;&#x1F600;&apos;",
+                "éαμ ≤≥😀'"
+            ),
+            (
+                "a &unknown; b & c &#0; &#xD800;",
+                "a &unknown; b & c &#0; &#xD800;"
+            ),
+            (
+                "<pre>one\n two</pre>x\n  y",
+                "one\ntwo\nx y"
+            ),
+            (
+                "open <b never closed",
+                "open <b never closed"
+            ),
+        ]
+        for (xhtml, text) in cases { #expect(plainText(fromXHTML: xhtml) == text) }
+        // Broken markup costs no more than its length.
+        let broken = String(repeating: "<b '", count: 100_000)
+        #expect(plainText(fromXHTML: broken)?.hasPrefix("<b '") == true)
+    }
+
     @Test func narrativeBecomesPlainText() {
         let xhtml = """
             <div xmlns="http://www.w3.org/1999/xhtml"><p>Penicillin &amp; <b>amoxicillin</b></p>\

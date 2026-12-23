@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import io.github.internationalpatientsummary.app.ips.Fixtures
+import io.github.internationalpatientsummary.app.ips.Summary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,6 +25,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w411dp-h4000dp-xxhdpi")
@@ -84,6 +86,43 @@ class MainActivityTest {
         ActivityScenario.launch<MainActivity>(viewIntent).use {
             waitFor(hasText(text(R.string.patient_heading)), 1)
         }
+    }
+
+    @Test fun aLeftoverShareIsRemovedAtEveryLaunchButNotWhileItsShareIsOpen() {
+        val shared = File(context.cacheDir, "share")
+        val left = ShareFiles.write(shared, "left.json", ByteArray(1))
+        // The system ended the app and saved its state: the next launch has a saved state and a new ViewModel.
+        val restored = org.robolectric.Robolectric.buildActivity(MainActivity::class.java)
+        restored.create(android.os.Bundle())
+        assertFalse(left.exists())
+        restored.destroy()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val open = ShareFiles.write(shared, "open.json", ByteArray(1))
+            scenario.onActivity { activity ->
+                androidx.lifecycle.ViewModelProvider(activity)[AppViewModel::class.java]
+                    .activeShares.started(ShareFiles.Prepared(Intent(), open.parentFile!!))
+            }
+            scenario.recreate()
+            assertTrue(open.exists())
+        }
+    }
+
+    @Test fun aShareThatCannotBeWrittenSaysSo() {
+        val json = String(Fixtures.bytes("bundle-minimal"))
+        // A file where the share directory should be: nothing can be written under it.
+        val blocked = File(context.cacheDir, "share")
+        ActivityScenario.launch<MainActivity>(sent(Intent.EXTRA_TEXT to json)).use { scenario ->
+            waitFor(hasText(text(R.string.patient_heading)), 1)
+            blocked.deleteRecursively()
+            blocked.writeText("x")
+            scenario.onActivity { activity ->
+                val model = androidx.lifecycle.ViewModelProvider(activity)[AppViewModel::class.java]
+                MainActivity::class.java.getDeclaredMethod("shareSummary", Summary::class.java, ShareFormat::class.java)
+                    .apply { isAccessible = true }.invoke(activity, model.summaries.first(), ShareFormat.FILE)
+            }
+            waitFor(hasText(text(R.string.share_failed)), 1)
+        }
+        blocked.delete()
     }
 
     @Test fun keyboardShortcutsRunTheButtonsActions() {

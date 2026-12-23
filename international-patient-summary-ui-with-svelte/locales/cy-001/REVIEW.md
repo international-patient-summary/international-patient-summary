@@ -14,6 +14,10 @@ Please check in particular:
   rather than `blwyddyn` / `blynedd`.
 - FHIR resource names `Bundle` and `Composition` are left in English.
 
+## Changed 2026-12-23
+
+`viewer.documentFailed`, `values.resourceUnreadable`, `service.summaries.confirmDeleteNamed` and `service.errors.tooLarge` are new machine drafts.
+
 ## Changed 2026-12-18
 
 The `edit.*` and `editEntry.*` strings (19 December), `fields.source`, `values.patientStated`, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.

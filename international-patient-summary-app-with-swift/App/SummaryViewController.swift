@@ -144,7 +144,7 @@ struct SummarySection: Equatable {
                 continue
             }
             let details = entry.details.map { L10n.detail($0.kind, $0.value) }
-            entries.append(.fact(entry.text, details.isEmpty ? nil : details.joined(separator: "\n")))
+            entries.append(.fact(L10n.name(entry), details.isEmpty ? nil : details.joined(separator: "\n")))
         }
         if let narrative = section.narrative {
             if section.entries.isEmpty {
@@ -368,6 +368,11 @@ final class SummaryViewController: UIHostingController<SummaryView> {
                     options: [.atomic, .completeFileProtection])
             }
         } catch {
+            // A full disk, or a locked phone. Nothing is logged (M-PRIV-4).
+            let alert = UIAlertController(
+                title: L10n.text("share.failed"), message: nil, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: L10n.text("ok"), style: .default))
+            present(alert, animated: true)
             return
         }
         let activity = UIActivityViewController(activityItems: [exported.url], applicationActivities: nil)

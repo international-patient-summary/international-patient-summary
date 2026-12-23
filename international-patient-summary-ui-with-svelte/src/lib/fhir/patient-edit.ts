@@ -1,7 +1,7 @@
 // Editing the patient details of an open document (spec §6.11). The loaded
 // document is never changed: an edit answers a new one, with every other value
 // and every number's written digits as they were.
-import type { ContactPoint, FhirResource, Patient } from 'fhir/r4';
+import type { ContactPoint, FhirResource, HumanName, Patient } from 'fhir/r4';
 import {
 	list,
 	openCopy,
@@ -34,6 +34,22 @@ function contactPart(contact: ContactPoint): PatientFieldPart {
 	return contact.system === 'phone' || contact.system === 'email' ? contact.system : 'otherContact';
 }
 
+const nameWords = (text: string): string[] =>
+	text
+		.toLocaleLowerCase()
+		.split(/[\s,.]+/)
+		.filter(Boolean);
+
+/** True when the whole name as text says something its parts do not, such as a second given name. */
+function textSaysMore(name: HumanName): boolean {
+	const parts = new Set(
+		[...list(name.prefix), ...list(name.given), name.family, ...list(name.suffix)].flatMap((part) =>
+			nameWords(words(part))
+		)
+	);
+	return nameWords(words(name.text)).some((word) => !parts.has(word));
+}
+
 /**
  * The patient's editable details: the name the viewer shows, birth date, gender
  * and the patient's own contacts, with an empty phone or email when there is none.
@@ -43,7 +59,7 @@ export function patientFields(patient: Patient): PatientField[] {
 	const given = list(name?.given).map(words).filter(Boolean).join(' ');
 	const family = words(name?.family);
 	const fields: PatientField[] =
-		name && !given && !family
+		name && ((!given && !family) || textSaysMore(name))
 			? [{ key: 'name', part: 'name', value: words(name.text) }]
 			: [
 					{ key: 'given', part: 'given', value: given },
@@ -71,7 +87,14 @@ function setName(patient: Patient, patch: PatientPatch): void {
 		name = {};
 		patient.name = [...list(patient.name), name];
 	}
-	if (patch.name !== undefined) return setPrimitive(name, 'text', patch.name);
+	if (patch.name !== undefined) {
+		// The parts the old text said are in the new one; a part it did not say stays.
+		const said = new Set(nameWords(words(name.text)));
+		const isSaid = (part: string) => nameWords(words(part)).every((word) => said.has(word));
+		if (list(name.given).every(isSaid)) setPrimitive(name, 'given', []);
+		if (isSaid(words(name.family))) setPrimitive(name, 'family', '');
+		return setPrimitive(name, 'text', patch.name);
+	}
 	if (patch.given !== undefined) {
 		// One given name written with a space ("Mary Ann") stays one.
 		const before = list(name.given);

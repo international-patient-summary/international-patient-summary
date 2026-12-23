@@ -208,6 +208,8 @@ describe('RemoteSession', () => {
 		const refused = { data: { resourceType: 'Bundle', type: 'collection' } };
 		await remote.save(refused);
 		expect(remote.saveResult).toEqual({ for: refused, id: undefined, error: 'refused' });
+		// Said beside that document, never on the service page as well.
+		expect(remote.error).toBeUndefined();
 		remote.signOut();
 		expect(remote.saveResult).toBeUndefined();
 	});
@@ -289,7 +291,8 @@ describe('errorKey', () => {
 		[new ServiceError(401, 'unauthorized'), 'expired'],
 		[new ServiceError(403, 'forbidden'), 'forbidden'],
 		[new ServiceError(404, 'not_found'), 'notFound'],
-		[new ServiceError(413, 'too_large'), 'refused'],
+		[new ServiceError(413, 'too_large'), 'tooLarge'],
+		[new LoadError('tooLarge'), 'tooLarge'],
 		[new ServiceError(500, 'x'), 'service'],
 		[new LoadError('empty'), 'unreadable'],
 		[new Error('x'), 'service']

@@ -11,6 +11,7 @@ import androidx.core.content.FileProvider
 import io.github.internationalpatientsummary.app.ips.PdfFile
 import io.github.internationalpatientsummary.app.ips.Summary
 import java.io.File
+import java.io.IOException
 import java.util.UUID
 
 /** What Share sends (M-SHARE-1). */
@@ -31,6 +32,8 @@ class ActiveShares {
     fun finished() {
         open.removeLastOrNull()?.remove()
     }
+
+    val isEmpty: Boolean get() = open.isEmpty()
 
     fun removeAll() {
         while (open.isNotEmpty()) finished()
@@ -54,7 +57,13 @@ object ShareFiles {
     /** The pure file operation used by JVM tests and by [chooser]. */
     internal fun write(root: File, name: String, bytes: ByteArray, id: String = UUID.randomUUID().toString()): File {
         val directory = File(root, id).apply { mkdirs() }
-        return File(directory, name).also { it.writeBytes(bytes) }
+        return try {
+            File(directory, name).also { it.writeBytes(bytes) }
+        } catch (e: IOException) {
+            // A full disk: leave no part of it behind.
+            removeDirectory(directory)
+            throw e
+        }
     }
 
     internal fun remove(file: File) = removeDirectory(file.parentFile!!)

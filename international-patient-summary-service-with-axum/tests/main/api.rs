@@ -8,7 +8,7 @@ use std::{net::SocketAddr, time::Duration};
 use axa::{Environment, config::Config, context::Db};
 use axa_test::{TestServer, postgres::TestDatabase};
 use axum::Extension;
-use ips_service::{MIGRATOR, app_routes, auth::Caller, context, defaults};
+use ips_service::{BODY_LIMIT, MIGRATOR, app_routes, auth::Caller, context, defaults, store};
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
 
@@ -404,6 +404,54 @@ type Case = (
 
 #[tokio::test]
 #[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_number_postgres_cannot_index_is_still_stored_and_listed() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    let sent = with_patients("Patient/7", &[("https://a.example/fhir", "Alpha", "1")])
+        .to_string()
+        .replace(
+            "\"family\":\"Alpha\"",
+            "\"family\":\"Alpha\",\"extension\":[{\"valueDecimal\":1e+999999}]",
+        );
+    assert!(sent.contains("1e+999999"));
+    let created = server
+        .post("/fhir/Bundle")
+        .bytes(sent.into_bytes().into())
+        .content_type("application/fhir+json")
+        .await;
+    assert_eq!(created.status_code(), 201);
+    let location = created.header("location");
+    let location = location.to_str().expect("ascii");
+    assert!(server.get(location).await.text().contains("1e+999999"));
+    let page = server.get("/fhir/Bundle").await.json::<Value>();
+    let subject = &page["entry"][0]["resource"]["entry"][1]["resource"];
+    assert_eq!(subject["name"][0]["family"], "Alpha");
+    db.close().await;
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_document_its_id_makes_too_large_is_refused() {
+    // Its readers stop at the same 10 MiB, so it could be stored but never opened.
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    let mut sent = with_patients("Patient/7", &[]);
+    sent["note"] = json!("");
+    let room = BODY_LIMIT - sent.to_string().len();
+    for (padding, status) in [(room, 413_u16), (room - 100, 201)] {
+        sent["note"] = json!("x".repeat(padding));
+        assert!(sent.to_string().len() <= BODY_LIMIT);
+        let answer = server.post("/fhir/Bundle").json(&sent).await;
+        assert_eq!(answer.status_code(), status);
+        if status == 413 {
+            assert_eq!(answer.json::<Value>()["code"], "payload_too_large");
+        }
+    }
+    db.close().await;
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
 async fn a_list_names_a_patient_only_when_one_entry_is_meant() {
     // S-API-7: neither entry order nor a version may change who is named.
     let a = ("https://a.example/fhir", "Alpha", "1");
@@ -437,6 +485,47 @@ async fn a_list_names_a_patient_only_when_one_entry_is_meant() {
             .zip(subject["meta"]["versionId"].as_str());
         assert_eq!(named, expected, "{reference} {patients:?}");
     }
+    db.close().await;
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_list_stays_quick_for_a_document_of_many_entries() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let mut bundle = fixture(FIXTURES[0]);
+    let entries = bundle["entry"].as_array_mut().expect("entries");
+    for number in 0..6000_u32 {
+        entries.push(json!({
+            "fullUrl": format!("urn:uuid:00000000-0000-4000-8000-{number:012}"),
+            "resource": { "resourceType": "Observation", "id": format!("o{number}") },
+        }));
+    }
+    let id = uuid::Uuid::new_v4();
+    bundle["id"] = json!(id.to_string());
+    let mut connection = db.pool.acquire().await.expect("connection");
+    store::insert(&mut connection, id, &bundle)
+        .await
+        .expect("insert");
+    let started = std::time::Instant::now();
+    let listed = store::list(&db.pool, 20, None).await.expect("list");
+    // Comparing every entry with every other took over ten times as long.
+    assert!(
+        started.elapsed().as_millis() < 1500,
+        "{:?}",
+        started.elapsed()
+    );
+    assert!(listed[0].subject.is_some());
+
+    let mut transaction = db.pool.begin().await.expect("begin");
+    store::limit_statements(&mut transaction, std::time::Duration::from_millis(50))
+        .await
+        .expect("limit");
+    let slow = sqlx::query("SELECT pg_sleep(5)")
+        .execute(&mut *transaction)
+        .await;
+    assert!(slow.is_err(), "a query past its limit is stopped");
+    drop(transaction);
+    drop(connection);
     db.close().await;
 }
 

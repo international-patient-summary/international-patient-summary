@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Sdílet souhrn osoby %1$s?</string>
     <string name="share_confirm_body">Jsou otevřené souhrny více než jedné osoby. Zkontrolujte, že jde o osobu, jejíž souhrn chcete sdílet.</string>
     <string name="share_confirm_action">Sdílet</string>
+    <string name="share_failed">Souhrn se nepodařilo sdílet. Zkuste to znovu.</string>
 </resources>

@@ -291,7 +291,14 @@ Rules:
   `number()` (Intl-backed) in the active UI locale.
 - **Clinical content is never translated.** Codes, displays, and
   narrative render as supplied, marked with the document's `language`
-  (`lang` attribute) so screen readers pronounce them correctly.
+  (`lang` attribute) so screen readers pronounce them correctly. The app's
+  own words among them (codes, source, edit, "Entered in error", an empty
+  section's state) carry the interface's language; status words inside a Lily
+  record list item still carry the document's, as Lily takes them as strings.
+- **Direction** is each text's own, from its first letters (`dir="auto"`, or
+  `unicode-bidi: plaintext`), never the document's as a whole: right to left
+  over all of it would write "+44" as "44+" in its English and numbers. A
+  direction the narrative states is kept.
 - A key-parity check (in `pnpm test`) fails if any locale lacks a key
   present in `en-us`, or has a key `en-us` lacks, or a message fails to
   compile as MF2.
@@ -384,7 +391,8 @@ Principles:
   failure.
 - **F-LOAD-4** Offer the bundled IG example fixtures (§2.2).
 - **F-LOAD-5** Reject input over a configurable size (default 10 MB),
-  and input that is neither valid JSON nor valid YAML, with an
+  input that is neither valid JSON nor valid YAML, and text that is not
+  UTF-8, with an
   `ErrorSummary` naming the problem and, where available, the line and
   column. For URL imports, check the advertised length before reading,
   count body bytes after HTTP decompression, and cancel the stream as
@@ -413,7 +421,8 @@ Principles:
 
 A reference resolves to an exact `fullUrl`, then `Type/id` under the referring
 resource's own base, then a `Type/id` anywhere; `#id` resolves within the
-referring resource's `contained` entries. A `/_history/{version}` must equal
+referring resource's `contained` entries. An `id` is letters, digits, `-` and
+`.`, at most 64, and a `fullUrl` that does not end in `Type/id` has no base. A `/_history/{version}` must equal
 `meta.versionId`, and an absolute reference only matches exactly. When the
 first of these steps that matches (or `#id`) finds more than one match, the
 reference is **unresolved**, so that entry order never chooses a patient.
@@ -579,7 +588,8 @@ What the on-screen view, Markdown and PDF write is F-VIEW-8.
 - an `##` heading per section in Composition order, entries as tables
   (or lists for single-column data), absent states in words (§6.4);
 - the three required sections always present;
-- options: include section narrative (default off; narrative XHTML is
+- options: include section narrative (default off, except where a section has
+  no entries and its text is all it says; narrative XHTML is
   converted to plain text, never embedded as HTML); include codes
   (default off; `system|code` after each display);
 - clinical text escaped so `|`, `*`, `_`, `#`, `<`, and backticks cannot
@@ -732,7 +742,8 @@ has a service.
   build's Content-Security-Policy allows that one origin to be connected to.
 - **F-SIGN-5 Pages.** Signed in: "Store a summary" (a JSON or YAML file,
   read as F-LOAD-1, checked by the service), the stored summaries newest
-  first (as F-TOUR-4) with Open and Delete, and Refresh. Open shows the
+  first (as F-TOUR-4) with Open and Delete, and Refresh. Delete asks again,
+  naming the summary, and keeps keyboard focus in its place. Open shows the
   ordinary viewer with source "service", and "Back to the stored summaries".
   A stored summary the viewer cannot show (the service checks less than
   §6.2) is explained on this page with the same error summary as a load, and
@@ -759,7 +770,8 @@ about. Clinical entries are §6.12.
 
 - **F-EDIT-1 What.** "Edit patient details", under the banner, opens the Lily
   record editor in a modal dialog with: the given and family names of the name
-  the banner shows (one name field when the document has it only as text),
+  the banner shows (one name field when the document has it only as text, or
+  when that text says more than the parts do),
   birth date, gender, and each of the patient's own contacts, with an empty
   phone or email when there is none. Identifiers, addresses, other names and
   contact persons are not edited.
@@ -770,8 +782,8 @@ about. Clinical entries are §6.12.
   value in the document never blocks another correction.
 - **F-EDIT-3 The result.** Done shows a copy; the loaded document is not
   altered. Everything else keeps its value, order and written digits
-  (F-VIEW-8). With a changed name, its old whole-name `text` goes, and
-  references that display the patient's name show the new one.
+  (F-VIEW-8). With a changed name, its old whole-name `text` goes (or, when the text was
+  edited, the parts it said), and references that display the patient's name show the new one.
 - **F-EDIT-4 No longer the issued document.** The copy gets a new
   `Bundle.identifier` (a `urn:uuid:`) and `timestamp` where it had them, and loses
   `Bundle.signature` and `Patient.text`, the generated text that repeats the old
@@ -795,13 +807,14 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   statuses, onset, and its reaction and severity when it has at most one
   reaction. A condition: name, statuses, onset, date resolved. A medicine: name,
   dosage, status, dates. A part is left out when one field cannot say it whole:
-  an onset that is not a date, or a dosage with anything the viewer does not
-  show. A prescription (MedicationRequest) is its prescriber's order and is not
+  an onset that is not a date, a reaction with a description, or a dosage with
+  anything the viewer does not show. A prescription (MedicationRequest) is its prescriber's order and is not
   edited, nor is an entry with a `modifierExtension`. Entries are not added or
   deleted: one made in error is marked "Entered in error".
 - **F-ENTRY-2 Checks.** A name may be corrected, not removed. Dates are real; an
   onset or date resolved is not in the future, and no end is before its start.
-  An active condition has no date resolved, an entry in error has no clinical
+  A date the person did not change, such as one with a time of day, never blocks
+  another correction. An active condition has no date resolved, an entry in error has no clinical
   status, and one that stops being in error needs one (FHIR con-4, con-5,
   ait-1, ait-2). Nothing checks that a change is medically right, and the dialog
   says so first.
@@ -811,12 +824,12 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   alone. The entry's `asserter` or `informationSource` goes, as they did not say
   this; its `recorder` stays.
 - **F-ENTRY-4 Marked for good.** The entry gets the security label `PATAST`
-  ("patient asserted", v3-ObservationValue). The viewer, Markdown and PDF say
-  "Stated by the patient" of any entry with it, in any document, so the mark
+  ("patient asserted", v3-ObservationValue). The viewer (its banner, lists, results and
+  timeline), Markdown and PDF say "Stated by the patient" of any entry with it, in any document, so the mark
   outlives an export. A carer's edit on the patient's behalf carries it too.
 - **F-ENTRY-5 Noted in the section.** A dated note first in the section's text
   says what changed, from what and to what, in the language of the screen; the
-  authors' words after it stay. A reader that shows only that text shows both.
+  authors' words after it stay, however that text begins. A reader that shows only that text shows both.
 
 | Hazard                                                  | Control                                                         | Left                                                    |
 | ------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
@@ -851,7 +864,10 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   `bundle-ips-all-sections` completes in under 3 s.
 - **Responsive**: usable from 320 px width; tables collapse to cards on
   narrow viewports.
-- **Robustness**: never crash on unexpected shapes; unknown fields are
+- **Robustness**: never crash on unexpected shapes. A null in a list is
+  skipped; an entry that cannot be read is named, in its place, as one that
+  could not be shown; and if the document itself cannot be shown, the page says
+  so and offers another. Unknown fields are
   ignored, unknown sections use the generic renderer. An entry listed twice
   is shown twice.
 
@@ -876,7 +892,8 @@ lossless.
   banner, the three absent states, the loader error paths.
 - **Coverage**: `pnpm run test:coverage` measures every TypeScript and Svelte
   source under `src/lib` (excluding tests, declarations and test helpers) and
-  fails below 100% line coverage (and 99% statement and function coverage).
+  fails below 100% line coverage (99% of statements and functions, 95% of
+  branches).
 - **Parsing**: YAML and JSON forms of every fixture parse to deep-equal
   objects; YAML edge cases (`no`, `on`, `0123`, `1.10`, dates, `.inf`,
   duplicate keys, aliases bomb, multi-document stream).

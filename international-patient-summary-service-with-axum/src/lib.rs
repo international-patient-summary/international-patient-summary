@@ -81,5 +81,6 @@ mod tests {
         assert_eq!(d.body_limit, 10_485_760);
         assert_eq!(d.cors_origins, Some(&[][..]));
         assert_eq!(d.request_timeout_seconds, Some(60));
+        assert!(crate::store::LIST_TIMEOUT.as_secs() < 60);
     }
 }

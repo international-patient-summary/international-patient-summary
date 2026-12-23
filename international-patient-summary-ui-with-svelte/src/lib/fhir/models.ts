@@ -914,7 +914,10 @@ function reportModel(
 		const hit = doc.resolve(ref.reference, entry.fullUrl, r);
 		if (hit?.resourceType === 'Observation')
 			results.push(
-				observationModel({ reference: ref.reference ?? '', resource: hit }, hit, doc, ctx)
+				withSource(
+					observationModel({ reference: ref.reference ?? '', resource: hit }, hit, doc, ctx),
+					t
+				)
 			);
 	}
 	const m: ReportModel = {
@@ -1084,15 +1087,33 @@ function genericModel(
 	return m;
 }
 
-/** The view model of one resolved entry. */
-export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
-	const model = kindOf(entry, doc, ctx);
-	// What a person said of themselves never reads as a clinician's entry (spec §6.12).
+/** What a person said of themselves never reads as a clinician's entry (spec §6.12). */
+function withSource<T extends EntryModel>(model: T, t: Translate): T {
 	if (patientAsserted(model.resource)) {
-		model.sourceLabel = ctx.t('values.patientStated');
-		model.fields.push(...field(ctx.t, 'source', model.sourceLabel));
+		model.sourceLabel = t('values.patientStated');
+		model.fields.push(...field(t, 'source', model.sourceLabel));
 	}
 	return model;
+}
+
+/** The view model of one resolved entry. */
+export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
+	try {
+		return withSource(kindOf(entry, doc, ctx), ctx.t);
+	} catch {
+		// A shape no FHIR version has. Say so in its place, never drop it or the page (§7).
+		return unreadableModel(entry, ctx.t);
+	}
+}
+
+function unreadableModel(entry: ResolvedEntry, t: Translate): GenericModel {
+	const resource = entry.resource as FhirResource;
+	const title = t('values.resourceUnreadable', { type: String(resource.resourceType) });
+	return {
+		...base(entry, resource, title, t),
+		kind: 'generic',
+		fields: field(t, 'item', title)
+	};
 }
 
 function kindOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
@@ -1133,13 +1154,16 @@ export function sectionModels(
 	const grouped = new Set<FhirResource>();
 	for (const e of section.entries)
 		if (e.resource?.resourceType === 'DiagnosticReport')
-			for (const ref of e.resource.result ?? []) {
-				const hit = doc.resolve(ref.reference, e.fullUrl, e.resource);
+			for (const ref of Array.isArray(e.resource.result) ? e.resource.result : []) {
+				const hit = doc.resolve(ref?.reference, e.fullUrl, e.resource);
 				if (hit) grouped.add(hit);
 			}
-	return section.entries
-		.filter((e) => e.resource && !grouped.has(e.resource))
-		.map((e) => modelOf(e, doc, ctx));
+	const models = section.entries.map((e) => (e.resource ? modelOf(e, doc, ctx) : undefined));
+	// A report that could not be shown shows no results: they then stand for themselves.
+	const unread = section.entries.some(
+		(e, i) => e.resource?.resourceType === 'DiagnosticReport' && models[i]?.kind !== 'report'
+	);
+	return models.filter((m): m is EntryModel => !!m && (unread || !grouped.has(m.resource)));
 }
 
 /**
@@ -1155,7 +1179,6 @@ export function scopedAbsentModels(
 	return section.absentEntries.filter((e) => e.resource).map((e) => modelOf(e, doc, ctx));
 }
 
-/** Words for a section's state, used by every renderer and export alike. */
 /** What the danger box says of one Alerts or Allergies section (F-VIEW-1, F-EXP-3). */
 export interface DangerContent {
 	/** The section's own kind of entry that is active, in document order. */
@@ -1196,9 +1219,14 @@ export function dangerContent(
 	};
 }
 
+/** Words for a section's state, used by every renderer and export alike. */
 export function stateLabel(section: IpsSection, t: Translate): string {
 	if (section.state === 'omitted') return t('state.omitted');
-	if (section.narrativeOnly) return t('state.narrativeOnly');
+	if (
+		section.narrativeOnly ||
+		(section.state === 'known' && !section.entries?.length && section.narrative)
+	)
+		return t('state.narrativeOnly');
 	if (section.state === 'known') return t('state.known');
 	if (section.absentEntries.length > 0) {
 		// "No known allergies" as the document coded it, in the document's words.

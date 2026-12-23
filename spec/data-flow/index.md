@@ -87,13 +87,9 @@ does with it is beyond the app.
 
 **Removed:** Delete, Forget this person and Clear all remove the files at once.
 
-**Known gaps** (found by reading the code, 2026-12-22; root `tasks.md`, AU24). An unencrypted copy
-can stay in the app's own storage longer than this page says:
-
-- Android: a shared file, if the system ends the app while the share sheet is open, until a
-  later fresh start.
-- iOS: a document opened from another app, if several arrive at once or the app stops before
-  reading it. That folder is included in device backups.
+**Leftovers:** if the system ends the app during a share, or before it reads an incoming file,
+an unencrypted copy stays in the app's own storage until the next launch, which deletes it. On
+iOS the incoming copy is in a folder that device backups include.
 
 ## Not yet decided
 

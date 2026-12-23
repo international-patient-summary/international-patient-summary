@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Zdieľať sumár osoby %1$s?</string>
     <string name="share_confirm_body">Sú otvorené sumáre viac ako jednej osoby. Skontrolujte, či je to osoba, ktorej sumár chcete zdieľať.</string>
     <string name="share_confirm_action">Zdieľať</string>
+    <string name="share_failed">Súhrn sa nepodarilo zdieľať. Skúste to znova.</string>
 </resources>

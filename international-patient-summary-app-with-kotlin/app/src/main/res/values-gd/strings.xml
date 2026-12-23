@@ -172,4 +172,5 @@
     <string name="share_confirm_title">A bheil thu airson an geàrr-chunntas air %1$s a cho-roinneadh?</string>
     <string name="share_confirm_body">Tha geàrr-chunntasan air barrachd air aon duine fosgailte. Dèan cinnteach gur e seo an duine a tha thu airson a cho-roinneadh.</string>
     <string name="share_confirm_action">Co-roinn</string>
+    <string name="share_failed">Cha b’ urrainnear an geàrr-chunntas a cho-roinneadh. Feuch ris a-rithist.</string>
 </resources>

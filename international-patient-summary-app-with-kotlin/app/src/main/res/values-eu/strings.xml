@@ -172,4 +172,5 @@
     <string name="share_confirm_title">%1$s pertsonaren laburpena partekatu?</string>
     <string name="share_confirm_body">Pertsona batek baino gehiagoren laburpenak daude irekita. Egiaztatu hau dela partekatu nahi duzun pertsona.</string>
     <string name="share_confirm_action">Partekatu</string>
+    <string name="share_failed">Ezin izan da laburpena partekatu. Saiatu berriro.</string>
 </resources>

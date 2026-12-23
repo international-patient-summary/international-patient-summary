@@ -76,7 +76,9 @@ GitHub runs only the root `.github/workflows/`: `viewer-check`, `service-check`,
 `ios-check`, `android-check`, `site-check` and `publish-site` run these on pull
 requests and on pushes to `main` that change their folder;
 `viewer-service-check` runs the two together, `crypto-inventory` checks the
-cryptography inventory, and `codeql` analyses every language. On mobile app or
+cryptography inventory and tests `tools/`, and `codeql` analyses every language.
+Each check fails below its line coverage limit (`tools/check_coverage.py` reads
+the apps' reports). On mobile app or
 translation changes, `mobile-parity` also compares the shared specs and
 regenerates the catalogs.
 
@@ -88,8 +90,8 @@ cd international-patient-summary-ui-with-svelte && pnpm run test:e2e:service
 # service (AXA_TEST_DB_URL: a Postgres role that may create databases)
 cd international-patient-summary-service-with-axum && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo nextest run --run-ignored all
 # website
-cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build
-# iOS app
+cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test
+# iOS app (if no simulator matches, add its OS, such as `,OS=27.2`: `xcrun simctl list devices available`)
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android app
 cd international-patient-summary-app-with-kotlin && ./gradlew testDebugUnitTest assembleDebug lintDebug

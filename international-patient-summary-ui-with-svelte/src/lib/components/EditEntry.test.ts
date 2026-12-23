@@ -177,6 +177,25 @@ it.each(RULES)('refuses %s and says why', async (_, resource, changes, message) 
 	expect(viewer.loaded).toBe(before);
 });
 
+it('lets an untouched time of day stand while the other date is corrected', async () => {
+	const { user } = await open({
+		...CONDITION,
+		clinicalStatus: status('condition-clinical', 'resolved'),
+		abatementDateTime: '2021-02-03T10:00:00Z'
+	});
+	await fill(user, 'Onset', '2022');
+	await user.click(button('Done'));
+	expect(screen.getByRole('dialog').querySelector('.record-editor-error')!.textContent).toContain(
+		'cannot be before'
+	);
+	await fill(user, 'Onset', '2019-01-02');
+	await user.click(button('Done'));
+	expect(model().resource).toMatchObject({
+		onsetDateTime: '2019-01-02',
+		abatementDateTime: '2021-02-03T10:00:00Z'
+	});
+});
+
 it('asks for a clinical status once an entry is no longer an error', async () => {
 	const { user } = await open({
 		...CONDITION,

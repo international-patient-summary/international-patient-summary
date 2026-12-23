@@ -248,6 +248,21 @@ function exactQuantity(quantity: Quantity, unit: string, locale: string): string
 	return unit ? `${number}\xa0${unit}` : number;
 }
 
+/** The Lily wording; a number with more decimal places than Intl can write (1e-120) as it is. */
+function quantityText(
+	value: number,
+	unit: string,
+	locale: string,
+	comparator: QuantityComparator | undefined
+): string {
+	try {
+		return formatQuantity(value, unit, locale, comparator);
+	} catch {
+		const number = (comparator ? COMPARATOR_SIGN[comparator] : '') + String(value);
+		return unit ? `${number}\xa0${unit}` : number;
+	}
+}
+
 /**
  * "5 mg", "<5 mmol/L"; falls back to the raw value when it is not a number.
  * `exact` is for results, which keep trailing zeros; a dose never does.
@@ -263,7 +278,7 @@ export function formatQuantityValue(
 		return unit || undefined;
 	return (
 		(exact ? exactQuantity(quantity, unit, locale) : undefined) ??
-		formatQuantity(quantity.value, unit, locale, comparatorOf(quantity))
+		quantityText(quantity.value, unit, locale, comparatorOf(quantity))
 	);
 }
 
@@ -276,7 +291,7 @@ export function formatQuantityNumber(
 		return undefined;
 	return (
 		exactQuantity(quantity, '', locale) ??
-		formatQuantity(quantity.value, '', locale, comparatorOf(quantity))
+		quantityText(quantity.value, '', locale, comparatorOf(quantity))
 	);
 }
 

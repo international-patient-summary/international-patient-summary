@@ -41,7 +41,7 @@ pnpm run dev        # http://localhost:5173
 | `pnpm run build`            | Static, fully prerendered site in `build/`                                                   |
 | `pnpm run preview`          | Serve the built site                                                                         |
 | `pnpm test`                 | Unit, component, locale and export tests (vitest)                                            |
-| `pnpm run test:coverage`    | The same tests with a 100% line-coverage gate over `src/lib`                                 |
+| `pnpm run test:coverage`    | The same tests; at least 100% of lines and 95% of branches of `src/lib`                      |
 | `pnpm run test:e2e`         | End-to-end, accessibility, privacy and budget tests (Playwright + axe)                       |
 | `pnpm run test:e2e:service` | The viewer against the real service (needs Rust, and `IPS_E2E_DB_URL`, a throwaway database) |
 | `pnpm run check`            | Type-check (svelte-check)                                                                    |

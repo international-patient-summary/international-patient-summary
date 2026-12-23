@@ -172,4 +172,5 @@
     <string name="share_confirm_title">分享 %1$s 的摘要？</string>
     <string name="share_confirm_body">当前打开了不止一个人的摘要。请确认这是你要分享的人。</string>
     <string name="share_confirm_action">分享</string>
+    <string name="share_failed">无法分享摘要。请重试。</string>
 </resources>

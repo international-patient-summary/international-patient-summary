@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Kopīgot personas %1$s kopsavilkumu?</string>
     <string name="share_confirm_body">Ir atvērti vairāk nekā vienas personas kopsavilkumi. Pārbaudiet, vai šī ir persona, kuras kopsavilkumu vēlaties kopīgot.</string>
     <string name="share_confirm_action">Kopīgot</string>
+    <string name="share_failed">Kopsavilkumu neizdevās kopīgot. Mēģiniet vēlreiz.</string>
 </resources>

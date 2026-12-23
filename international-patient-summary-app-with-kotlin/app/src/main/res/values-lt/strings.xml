@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Bendrinti asmens %1$s santrauką?</string>
     <string name="share_confirm_body">Atidarytos daugiau nei vieno asmens santraukos. Patikrinkite, ar tai tas asmuo, kurio santrauką norite bendrinti.</string>
     <string name="share_confirm_action">Bendrinti</string>
+    <string name="share_failed">Nepavyko bendrinti santraukos. Bandykite dar kartą.</string>
 </resources>

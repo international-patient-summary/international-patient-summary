@@ -40,6 +40,7 @@ fun problemText(problem: Problem): Int = when (problem) {
     is Problem.Refused -> refusalText(problem.refusal)
     Problem.Unreadable -> R.string.problem_unreadable
     Problem.EmptyClipboard -> R.string.problem_empty_clipboard
+    Problem.ShareFailed -> R.string.share_failed
 }
 
 fun sectionTitle(key: SectionKey): Int = when (key) {

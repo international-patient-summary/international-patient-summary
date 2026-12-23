@@ -28,6 +28,11 @@ enum L10n {
         }
     }
 
+    /// The entry's name, or its type and "no description" when nothing names it.
+    static func name(_ entry: Entry) -> String {
+        entry.isNamed ? entry.text : text("entry.noConcept", entry.text)
+    }
+
     static func detail(_ kind: DetailKind, _ value: String) -> String {
         text("detail.format", text("detail.\(kind.rawValue)"), kind.isCode ? code(value) : value)
     }

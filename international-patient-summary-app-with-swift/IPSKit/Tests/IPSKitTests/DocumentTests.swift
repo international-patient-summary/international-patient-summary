@@ -24,6 +24,30 @@ import Testing
         #expect(document.sections.allSatisfy { $0.entries.allSatisfy(\.resolved) }, "\(name)")
     }
 
+    /// A medicine whose reference leads nowhere is not named by its resource type, and a
+    /// vaccine forecast shows the date it was written, as on Android.
+    @Test func unnamedEntriesAndWrittenDates() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+            {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+             "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},"section":[
+             {"code":{"coding":[{"system":"http://loinc.org","code":"10160-0"}]},"entry":[{"reference":"urn:uuid:m"}]},
+             {"code":{"coding":[{"system":"http://loinc.org","code":"11369-6"}]},"entry":[{"reference":"urn:uuid:v"}]}]}},
+            {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}},
+            {"fullUrl":"urn:uuid:m","resource":{"resourceType":"MedicationStatement","status":"active",
+             "medicationReference":{"reference":"urn:uuid:none"}}},
+            {"fullUrl":"urn:uuid:v","resource":{"resourceType":"ImmunizationRecommendation","date":"2026-03-04",
+             "recommendation":[{"vaccineCode":[{"text":"Test vaccine"}]}]}}
+            ]}
+            """
+        let entries = try Document.open(Data(json.utf8)).get().sections.flatMap(\.entries)
+        let medicine = try #require(entries.first { $0.resourceType == "MedicationStatement" })
+        #expect(!medicine.isNamed)
+        let forecast = try #require(entries.first { $0.resourceType == "ImmunizationRecommendation" })
+        #expect(forecast.isNamed && forecast.text == "Test vaccine")
+        #expect(forecast.detail(.effective) == formatFHIRDate("2026-03-04"))
+    }
+
     @Test func patientBanner() throws {
         let martha = try Self.open("IPS-examples-Bundle-01")
         #expect(martha.patientName == "Martha DeLarosa")
@@ -296,7 +320,7 @@ import Testing
         let document = try Document.open(Data(json.utf8)).get()
         #expect(document.patientName == "Versioned Pat")
         #expect(document.resolve("Patient/7/_history/99") == nil)
-        #expect(document.resolve("Patient/7/_history/") != nil)
+        #expect(document.resolve("Patient/7/_history/") == nil)
         #expect(document.authors == ["Dr Fallback", "City Clinic"])
         let results = try #require(document.sections.first { $0.key == .results })
         #expect(results.entries.contains { $0.detail(.value) == "3\u{00A0}mg / 1\u{00A0}mmol" })

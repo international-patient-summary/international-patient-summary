@@ -208,6 +208,7 @@ viewer:
     few  {{Nid oedd modd dod o hyd i {$count} chofnod yn yr adran hon yn y ddogfen.}}
     many {{Nid oedd modd dod o hyd i {$count} chofnod yn yr adran hon yn y ddogfen.}}
     *    {{Nid oedd modd dod o hyd i {$count} o gofnodion yn yr adran hon yn y ddogfen.}}
+  documentFailed: Nid oedd modd dangos y ddogfen hon.
   documentLanguage: Dangosir y cynnwys clinigol fel y'i hysgrifennwyd yn y ddogfen, yn ei hiaith ei hun.
   enteredInError: Wedi'i gofnodi mewn camgymeriad
   timeline: Dangos fel llinell amser
@@ -483,6 +484,7 @@ values:
   yes: Ie
   no: Na
   resourceOfType: 'Cofnod {$type}'
+  resourceUnreadable: 'Cofnod {$type} nad oedd modd ei ddangos yma'
 
 status:
   active: Gweithredol
@@ -758,6 +760,7 @@ service:
     delete: Dileu
     deleteNamed: 'Dileu {$title}'
     confirmDelete: Cadarnhau dileu
+    confirmDeleteNamed: 'Cadarnhau dileu: {$title}'
     cancelDelete: Canslo
     refresh: Adnewyddu
   view:
@@ -772,6 +775,7 @@ service:
     forbidden: "Gwrthododd y gwasanaeth y cais hwnnw."
     notFound: Nid yw'r crynodeb hwnnw wedi'i storio mwyach.
     refused: Ni storiodd y gwasanaeth y ffeil honno, gan nad yw'n ddogfen IPS.
+    tooLarge: "Mae'r ddogfen yn fwy nag y mae'r gwasanaeth yn ei derbyn (10 MB)."
     unreachable: Nid oedd modd cyrraedd y gwasanaeth.
     unreadable: Nid oedd modd darllen y ffeil honno fel JSON neu YAML.
     service: Nid oedd modd i'r gwasanaeth wneud hynny. Rhowch gynnig arall arni yn nes ymlaen.

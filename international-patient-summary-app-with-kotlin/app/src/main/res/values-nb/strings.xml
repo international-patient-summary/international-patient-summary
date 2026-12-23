@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Dele sammendraget for %1$s?</string>
     <string name="share_confirm_body">Sammendrag for mer enn én person er åpne. Sjekk at dette er personen du vil dele sammendraget for.</string>
     <string name="share_confirm_action">Del</string>
+    <string name="share_failed">Sammendraget kunne ikke deles. Prøv igjen.</string>
 </resources>

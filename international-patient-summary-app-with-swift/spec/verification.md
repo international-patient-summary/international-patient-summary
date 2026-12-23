@@ -36,15 +36,15 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-VIEW-1              | `FormatTests.firstReadableNameInThePreferredCategory`, `datesWriteTheMonthAsText`, `ages`; `DocumentTests.patientBanner`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testTheExamplesOpenAndClear`          |
 | M-VIEW-2              | `DocumentTests.documentDetails`                                          |
 | M-VIEW-3              | `DocumentTests.sectionsKeepCompositionOrder`, `aMissingRequiredSectionIsListedLast` |
-| M-VIEW-4              | `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-4              | `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `unnamedEntriesAndWrittenDates`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
 | M-VIEW-5              | `DocumentTests.absentStatesFromEmptyReason`, `aMixedAllergyListIsKnown`, `sectionStatesFollowTheViewersOrder`; `FormatTests.absentStates`; `IdentitySafetyTests`; UI |
-| M-VIEW-6              | `FormatTests.narrativeBecomesPlainText`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage` |
+| M-VIEW-6              | `FormatTests.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `FormatTests.displayPrefersDisplayThenTextThenSystemAndCode`, `statusesAreCodes` |
 | M-VIEW-8              | UI `testContentsMovesToASection`                                         |
 | M-LOAD-4              | By hand on a simulator: `xcrun simctl openurl <device> file:///path/bundle-minimal.json` opens Martha DeLarosa (cold and warm); a JSON that is not a Bundle shows the `not_a_bundle` alert; nothing is left in `Documents/Inbox` |
 | M-LOAD-2, M-LIST-3    | UI `testPasteRefusalAndShare` (plain text refused as `not_json`, list unchanged; an IPS opens) |
-| M-SHARE-1             | `DocumentTests.sharingGivesBackTheExactBytes`; UI `testPasteRefusalAndShare` (the sheet names `international-patient-summary`, JSON) |
-| M-PRIV-1              | `TemporaryShareTests` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); no networking code or entitlement; UI share tests |
+| M-SHARE-1             | `DocumentTests.sharingGivesBackTheExactBytes`; app `SummaryScreenTests.aShareThatCannotBeWrittenSaysSo`; UI `testPasteRefusalAndShare` (the sheet names `international-patient-summary`, JSON) |
+| M-PRIV-1              | `TemporaryShareTests` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); app `DelegateTests.launchRemovesALeftoverShareFile`, `launchRemovesFilesLeftInTheInbox`; no networking code or entitlement; UI share tests |
 | M-PRIV-3, M-ABOUT-1   | UI `testTheExamplesOpenAndClear`                                         |
 | M-A11Y-2              | UI `testTheLargestTextSize`; `testLanguageAtTheLargestTextSize_ar`, `_he`, `_de`, `_fi`                                              |
 | M-I18N-1              | UI: no ⟦key⟧ on any screen visited                                       |

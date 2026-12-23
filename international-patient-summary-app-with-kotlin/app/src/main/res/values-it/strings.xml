@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Condividere il riepilogo di %1$s?</string>
     <string name="share_confirm_body">Sono aperti i riepiloghi di più persone. Verifica che sia la persona che vuoi condividere.</string>
     <string name="share_confirm_action">Condividi</string>
+    <string name="share_failed">Non è stato possibile condividere il riepilogo. Riprova.</string>
 </resources>

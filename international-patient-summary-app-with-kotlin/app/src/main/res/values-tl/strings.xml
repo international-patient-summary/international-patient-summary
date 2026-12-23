@@ -172,4 +172,5 @@
     <string name="share_confirm_title">Ibahagi ang buod ni %1$s?</string>
     <string name="share_confirm_body">Bukas ang mga buod ng higit sa isang tao. Tiyaking ito ang taong gusto mong ibahagi.</string>
     <string name="share_confirm_action">Ibahagi</string>
+    <string name="share_failed">Hindi naibahagi ang buod. Subukang muli.</string>
 </resources>
