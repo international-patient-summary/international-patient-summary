@@ -299,6 +299,14 @@ function base(
 	};
 }
 
+function reactionSubstance(r: AllergyIntolerance): string | undefined {
+	for (const reaction of r.reaction ?? []) {
+		const words = displayOf(reaction.substance);
+		if (words) return words;
+	}
+	return undefined;
+}
+
 function allergyModel(
 	entry: ResolvedEntry,
 	r: AllergyIntolerance,
@@ -329,7 +337,8 @@ function allergyModel(
 	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start ?? r.onsetString;
 	const m: AllergyModel = {
-		...base(entry, r, displayOf(r.code), t, r.code),
+		// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
+		...base(entry, r, displayOf(r.code) ?? reactionSubstance(r), t, r.code),
 		kind: 'allergy',
 		reaction: reactionText || undefined,
 		severity,
@@ -905,7 +914,10 @@ function reportModel(
 		const hit = doc.resolve(ref.reference, entry.fullUrl, r);
 		if (hit?.resourceType === 'Observation')
 			results.push(
-				observationModel({ reference: ref.reference ?? '', resource: hit }, hit, doc, ctx)
+				withSource(
+					observationModel({ reference: ref.reference ?? '', resource: hit }, hit, doc, ctx),
+					t
+				)
 			);
 	}
 	const m: ReportModel = {
@@ -1075,15 +1087,33 @@ function genericModel(
 	return m;
 }
 
-/** The view model of one resolved entry. */
-export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
-	const model = kindOf(entry, doc, ctx);
-	// What a person said of themselves never reads as a clinician's entry (spec §6.12).
+/** What a person said of themselves never reads as a clinician's entry (spec §6.12). */
+function withSource<T extends EntryModel>(model: T, t: Translate): T {
 	if (patientAsserted(model.resource)) {
-		model.sourceLabel = ctx.t('values.patientStated');
-		model.fields.push(...field(ctx.t, 'source', model.sourceLabel));
+		model.sourceLabel = t('values.patientStated');
+		model.fields.push(...field(t, 'source', model.sourceLabel));
 	}
 	return model;
+}
+
+/** The view model of one resolved entry. */
+export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
+	try {
+		return withSource(kindOf(entry, doc, ctx), ctx.t);
+	} catch {
+		// A shape no FHIR version has. Say so in its place, never drop it or the page (§7).
+		return unreadableModel(entry, ctx.t);
+	}
+}
+
+function unreadableModel(entry: ResolvedEntry, t: Translate): GenericModel {
+	const resource = entry.resource as FhirResource;
+	const title = t('values.resourceUnreadable', { type: String(resource.resourceType) });
+	return {
+		...base(entry, resource, title, t),
+		kind: 'generic',
+		fields: field(t, 'item', title)
+	};
 }
 
 function kindOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
@@ -1124,13 +1154,16 @@ export function sectionModels(
 	const grouped = new Set<FhirResource>();
 	for (const e of section.entries)
 		if (e.resource?.resourceType === 'DiagnosticReport')
-			for (const ref of e.resource.result ?? []) {
-				const hit = doc.resolve(ref.reference, e.fullUrl, e.resource);
+			for (const ref of Array.isArray(e.resource.result) ? e.resource.result : []) {
+				const hit = doc.resolve(ref?.reference, e.fullUrl, e.resource);
 				if (hit) grouped.add(hit);
 			}
-	return section.entries
-		.filter((e) => e.resource && !grouped.has(e.resource))
-		.map((e) => modelOf(e, doc, ctx));
+	const models = section.entries.map((e) => (e.resource ? modelOf(e, doc, ctx) : undefined));
+	// A report that could not be shown shows no results: they then stand for themselves.
+	const unread = section.entries.some(
+		(e, i) => e.resource?.resourceType === 'DiagnosticReport' && models[i]?.kind !== 'report'
+	);
+	return models.filter((m): m is EntryModel => !!m && (unread || !grouped.has(m.resource)));
 }
 
 /**
@@ -1146,10 +1179,54 @@ export function scopedAbsentModels(
 	return section.absentEntries.filter((e) => e.resource).map((e) => modelOf(e, doc, ctx));
 }
 
+/** What the danger box says of one Alerts or Allergies section (F-VIEW-1, F-EXP-3). */
+export interface DangerContent {
+	/** The section's own kind of entry that is active, in document order. */
+	active: (AllergyModel | AlertModel)[];
+	/** Entries of another type, such as a Condition: shown by name, never dropped. */
+	others: EntryModel[];
+	/** True only when every entry was found and read, and none of them is active. */
+	noneActive: boolean;
+}
+
+export function dangerContent(
+	section: IpsSection,
+	doc: IpsDocument,
+	ctx: FormatContext
+): DangerContent {
+	const models = section.state === 'known' ? sectionModels(section, doc, ctx) : [];
+	const kind = section.key === 'alerts' ? 'alert' : 'allergy';
+	const active = models.filter((m): m is AllergyModel | AlertModel => {
+		if (m.kind !== kind) return false;
+		if (m.kind === 'alert') return m.active;
+		return (
+			m.kind === 'allergy' &&
+			m.clinicalStatus !== 'inactive' &&
+			m.clinicalStatus !== 'resolved' &&
+			m.verificationStatus !== 'refuted' &&
+			!m.enteredInError
+		);
+	});
+	const others = models.filter((m) => m.kind !== kind && !m.enteredInError);
+	return {
+		active,
+		others,
+		noneActive:
+			section.state === 'known' &&
+			active.length === 0 &&
+			others.length === 0 &&
+			section.unresolved.length === 0
+	};
+}
+
 /** Words for a section's state, used by every renderer and export alike. */
 export function stateLabel(section: IpsSection, t: Translate): string {
 	if (section.state === 'omitted') return t('state.omitted');
-	if (section.narrativeOnly) return t('state.narrativeOnly');
+	if (
+		section.narrativeOnly ||
+		(section.state === 'known' && !section.entries?.length && section.narrative)
+	)
+		return t('state.narrativeOnly');
 	if (section.state === 'known') return t('state.known');
 	if (section.absentEntries.length > 0) {
 		// "No known allergies" as the document coded it, in the document's words.

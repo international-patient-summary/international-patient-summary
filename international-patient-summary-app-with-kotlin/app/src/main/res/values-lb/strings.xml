@@ -71,6 +71,7 @@
     <string name="state_not_recorded">Net erfaasst</string>
     <string name="state_unavailable">Informatioun net disponibel</string>
     <string name="state_missing">Abschnitt feelt am Dokument</string>
+    <string name="state_narrative_only">Keng strukturéiert Andréi. Den Text vum Dokument follegt.</string>
     <string name="entry_not_found">Androung net an dësem Dokument fonnt</string>
     <string name="entry_no_concept">%1$s, keng Beschreiwung</string>
     <string name="narrative_show">Dokumententext weisen</string>
@@ -171,4 +172,5 @@
     <string name="share_confirm_title">D’Iwwersiicht vun %1$s deelen?</string>
     <string name="share_confirm_body">Iwwersiichte vu méi wéi enger Persoun sinn op. Kuckt no, ob dat d’Persoun ass, där hir Iwwersiicht Dir deele wëllt.</string>
     <string name="share_confirm_action">Deelen</string>
+    <string name="share_failed">De Resumé konnt net gedeelt ginn. Probéiert nach eng Kéier.</string>
 </resources>

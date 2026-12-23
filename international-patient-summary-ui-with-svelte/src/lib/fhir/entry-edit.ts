@@ -81,8 +81,9 @@ function allergyFields(r: AllergyIntolerance): EntryField[] {
 	const [reaction] = reactions;
 	return [
 		{ key: 'name', value: displayOf(r.code) ?? '' },
-		// Several reactions each keep their own severity, which one field cannot say.
-		...(reactions.length > 1
+		// Several reactions each keep their own severity, which one field cannot say. Nor can
+		// it say a description, which the viewer does not show.
+		...(reactions.length > 1 || words(reaction?.description)
 			? []
 			: ([
 					{
@@ -264,10 +265,9 @@ function setAllergy(r: AllergyIntolerance, patch: EntryPatch): void {
 		const reaction = list(r.reaction)[0] ?? { manifestation: [] };
 		if (patch.reaction !== undefined) {
 			reaction.manifestation = patch.reaction ? [{ text: patch.reaction }] : [];
-			setPrimitive(reaction, 'description', '');
 		}
 		if (patch.severity !== undefined) setPrimitive(reaction, 'severity', patch.severity);
-		if (reaction.manifestation.length > 0) r.reaction = [reaction];
+		if (list(reaction.manifestation).length > 0) r.reaction = [reaction];
 		else delete r.reaction;
 	}
 	if (patch.criticality !== undefined) setPrimitive(r, 'criticality', patch.criticality);
@@ -345,7 +345,8 @@ const escapeXml = (text: string): string =>
 /** Put the note first in the section's text, whose own words stay as written. */
 function addNote(section: CompositionSection, note: string, locale: string): void {
 	const added = `<p lang="${locale}" xml:lang="${locale}"><strong>${escapeXml(note)}</strong></p>`;
-	const div = words(section.text?.div);
+	// Whatever the text starts with (a declaration, a prefixed or missing <div>), it is kept.
+	const div = words(section.text?.div).replace(/^<\?xml[^>]*\?>\s*/, '');
 	const start = /^<div\b(?:[^>"']|"[^"]*"|'[^']*')*>/.exec(div)?.[0];
 	section.text = {
 		...section.text,
@@ -353,7 +354,7 @@ function addNote(section: CompositionSection, note: string, locale: string): voi
 		div:
 			start && !start.endsWith('/>')
 				? `${start}${added}${div.slice(start.length)}`
-				: `<div xmlns="http://www.w3.org/1999/xhtml">${added}</div>`
+				: `<div xmlns="http://www.w3.org/1999/xhtml">${added}${/^<div\b[^>]*\/>$/.test(div) ? '' : div}</div>`
 	};
 }
 

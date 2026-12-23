@@ -94,8 +94,14 @@ test.describe('service', () => {
 		await expect(page.locator('.patient-banner')).toContainText(name);
 		await page.getByRole('button', { name: 'Back to the stored summaries' }).click();
 		await item.getByRole('button', { name: 'Delete' }).click();
-		await item.getByRole('button', { name: 'Confirm delete' }).click();
+		const confirm = item.getByRole('button', { name: new RegExp(`Confirm delete: .*${name}`) });
+		await expect(confirm).toBeFocused();
+		await item.getByRole('button', { name: 'Cancel' }).click();
+		await expect(item.getByRole('button', { name: new RegExp(`^Delete .*${name}`) })).toBeFocused();
+		await item.getByRole('button', { name: 'Delete' }).click();
+		await confirm.click();
 		await expect(page.getByText('The service holds no summaries.')).toBeVisible();
+		await expect(page.locator('#service-summaries-heading')).toBeFocused();
 		expect(rows.size).toBe(0);
 
 		await page.getByRole('button', { name: 'Sign out' }).click();

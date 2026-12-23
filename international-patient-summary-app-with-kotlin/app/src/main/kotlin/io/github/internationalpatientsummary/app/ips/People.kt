@@ -45,15 +45,32 @@ object People {
 
     /**
      * A name compared ignoring case, accents, width and spacing: compatibility
-     * decomposed (NFKD), combining marks dropped, runs of white space made one
-     * space, lower case.
+     * decomposed (NFKD), accents dropped, runs of white space made one space,
+     * lower case.
      */
     fun nameKey(name: String): String =
         Normalizer.normalize(name, Normalizer.Form.NFKD)
-            .replace(COMBINING, "")
+            .let(::withoutAccents)
             .replace(SPACES, " ")
             .trim()
             .lowercase(Locale.ROOT)
+
+    /**
+     * [decomposed] without the marks that follow a Latin, Greek or Cyrillic letter. In
+     * other scripts a mark can be a vowel, a tone or voicing (राम, रमा), so it is kept.
+     */
+    private fun withoutAccents(decomposed: String): String = buildString {
+        var accented = false
+        decomposed.codePoints().forEach { char ->
+            if (!isMark(char)) accented = Character.UnicodeScript.of(char) in ACCENTED_SCRIPTS
+            if (!isMark(char) || !accented) appendCodePoint(char)
+        }
+    }
+
+    private fun isMark(char: Int): Boolean = when (Character.getType(char).toByte()) {
+        Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> true
+        else -> false
+    }
 
     /** What links a patient to others; none for a summary whose patient does not resolve. */
     private fun keys(patient: PatientInfo?): Set<String> {
@@ -75,7 +92,8 @@ object People {
     private fun isCalendarDay(date: String): Boolean =
         FULL_DATE.matches(date) && runCatching { LocalDate.parse(date) }.isSuccess
 
-    private val COMBINING = Regex("\\p{M}+")
+    private val ACCENTED_SCRIPTS =
+        setOf(Character.UnicodeScript.LATIN, Character.UnicodeScript.GREEK, Character.UnicodeScript.CYRILLIC)
     private val SPACES = Regex("\\s+")
     private val FULL_DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
 }

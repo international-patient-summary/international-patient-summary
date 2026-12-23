@@ -12,6 +12,7 @@
 // caller is told so it can warn before download.
 import { pdfPriority } from '../fhir/sections.ts';
 import {
+	dangerContent,
 	scopedAbsentModels,
 	sectionModels,
 	stateLabel,
@@ -19,6 +20,7 @@ import {
 	type MedicationModel
 } from '../fhir/models.ts';
 import { identifierText } from '../fhir/format.ts';
+import { narrativeToText } from '../fhir/narrative.ts';
 import { documentSummary, patientSummary } from '../fhir/summary.ts';
 import type { FormatContext, IpsDocument, IpsSection, SectionKey } from '../fhir/types.ts';
 
@@ -205,30 +207,26 @@ function definition(
 	];
 	for (const key of MUST_SHOW) {
 		for (const section of doc.sections.filter((s) => s.key === key)) {
-			const models =
-				section.state === 'known'
-					? sectionModels(section, doc, ctx).filter((m) => {
-							if (m.kind === 'allergy')
-								return (
-									m.clinicalStatus !== 'inactive' &&
-									m.clinicalStatus !== 'resolved' &&
-									m.verificationStatus !== 'refuted' &&
-									!m.enteredInError
-								);
-							if (m.kind === 'alert') return m.active;
-							return !m.enteredInError;
-						})
-					: [];
+			const { active, others, noneActive } = dangerContent(section, doc, ctx);
 			danger.push({ text: t(`sections.${key}.title`), bold: true, margin: [0, 2, 0, 1] });
-			if (models.length === 0)
+			if (section.state !== 'known') danger.push({ text: stateLabel(section, t), italics: true });
+			if (noneActive)
 				danger.push({
-					text:
-						section.state === 'known'
-							? t(key === 'allergies' ? 'patient.noActiveAllergies' : 'patient.noActiveAlerts')
-							: stateLabel(section, t),
+					text: t(key === 'allergies' ? 'patient.noActiveAllergies' : 'patient.noActiveAlerts'),
 					italics: true
 				});
-			else for (const m of models) danger.push(itemLine(m, base));
+			for (const m of [...active, ...others]) danger.push(itemLine(m, base));
+			if (section.unresolved.length > 0)
+				danger.push({
+					text: t('viewer.unresolvedInline', { count: section.unresolved.length }),
+					bold: true
+				});
+			// An allergy written only as text is still an allergy: print the text.
+			if (
+				section.narrative &&
+				section.entries.length + section.absentEntries.length + section.unresolved.length === 0
+			)
+				danger.push({ text: narrativeToText(section.narrative) });
 			for (const m of scopedAbsentModels(section, doc, ctx)) danger.push({ text: m.title });
 		}
 	}
@@ -325,21 +323,31 @@ function definition(
 	};
 }
 
-/** Strip Unicode bidi isolates that MF2 places around placeholders; fonts lack them. */
-function stripIsolates(node: Content): Content {
-	if (typeof node === 'string') return node.replace(/[\u2066-\u2069]/g, '');
-	if (Array.isArray(node)) return node.map(stripIsolates);
+/** Signs no bundled font can draw, which would all print as the same empty box. */
+const SIGNS: Record<string, string> = { '≤': '<=', '≥': '>=', '≈': '~' };
+
+/**
+ * Text the bundled fonts can draw: the comparison signs in ASCII, and no
+ * bidi control, such as the isolates that MF2 places around placeholders.
+ */
+export function printable(text: string): string {
+	return text.replace(/\p{Bidi_Control}/gu, '').replace(/[≤≥≈]/g, (sign) => SIGNS[sign]);
+}
+
+function printableContent(node: Content): Content {
+	if (typeof node === 'string') return printable(node);
+	if (Array.isArray(node)) return node.map(printableContent);
 	if (node && typeof node === 'object') {
 		const out: Record<string, unknown> = {};
 		for (const [k, v] of Object.entries(node))
 			out[k] =
-				typeof v === 'function' ? wrapFn(v as (...a: unknown[]) => unknown) : stripIsolates(v);
+				typeof v === 'function' ? wrapFn(v as (...a: unknown[]) => unknown) : printableContent(v);
 		return out;
 	}
 	return node;
 }
 function wrapFn(fn: (...a: unknown[]) => unknown) {
-	return (...args: unknown[]) => stripIsolates(fn(...args));
+	return (...args: unknown[]) => printableContent(fn(...args));
 }
 
 /** The order in which plans are tried: shrink, then trim, then omit. */
@@ -431,7 +439,9 @@ export async function exportPdf(
 			};
 	const font = cjk ? 'NotoSansSC' : 'NotoSans';
 	const build = (plan: Plan) =>
-		stripIsolates(definition(doc, ctx, prepared, plan, options, font, measured)) as DocDefinition;
+		printableContent(
+			definition(doc, ctx, prepared, plan, options, font, measured)
+		) as DocDefinition;
 
 	let chosen: Plan | undefined;
 	let last: Plan = { fontSize: FONT_SIZES[0], caps: new Map() };

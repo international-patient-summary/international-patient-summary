@@ -15,6 +15,6 @@
 	<Details class="narrative" summary={t('viewer.narrative')} bind:open={isOpen}>
 		<!-- Sanitised by DOMPurify with a FHIR narrative allowlist (narrative.ts). -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<div class="narrative-body" {lang}>{@html html}</div>
+		<div class="narrative-body" {lang} dir="auto">{@html html}</div>
 	</Details>
 {/if}

@@ -17,13 +17,14 @@ export type RemoteError =
 	| 'refused'
 	| 'unreachable'
 	| 'unreadable'
-	| 'service';
+	| 'service'
+	| 'tooLarge';
 
 /** The shape of a service access key (its S-AUTH-2): prefix, id, secret. */
 const ACCESS_KEY = /^ips_[0-9a-f]{32}_[0-9a-f]{62}$/;
 
 export function errorKey(error: unknown): RemoteError {
-	if (error instanceof LoadError) return 'unreadable';
+	if (error instanceof LoadError) return error.key === 'tooLarge' ? 'tooLarge' : 'unreadable';
 	if (!(error instanceof ServiceError)) return 'service';
 	switch (error.status) {
 		case 0:
@@ -35,6 +36,7 @@ export function errorKey(error: unknown): RemoteError {
 		case 404:
 			return 'notFound';
 		case 413:
+			return 'tooLarge';
 		case 415:
 		case 422:
 			return 'refused';
@@ -123,21 +125,19 @@ export class RemoteSession {
 		});
 	}
 
+	/** Open a stored summary. A failure, or an answer that comes too late, leaves Home as it is. */
 	open(listing: SummaryListing): Promise<void> {
+		const turn = viewer.claim();
 		return this.#run(async (gen) => {
 			const { bundle, rawJson } = await this.#require().read(listing.id);
-			if (gen !== this.#generation) return;
-			this.openErrors = [];
-			const shown = viewer.open({
+			if (gen !== this.#generation || !viewer.isCurrent(turn)) return;
+			// Said here, not left for Home to show.
+			this.openErrors = viewer.replace({
 				data: bundle,
 				rawJson,
 				format: 'json',
 				source: { kind: 'service', name: listing.patient ?? listing.title ?? listing.id }
 			});
-			if (shown) return;
-			// Said here, not left for Home to show.
-			this.openErrors = viewer.errors;
-			viewer.clear();
 		}, false);
 	}
 
@@ -187,8 +187,10 @@ export class RemoteSession {
 			}
 		);
 		const expectedGen = expiredInRun ? gen + 1 : gen;
-		if (expectedGen === this.#generation)
-			this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
+		if (expectedGen !== this.#generation) return;
+		this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
+		// Said beside the document, so not on the service page too, unless the session ended.
+		if (!expiredInRun) this.error = undefined;
 	}
 
 	signOut(): void {

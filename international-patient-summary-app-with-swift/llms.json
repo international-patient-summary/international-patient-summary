@@ -105,7 +105,11 @@
       {
         "name": "Format",
         "path": "IPSKit/Sources/IPSKit/Format.swift",
-        "description": "displayOf, names, strict dates and ages, exact-token quantities, narrative as plain text"
+        "description": "displayOf, names, strict dates and ages, exact-token quantities"
+      },
+      {
+        "path": "IPSKit/Sources/IPSKit/Narrative.swift",
+        "description": "narrative as plain text"
       },
       {
         "name": "People",

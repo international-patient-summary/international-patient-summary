@@ -3,6 +3,7 @@ package io.github.internationalpatientsummary.app.ips
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -33,6 +34,23 @@ class CheckTest {
         assertRefused(Refusal.NOT_JSON, "not json")
         assertRefused(Refusal.NOT_JSON, "{\"resourceType\":")
         assertRefused(Refusal.NOT_JSON, "")
+    }
+
+    @Test fun refusesWordsAndNumbersThatAreNotJson() {
+        fun withValue(value: String) = minimal().replaceFirst("{", "{\"language\":$value,")
+        for (bad in listOf("4d", "NaN", "Infinity", "0x1p3", "word", "TRUE", "01", "1.", ".5", "+1", "-", "[1,[4f]]", "{\"a\":4d}")) {
+            assertRefused(Refusal.NOT_JSON, withValue(bad))
+        }
+        for (good in listOf("4", "-0.50", "1e-7", "1E+3", "true", "false", "null", "\"4d\"", "[1,[2]]")) {
+            assertNull(good, refusalOf(withValue(good)))
+        }
+    }
+
+    @Test fun refusesInvalidUtf8() {
+        val bytes = minimal().replaceFirst("{", "{\"language\":\"~\",").toByteArray()
+        assertNull(refusalOf(String(bytes)))
+        bytes[bytes.indexOf('~'.code.toByte())] = 0xE9.toByte() // Latin-1 é
+        assertEquals(Refusal.NOT_JSON, assertThrows(RefusedException::class.java) { IpsCheck.parse(bytes) }.refusal)
     }
 
     @Test fun refusesANonBundle() {

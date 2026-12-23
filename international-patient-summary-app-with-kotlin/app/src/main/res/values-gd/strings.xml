@@ -71,6 +71,7 @@
     <string name="state_not_recorded">Gun chlàradh</string>
     <string name="state_unavailable">Chan eil fiosrachadh ri fhaighinn</string>
     <string name="state_missing">Earrann a dhìth san sgrìobhainn</string>
+    <string name="state_narrative_only">Chan eil innteartan structaraichte ann. Tha teacsa na sgrìobhainne a’ leantainn.</string>
     <string name="entry_not_found">Cha deach an innteart a lorg san sgrìobhainn seo</string>
     <string name="entry_no_concept">%1$s, gun tuairisgeul</string>
     <string name="narrative_show">Seall teacsa na sgrìobhainne</string>
@@ -171,4 +172,5 @@
     <string name="share_confirm_title">A bheil thu airson an geàrr-chunntas air %1$s a cho-roinneadh?</string>
     <string name="share_confirm_body">Tha geàrr-chunntasan air barrachd air aon duine fosgailte. Dèan cinnteach gur e seo an duine a tha thu airson a cho-roinneadh.</string>
     <string name="share_confirm_action">Co-roinn</string>
+    <string name="share_failed">Cha b’ urrainnear an geàrr-chunntas a cho-roinneadh. Feuch ris a-rithist.</string>
 </resources>

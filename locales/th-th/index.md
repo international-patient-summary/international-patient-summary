@@ -89,7 +89,7 @@ IPS คือกลุ่มมาตรฐานที่ประสานก�
 | มาตรฐาน | องค์กร | บทบาท |
 |---|---|---|
 | **EN 17269** | CEN (คณะกรรมการมาตรฐานยุโรป) | ชุดข้อมูล IPS เชิงนามธรรม เผยแพร่ในปี 2019 |
-| **ISO 27269** | ISO (องค์การระหว่างประเทศว่าด้วยการมาตรฐาน) | ฉบับสากลของชุดข้อมูล IPS เชิงนามธรรม เผยแพร่ในปี 2021 |
+| **ISO 27269:2025** | ISO (องค์การระหว่างประเทศว่าด้วยการมาตรฐาน) | ฉบับสากลของชุดข้อมูล IPS เชิงนามธรรม เผยแพร่ในปี 2025 |
 | **CEN/TS 17288** | CEN | แนวปฏิบัติการนำ IPS ไปใช้ข้ามพรมแดน |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | การเข้ารหัสสมัยใหม่ที่เป็นมิตรกับ API และรูปแบบหลักในการนำไปใช้ STU 2 (2.0.x) เพิ่มหมวด Alerts และ Patient Story อนุญาตให้มีหมวดว่าง ชี้แจง `$summary` และเปลี่ยนไปใช้ศัพท์ SNOMED CT IPS [[9]](#ref-9) |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | การเข้ารหัสแบบเอกสาร XML ซึ่งพบทั่วไปในโครงสร้างพื้นฐานระดับชาติและยุโรปที่มีอยู่ |
@@ -320,7 +320,7 @@ IPS เป็นมาตรฐาน ไม่ใช่กฎหมาย ก�
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - IPS continuous build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - International Patient Summary project site: <https://international-patient-summary.net/>
-- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS เป็นมาตรฐาน ไม่ใช่กฎหมาย ก�
 - [IPS generation and data inclusion](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) ครอบคลุม `$summary` และวิธีเลือกเนื้อหา
 - [HL7 CDA IPS Implementation Guide, continuous build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/79491.html) *(ยังไม่ได้ตรวจสอบ)*
+- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/84639.html) *(ยังไม่ได้ตรวจสอบ)*
 - [ISO/TC 215 Health informatics committee](https://www.iso.org/committee/54960.html) *(ยังไม่ได้ตรวจสอบ)*
 - [IHE FHIR International Patient Summary profile (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS เป็นมาตรฐาน ไม่ใช่กฎหมาย ก�
 
 แหล่งข้อมูลเหล่านี้ไม่ได้อ้างอิงไว้ข้างต้น แต่เป็นเอกสารอ้างอิงหลักของตัวมาตรฐานเอง
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

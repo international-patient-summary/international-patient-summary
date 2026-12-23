@@ -16,6 +16,7 @@ import io.github.internationalpatientsummary.app.ips.Refusal
 import io.github.internationalpatientsummary.app.ips.RefusedException
 import io.github.internationalpatientsummary.app.ips.Summary
 import io.github.internationalpatientsummary.app.ips.SummaryReader
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,6 +38,7 @@ sealed interface Problem {
     data class Refused(val refusal: Refusal) : Problem
     data object Unreadable : Problem
     data object EmptyClipboard : Problem
+    data object ShareFailed : Problem
 }
 
 /** Whether everything open is safely represented by the encrypted store. */
@@ -258,11 +260,10 @@ class AppViewModel internal constructor(
             val result = withContext(Dispatchers.Default) {
                 try {
                     Result.success(SummaryReader.open(withContext(Dispatchers.IO) { read() }, store.newId()))
-                } catch (e: RefusedException) {
-                    Result.failure(e)
-                } catch (e: IOException) {
-                    Result.failure(e)
-                } catch (e: SecurityException) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A refusal, or whatever another app's file provider threw.
                     Result.failure(e)
                 }
             }

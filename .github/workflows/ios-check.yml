@@ -46,9 +46,24 @@ jobs:
           ln -s "$PWD/lily" ../../lilydesignsystem/lily-design-system
       - name: IPSKit unit tests
         working-directory: international-patient-summary-app-with-swift/IPSKit
-        run: swift test
+        run: |
+          swift test --enable-code-coverage
+          python3 ../../tools/check_coverage.py "$(swift test --show-codecov-path)" 98 /Sources/IPSKit/
       - name: App UI tests on a simulator
         run: |
           xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -enableCodeCoverage YES -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+          xcrun xccov view --report --json "$RUNNER_TEMP/tests.xcresult" > "$RUNNER_TEMP/coverage.json"
+          python3 ../tools/check_coverage.py "$RUNNER_TEMP/coverage.json" 90 IPSApp.app
+      # The two tests that an iPhone skips. One retry: the simulator's first start
+      # can swallow a tap, and a real fault fails both times.
+      - name: App UI tests on an iPad simulator
+        run: |
+          xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
+            -destination 'platform=iOS Simulator,name=iPad (A16)' \
+            -only-testing:IPSAppUITests/IPSAppUITests/testTheListSitsBesideTheSummaryOnIPad \
+            -only-testing:IPSAppUITests/IPSAppUITests/testRightToLeftOnIPad \
+            -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO

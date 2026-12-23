@@ -89,7 +89,7 @@ IPS는 서로 조율된 표준들의 집합입니다. ISO와 CEN 표준은 환�
 | 표준 | 기관 | 역할 |
 |---|---|---|
 | **EN 17269** | CEN(유럽표준화위원회) | 추상적 IPS 데이터 세트, 2019년 발행 |
-| **ISO 27269** | ISO(국제표준화기구) | 추상적 IPS 데이터 세트의 국제 버전, 2021년 발행 |
+| **ISO 27269:2025** | ISO(국제표준화기구) | 추상적 IPS 데이터 세트의 국제 버전, 2025년 발행 |
 | **CEN/TS 17288** | CEN | 국경 간 사용을 위한 IPS 구현 지침 |
 | **HL7 FHIR IPS 구현 가이드** | HL7 International | 현대적이고 API 친화적인 인코딩이며 주된 구현 형식. STU 2(2.0.x)는 경고 및 환자 이야기 섹션을 추가하고, 빈 섹션을 허용하며, `$summary`를 명확히 하고, SNOMED CT IPS 용어 체계로 이동했습니다 [[9]](#ref-9). |
 | **HL7 CDA IPS 구현 가이드** | HL7 International | XML 문서 기반 인코딩으로, 기존 국가 및 유럽 인프라에서 흔히 쓰입니다 |
@@ -320,7 +320,7 @@ IPS는 표준이지 법률이 아닙니다. 국가가 환자 요약을 교환해
 - HL7 FHIR IPS 구현 가이드: <https://hl7.org/fhir/uv/ips/>
 - IPS 지속 빌드: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - 국제 환자 요약 프로젝트 사이트: <https://international-patient-summary.net/>
-- ISO 27269(보건 정보학 — 국제 환자 요약): <https://www.iso.org/standard/79491.html>
+- ISO 27269(보건 정보학 — 국제 환자 요약): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS 용어 체계: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS는 표준이지 법률이 아닙니다. 국가가 환자 요약을 교환해
 - [IPS 생성과 데이터 포함](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html)은 `$summary`와 내용 선택 방법을 다룹니다.
 - [HL7 CDA IPS 구현 가이드, 지속 빌드](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS 제품 개요](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, 보건 정보학 — 국제 환자 요약](https://www.iso.org/standard/79491.html) *(확인되지 않음)*
+- [ISO 27269, 보건 정보학 — 국제 환자 요약](https://www.iso.org/standard/84639.html) *(확인되지 않음)*
 - [ISO/TC 215 보건 정보학 위원회](https://www.iso.org/committee/54960.html) *(확인되지 않음)*
 - [IHE FHIR 국제 환자 요약 프로파일(FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC 국제 환자 요약 보충 문서, 2020(PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS는 표준이지 법률이 아닙니다. 국가가 환자 요약을 교환해
 
 이 출처들은 위에서 인용되지 않았지만, 표준 자체에 대한 주요 참고 자료입니다.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

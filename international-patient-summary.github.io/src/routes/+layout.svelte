@@ -5,7 +5,8 @@
 	import { page } from '$app/state';
 	import { Footer, Header, SkipLink } from '@lilydesignsystem/svelte-headless';
 	import PickerBar from '@lilydesignsystem/svelte-picker-bar';
-	import { DEFAULT_LOCALE, localeLabel, matchLocale } from '#lib/locales.js';
+	import { DEFAULT_LOCALE, htmlAttributes, localeLabel, matchLocale } from '#lib/locales.js';
+	import { targetFromSearch } from '#lib/search.js';
 	import { ui } from '#lib/i18n.js';
 	import {
 		CODEBERG_REPO,
@@ -89,7 +90,15 @@
 		return path === resolve(href.slice(1)) || path === href;
 	}
 
-	// The locale picker only changes `lang`/`dir` and calls this; it never
+	// The page's language is its route's, not the saved one: About, search and
+	// the 404 page are English whatever language is saved. So the picker writes
+	// its `lang` and `dir` to an element that is not on the page.
+	const pickerTarget = typeof document === 'undefined' ? undefined : document.createElement('html');
+	$effect(() => {
+		Object.assign(document.documentElement, htmlAttributes(locale));
+	});
+
+	// The locale picker only saves the choice and calls this; it never
 	// navigates on its own. Each locale has the same routes, so swapping the
 	// `/<code>/` prefix is exact.
 	let restoredOnce = false;
@@ -117,15 +126,26 @@
 	function navigateToLocale(next) {
 		const restoring = !restoredOnce;
 		restoredOnce = true;
+		// The picker saves its default on a page with no locale, such as About. That is
+		// nobody's choice, so forget it: the home page can then still match the browser.
+		if (restoring && !locale && !hadSavedLocale) {
+			try {
+				localStorage.removeItem(`${STORAGE_PREFIX}.locale`);
+			} catch {
+				// Storage is refused, so nothing was saved.
+			}
+		}
 		const relPath =
 			basePrefix && path.startsWith(basePrefix) ? path.slice(basePrefix.length) || '/' : path;
 		if (locale) {
+			// Restoring the page's own locale: stay, with the section the link named.
+			if (next === locale) return;
 			goto(resolve(relPath.replace(/^\/[\w-]+/, `/${next}`).slice(1)), { refreshAll: true });
 			return;
 		}
 		// A search (/?<target>) is on the root page: restoring the saved locale
 		// must not navigate away and drop it.
-		if (relPath === '/' && page.url.search) return;
+		if (relPath === '/' && targetFromSearch(page.url.search)) return;
 		// The first onChange after a full page load is the picker restoring the
 		// saved locale, not a user choice. Only the root page acts on it.
 		if (restoring && relPath !== '/') return;
@@ -209,6 +229,7 @@
 			locales={pickerLocales}
 			localeProps={{
 				value: locale ?? '',
+				target: pickerTarget,
 				defaultValue: DEFAULT_LOCALE,
 				storageKey: `${STORAGE_PREFIX}.locale`,
 				localeLabels: Object.fromEntries(locales.map((code) => [code, localeLabel(code)])),

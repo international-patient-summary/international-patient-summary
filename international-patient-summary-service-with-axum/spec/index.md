@@ -114,7 +114,8 @@ it, or with a wrong one, `401`, before anything below.
 ### 4.1 `POST /fhir/Bundle` — store a document
 
 - **S-API-1** Accepts a JSON body of at most 10 MiB (10 485 760 bytes),
-  matching the viewer and mobile apps' input limit. Larger is `413`. A body that is not JSON is `415` (wrong media type)
+  matching the viewer and mobile apps' input limit. Larger is `413`, as is a
+  document that S-API-3's `id` would make larger. A body that is not JSON is `415` (wrong media type)
   or `400`/`422` (malformed), as Axa answers them.
 - **S-API-2** The body must be an IPS document. The checks run in this order,
   and the first that fails answers `422` with a problem whose `code` names
@@ -157,11 +158,14 @@ it, or with a wrong one, `401`, before anything below.
   only `title`, `date` and `subject.reference`, then the subject's entry
   with only `resourceType`, `id`, `name` and `meta.versionId`. It is matched
   as the viewer matches it: first an exact `fullUrl`, then `Type/id` under
-  the Composition's base, then `Type/id` or a `fullUrl` ending `/Type/id`; a
+  the Composition's base, then `Type/id` or a `fullUrl` ending in it. A
+  `Type/id` is a type name and a FHIR id (letters, digits, `-` and `.`, at most
+  64), and a `fullUrl` that does not end in one has no base. A
   `/_history/{version}` must equal `meta.versionId`. Resolution considers every
   entry at the best matching step, and includes the subject only when that sole
   match is a `Patient`. No section, entry, birth date or identifier is listed.
-  It has no `total`.
+  It has no `total`. Its query takes time in proportion to the entries it
+  reads, and stops after 30 seconds, before the request does.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`
   continues from the `next` link, which is present exactly when another
   page follows. A cursor is a storage time and an id, so it stays valid when
@@ -285,7 +289,7 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | Requirement | Test                                                                      |
 | ----------- | ------------------------------------------------------------------------- |
 | §3 table    | `tests/main/api.rs` `the_table_holds_only_a_document_bundle_with_an_entry_array` |
-| S-API-1     | `tests/main/api.rs` `a_body_that_is_not_json_is_refused`                       |
+| S-API-1     | `tests/main/api.rs` `a_body_that_is_not_json_is_refused`, `a_document_its_id_makes_too_large_is_refused` |
 | S-API-2     | `src/ips.rs` tests; `tests/main/api.rs` `a_non_ips_body_is_refused_with_a_pointer` |
 | S-API-3/4/6 | `tests/main/api.rs` `every_example_round_trips` (all five IG examples)         |
 | S-API-5     | `tests/main/api.rs` `an_id_this_service_never_issues_is_not_found`             |

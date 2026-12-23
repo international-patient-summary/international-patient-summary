@@ -6,7 +6,8 @@
   JSON) or a PDF for people (M-PDF-1). The file is the exact bytes the
   summary was opened from, typed `application/fhir+json`,
   named `international-patient-summary.json`. Never the patient's name or
-  identifiers in a file name. Nothing is shared without that tap.
+  identifiers in a file name. Nothing is shared without that tap. If it
+  cannot be written, the app says that the summary could not be shared.
 - **M-SHARE-2** When the open summaries are about more than one person
   (M-PEOPLE-1), Share first asks "Share the summary of" and the patient's
   name, so a carer does not send the wrong person's record; nothing is
@@ -20,7 +21,9 @@
   temporary directory, even when two records use the same public file name.
   Completion or cancellation deletes that share only, after a selected
   recipient has finished reading it; it cannot delete another recipient's
-  file. The next launch deletes every abandoned share directory.
+  file. Every launch, one that restores saved state included, deletes what
+  an earlier run left: share directories, and copies of incoming files
+  (M-LOAD-4).
 - **M-PRIV-2** When the app leaves the foreground, its window is covered,
   so the app switcher shows no patient data.
 - **M-PRIV-3** "Clear all" (with confirmation) deletes every summary and
@@ -48,7 +51,7 @@
     is one line: its concept in bold, then its details (M-VIEW-4) joined
     with " · "; an entry never splits across a page. Absent states read
     as on screen (M-VIEW-5); a section with narrative but no entries
-    prints its narrative as plain text (M-VIEW-6).
+    prints its narrative as plain text (M-VIEW-6), in the box too.
   - A footer on every page: when it was made, the source document's date,
     "IPS 2.0.1 (HL7 FHIR R4)", the not-a-medical-device notice, and
     "Page 1 of 1".

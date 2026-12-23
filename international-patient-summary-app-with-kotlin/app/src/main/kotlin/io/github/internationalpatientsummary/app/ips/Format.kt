@@ -121,11 +121,11 @@ object Format {
         return (parts("prefix") + given + listOfNotNull(family) + parts("suffix")).joinToString(" ")
     }
 
-    /** "5 mg", "<5 mmol/L": comparator, the value as written, a no-break space, the unit. */
+    /** "5 mg", "<5 mmol/L": comparator, the value as written, a no-break space, the unit. Null with no value. */
     fun quantity(quantity: JsonElement?): String? {
         if (quantity == null) return null
         val unit = quantity.text("unit") ?: quantity.text("code") ?: ""
-        val value = quantity.number("value") ?: return unit.ifEmpty { null }
+        val value = quantity.number("value") ?: return null
         val comparator = quantity.string("comparator")?.takeIf { it in COMPARATORS } ?: ""
         return if (unit.isEmpty()) "$comparator$value" else "$comparator$value $unit"
     }

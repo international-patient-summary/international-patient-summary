@@ -5,9 +5,13 @@
 package io.github.internationalpatientsummary.app.ips
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
 
 /** Why a document was refused: a stable code and a JSON pointer, never its content. */
 enum class Refusal(val code: String, val pointer: String) {
@@ -60,13 +64,35 @@ object IpsCheck {
         if (bytes.size > MAX_BYTES) throw RefusedException(Refusal.TOO_LARGE)
         val element = try {
             val start = if (bytes.size >= 3 && bytes.copyOfRange(0, 3).contentEquals(UTF8_BOM)) 3 else 0
-            Json.parseToJsonElement(String(bytes, start, bytes.size - start, Charsets.UTF_8))
+            // A decoder of its own reports invalid UTF-8; String() would replace it.
+            val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes, start, bytes.size - start)).toString()
+            Json.parseToJsonElement(text).also { if (!isStrict(it)) throw RefusedException(Refusal.NOT_JSON) }
+        } catch (_: CharacterCodingException) {
+            throw RefusedException(Refusal.NOT_JSON)
         } catch (_: IllegalArgumentException) {
             // SerializationException is an IllegalArgumentException.
             throw RefusedException(Refusal.NOT_JSON)
         }
         check(element)?.let { throw RefusedException(it) }
         return element as JsonObject
+    }
+
+    private val BARE_TOKEN = Regex("""true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?""")
+
+    /**
+     * The parser takes any bare word (`4d`, `NaN`, `0x1p3`) as a value; JSON has only
+     * numbers, true, false and null.
+     */
+    private fun isStrict(root: JsonElement): Boolean {
+        val waiting = ArrayDeque(listOf(root))
+        while (waiting.isNotEmpty()) {
+            when (val element = waiting.removeLast()) {
+                is JsonObject -> waiting.addAll(element.values)
+                is JsonArray -> waiting.addAll(element)
+                is JsonPrimitive -> if (!element.isString && !BARE_TOKEN.matches(element.content)) return false
+            }
+        }
+        return true
     }
 
     /**

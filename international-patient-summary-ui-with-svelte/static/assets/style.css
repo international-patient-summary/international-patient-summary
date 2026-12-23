@@ -1088,6 +1088,18 @@ button:disabled {
 	border-radius: 0;
 }
 
+/* A document's text runs the way its own first letters do, whatever the page's
+   direction: Arabic reads from the right, and "+44 …" or "<5 mg" beside it stays
+   in order (spec §4.3). In a narrative, each paragraph and cell for itself. */
+[class*='-record-list-item-'],
+[class*='medication-view-'],
+.record-title,
+.record-detail,
+.observation-component-name,
+.narrative-body :is(p, li, dt, dd, th, td, caption, h1, h2, h3, h4, h5, h6, pre):not([dir], [dir] *) {
+	unicode-bidi: plaintext;
+}
+
 .allergy-record-list-item-substance,
 .problem-record-list-item-condition,
 .immunization-record-list-item-vaccine,

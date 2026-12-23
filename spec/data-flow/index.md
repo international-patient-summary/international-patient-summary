@@ -87,6 +87,10 @@ does with it is beyond the app.
 
 **Removed:** Delete, Forget this person and Clear all remove the files at once.
 
+**Leftovers:** if the system ends the app during a share, or before it reads an incoming file,
+an unencrypted copy stays in the app's own storage until the next launch, which deletes it. On
+iOS the incoming copy is in a folder that device backups include.
+
 ## Not yet decided
 
 Retention and erasure, and how people are grouped on a device (root `tasks.md`, D2 and

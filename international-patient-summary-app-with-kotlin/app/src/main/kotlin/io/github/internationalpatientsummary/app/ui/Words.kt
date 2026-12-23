@@ -40,6 +40,7 @@ fun problemText(problem: Problem): Int = when (problem) {
     is Problem.Refused -> refusalText(problem.refusal)
     Problem.Unreadable -> R.string.problem_unreadable
     Problem.EmptyClipboard -> R.string.problem_empty_clipboard
+    Problem.ShareFailed -> R.string.share_failed
 }
 
 fun sectionTitle(key: SectionKey): Int = when (key) {
@@ -66,6 +67,14 @@ fun sectionTitleText(section: Section): String = when (val key = section.key) {
     null -> section.documentTitle ?: stringResource(R.string.section_untitled)
     else -> stringResource(sectionTitle(key))
 }
+
+/** The section's state in words; one with only a narrative says so, rather than "Not recorded" (M-VIEW-6). */
+fun stateText(section: Section): Int? =
+    if (section.state == SectionState.NOT_RECORDED && section.entries.isEmpty() && section.narrative != null) {
+        R.string.state_narrative_only
+    } else {
+        stateText(section.state)
+    }
 
 fun stateText(state: SectionState): Int? = when (state) {
     SectionState.KNOWN -> null

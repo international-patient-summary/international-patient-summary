@@ -42,7 +42,9 @@
 	<p class="ips-section-meta">
 		<span class="ips-section-level">{t(`level.${section.level}`)}</span>
 		{#if section.documentTitle && section.documentTitle !== title}
-			<span class="ips-section-document-title" lang={doc.language}>“{section.documentTitle}”</span>
+			<span class="ips-section-document-title" lang={doc.language} dir="auto">
+				“{section.documentTitle}”
+			</span>
 		{/if}
 		{#if section.code}<code class="ips-section-code" hidden={!viewer.showCodes}>
 				{section.key === 'generic' ? section.code : `LOINC ${section.code}`}
@@ -75,8 +77,8 @@
 
 	{#if scopedAbsent.length > 0}
 		<ul class="ips-section-absent-notes" lang={doc.language}>
-			{#each scopedAbsent as item (item.id)}
-				<li class="hint">{item.title}</li>
+			{#each scopedAbsent as item, i (`${item.id}#${i}`)}
+				<li class="hint" dir="auto">{item.title}</li>
 			{/each}
 		</ul>
 	{/if}

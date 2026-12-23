@@ -89,7 +89,7 @@ IPS என்பது ஒருங்கிணைந்த தரநிலை�
 | தரநிலை | அமைப்பு | பங்கு |
 |---|---|---|
 | **EN 17269** | CEN (ஐரோப்பிய தரப்படுத்தல் குழு) | IPS இன் சுருக்கமான தரவுத் தொகுப்பு, 2019 இல் வெளியிடப்பட்டது |
-| **ISO 27269** | ISO (சர்வதேச தரப்படுத்தல் அமைப்பு) | IPS இன் சுருக்கமான தரவுத் தொகுப்பின் சர்வதேசப் பதிப்பு, 2021 இல் வெளியிடப்பட்டது |
+| **ISO 27269:2025** | ISO (சர்வதேச தரப்படுத்தல் அமைப்பு) | IPS இன் சுருக்கமான தரவுத் தொகுப்பின் சர்வதேசப் பதிப்பு, 2025 இல் வெளியிடப்பட்டது |
 | **CEN/TS 17288** | CEN | எல்லை கடந்த பயன்பாட்டுக்கு IPS ஐச் செயல்படுத்துவதற்கான வழிகாட்டுதல் |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | நவீன, API-க்கு நட்பான குறியாக்கம் மற்றும் முதன்மைச் செயல்படுத்தல் வடிவம். STU 2 (2.0.x) Alerts மற்றும் Patient Story பிரிவுகளைச் சேர்த்தது, காலிப் பிரிவுகளை அனுமதித்தது, `$summary` ஐத் தெளிவுபடுத்தியது மற்றும் SNOMED CT IPS சொற்றொகுதிக்கு மாறியது [[9]](#ref-9). |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | XML அடிப்படையிலான ஆவணக் குறியாக்கம், தற்போதுள்ள தேசிய மற்றும் ஐரோப்பிய உள்கட்டமைப்புகளில் பொதுவானது |
@@ -320,7 +320,7 @@ IPS ஒரு தரநிலை, சட்டம் அல்ல. ஒரு ந
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - IPS continuous build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - International Patient Summary project site: <https://international-patient-summary.net/>
-- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS ஒரு தரநிலை, சட்டம் அல்ல. ஒரு ந
 - [IPS generation and data inclusion](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) `$summary` மற்றும் உள்ளடக்கத்தை எவ்வாறு தேர்ந்தெடுப்பது என்பதை உள்ளடக்குகிறது.
 - [HL7 CDA IPS Implementation Guide, continuous build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/79491.html) *(சரிபார்க்கப்படவில்லை)*
+- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/84639.html) *(சரிபார்க்கப்படவில்லை)*
 - [ISO/TC 215 Health informatics committee](https://www.iso.org/committee/54960.html) *(சரிபார்க்கப்படவில்லை)*
 - [IHE FHIR International Patient Summary profile (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS ஒரு தரநிலை, சட்டம் அல்ல. ஒரு ந
 
 இந்த மூலங்கள் மேலே மேற்கோள் காட்டப்படவில்லை, ஆனால் தரநிலைக்கான முதன்மைக் குறிப்புகளாகும்.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

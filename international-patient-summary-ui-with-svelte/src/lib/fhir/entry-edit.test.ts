@@ -74,7 +74,6 @@ const ALLERGY = {
 	reaction: [
 		{
 			substance: { text: 'Old pollen' },
-			description: 'Old words',
 			severity: 'severe',
 			manifestation: [{ text: 'Test hives' }]
 		}
@@ -154,6 +153,45 @@ describe('entryFields', () => {
 		expect(
 			values(docOf({ resourceType: 'Condition', onsetString: 'in childhood' }))
 		).not.toHaveProperty('onset');
+	});
+
+	it('does not offer a reaction whose description the viewer does not show', () => {
+		const described = {
+			...ALLERGY,
+			reaction: [{ ...ALLERGY.reaction[0], description: 'Needed adrenaline' }]
+		};
+		const doc = docOf(described);
+		expect(values(doc)).not.toHaveProperty('reaction');
+		expect(values(doc)).not.toHaveProperty('severity');
+		const { data } = editEntry(
+			doc,
+			undefined,
+			entryOf(doc) as EditableEntry,
+			{ criticality: 'low' },
+			NOTE
+		);
+		expect(JSON.stringify(data)).toContain('Needed adrenaline');
+	});
+
+	it.each([
+		['a declaration', '<?xml version="1.0"?><div>Author words</div>'],
+		['a comment', '<!-- made by hand --><div>Author words</div>'],
+		['a prefixed root', '<x:div xmlns:x="http://www.w3.org/1999/xhtml">Author words</x:div>'],
+		['no div', '<p>Author words</p>']
+	])('keeps a section text that starts with %s', (_, div) => {
+		const doc = docOf(ALLERGY);
+		doc.sections[0].section!.text = { status: 'additional', div };
+		const { data } = editEntry(
+			doc,
+			undefined,
+			entryOf(doc) as EditableEntry,
+			{ criticality: 'low' },
+			NOTE
+		);
+		const text = buildDocument(data).sections[0].narrative!;
+		expect(text).toContain('Author words');
+		expect(text.indexOf(NOTE.text)).toBeLessThan(text.indexOf('Author words'));
+		expect(text).not.toContain('<?xml');
 	});
 
 	it.each([
@@ -240,7 +278,7 @@ describe('editEntry', () => {
 			entryOf(edited(docOf(ALLERGY), { reaction: 'Test itch', severity: 'mild' }))
 		).toMatchObject({ reaction: [{ manifestation: [{ text: 'Test itch' }], severity: 'mild' }] });
 		expect(entryOf(edited(docOf(ALLERGY), { severity: '' }))).toMatchObject({
-			reaction: [{ manifestation: [{ text: 'Test hives' }], description: 'Old words' }]
+			reaction: [{ manifestation: [{ text: 'Test hives' }] }]
 		});
 		expect(entryOf(edited(docOf(ALLERGY), { reaction: '', severity: '' }))).not.toHaveProperty(
 			'reaction'

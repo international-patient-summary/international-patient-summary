@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,9 +54,10 @@ test.describe('loading and rendering', () => {
 		// Hold the first file read until the second fictional patient is on screen.
 		await page.evaluate(
 			(contents) => {
-				File.prototype.text = () =>
-					new Promise<string>((resolve) => {
-						document.addEventListener('finish-file-read', () => resolve(contents), { once: true });
+				const bytes = new TextEncoder().encode(contents).buffer;
+				File.prototype.arrayBuffer = () =>
+					new Promise((resolve) => {
+						document.addEventListener('finish-file-read', () => resolve(bytes), { once: true });
 					});
 			},
 			readFileSync(join(EXAMPLES_DIR, 'bundle-minimal.json'), 'utf8')
@@ -253,3 +255,28 @@ for (const width of [320, 1000])
 			.evaluateAll((all) => all.filter((d) => d.clientWidth < 100).map((d) => d.textContent));
 		expect(narrow).toEqual([]);
 	});
+
+test('a repeated reference and a broken one still show the document, and say so', async ({
+	page
+}) => {
+	const bundle = JSON.parse(
+		readFileSync(join(EXAMPLES_DIR, 'bundle-ips-all-sections.json'), 'utf8')
+	);
+	for (const { resource } of bundle.entry) {
+		if (resource.result) resource.result = [...resource.result, ...resource.result];
+		for (const section of resource.section ?? [])
+			if (section.entry)
+				section.entry = [...section.entry, ...section.entry, { reference: 'urn:uuid:gone' }];
+	}
+	await page.goto('/?lang=en-US');
+	await page.locator('input[type=file]').setInputFiles({
+		name: 'repeats.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from(JSON.stringify(bundle))
+	});
+	const danger = page.locator('.patient-danger');
+	await expect(danger).toContainText('Penicillin');
+	await expect(danger).toContainText('1 entry in this section could not be found');
+	const results = await new AxeBuilder({ page }).include('.patient-banner').analyze();
+	expect(results.violations).toEqual([]);
+});

@@ -80,6 +80,25 @@ describe('ExportMenu', () => {
 		expect(screen.getByRole('status').textContent).toContain('.pdf');
 	});
 
+	it.each(['closed', 'edited'])('downloads no PDF of a document since %s', async (how) => {
+		const user = userEvent.setup();
+		let finish: (() => void) | undefined;
+		const made = await pdf.exportPdf(null, null, { paper: 'auto' });
+		pdf.exportPdf.mockClear();
+		pdf.exportPdf.mockImplementationOnce(async () => {
+			await new Promise<void>((resolve) => (finish = resolve));
+			return made;
+		});
+		const { rerender, unmount } = render(ExportMenu, { doc: exampleDoc('bundle-minimal') });
+		await user.click(screen.getByRole('button', { name: 'Download' }));
+		await waitFor(() => expect(finish).toBeDefined());
+		if (how === 'closed') unmount();
+		else await rerender({ doc: exampleDoc('bundle-ips-all-sections') });
+		finish!();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(URL.createObjectURL).not.toHaveBeenCalled();
+	});
+
 	it('warns before downloading a PDF that exceeds one page', async () => {
 		pdf.overflow = true;
 		const user = userEvent.setup();

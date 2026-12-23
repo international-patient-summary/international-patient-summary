@@ -71,6 +71,7 @@
     <string name="state_not_recorded">Ba a rubuta ba</string>
     <string name="state_unavailable">Babu bayani</string>
     <string name="state_missing">Sashen ba ya cikin takardar</string>
+    <string name="state_narrative_only">Babu shigarwa masu tsari. Ga rubutun takardar a ƙasa.</string>
     <string name="entry_not_found">Ba a sami shigarwar a cikin wannan takarda ba</string>
     <string name="entry_no_concept">%1$s, babu bayani</string>
     <string name="narrative_show">Nuna rubutun takarda</string>
@@ -171,4 +172,5 @@
     <string name="share_confirm_title">A tura taƙaitaccen bayanin %1$s?</string>
     <string name="share_confirm_body">Taƙaitattun bayanan mutane fiye da ɗaya suna buɗe. Ku tabbatar cewa wannan shi ne mutumin da kuke son turawa.</string>
     <string name="share_confirm_action">Tura</string>
+    <string name="share_failed">Ba a iya raba taƙaitaccen bayanin ba. Sake gwadawa.</string>
 </resources>

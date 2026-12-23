@@ -89,7 +89,7 @@ IPS adalah keluarga standar yang terkoordinasi. Standar ISO dan CEN menentukan *
 | Standar | Badan | Peran |
 |---|---|---|
 | **EN 17269** | CEN (Komite Standardisasi Eropa) | Set data IPS abstrak, terbit tahun 2019 |
-| **ISO 27269** | ISO (Organisasi Internasional untuk Standardisasi) | Versi internasional set data IPS abstrak, terbit tahun 2021 |
+| **ISO 27269:2025** | ISO (Organisasi Internasional untuk Standardisasi) | Versi internasional set data IPS abstrak, terbit tahun 2025 |
 | **CEN/TS 17288** | CEN | Panduan penerapan IPS untuk penggunaan lintas batas |
 | **Panduan Implementasi HL7 FHIR IPS** | HL7 International | Pengodean modern yang ramah API dan format implementasi utama. STU 2 (2.0.x) menambahkan bagian Peringatan dan Kisah Pasien, mengizinkan bagian kosong, memperjelas `$summary`, dan beralih ke terminologi SNOMED CT IPS [[9]](#ref-9). |
 | **Panduan Implementasi HL7 CDA IPS** | HL7 International | Pengodean berbasis dokumen XML, umum pada infrastruktur nasional dan Eropa yang sudah ada |
@@ -320,7 +320,7 @@ IPS adalah standar, bukan undang-undang. Hukum menentukan apakah suatu negara wa
 - Panduan Implementasi HL7 FHIR IPS: <https://hl7.org/fhir/uv/ips/>
 - Build berkelanjutan IPS: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Situs proyek Ringkasan Pasien Internasional: <https://international-patient-summary.net/>
-- ISO 27269 (Informatika kesehatan — Ringkasan pasien internasional): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Informatika kesehatan — Ringkasan pasien internasional): <https://www.iso.org/standard/84639.html>
 - Terminologi SNOMED CT IPS: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Tautan ini mencakup sumber, spesifikasi, perangkat lunak, proyek, video, buku, d
 - [Pembangkitan IPS dan penyertaan data](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) mencakup `$summary` dan cara memilih konten.
 - [Panduan Implementasi HL7 CDA IPS, build berkelanjutan](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Ringkasan produk HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Informatika kesehatan — Ringkasan pasien internasional](https://www.iso.org/standard/79491.html) *(tidak diperiksa)*
+- [ISO 27269, Informatika kesehatan — Ringkasan pasien internasional](https://www.iso.org/standard/84639.html) *(tidak diperiksa)*
 - [Komite Informatika Kesehatan ISO/TC 215](https://www.iso.org/committee/54960.html) *(tidak diperiksa)*
 - [Profil IHE FHIR Ringkasan Pasien Internasional (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [Suplemen IHE PCC Ringkasan Pasien Internasional, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Kutipan bernomor di dalam teks, seperti [1], tertaut ke entri yang sesuai di baw
 
 Sumber-sumber ini tidak dikutip di atas, tetapi merupakan acuan utama untuk standar itu sendiri.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

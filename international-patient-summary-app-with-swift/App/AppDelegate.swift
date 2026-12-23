@@ -17,6 +17,16 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         FileManager.default.temporaryDirectory.appending(path: "share", directoryHint: .isDirectory)
     }
 
+    /// Where iOS puts the copy of a file sent to the app (M-LOAD-4). It is in backups, so nothing may stay.
+    static var inbox: URL {
+        URL.documentsDirectory.appending(path: "Inbox", directoryHint: .isDirectory)
+    }
+
+    static func clearInbox() {
+        let left = try? FileManager.default.contentsOfDirectory(at: inbox, includingPropertiesForKeys: nil)
+        left?.forEach { try? FileManager.default.removeItem(at: $0) }
+    }
+
     func application(
         _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,

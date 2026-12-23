@@ -89,7 +89,7 @@ De IPS is een familie van op elkaar afgestemde standaarden. De ISO- en CEN-stand
 | Standaard | Instantie | Rol |
 |---|---|---|
 | **EN 17269** | CEN (Europees Comité voor Normalisatie) | De abstracte IPS-dataset, gepubliceerd in 2019 |
-| **ISO 27269** | ISO (Internationale Organisatie voor Standaardisatie) | De internationale versie van de abstracte IPS-dataset, gepubliceerd in 2021 |
+| **ISO 27269:2025** | ISO (Internationale Organisatie voor Standaardisatie) | De internationale versie van de abstracte IPS-dataset, gepubliceerd in 2025 |
 | **CEN/TS 17288** | CEN | Richtlijnen voor het implementeren van de IPS voor grensoverschrijdend gebruik |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | De moderne, API-vriendelijke codering en het belangrijkste implementatieformaat. STU 2 (2.0.x) voegde de secties Waarschuwingen en Verhaal van de patiënt toe, stond lege secties toe, verduidelijkte `$summary` en stapte over op de SNOMED CT IPS-terminologie [[9]](#ref-9). |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | De op XML-documenten gebaseerde codering, gangbaar in bestaande nationale en Europese infrastructuren |
@@ -320,7 +320,7 @@ De IPS is een standaard, geen wet. Wetten bepalen of een land patiëntsamenvatti
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - Doorlopende IPS-build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Projectsite International Patient Summary: <https://international-patient-summary.net/>
-- ISO 27269 (Gezondheidsinformatica — Internationale patiëntsamenvatting): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Gezondheidsinformatica — Internationale patiëntsamenvatting): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS-terminologie: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Deze links bestrijken bronnen, specificaties, software, projecten, video's, boek
 - [IPS-generatie en opname van gegevens](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) behandelt `$summary` en hoe inhoud wordt geselecteerd.
 - [HL7 CDA IPS Implementation Guide, doorlopende build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Productbrief HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Gezondheidsinformatica — Internationale patiëntsamenvatting](https://www.iso.org/standard/79491.html) *(niet gecontroleerd)*
+- [ISO 27269, Gezondheidsinformatica — Internationale patiëntsamenvatting](https://www.iso.org/standard/84639.html) *(niet gecontroleerd)*
 - [ISO/TC 215 Commissie Gezondheidsinformatica](https://www.iso.org/committee/54960.html) *(niet gecontroleerd)*
 - [IHE FHIR International Patient Summary-profiel (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary-supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Genummerde verwijzingen in de tekst, zoals [1], linken naar de bijbehorende verm
 
 Deze bronnen worden hierboven niet aangehaald, maar zijn de primaire referenties voor de standaard zelf.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

@@ -71,6 +71,7 @@
     <string name="state_not_recorded">Nincs rögzítve</string>
     <string name="state_unavailable">Az információ nem érhető el</string>
     <string name="state_missing">A szakasz hiányzik a dokumentumból</string>
+    <string name="state_narrative_only">Nincsenek strukturált bejegyzések. Alább a dokumentum szövege következik.</string>
     <string name="entry_not_found">A bejegyzés nem található ebben a dokumentumban</string>
     <string name="entry_no_concept">%1$s, leírás nélkül</string>
     <string name="narrative_show">Dokumentumszöveg megjelenítése</string>
@@ -171,4 +172,5 @@
     <string name="share_confirm_title">Megosztja a következő személy összefoglalóját: %1$s?</string>
     <string name="share_confirm_body">Több személy összefoglalója van megnyitva. Ellenőrizze, hogy valóban ennek a személynek az összefoglalóját kívánja-e megosztani.</string>
     <string name="share_confirm_action">Megosztás</string>
+    <string name="share_failed">Az összefoglalót nem sikerült megosztani. Próbálja újra.</string>
 </resources>

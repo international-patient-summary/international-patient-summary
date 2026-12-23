@@ -3,6 +3,7 @@
 	// download. Everything is made in the browser; nothing is uploaded. The
 	// result is announced in a polite live region.
 	import { asset } from '$app/paths';
+	import { onDestroy } from 'svelte';
 	import {
 		Alert,
 		Button,
@@ -48,6 +49,10 @@
 		announcement = t('export.downloaded', { filename });
 	}
 
+	// Its document closed, or edited, while a PDF was made: that PDF is of nothing on screen.
+	let closed = false;
+	onDestroy(() => (closed = true));
+
 	const plain = (s: string) => s.replace(/[\u2066-\u2069]/g, '');
 
 	async function download() {
@@ -71,7 +76,8 @@
 				// pdfmake and the fonts load only now, on the first PDF (spec F-EXP-6).
 				const { browserPdfDeps, exportPdf } = await import('#lib/export/pdf.ts');
 				const deps = await browserPdfDeps(asset('fonts/OFL.txt').replace(/OFL\.txt$/, ''));
-				const result = await exportPdf(doc, ctx, { title: filename, paper }, deps);
+				const result = await exportPdf(of, ctx, { title: filename, paper }, deps);
+				if (closed || doc !== of) return;
 				blob = new Blob([result.bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
 				if (result.overflow) {
 					warning = true;

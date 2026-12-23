@@ -53,7 +53,7 @@ object SummaryReader {
             entry.absent == null &&
                 !entry.inactiveOrRefuted &&
                 entry.details.any { it.kind == DetailKind.CRITICALITY && it.value == "high" }
-        }.mapNotNull { it.text }
+        }.map { it.text ?: it.resourceType } // An allergy with no name still raises the alert, as on iOS.
 
     private fun readPatient(patient: JsonObject) = PatientInfo(
         name = Format.humanName(patient.list("name")),

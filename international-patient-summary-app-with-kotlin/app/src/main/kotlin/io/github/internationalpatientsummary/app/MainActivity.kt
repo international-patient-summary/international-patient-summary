@@ -29,6 +29,7 @@ import io.github.internationalpatientsummary.app.ips.Summary
 import io.github.internationalpatientsummary.app.ui.App
 import io.github.internationalpatientsummary.app.ui.LocalPopupFocus
 import io.github.internationalpatientsummary.app.ui.PopupFocus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -68,7 +69,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) ShareFiles.clear(this)
+        // Also after the system ended the app and saved its state; a share still open (rotation, a fold) is kept.
+        if (viewModel.activeShares.isEmpty) ShareFiles.clear(this)
         // Only a fresh start: a recreated activity (rotation, a fold) has the same
         // intent again, and its document is already open (M-LOAD-4).
         if (savedInstanceState == null) openIncoming(intent)
@@ -154,27 +156,27 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    /** The PDF being made, so a second tap does not make another (M-PDF-3). */
+    /** The share being made, so a second tap does not make another (M-PDF-3). */
     private var making: Job? = null
 
     private fun shareSummary(summary: Summary, format: ShareFormat) {
         val title = getString(R.string.share_title)
-        when (format) {
-            ShareFormat.FILE -> {
-                if (making?.isActive == true) return
-                making = lifecycleScope.launch {
-                    val prepared = withContext(Dispatchers.IO) { ShareFiles.intent(this@MainActivity, summary.bytes, title) }
-                    launchShare(prepared)
+        if (making?.isActive == true) return
+        making = lifecycleScope.launch {
+            val prepared = try {
+                when (format) {
+                    ShareFormat.FILE -> withContext(Dispatchers.IO) { ShareFiles.intent(this@MainActivity, summary.bytes, title) }
+                    // Laid out and drawn off the main thread; shared once it is written.
+                    ShareFormat.PDF -> withContext(Dispatchers.Default) { ShareFiles.pdfIntent(this@MainActivity, summary, title) }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A full disk, or a page that could not be drawn. Nothing is logged (M-PRIV-4).
+                viewModel.report(Problem.ShareFailed)
+                return@launch
             }
-            ShareFormat.PDF -> {
-                if (making?.isActive == true) return
-                // Laid out and drawn off the main thread; shared once it is written.
-                making = lifecycleScope.launch {
-                    val prepared = withContext(Dispatchers.Default) { ShareFiles.pdfIntent(this@MainActivity, summary, title) }
-                    launchShare(prepared)
-                }
-            }
+            launchShare(prepared)
         }
     }
 

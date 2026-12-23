@@ -89,7 +89,7 @@
 | المعيار | الجهة | الدور |
 |---|---|---|
 | **EN 17269** | CEN (اللجنة الأوروبية للتقييس) | مجموعة بيانات الملخص الدولي للمريض المجردة، نُشرت عام 2019 |
-| **ISO 27269** | ISO (المنظمة الدولية للتوحيد القياسي) | النسخة الدولية من مجموعة بيانات الملخص المجردة، نُشرت عام 2021 |
+| **ISO 27269:2025** | ISO (المنظمة الدولية للتوحيد القياسي) | النسخة الدولية من مجموعة بيانات الملخص المجردة، نُشرت عام 2025 |
 | **CEN/TS 17288** | CEN | إرشادات تنفيذ الملخص الدولي للمريض للاستخدام عبر الحدود |
 | **دليل تنفيذ HL7 FHIR IPS** | HL7 International | الترميز الحديث الملائم لواجهات برمجة التطبيقات وصيغة التنفيذ الأساسية. أضافت STU 2 (الإصدار 2.0.x) قسمي التنبيهات وقصة المريض، وسمحت بالأقسام الفارغة، وأوضحت `$summary`، وانتقلت إلى مصطلحات SNOMED CT IPS [[9]](#ref-9). |
 | **دليل تنفيذ HL7 CDA IPS** | HL7 International | الترميز القائم على وثائق XML، الشائع في البنى التحتية الوطنية والأوروبية القائمة |
@@ -320,7 +320,7 @@ Bundle (type = document)
 - دليل تنفيذ HL7 FHIR IPS: <https://hl7.org/fhir/uv/ips/>
 - البناء المستمر للملخص الدولي للمريض: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - موقع مشروع الملخص الدولي للمريض: <https://international-patient-summary.net/>
-- ISO 27269 (المعلوماتية الصحية — الملخص الدولي للمريض): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (المعلوماتية الصحية — الملخص الدولي للمريض): <https://www.iso.org/standard/84639.html>
 - مصطلحات SNOMED CT IPS: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Bundle (type = document)
 - [توليد IPS وتضمين البيانات](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) يغطي `$summary` وكيفية اختيار المحتوى.
 - [دليل تنفيذ HL7 CDA IPS، البناء المستمر](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [موجز منتج HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269، المعلوماتية الصحية — الملخص الدولي للمريض](https://www.iso.org/standard/79491.html) *(لم يُفحص)*
+- [ISO 27269، المعلوماتية الصحية — الملخص الدولي للمريض](https://www.iso.org/standard/84639.html) *(لم يُفحص)*
 - [لجنة ISO/TC 215 للمعلوماتية الصحية](https://www.iso.org/committee/54960.html) *(لم يُفحص)*
 - [ملف تعريف IHE FHIR للملخص الدولي للمريض (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [ملحق IHE PCC للملخص الدولي للمريض، 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Bundle (type = document)
 
 هذه المصادر غير مستشهد بها أعلاه، لكنها المراجع الأساسية للمعيار نفسه.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

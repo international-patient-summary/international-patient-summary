@@ -166,7 +166,9 @@ export function exportMarkdown(
 				`> ${escapeMarkdown(t('viewer.unresolvedInline', { count: section.unresolved.length }))}`,
 				''
 			);
-		if (options.includeNarrative && section.narrative) {
+		// With no entries the text is all the section says, so it is never left out.
+		const onlyText = section.narrativeOnly || (section.state === 'known' && models.length === 0);
+		if ((options.includeNarrative || onlyText) && section.narrative) {
 			const text = narrativeToText(section.narrative);
 			if (text) {
 				out.push(`**${escapeMarkdown(t('summary.narrative'))}:**`, '');

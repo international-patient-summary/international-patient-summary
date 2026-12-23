@@ -4,7 +4,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import PatientBanner from './PatientBanner.svelte';
 import type { IpsDocument, ResolvedEntry, SectionKey, SectionState } from '../fhir/types.ts';
 import { setupI18n } from '../i18n.ts';
-import { exampleDoc, repeatedSectionsDoc } from '../test-helpers.ts';
+import {
+	allergiesDoc,
+	allergyReference,
+	exampleDoc,
+	repeatedSectionsDoc
+} from '../test-helpers.ts';
 
 beforeAll(async () => {
 	setupI18n();
@@ -132,5 +137,46 @@ describe('PatientBanner danger box states', () => {
 		expect(list.getAttribute('data-status')).toBe('known');
 		expect(text(list)).toContain('No active allergies listed in this section');
 		expect(text(list)).not.toContain('Historical test allergen');
+	});
+});
+
+describe('PatientBanner entries that cannot be read as an allergy or an alert', () => {
+	const danger = (doc: IpsDocument) =>
+		text(render(PatientBanner, { doc }).container.querySelector('.patient-danger')!);
+	const resolved = { clinicalStatus: { coding: [{ code: 'resolved' }] } };
+	const condition = {
+		fullUrl: 'urn:uuid:00000000-0000-4000-8000-0000000000c1',
+		resource: { resourceType: 'Condition', code: { text: 'Penicillin anaphylaxis' } }
+	};
+
+	it('says when an allergy entry could not be found, beside one that was', () => {
+		const words = danger(allergiesDoc({ add: ['urn:uuid:gone'] }));
+		expect(words).toContain('penicillin');
+		expect(words).toContain('1 entry in this section could not be found');
+	});
+
+	it('never says "no active allergies" while an entry is unresolved', () => {
+		const words = danger(allergiesDoc({ allergy: resolved, add: ['urn:uuid:gone'] }));
+		expect(words).not.toContain('No active allergies');
+		expect(words).toContain('1 entry in this section could not be found');
+		expect(danger(allergiesDoc({ allergy: resolved }))).toContain('No active allergies');
+	});
+
+	it('names an entry of another type in the allergies section', () => {
+		const words = danger(allergiesDoc({ only: [condition.fullUrl], resources: [condition] }));
+		expect(words).toContain('Penicillin anaphylaxis');
+		expect(words).not.toContain('No active allergies');
+	});
+
+	it('says when an alert entry could not be found', () => {
+		const doc = withSection('alerts', { state: 'known', entries: [] });
+		doc.sections.find((s) => s.key === 'alerts')!.unresolved = ['Flag/gone'];
+		const words = danger(doc);
+		expect(words).toContain('1 entry in this section could not be found');
+		expect(words).not.toContain('No active alerts');
+	});
+
+	it('shows an entry the section lists twice', () => {
+		expect(danger(allergiesDoc({ add: [allergyReference()] }))).toContain('penicillin');
 	});
 });

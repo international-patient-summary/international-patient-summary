@@ -3,6 +3,7 @@
 use axa::context::Db;
 use serde_json::Value;
 use sqlx::{PgConnection, types::Json};
+use std::time::Duration;
 use uuid::Uuid;
 
 use crate::auth::Caller;
@@ -101,6 +102,26 @@ pub async fn log_access(
     Ok(())
 }
 
+/// `value` for the `jsonb` listing, with null for a number `jsonb` cannot hold (it stops at
+/// 131,072 digits before the point and 16,383 after). The document itself keeps the number.
+fn listable(value: &Value) -> Value {
+    match value {
+        Value::Number(number) => {
+            let text = number.to_string();
+            let exponent = text.split(['e', 'E']).nth(1);
+            let fits = text.len() <= 1_000
+                && exponent.is_none_or(|e| e.parse::<i32>().is_ok_and(|e| e.abs() <= 1_000_i32));
+            if fits { value.clone() } else { Value::Null }
+        }
+        Value::Array(items) => items.iter().map(listable).collect(),
+        Value::Object(fields) => fields
+            .iter()
+            .map(|(key, field)| (key.clone(), listable(field)))
+            .collect(),
+        _ => value.clone(),
+    }
+}
+
 fn listing_projection(bundle: &Value) -> Value {
     let Some(entries) = bundle.get("entry").and_then(Value::as_array) else {
         return serde_json::json!({ "entry": [] });
@@ -110,7 +131,7 @@ fn listing_projection(bundle: &Value) -> Value {
         .enumerate()
         .map(|(index, entry)| project_entry(entry, index == 0))
         .collect();
-    serde_json::json!({ "entry": projected })
+    listable(&serde_json::json!({ "entry": projected }))
 }
 
 fn project_entry(entry: &Value, is_first: bool) -> Value {
@@ -217,8 +238,10 @@ pub struct Listed {
 struct ListedRow(Uuid, i64, Json<Value>, Option<Json<Value>>);
 
 /// Shared `SELECT ... FROM` projection for [`list`], building the subsetted listing in SQL
-/// without loading full Bundles, guarding field types/sizes, and resolving the Composition's
-/// subject without SQL `LIKE` wildcards.
+/// without loading full Bundles (`OFFSET 0` works out each document's reference once, not
+/// once for every entry it is compared with), guarding field types/sizes, and resolving the Composition's
+/// subject by the viewer's rule (its `src/lib/fhir/bundle.ts`): a `Type/id` is a type name and a
+/// FHIR id, and a full URL that does not end in one has no base.
 macro_rules! list_select {
     ($tail:literal) => {
         concat!(
@@ -237,13 +260,16 @@ macro_rules! list_select {
             CROSS JOIN LATERAL ( \
               SELECT d.listing #> '{entry,0,resource}' AS resource, \
                      d.listing #>> '{entry,0,resource,subject,reference}' AS raw, \
-                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '/_history/([^/]+)$') AS version, \
-                     regexp_replace(d.listing #>> '{entry,0,resource,subject,reference}', '/_history/[^/]+$', '') AS reference, \
-                     CASE WHEN (d.listing #>> '{entry,0,fullUrl}') ~ '^https?://' \
+                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '(?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}/_history/([^/]+)$') AS version, \
+                     regexp_replace(d.listing #>> '{entry,0,resource,subject,reference}', '((?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})/_history/[^/]+$', '\\1') AS reference, \
+                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') AS type_id, \
+                     CASE WHEN (d.listing #>> '{entry,0,fullUrl}') ~* '^https?://' \
+                           AND (d.listing #>> '{entry,0,fullUrl}') ~ '/[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}(?:/_history/[^/]+)?$' \
                           THEN regexp_replace(d.listing #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
                      END AS base, \
                      (d.listing #>> '{entry,0,resource,subject,reference}') IS NOT NULL \
-                       AND (d.listing #>> '{entry,0,resource,subject,reference}') !~ '^(?:https?://|urn:|#)' AS is_relative \
+                       AND (d.listing #>> '{entry,0,resource,subject,reference}') !~* '^(?:https?://|urn:|#)' AS is_relative \
+              OFFSET 0 \
             ) c \
             LEFT JOIN LATERAL ( \
               SELECT ranked.entry FROM ( \
@@ -269,7 +295,7 @@ macro_rules! list_select {
                      CASE \
                        WHEN e ->> 'fullUrl' = c.raw THEN 0 \
                        WHEN e ->> 'fullUrl' = c.reference THEN 1 \
-                       WHEN c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.reference THEN 2 \
+                       WHEN c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.type_id THEN 2 \
                        ELSE 3 \
                      END AS tier \
               FROM jsonb_array_elements( \
@@ -284,17 +310,37 @@ macro_rules! list_select {
                 AND ( \
                   e ->> 'fullUrl' = c.raw \
                 OR e ->> 'fullUrl' = c.reference \
-                OR (c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.reference) \
+                OR (c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.type_id) \
                 OR (c.is_relative AND ( \
-                  (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.reference \
-                  OR (length(e ->> 'fullUrl') > length(c.reference) \
-                      AND right(e ->> 'fullUrl', length(c.reference) + 1) = '/' || c.reference)))) \
+                  (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.type_id \
+                  OR (strpos(e ->> 'fullUrl', c.type_id) > 0 \
+                      AND substring(e ->> 'fullUrl' from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') = c.type_id)))) \
               ) matched \
               ) ranked \
               WHERE ranked.place = 1 AND ranked.tied = 1 AND ranked.is_patient) s ON true ",
             $tail
         )
     };
+}
+
+/// The longest a list query runs: under the request timeout, which answers the caller but
+/// leaves the query running.
+pub const LIST_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Stop any statement of `transaction` that runs longer than `limit`.
+///
+/// # Errors
+///
+/// A database error.
+pub async fn limit_statements(
+    transaction: &mut PgConnection,
+    limit: Duration,
+) -> Result<(), sqlx::Error> {
+    sqlx::query("SELECT set_config('statement_timeout', $1, true)")
+        .bind(limit.as_millis().to_string())
+        .execute(transaction)
+        .await?;
+    Ok(())
 }
 
 /// Up to `limit` stored documents, newest first, continuing after the cursor `after`
@@ -313,11 +359,13 @@ pub async fn list(
     limit: i64,
     after: Option<(i64, Uuid)>,
 ) -> Result<Vec<Listed>, sqlx::Error> {
+    let mut transaction = pool.begin().await?;
+    limit_statements(&mut transaction, LIST_TIMEOUT).await?;
     let rows: Vec<ListedRow> = match after {
         None => {
             sqlx::query_as(list_select!("ORDER BY d.created_at DESC, d.id DESC LIMIT $1"))
                 .bind(limit)
-                .fetch_all(pool)
+                .fetch_all(&mut *transaction)
                 .await?
         }
         Some((micros, id)) => {
@@ -328,10 +376,11 @@ pub async fn list(
             .bind(micros)
             .bind(id)
             .bind(limit)
-            .fetch_all(pool)
+            .fetch_all(&mut *transaction)
             .await?
         }
     };
+    transaction.commit().await?;
     Ok(rows
         .into_iter()
         .map(|ListedRow(id, micros, Json(composition), subject)| Listed {

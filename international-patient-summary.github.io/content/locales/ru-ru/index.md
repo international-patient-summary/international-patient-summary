@@ -89,7 +89,7 @@ IPS — это семейство согласованных стандарто�
 | Стандарт | Орган | Роль |
 |---|---|---|
 | **EN 17269** | CEN (Европейский комитет по стандартизации) | Абстрактный набор данных IPS, опубликован в 2019 году |
-| **ISO 27269** | ISO (Международная организация по стандартизации) | Международная версия абстрактного набора данных IPS, опубликована в 2021 году |
+| **ISO 27269:2025** | ISO (Международная организация по стандартизации) | Международная версия абстрактного набора данных IPS, опубликована в 2025 году |
 | **CEN/TS 17288** | CEN | Руководство по внедрению IPS для трансграничного использования |
 | **Руководство по внедрению HL7 FHIR IPS** | HL7 International | Современное, удобное для API кодирование и основной формат внедрения. STU 2 (2.0.x) добавил разделы «Предупреждения» и «История пациента», разрешил пустые разделы, уточнил `$summary` и перешёл на терминологию SNOMED CT IPS [[9]](#ref-9). |
 | **Руководство по внедрению HL7 CDA IPS** | HL7 International | Кодирование на основе XML-документов, распространённое в существующих национальных и европейских инфраструктурах |
@@ -320,7 +320,7 @@ IPS — это стандарт, а не закон. Законы определ
 - Руководство по внедрению HL7 FHIR IPS: <https://hl7.org/fhir/uv/ips/>
 - Непрерывная сборка IPS: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Сайт проекта «Международная сводка о пациенте»: <https://international-patient-summary.net/>
-- ISO 27269 (Информатика здоровья — Международная сводка о пациенте): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Информатика здоровья — Международная сводка о пациенте): <https://www.iso.org/standard/84639.html>
 - Терминология SNOMED CT IPS: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS — это стандарт, а не закон. Законы определ
 - [Формирование IPS и включение данных](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) охватывает `$summary` и способы отбора содержимого.
 - [Руководство по внедрению HL7 CDA IPS, непрерывная сборка](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Описание продукта HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Информатика здоровья — Международная сводка о пациенте](https://www.iso.org/standard/79491.html) *(не проверено)*
+- [ISO 27269, Информатика здоровья — Международная сводка о пациенте](https://www.iso.org/standard/84639.html) *(не проверено)*
 - [Комитет ISO/TC 215 по информатике здоровья](https://www.iso.org/committee/54960.html) *(не проверено)*
 - [Профиль IHE FHIR Международная сводка о пациенте (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [Дополнение IHE PCC к Международной сводке о пациенте, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS — это стандарт, а не закон. Законы определ
 
 Эти источники не цитируются выше, но являются основными первоисточниками по самому стандарту.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

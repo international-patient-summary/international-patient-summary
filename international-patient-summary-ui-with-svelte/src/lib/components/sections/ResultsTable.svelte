@@ -13,7 +13,9 @@
 	} from '@lilydesignsystem/svelte-headless';
 	import Codes from '../Codes.svelte';
 	import EntrySource from '../EntrySource.svelte';
+	import SourceLabel from '../SourceLabel.svelte';
 	import ObservationValue from './ObservationValue.svelte';
+	import ReportSummary from './ReportSummary.svelte';
 	import type { ObservationModel, ReportModel } from '#lib/fhir/models.ts';
 	import { t } from '#lib/i18n.ts';
 
@@ -27,8 +29,9 @@
 {#snippet row(m: ObservationModel)}
 	<DataTableRow data-entered-in-error={m.enteredInError || undefined}>
 		<DataTableTH scope="row" data-label={t('results.observation')}>
-			<span {lang}>{m.title}</span>
-			{#if m.categoryLabel}<span class="hint" {lang}>{m.categoryLabel}</span>{/if}
+			<span {lang} dir="auto">{m.title}</span>
+			{#if m.categoryLabel}<span class="hint" {lang} dir="auto">{m.categoryLabel}</span>{/if}
+			<SourceLabel model={m} />
 			<Codes codes={m.codes} />
 		</DataTableTH>
 		<DataTableTD data-label={t('results.result')}>
@@ -51,18 +54,18 @@
 			</DataTableRow>
 		</DataTableHead>
 		<DataTableBody>
-			{#each models as m (m.id)}
+			{#each models as m, i (`${m.id}#${i}`)}
 				{#if m.kind === 'report'}
 					<DataTableRow class="results-group">
 						<DataTableTH scope="rowgroup" colspan={3}>
 							<span {lang}>{t('results.group', { name: m.title })}</span>
 							{#if m.effectiveLabel}<time datetime={m.effective}>{m.effectiveLabel}</time>{/if}
-							{#if m.statusLabel}<span class="status-text">{m.statusLabel}</span>{/if}
-							{#if m.conclusion}<span class="hint" {lang}>{m.conclusion}</span>{/if}
+							<ReportSummary model={m} {lang} />
+							<SourceLabel model={m} />
 							<Codes codes={m.codes} />
 						</DataTableTH>
 					</DataTableRow>
-					{#each m.results as r (r.id)}
+					{#each m.results as r, j (`${r.id}#${j}`)}
 						{@render row(r)}
 					{/each}
 				{:else}

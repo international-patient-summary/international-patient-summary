@@ -124,6 +124,19 @@ class SummaryReaderTest {
         assertTrue(Fixtures.open("bundle-ips-all-sections").allergyAlert.isEmpty)
     }
 
+    @Test fun aHighCriticalityAllergyWithNoNameStillRaisesTheAlert() {
+        fun alert(allergy: String) = SummaryReader.open(
+            Fixtures.bundle(
+                """{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},"entry":[{"reference":"urn:uuid:a"}]}""",
+                """{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","criticality":"high"$allergy}}""",
+            ),
+            1,
+        ).allergyAlert.highCriticality
+        assertEquals(listOf("AllergyIntolerance"), alert(""))
+        assertEquals(listOf("Penicillin"), alert(""","reaction":[{"manifestation":[{"text":"Rash"}]},{"substance":{"text":"Penicillin"}}]"""))
+        assertEquals(listOf("Latex"), alert(""","code":{"text":"Latex"},"reaction":[{"substance":{"text":"Other"}}]"""))
+    }
+
     @Test fun readsPatientAndDocumentDetails() {
         val summary = Fixtures.open("bundle-minimal")
         val patient = summary.patient!!

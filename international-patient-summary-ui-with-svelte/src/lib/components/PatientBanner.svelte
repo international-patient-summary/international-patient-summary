@@ -15,16 +15,18 @@
 		RecordList,
 		RecordListItem
 	} from '@lilydesignsystem/svelte-headless';
+	import SourceLabel from './SourceLabel.svelte';
 	import {
+		dangerContent,
 		scopedAbsentModels,
-		sectionModels,
 		stateLabel,
 		type AlertModel,
-		type AllergyModel
+		type AllergyModel,
+		type EntryModel
 	} from '#lib/fhir/models.ts';
 	import { patientSummary } from '#lib/fhir/summary.ts';
 	import type { IpsDocument, IpsSection } from '#lib/fhir/types.ts';
-	import { formatContext, t } from '#lib/i18n.ts';
+	import { currentLocale, formatContext, t } from '#lib/i18n.ts';
 
 	let { doc }: { doc: IpsDocument } = $props();
 
@@ -33,19 +35,32 @@
 	const allergySections = $derived(doc.sections.filter((s) => s.key === 'allergies'));
 	const alertSections = $derived(doc.sections.filter((s) => s.key === 'alerts'));
 
-	function bannerAllergies(section: IpsSection) {
-		return sectionModels(section, doc, ctx)
-			.filter(
-				(a): a is AllergyModel =>
-					a.kind === 'allergy' &&
-					a.clinicalStatus !== 'inactive' &&
-					a.clinicalStatus !== 'resolved' &&
-					a.verificationStatus !== 'refuted' &&
-					!a.enteredInError
-			)
+	/** The section's danger content, high-criticality allergies first. */
+	function danger(section: IpsSection) {
+		const content = dangerContent(section, doc, ctx);
+		const allergies = content.active
+			.filter((m): m is AllergyModel => m.kind === 'allergy')
 			.sort((a, b) => Number(b.criticality === 'high') - Number(a.criticality === 'high'));
+		const alerts = content.active.filter((m): m is AlertModel => m.kind === 'alert');
+		return { ...content, allergies, alerts };
 	}
 </script>
+
+<!-- Entries of another type, then scoped "no known" statements, in the document's words. -->
+{#snippet rest(section: IpsSection, others: EntryModel[])}
+	{#each [...others, ...scopedAbsentModels(section, doc, ctx)] as item, i (`${item.id}#${i}`)}
+		<li>{item.title} <SourceLabel model={item} /></li>
+	{/each}
+{/snippet}
+
+<!-- An entry that could not be found may be an allergy or an alert: say so here too. -->
+{#snippet notFound(section: IpsSection)}
+	{#if section.unresolved.length > 0}
+		<p class="patient-danger-unresolved">
+			<strong>{t('viewer.unresolvedInline', { count: section.unresolved.length })}</strong>
+		</p>
+	{/if}
+{/snippet}
 
 <MedicalBanner
 	class="patient-banner"
@@ -53,7 +68,9 @@
 	data-deceased={patient.deceased || undefined}
 >
 	<AddressographBox class="patient-identity" label={t('patient.identityLabel')}>
-		<p class="patient-name" lang={doc.language}>{patient.name ?? t('patient.notStated')}</p>
+		<p class="patient-name" lang={patient.name ? doc.language : undefined} dir="auto">
+			{patient.name ?? t('patient.notStated')}
+		</p>
 		{#if patient.deceasedLabel}
 			<p class="patient-deceased"><strong>{patient.deceasedLabel}</strong></p>
 		{/if}
@@ -109,14 +126,14 @@
 		<div class="patient-danger-group">
 			<p class="patient-danger-heading"><strong>{t('patient.allergies')}</strong></p>
 			{#each allergySections as section (section.id)}
-				{@const allergies = bannerAllergies(section)}
+				{@const content = danger(section)}
 				<AllergyRecordList
 					status={section.state}
 					statusLabel={section.state === 'known' ? t('patient.allergies') : stateLabel(section, t)}
 					label={t('patient.allergies')}
-					lang={doc.language}
+					lang={section.state === 'known' ? doc.language : undefined}
 				>
-					{#each allergies as a (a.id)}
+					{#each content.allergies as a, i (`${a.id}#${i}`)}
 						<AllergyRecordListItem
 							substance={a.title}
 							reaction={a.reaction}
@@ -130,14 +147,16 @@
 							verificationStatusLabel={a.verificationStatus === 'confirmed'
 								? undefined
 								: a.verificationStatusLabel}
-						/>
-					{:else}
-						{#if section.state === 'known'}<li>{t('patient.noActiveAllergies')}</li>{/if}
+						>
+							<SourceLabel model={a} />
+						</AllergyRecordListItem>
 					{/each}
-					{#each scopedAbsentModels(section, doc, ctx) as item (item.id)}
-						<li>{item.title}</li>
-					{/each}
+					{#if content.noneActive}<li lang={currentLocale()}>
+							{t('patient.noActiveAllergies')}
+						</li>{/if}
+					{@render rest(section, content.others)}
 				</AllergyRecordList>
+				{@render notFound(section)}
 			{:else}
 				<AllergyRecordList
 					status="omitted"
@@ -150,29 +169,28 @@
 			<div class="patient-danger-group">
 				<p class="patient-danger-heading"><strong>{t('patient.alerts')}</strong></p>
 				{#each alertSections as section (section.id)}
-					{@const alerts = sectionModels(section, doc, ctx).filter(
-						(m): m is AlertModel => m.kind === 'alert' && m.active
-					)}
+					{@const content = danger(section)}
 					<RecordList
 						status={section.state}
 						statusLabel={section.state === 'known' ? t('patient.alerts') : stateLabel(section, t)}
 						label={t('patient.alerts')}
-						lang={doc.language}
+						lang={section.state === 'known' ? doc.language : undefined}
 					>
-						{#each alerts as alert (alert.id)}
+						{#each content.alerts as alert, i (`${alert.id}#${i}`)}
 							<RecordListItem
 								status="active"
 								statusLabel={alert.categoryLabel ?? alert.statusLabel}
 							>
 								<span class="record-title">{alert.title}</span>
+								<SourceLabel model={alert} />
 							</RecordListItem>
-						{:else}
-							{#if section.state === 'known'}<li>{t('patient.noActiveAlerts')}</li>{/if}
 						{/each}
-						{#each scopedAbsentModels(section, doc, ctx) as item (item.id)}
-							<li>{item.title}</li>
-						{/each}
+						{#if content.noneActive}<li lang={currentLocale()}>
+								{t('patient.noActiveAlerts')}
+							</li>{/if}
+						{@render rest(section, content.others)}
 					</RecordList>
+					{@render notFound(section)}
 				{/each}
 			</div>
 		{/if}

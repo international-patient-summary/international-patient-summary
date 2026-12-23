@@ -38,7 +38,7 @@
 {/if}
 {#if model.components.length > 0}
 	<ul class="observation-components">
-		{#each model.components as part (part.id)}
+		{#each model.components as part, i (`${part.id}#${i}`)}
 			<li>
 				<span class="observation-component-name">{part.title}</span>
 				<ObservationValue model={part} />

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- The PDF's box prints the text of an allergies or alerts section that has no entries, and keeps a scoped "no known"
+  listed beside other allergies.
+- Every launch empties the incoming files folder, and several files sent at once all open.
+- The app says when a summary could not be shared.
+- A reference is matched by the same rule as the other readers: an `id` with a character FHIR does not allow is none.
+- Dates format with reused formatters: a long document opens several times faster.
+- Narrative text reads better: each block is a line, table cells are joined by " | ", comments and markup no longer
+  show, and all of HTML's named entities are decoded. Both apps follow the same rules.
+- An entry nothing names, such as a medicine whose reference leads nowhere, says it has no description.
+- A vaccine forecast shows its date.
+- An allergy with no code takes the name of the substance its reaction gives.
+
 ## 0.2.0 — 2026-12-20
 
 - `clinicalStatus` and `verificationStatus` select from their HL7 `CodeSystem`; duplicate `#id` contained references stay unresolved; `Clear all` surfaces directory/Keychain erasure failures and retries on `Try again` (M-STORE-4/5); `openIncoming` removes only files inside `Documents/Inbox`; added `PrivacyLogTests`.

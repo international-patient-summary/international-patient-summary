@@ -89,7 +89,7 @@ IPS er fjölskylda samræmdra staðla. ISO- og CEN-staðlarnir skilgreina *hvað
 | Staðall | Stofnun | Hlutverk |
 |---|---|---|
 | **EN 17269** | CEN (Evrópska staðlasamtökin) | Óhlutbundið IPS-gagnasafn, gefið út 2019 |
-| **ISO 27269** | ISO (Alþjóðlega staðlaráðið) | Alþjóðleg útgáfa óhlutbundna IPS-gagnasafnsins, gefin út 2021 |
+| **ISO 27269:2025** | ISO (Alþjóðlega staðlaráðið) | Alþjóðleg útgáfa óhlutbundna IPS-gagnasafnsins, gefin út 2025 |
 | **CEN/TS 17288** | CEN | Leiðbeiningar um innleiðingu IPS til notkunar yfir landamæri |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | Nútímaleg, API-væn kóðun og helsta innleiðingarsniðið. STU 2 (2.0.x) bætti við köflunum Viðvaranir og Saga sjúklings, leyfði tóma kafla, skýrði `$summary` og færði sig yfir í SNOMED CT IPS-hugtakakerfið [[9]](#ref-9). |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | XML-skjalatengd kóðun, algeng í núverandi landsbundnum og evrópskum innviðum |
@@ -320,7 +320,7 @@ IPS er staðall, ekki lög. Lög ákvarða hvort land þurfi að skiptast á sj�
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - Samfelld smíði IPS: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Verkefnisvefur International Patient Summary: <https://international-patient-summary.net/>
-- ISO 27269 (Heilbrigðisupplýsingafræði — Alþjóðlegt sjúklingayfirlit): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Heilbrigðisupplýsingafræði — Alþjóðlegt sjúklingayfirlit): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS er staðall, ekki lög. Lög ákvarða hvort land þurfi að skiptast á sj�
 - [Myndun IPS og innlimun gagna](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) fjallar um `$summary` og hvernig efni er valið.
 - [HL7 CDA IPS Implementation Guide, samfelld smíði](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Vörulýsing HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Heilbrigðisupplýsingafræði — Alþjóðlegt sjúklingayfirlit](https://www.iso.org/standard/79491.html) *(ekki athugað)*
+- [ISO 27269, Heilbrigðisupplýsingafræði — Alþjóðlegt sjúklingayfirlit](https://www.iso.org/standard/84639.html) *(ekki athugað)*
 - [Nefnd ISO/TC 215 um heilbrigðisupplýsingafræði](https://www.iso.org/committee/54960.html) *(ekki athugað)*
 - [IHE FHIR International Patient Summary-sniðmát (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary-viðauki, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Númeraðar tilvitnanir í textanum, eins og [1], tengja í samsvarandi færslu 
 
 Þessar heimildir eru ekki nefndar hér að ofan, en eru helstu heimildir um staðalinn sjálfan.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

@@ -25,12 +25,14 @@
 	import Codes from '../Codes.svelte';
 	import EditEntry from '../EditEntry.svelte';
 	import EntrySource from '../EntrySource.svelte';
+	import SourceLabel from '../SourceLabel.svelte';
 	import ObservationValue from './ObservationValue.svelte';
+	import ReportSummary from './ReportSummary.svelte';
 	import ResultsTable from './ResultsTable.svelte';
 	import { emptyReasonCode } from '#lib/fhir/absent.ts';
 	import { sectionModels, stateLabel, type EntryModel } from '#lib/fhir/models.ts';
 	import type { IpsDocument, IpsSection, SectionKey } from '#lib/fhir/types.ts';
-	import { formatContext, t } from '#lib/i18n.ts';
+	import { currentLocale, formatContext, t } from '#lib/i18n.ts';
 
 	let { section, doc, title }: { section: IpsSection; doc: IpsDocument; title: string } = $props();
 
@@ -58,11 +60,15 @@
 		section.state === 'known' && models.length === 0 ? 'not-recorded' : section.state
 	);
 	const lang = $derived(doc.language);
+	// With nothing to list, the list says so in the interface's words.
+	const listLang = $derived(section.state === 'known' ? lang : undefined);
 </script>
 
 {#snippet extras(m: EntryModel)}
-	{#if m.enteredInError}<strong class="entered-in-error">{t('viewer.enteredInError')}</strong>{/if}
-	{#if m.sourceLabel}<span class="record-detail">{t('fields.source')}: {m.sourceLabel}</span>{/if}
+	{#if m.enteredInError}<strong class="entered-in-error" lang={currentLocale()}>
+			{t('viewer.enteredInError')}
+		</strong>{/if}
+	<SourceLabel model={m} />
 	<Codes codes={m.codes} />
 	<EditEntry model={m} {doc} />
 	<EntrySource resource={m.resource} />
@@ -79,10 +85,11 @@
 		{status}
 		statusLabel={section.state === 'known' ? title : stateLabel(section, t)}
 		label={title}
-		{lang}
+		lang={listLang}
 		data-empty-reason={emptyReasonCode(section.emptyReason)}
 	>
-		{#each models as m (m.id)}
+		<!-- The index keeps the key unique: a section may list one entry twice (§7). -->
+		{#each models as m, i (`${m.id}#${i}`)}
 			{#if m.kind === 'allergy'}
 				<AllergyRecordListItem
 					substance={m.title}
@@ -183,11 +190,13 @@
 			{:else if m.kind === 'report'}
 				<RecordListItem updated={m.effective} updatedLabel={m.effectiveLabel}>
 					<span class="record-title">{m.title}</span>
+					<ReportSummary model={m} {lang} />
 					<ul class="observation-components">
-						{#each m.results as r (r.id)}
+						{#each m.results as r, j (`${r.id}#${j}`)}
 							<li>
 								<span class="observation-component-name">{r.title}</span>
 								<ObservationValue model={r} />
+								<SourceLabel model={r} />
 							</li>
 						{/each}
 					</ul>

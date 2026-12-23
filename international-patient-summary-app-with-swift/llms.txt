@@ -32,7 +32,8 @@
 - [Document](IPSKit/Sources/IPSKit/Document.swift): references, patient, sections, entries
 - [Sections](IPSKit/Sources/IPSKit/Sections.swift): IPS 2.0.1 section registry
 - [Absent](IPSKit/Sources/IPSKit/Absent.swift): none known, not recorded, unavailable, omitted
-- [Format](IPSKit/Sources/IPSKit/Format.swift): displayOf, names, strict dates and ages, exact-token quantities, narrative as plain text
+- [Format](IPSKit/Sources/IPSKit/Format.swift): displayOf, names, strict dates and ages, exact-token quantities
+- [Narrative](IPSKit/Sources/IPSKit/Narrative.swift): narrative as plain text
 - [JSON](IPSKit/Sources/IPSKit/JSON.swift): RFC 8259 values with clinical number lexemes preserved exactly
 - [EncryptedStore](IPSKit/Sources/IPSKit/EncryptedStore.swift): M-STORE-1..5: AES-256-GCM sealed summaries and index; retryable writes and temporary-access preservation; StoreKeys
 - [TemporaryShare](IPSKit/Sources/IPSKit/TemporaryShare.swift): an isolated directory per JSON or PDF export, with per-share and relaunch cleanup (M-PRIV-1, M-PDF-3)

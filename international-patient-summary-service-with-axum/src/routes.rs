@@ -18,6 +18,7 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use crate::{
+    BODY_LIMIT,
     auth::Caller,
     ips,
     store::{self, Access},
@@ -55,6 +56,13 @@ async fn create(
     ips::check(&bundle).map_err(refusal)?;
     let id = Uuid::new_v4();
     set_bundle_id(&mut bundle, id);
+    // With its id the document may pass the limit; its readers would then refuse it.
+    if serde_json::to_vec(&bundle)?.len() > BODY_LIMIT {
+        return Err(Error::CustomError(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            ErrorDetail::new("payload_too_large", "The document is larger than 10 MiB"),
+        ));
+    }
     let mut tx = ctx.db.begin().await?;
     store::insert(&mut tx, id, &bundle).await?;
     store::log_access(

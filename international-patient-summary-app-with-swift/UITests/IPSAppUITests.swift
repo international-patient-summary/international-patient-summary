@@ -125,7 +125,8 @@ final class IPSAppUITests: XCTestCase {
         // M-TAB-2: ⌘E loads the examples, as the button does.
         app.typeKey("e", modifierFlags: .command)
         let table = app.tables["summaries"]
-        XCTAssertTrue(table.cells.element(boundBy: 4).waitForExistence(timeout: 5))
+        // Generous here and below: CI's iPad simulator is slow after its first start.
+        XCTAssertTrue(table.cells.element(boundBy: 4).waitForExistence(timeout: 15))
 
         // Two examples are Martha's; the newest, the IG's Bundle-01, is first.
         table.cells.element(boundBy: 0).tap()
@@ -173,11 +174,11 @@ final class IPSAppUITests: XCTestCase {
             XCUIDevice.shared.orientation = orientation
             app.launch()
             let table = app.tables["summaries"]
-            XCTAssertTrue(app.buttons["list.examples"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.buttons["list.examples"].waitForExistence(timeout: 15))
             app.buttons["list.examples"].tap()
-            XCTAssertTrue(table.cells.element(boundBy: 4).waitForExistence(timeout: 5))
+            XCTAssertTrue(table.cells.element(boundBy: 4).waitForExistence(timeout: 15))
             table.cells.element(boundBy: 0).tap()
-            XCTAssertTrue(app.buttons["share"].waitForExistence(timeout: 5))
+            XCTAssertTrue(app.buttons["share"].waitForExistence(timeout: 15))
             // Right to left: the list is on the right, the summary on the left.
             XCTAssertGreaterThan(table.frame.midX, app.buttons["share"].frame.midX)
             assertNoMissingStrings(app)

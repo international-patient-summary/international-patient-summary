@@ -66,6 +66,7 @@ const ALLOWED_ATTR = [
 	'rowspan',
 	'scope',
 	'lang',
+	'dir',
 	'id'
 ];
 

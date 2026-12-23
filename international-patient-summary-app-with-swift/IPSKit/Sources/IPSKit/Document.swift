@@ -106,36 +106,47 @@ public struct Document: Sendable, Identifiable {
             return lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("urn:")
         }
 
-        private static func stripVersion(_ ref: String) -> String {
-            guard let range = ref.range(of: "/_history/", options: .backwards) else { return ref }
-            return String(ref[..<range.lowerBound])
-        }
-
-        private static func versionId(of ref: String) -> String? {
-            guard let range = ref.range(of: "/_history/", options: .backwards) else { return nil }
-            let version = ref[range.upperBound...]
-            return version.isEmpty || version.contains("/") ? nil : String(version)
-        }
-
-        private static func typeId(of ref: String) -> String? {
-            let stripped = stripVersion(ref)
-            let segments = stripped.split(separator: "/")
+        /// The `Type/id` a reference or full URL ends in, and its `/_history/` version: a type
+        /// name, then a FHIR id (1 to 64 letters, digits, "-" and "."). Every reader uses this rule.
+        private static func parts(of ref: String) -> (key: String, version: String?)? {
+            var segments = ref.split(separator: "/", omittingEmptySubsequences: false)
+            var version: String?
+            if segments.count >= 4, segments[segments.count - 2] == "_history", let last = segments.last,
+                !last.isEmpty
+            {
+                version = String(last)
+                segments.removeLast(2)
+            }
             guard segments.count >= 2 else { return nil }
-            let type = segments[segments.count - 2]
-            let id = segments[segments.count - 1]
-            guard let first = type.first, first.isUppercase, !id.isEmpty else { return nil }
-            return "\(type)/\(id)"
+            let type = segments[segments.count - 2].utf8
+            let id = segments[segments.count - 1].utf8
+            let isUpper = { (c: UInt8) in (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(c) }
+            let isLetter = { (c: UInt8) in isUpper(c) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains(c) }
+            let isIdCharacter = { (c: UInt8) in
+                isLetter(c) || (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(c)
+                    || c == UInt8(ascii: "-") || c == UInt8(ascii: ".")
+            }
+            guard type.count >= 2, type.first.map(isUpper) == true, type.allSatisfy(isLetter),
+                (1...64).contains(id.count), id.allSatisfy(isIdCharacter)
+            else { return nil }
+            return ("\(segments[segments.count - 2])/\(segments[segments.count - 1])", version)
         }
 
+        private static func stripVersion(_ ref: String) -> String {
+            guard let version = versionId(of: ref) else { return ref }
+            return String(ref.dropLast("/_history/\(version)".count))
+        }
+
+        private static func versionId(of ref: String) -> String? { parts(of: ref)?.version }
+
+        private static func typeId(of ref: String) -> String? { parts(of: ref)?.key }
+
+        /// The server a full URL ending in `Type/id` is under; any other full URL has none.
         private static func baseUrl(of fullUrl: String) -> String? {
             let lower = fullUrl.lowercased()
-            guard lower.hasPrefix("http://") || lower.hasPrefix("https://"),
-                let key = typeId(of: fullUrl)
+            guard lower.hasPrefix("http://") || lower.hasPrefix("https://"), let key = typeId(of: fullUrl)
             else { return nil }
-            let stripped = stripVersion(fullUrl)
-            let suffix = "/\(key)"
-            guard stripped.hasSuffix(suffix) else { return nil }
-            let base = String(stripped.dropLast(suffix.count))
+            let base = String(stripVersion(fullUrl).dropLast(key.count + 1))
             return base.isEmpty ? nil : base
         }
 
@@ -332,6 +343,8 @@ public struct Entry: Sendable {
     public let resourceType: String?
     /// The main text: the entry's concept, as `displayOf` writes it.
     public let text: String
+    /// False when nothing names the entry, so `text` is only its resource type.
+    public let isNamed: Bool
     public let details: [(kind: DetailKind, value: String)]
     /// False when the reference does not resolve within the Bundle (M-READ-1).
     public let resolved: Bool
@@ -352,6 +365,7 @@ public struct Entry: Sendable {
         date: String? = nil
     ) {
         self.date = date
+        isNamed = true
         self.resourceType = resourceType
         self.text = text
         self.details = details
@@ -404,10 +418,18 @@ public struct Entry: Sendable {
             || r["status"]?.text == "entered-in-error"
         self.isInactiveOrRefuted = inactiveOrRefuted
         absent = inactiveOrRefuted ? nil : absentState(ofConcept: concept)
-        text =
-            displayOf(concept) ?? r["medicationReference"]?["display"]?.text
-            ?? r["device"]?["display"]?.text ?? r["title"]?.text ?? r["description"]?.text
-            ?? displayOfAny(r["category"]) ?? type ?? "?"
+        // With no code, the substance a reaction names.
+        let substance =
+            type == "AllergyIntolerance"
+            ? (r["reaction"]?.items ?? []).lazy.compactMap { displayOf($0["substance"]) }.first : nil
+        // In steps: one long chain takes older Swift compilers too long to type-check.
+        let coded: String? = displayOf(concept) ?? substance
+        let referenced: String? =
+            r["medicationReference"]?["display"]?.text ?? r["device"]?["display"]?.text
+        let titled: String? = r["title"]?.text ?? r["description"]?.text
+        let name: String? = coded ?? referenced ?? titled ?? displayOfAny(r["category"])
+        text = name ?? type ?? "?"
+        isNamed = name != nil
 
         var details: [(kind: DetailKind, value: String)] = []
         func add(_ kind: DetailKind, _ value: String?) {
@@ -437,6 +459,10 @@ public struct Entry: Sendable {
             formatFHIRDate(
                 r["occurrenceDateTime"]?.text ?? r["performedDateTime"]?.text
                     ?? r["performedPeriod"]?["start"]?.text) ?? r["occurrenceString"]?.text)
+        // With none of those, the date it was written, as a vaccine forecast has.
+        if !details.contains(where: { [.onset, .effective, .occurrence].contains($0.kind) }) {
+            add(.effective, formatFHIRDate(r["date"]?.text ?? r["recordedDate"]?.text))
+        }
         let directValue = Self.observationValue(of: r)
         if let directValue {
             add(.value, directValue)

@@ -46,7 +46,9 @@ describe.each(cases)('$name', ({ bundle, patient, listed, allergies }) => {
 		if (allergies!.alert) {
 			const { container, unmount } = render(PatientBanner, { doc });
 			const alertItems = [
-				...container.querySelectorAll('.patient-danger .allergy-record-list-item')
+				...container.querySelectorAll(
+					'.patient-danger [data-criticality="high"] .allergy-record-list-item-substance'
+				)
 			];
 			expect(alertItems.map((el) => el.textContent?.trim())).toEqual(allergies!.alert);
 			unmount();

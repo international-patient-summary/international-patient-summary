@@ -28,6 +28,8 @@ cargo run -- task key-new     # prints your access key once: keep it safe
 cargo run -- start            # http://localhost:1241, this computer only
 ```
 
+Use `localhost` as written: on some computers it listens on `::1` alone, where `127.0.0.1` does not answer.
+
 Paste the key into the viewer's Service page. To keep real records, follow
 [deployment.md](deployment.md) first.
 

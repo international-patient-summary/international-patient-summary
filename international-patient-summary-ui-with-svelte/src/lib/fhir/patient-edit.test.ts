@@ -157,6 +157,23 @@ describe('editPatient', () => {
 		]);
 	});
 
+	it('edits the whole name when its text says more than its parts', () => {
+		const name = { text: 'Sam Lee Rivera', given: ['Sam'], family: 'Rivera' };
+		expect(values({ name: [name] })).toMatchObject({ name: 'Sam Lee Rivera' });
+		expect(edited({ name: [name] }, { name: 'Sam Lee Stone' }).name).toEqual([
+			{ text: 'Sam Lee Stone' }
+		]);
+		// A part the text never said is not shown, so it is not removed.
+		expect(
+			edited({ name: [{ ...name, given: ['Alexis'] }] }, { name: 'Sam Lee Stone' }).name
+		).toEqual([{ text: 'Sam Lee Stone', given: ['Alexis'] }]);
+		// The same words in another order are the same name.
+		expect(values({ name: [{ ...name, text: 'RIVERA, Sam' }] })).toMatchObject({
+			given: 'Sam',
+			family: 'Rivera'
+		});
+	});
+
 	it('edits, adds and removes contacts', () => {
 		const telecom = [
 			{ system: 'phone', value: '1', use: 'home' },

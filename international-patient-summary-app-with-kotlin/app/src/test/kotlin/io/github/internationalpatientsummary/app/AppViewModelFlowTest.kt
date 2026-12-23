@@ -117,6 +117,9 @@ class AppViewModelFlowTest {
         assertEquals(Problem.Unreadable, vm.problem)
         vm.open { throw SecurityException("denied") }
         waitFor("denied") { vm.problem == Problem.Unreadable && !vm.busy }
+        vm.dismissProblem()
+        vm.open { throw IllegalStateException("a file provider's own fault") }
+        waitFor("provider fault") { vm.problem == Problem.Unreadable && !vm.busy }
         vm.report(Problem.EmptyClipboard)
         assertEquals(Problem.EmptyClipboard, vm.problem)
         assertTrue(vm.summaries.isEmpty())

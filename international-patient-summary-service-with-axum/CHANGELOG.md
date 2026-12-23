@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- The list matches a document's patient by exactly the viewer's rule, so it no longer names one for a document the
+  viewer refuses.
+- A number too large for PostgreSQL's `jsonb` no longer stops a document being stored, and a document that its new `id`
+  takes past 10 MiB is refused rather than stored where no reader could open it.
+- The list query takes time in proportion to a document's entries, not to their square, and stops after 30 seconds.
+
 ## 0.2.0 — 2026-12-20
 
 - `Cargo.lock` refresh within the two-day publish age (`aws-lc-rs` 1.20.0, `aws-lc-sys` 0.48.0, `axum-test` 21.1.0, `serde` 1.0.230, `tracing-subscriber` 0.3.24, `rand` 0.10.5). No behaviour change.

@@ -60,7 +60,9 @@ export function targetFromSearch(search) {
 	let s = search.replace(/^\?/, '');
 	if (!s) return '';
 	const params = new URLSearchParams(s);
-	if (params.has('q') && [...params.keys()].length === 1) return params.get('q').trim();
+	if (params.has('q')) return params.get('q').trim();
+	// Links arrive with parameters of their own (?utm_source=…): those are not a search.
+	if (s.includes('=')) return '';
 	try {
 		return decodeURIComponent(s.replace(/\+/g, ' ')).trim();
 	} catch {

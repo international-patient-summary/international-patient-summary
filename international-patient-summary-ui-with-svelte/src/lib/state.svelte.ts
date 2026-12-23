@@ -18,6 +18,28 @@ export interface ViewerError {
 	detail?: string;
 }
 
+/** Why a document could not be read or shown, for the ErrorSummary. */
+function errorsOf(error: unknown): ViewerError[] {
+	if (error instanceof DocumentError)
+		return error.checks.map((c) => ({ key: `checks.${c.key}`, values: c.values }));
+	if (error instanceof LoadError)
+		return [
+			{
+				key: `load.errors.${error.key}`,
+				values: error.values,
+				line: error.line,
+				column: error.column,
+				detail: error.message !== error.key ? error.message : undefined
+			}
+		];
+	return [
+		{
+			key: 'load.errors.notJsonOrYaml',
+			detail: error instanceof Error ? error.message : String(error)
+		}
+	];
+}
+
 class ViewerState {
 	doc = $state.raw<IpsDocument | undefined>(undefined);
 	loaded = $state.raw<LoadResult | undefined>(undefined);
@@ -25,6 +47,8 @@ class ViewerState {
 	/** Reveal code systems and codes beside each value (F-VIEW-7). */
 	showCodes = $state(false);
 	#pending = $state.raw<AbortController>();
+	/** Bumped by every load, open, edit and close, so a late answer can tell. */
+	#turn = 0;
 
 	get busy(): boolean {
 		return this.#pending !== undefined;
@@ -32,7 +56,7 @@ class ViewerState {
 
 	/** Only the current Home import may publish a document or an error. */
 	async load(read: (signal: AbortSignal) => LoadResult | Promise<LoadResult>): Promise<void> {
-		this.cancelLoad();
+		this.claim();
 		const request = new AbortController();
 		this.#pending = request;
 		let result: LoadResult;
@@ -47,6 +71,19 @@ class ViewerState {
 		if (!request.signal.aborted) this.open(result);
 	}
 
+	/**
+	 * Take the next turn to show a document. A later load, open, edit or close
+	 * ends it, and its answer is then too late to show (`isCurrent`).
+	 */
+	claim(): number {
+		this.cancelLoad();
+		return ++this.#turn;
+	}
+
+	isCurrent(turn: number): boolean {
+		return turn === this.#turn;
+	}
+
 	cancelLoad(): void {
 		this.#pending?.abort();
 		this.#pending = undefined;
@@ -54,7 +91,19 @@ class ViewerState {
 
 	/** Build and show a parsed document, or record why it cannot be shown. */
 	open(result: LoadResult): boolean {
-		this.cancelLoad();
+		const errors = this.replace(result);
+		if (errors.length === 0) return true;
+		this.clear();
+		this.errors = errors;
+		return false;
+	}
+
+	/**
+	 * Show a parsed document in place of the open one, or answer why it cannot
+	 * be shown and leave the open one, with its edits, as it is.
+	 */
+	replace(result: LoadResult): ViewerError[] {
+		this.claim();
 		try {
 			// Before anything is formatted: the digits parsing a number would drop.
 			if (result.rawJson) recordDecimals(result.data, result.rawJson);
@@ -62,10 +111,9 @@ class ViewerState {
 			this.doc = doc;
 			this.loaded = result;
 			this.errors = [];
-			return true;
+			return [];
 		} catch (error) {
-			this.fail(error);
-			return false;
+			return errorsOf(error);
 		}
 	}
 
@@ -86,35 +134,18 @@ class ViewerState {
 	}
 
 	#showEdited(edited: Edited): void {
+		this.claim();
 		this.doc = { ...buildDocument(edited.data), edited: true };
 		this.loaded = { ...this.loaded!, ...edited, edited: true };
 	}
 
 	fail(error: unknown): void {
 		this.clear();
-		if (error instanceof DocumentError)
-			this.errors = error.checks.map((c) => ({ key: `checks.${c.key}`, values: c.values }));
-		else if (error instanceof LoadError)
-			this.errors = [
-				{
-					key: `load.errors.${error.key}`,
-					values: error.values,
-					line: error.line,
-					column: error.column,
-					detail: error.message !== error.key ? error.message : undefined
-				}
-			];
-		else
-			this.errors = [
-				{
-					key: 'load.errors.notJsonOrYaml',
-					detail: error instanceof Error ? error.message : String(error)
-				}
-			];
+		this.errors = errorsOf(error);
 	}
 
 	clear(): void {
-		this.cancelLoad();
+		this.claim();
 		this.doc = undefined;
 		this.loaded = undefined;
 		this.errors = [];

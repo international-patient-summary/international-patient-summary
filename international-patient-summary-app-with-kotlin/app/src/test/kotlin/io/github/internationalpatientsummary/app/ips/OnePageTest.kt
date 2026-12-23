@@ -171,6 +171,24 @@ class OnePageTest {
         assertEquals(listOf(PdfBlock.Heading(high.summary.sections[0]), PdfBlock.Row(PdfRow.Item(peanut))), high.boxBlocks())
     }
 
+    @Test fun aNarrativeWithNoEntriesIsPrintedAfterTheStateInTheBoxAndTheBody() {
+        val allergies = section(SectionKey.ALLERGIES, emptyList(), SectionState.NOT_RECORDED, "Penicillin: anaphylaxis")
+        val problems = section(SectionKey.PROBLEMS, emptyList(), SectionState.UNAVAILABLE, "Asthma")
+        val written = OnePage.of(summary(allergies, problems))
+        assertEquals(
+            listOf(PdfBlock.Heading(allergies), PdfBlock.State(allergies), PdfBlock.Row(PdfRow.Text("Penicillin: anaphylaxis"))),
+            written.boxBlocks(),
+        )
+        assertEquals(
+            listOf(PdfBlock.Heading(problems), PdfBlock.State(problems), PdfBlock.Row(PdfRow.Text("Asthma"))),
+            written.bodyBlocks(PdfPlan(10f)),
+        )
+        // In the body it can give way, and is then named as not shown; the box never does.
+        val last = written.bodyBlocks(written.plans().last())
+        assertTrue(PdfBlock.SectionNotShown in last)
+        assertEquals(PdfBlock.NotShown(listOf(problems)), last.last())
+    }
+
     @Test fun everyFixtureHasAPage() {
         for (name in Fixtures.NAMES) {
             val one = OnePage.of(Fixtures.open(name))

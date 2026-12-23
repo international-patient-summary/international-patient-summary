@@ -194,6 +194,7 @@ viewer:
     .match $count
     one {{{$count} entry in this section could not be found in the document.}}
     *   {{{$count} entries in this section could not be found in the document.}}
+  documentFailed: This document could not be shown.
   documentLanguage: Clinical content is shown as written in the document, in its own language.
   enteredInError: Entered in error
   timeline: Show as timeline
@@ -413,6 +414,7 @@ values:
   yes: Yes
   no: No
   resourceOfType: '{$type} record'
+  resourceUnreadable: '{$type} record that could not be shown here'
 
 status:
   active: Active
@@ -684,6 +686,7 @@ service:
     delete: Delete
     deleteNamed: 'Delete {$title}'
     confirmDelete: Confirm delete
+    confirmDeleteNamed: 'Confirm delete: {$title}'
     cancelDelete: Cancel
     refresh: Refresh
   view:
@@ -698,6 +701,7 @@ service:
     forbidden: "The service refused that request."
     notFound: That summary is no longer stored.
     refused: The service did not store that file, because it is not an IPS document.
+    tooLarge: "The document is larger than the service takes (10 MB)."
     unreachable: The service could not be reached.
     unreadable: That file could not be read as JSON or YAML.
     service: The service could not do that. Try again later.

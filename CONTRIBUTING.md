@@ -17,6 +17,10 @@ Root `make` targets, for the Rust service: `make ci-minimum-supported-rust-versi
 Rust N-2 and N-1), `make test-benchmarks` (criterion) and `make test-coverage` (cargo-llvm-cov; needs
 `AXA_TEST_DB_URL`). Each runs the script of the same name in `bin/`.
 
+New dependency versions must be at least two days old, which limits the harm of a compromised release. pnpm enforces
+this from `pnpm-workspace.yaml`. For Cargo the repository cannot, so check the publish date on crates.io before you change
+`Cargo.lock`, or set a minimum publish age in your own Cargo configuration.
+
 ## Code of conduct
 
 Participation is governed by our [Code of Conduct](CODE_OF_CONDUCT.md).

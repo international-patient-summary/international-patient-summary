@@ -21,6 +21,15 @@ describe('loaders', () => {
 		expect(result.source).toEqual({ kind: 'file', name: 'minimal.yaml' });
 	});
 
+	it('refuses a file that is not UTF-8 rather than damage its letters', async () => {
+		const latin1 = new Uint8Array(
+			[...'{"family":"Mu'].map((c) => c.charCodeAt(0)).concat(0xf1, 0x22, 0x7d)
+		);
+		expect((await rejection(loadFile(new File([latin1], 'x.json')))).key).toBe('notJsonOrYaml');
+		const marked = new Uint8Array([0xef, 0xbb, 0xbf, 0x7b, 0x7d]);
+		expect((await loadFile(new File([marked], 'x.json'))).data).toEqual({});
+	});
+
 	it('rejects a file over the size limit before reading it', async () => {
 		const file = new File(['{}'], 'x.json');
 		expect((await rejection(loadFile(file, 1))).key).toBe('tooLarge');

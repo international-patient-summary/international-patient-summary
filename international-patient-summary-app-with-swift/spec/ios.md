@@ -28,7 +28,8 @@ IPSKit/                    Swift package, no UIKit (spec §3, §4.2 readers)
     Document.swift         M-READ-1/2, M-VIEW-1..6: Document, Section, Entry
     Sections.swift         M-READ-3: SectionKey registry
     Absent.swift           M-VIEW-5: SectionState rules
-    Format.swift           M-VIEW-7: displayOf, names, dates, ages, quantities, narrative
+    Format.swift           M-VIEW-7: displayOf, names, dates, ages, quantities
+    Narrative.swift        M-VIEW-6: narrative as plain text
     DocumentFile.swift     readDocumentFile: size first, then bytes (Import and drop)
     People.swift           M-PEOPLE-1, M-PEOPLE-3: people(_:), Person, Relationship, Relationships
     EncryptedStore.swift   M-STORE-1..5: sealed summary files and index, StoreKeys
@@ -72,7 +73,8 @@ IPSApp.xcodeproj           project (objectVersion 77, synchronized folders)
   from `scene(_:openURLContexts:)` while running, dismisses anything
   presented, and hands it to the list's `openIncoming`, which reads it with
   `readDocumentFile` (size first) and then deletes the copy iOS placed in
-  `Documents/Inbox`.
+  `Documents/Inbox`. Connecting the scene then empties that folder, which is in
+  device backups, of anything an earlier run left.
 - **Paste** (M-LOAD-2): `UIPasteboard.general.string`, on tap only; iOS asks
   the person to allow it.
 - **Share** (M-SHARE-1): a file in `tmp/share/`, written with complete file

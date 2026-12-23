@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { preferredSearchLocales, search, targetFromSearch } from '../src/lib/search.js';
+import { htmlAttributes, localeLabel, matchLocale } from '../src/lib/locales.js';
+import {
+	dedupeByUrl,
+	dedupeByUrlAndText,
+	preferredSearchLocales,
+	search,
+	targetFromSearch
+} from '../src/lib/search.js';
 import { aboutJsonLd, homeJsonLd, localeJsonLd, serializeJsonLd } from '../src/lib/schema.js';
 
 const BUILD = process.argv[2] ?? 'build';
@@ -27,6 +34,11 @@ test('targetFromSearch handles q param and raw query strings', () => {
 	assert.equal(targetFromSearch('?q=allergy+list'), 'allergy list');
 	assert.equal(targetFromSearch('?LOINC+60591-5'), 'LOINC 60591-5');
 	assert.equal(targetFromSearch(''), '');
+	assert.equal(targetFromSearch('?a%3Db'), 'a=b');
+	assert.equal(targetFromSearch('?q=allergy&utm_source=x'), 'allergy');
+	assert.equal(targetFromSearch('?utm_source=x'), '');
+	assert.equal(targetFromSearch('?100%+cover'), '100% cover');
+	assert.equal(targetFromSearch('?fbclid=x&utm_medium=y'), '');
 });
 
 test('search ranks preferred languages and escapes HTML in snippets', () => {
@@ -54,6 +66,62 @@ test('search ranks preferred languages and escapes HTML in snippets', () => {
 	assert.equal(frHits.length, 1);
 	assert.ok(!frHits[0].snippet.includes('<script>'));
 	assert.ok(frHits[0].snippet.includes('&lt;script&gt;'));
+});
+
+test('a page is in its route’s language, and English without one', () => {
+	assert.deepEqual(htmlAttributes(undefined), { lang: 'en', dir: 'ltr' });
+	assert.deepEqual(htmlAttributes('ar-001'), { lang: 'ar', dir: 'rtl' });
+	assert.deepEqual(htmlAttributes('en-gb-oxendict'), { lang: 'en-GB', dir: 'ltr' });
+	for (const [file, tag] of [
+		['about/index.html', '<html lang="en" dir="ltr">'],
+		['ar-001/index.html', '<html lang="ar" dir="rtl">']
+	])
+		assert.ok(readFileSync(join(BUILD, file), 'utf8').includes(tag), file);
+});
+
+test('matchLocale finds the page a browser means', () => {
+	const codes = ['bh-001', 'en-001', 'he-001', 'id-001', 'tl-001', 'zh-001', 'zh-cn', 'zh-tw'];
+	for (const [tag, code] of [
+		['zh-HK', 'zh-tw'],
+		['zh-Hant', 'zh-tw'],
+		['zh-Hant-HK', 'zh-tw'],
+		['zh_MO', 'zh-tw'],
+		['zh-Hans-HK', 'zh-001'],
+		['zh-SG', 'zh-001'],
+		['zh-CN', 'zh-cn'],
+		['fil-PH', 'tl-001'],
+		['bho', 'bh-001'],
+		['iw-IL', 'he-001'],
+		['in-ID', 'id-001']
+	])
+		assert.equal(matchLocale([tag], codes), code, tag);
+	assert.equal(matchLocale(['xx'], codes), null);
+});
+
+test('a locale is labelled in its own language, or by its code', () => {
+	assert.equal(localeLabel('cy-001'), 'Cymraeg');
+	assert.equal(localeLabel('xx-001'), 'xx-001');
+});
+
+test('search lists each page once, and each text once', () => {
+	const a = { u: '/a/', x: 'one' };
+	const b = { u: '/b/', x: 'one' };
+	const c = { u: '/c/', x: 'two' };
+	assert.deepEqual(
+		dedupeByUrl([
+			[a, b],
+			[a, c]
+		]),
+		[a, b, c]
+	);
+	assert.deepEqual(
+		dedupeByUrlAndText([
+			[a, b],
+			[a, c]
+		]),
+		[a, c]
+	);
+	assert.deepEqual(search([a], '  '), []);
 });
 
 test('serializeJsonLd escapes script-breaking characters', () => {

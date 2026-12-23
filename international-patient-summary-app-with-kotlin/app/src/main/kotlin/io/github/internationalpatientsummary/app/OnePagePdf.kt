@@ -119,7 +119,7 @@ class OnePagePdf(
     }
 
     private fun stateWords(section: Section): String {
-        val state = string(stateText(section.state) ?: R.string.state_not_recorded)
+        val state = string(stateText(section) ?: R.string.state_not_recorded)
         // "None known: No known allergies", as the document coded it.
         val coded = section.entries.filterIsInstance<Entry.Resolved>().filter { it.absent != null }.mapNotNull { it.text }.distinct()
         return if (section.state != SectionState.MISSING && coded.isNotEmpty()) {

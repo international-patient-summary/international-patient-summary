@@ -17,6 +17,7 @@
 		"build": "node bin/sync-content.mjs --optional && vite build && node scripts/build-search-index.mjs build && node scripts/build-llms.mjs build && node scripts/build-sitemap.mjs build",
 		"preview": "sirv build --port 4173 --dev",
 		"check": "svelte-kit sync && svelte-check --threshold error",
+		"test": "node --test --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-lines=98 scripts/test-site.mjs",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},

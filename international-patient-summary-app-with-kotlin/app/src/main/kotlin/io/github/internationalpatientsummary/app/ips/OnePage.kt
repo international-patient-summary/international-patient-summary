@@ -26,7 +26,7 @@ sealed interface PdfRow {
     /** An entry: its concept in bold, then its details joined with " · ". */
     data class Item(val entry: Entry) : PdfRow
 
-    /** The narrative of a section that carries its content there (Patient story, another code). */
+    /** The narrative of a section with no entries (M-VIEW-6). */
     data class Text(val text: String) : PdfRow
 }
 
@@ -37,6 +37,9 @@ sealed interface PdfRow {
 class PdfSection(val section: Section, val mustShow: List<PdfRow>, val others: List<PdfRow>) {
     val priority: Int get() = section.key?.pdfPriority ?: SectionKey.OTHER_PDF_PRIORITY
     val hasRows: Boolean get() = mustShow.isNotEmpty() || others.isNotEmpty()
+
+    /** The state is said in words unless it is known; a narrative with no entries then follows it (M-VIEW-6). */
+    val saysState: Boolean get() = !hasRows || section.state != SectionState.KNOWN
 }
 
 /** How many of a section's trimmable rows a plan shows. */
@@ -92,7 +95,8 @@ class OnePage private constructor(
     fun boxBlocks(): List<PdfBlock> = buildList {
         for (section in boxSections) {
             add(PdfBlock.Heading(section.section))
-            if (!section.hasRows) add(PdfBlock.State(section.section)) else section.others.forEach { add(PdfBlock.Row(it)) }
+            if (section.saysState) add(PdfBlock.State(section.section))
+            section.others.forEach { add(PdfBlock.Row(it)) }
         }
         if (summary.allergyAlert.sectionMissing) add(PdfBlock.AllergiesMissing)
     }
@@ -101,10 +105,8 @@ class OnePage private constructor(
     fun bodyBlocks(plan: PdfPlan): List<PdfBlock> = buildList {
         sections.forEachIndexed { index, section ->
             add(PdfBlock.Heading(section.section))
-            if (!section.hasRows) {
-                add(PdfBlock.State(section.section))
-                return@forEachIndexed
-            }
+            if (section.saysState) add(PdfBlock.State(section.section))
+            if (!section.hasRows) return@forEachIndexed
             when (val cap = plan.caps[index]) {
                 Cap.Omit -> add(PdfBlock.SectionNotShown)
                 else -> {
@@ -202,9 +204,11 @@ class OnePage private constructor(
         }
 
         private fun prepare(section: Section): PdfSection {
-            if (section.state != SectionState.KNOWN) return PdfSection(section, emptyList(), emptyList())
-            val rows = section.entries.map { PdfRow.Item(it) }.ifEmpty {
-                listOfNotNull(section.narrative?.let { PdfRow.Text(it) })
+            // An absent state's entries are said in its words; a narrative with no entries is printed.
+            val rows = when {
+                section.entries.isEmpty() -> listOfNotNull(section.narrative?.let { PdfRow.Text(it) })
+                section.state != SectionState.KNOWN -> emptyList()
+                else -> section.entries.map { PdfRow.Item(it) }
             }
             val (mustShow, others) = if (section.key == SectionKey.MEDICATIONS) {
                 rows.partition { isCurrentMedication(it.entryOrNull()) }

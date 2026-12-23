@@ -14,7 +14,7 @@
 	<SummaryList label={t('document.label')}>
 		{#if meta.title}
 			<SummaryListItem term={t('document.title')}>
-				<span lang={doc.language}>{meta.title}</span>
+				<span lang={doc.language} dir="auto">{meta.title}</span>
 			</SummaryListItem>
 		{/if}
 		<SummaryListItem term={t('document.date')}>
@@ -23,18 +23,18 @@
 				)}{/if}
 		</SummaryListItem>
 		<SummaryListItem term={t('document.authors')}>
-			<span lang={doc.language}>
-				{meta.authors.length ? meta.authors.join('; ') : t('values.notStated')}
-			</span>
+			{#if meta.authors.length}<span lang={doc.language} dir="auto">
+					{meta.authors.join('; ')}
+				</span>{:else}{t('values.notStated')}{/if}
 		</SummaryListItem>
 		{#if meta.custodian}
 			<SummaryListItem term={t('document.custodian')}>
-				<span lang={doc.language}>{meta.custodian}</span>
+				<span lang={doc.language} dir="auto">{meta.custodian}</span>
 			</SummaryListItem>
 		{/if}
 		{#if meta.attesters.length}
 			<SummaryListItem term={t('document.attesters')}>
-				<span lang={doc.language}>{meta.attesters.join('; ')}</span>
+				<span lang={doc.language} dir="auto">{meta.attesters.join('; ')}</span>
 			</SummaryListItem>
 		{/if}
 		{#if meta.statusLabel}

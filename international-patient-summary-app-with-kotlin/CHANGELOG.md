@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- The PDF prints the text of a section that has no entries, the allergies box included, and the app says "No structured
+  entries" there, not "Not recorded".
+- A high-criticality allergy with no name raises the alert, under its reaction's substance when given.
+- Text that is not JSON (`4d`, `NaN`) and invalid UTF-8 are refused as `not_json`, as on iOS.
+- A quantity with a unit and no value shows why the result is absent, not the unit.
+- A file another app fails to deliver, or a share that cannot be written, shows a message; neither ends the app.
+- A share file left by an earlier run is removed at every launch.
+- Narrative text no longer runs together, a list item has a bullet, comments and markup no longer show, and all of
+  HTML's named entities are decoded. Both apps follow the same rules.
+- Names that differ only in vowel signs, tone marks or voicing marks (राम, रमा) are no longer taken for one person.
+
 ## 0.2.0 — 2026-12-20
 
 - Forget this person now says how many summaries it deletes (M-PEOPLE-4).

@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { Bundle, Composition } from 'fhir/r4';
 import { parse } from 'yaml';
 import { exportFilename } from './filename.ts';
 import { exportJson } from './json.ts';
 import { lint } from 'markdownlint/sync';
 import { escapeMarkdown, exportMarkdown } from './markdown.ts';
 import { exportYaml } from './yaml.ts';
+import { buildDocument } from '../fhir/composition.ts';
 import { parseText } from '../fhir/parse.ts';
 import { viewer } from '../state.svelte.ts';
 import {
@@ -103,6 +105,24 @@ describe('Markdown export', () => {
 				).toMatchSnapshot(`${name}`);
 		}
 	);
+
+	it('prints the text of a section that has nothing else', () => {
+		const bundle = exampleJson('bundle-minimal') as Bundle;
+		const composition = bundle.entry![0].resource as Composition;
+		const div = '<div xmlns="http://www.w3.org/1999/xhtml">Only these words</div>';
+		composition.section!.push(
+			{ title: 'Own section', code: { text: 'Own' }, text: { status: 'generated', div } },
+			{
+				title: 'Procedures',
+				code: { coding: [{ system: 'http://loinc.org', code: '47519-4' }] },
+				text: { status: 'generated', div }
+			}
+		);
+		const ctx = context('en-US');
+		const md = exportMarkdown(buildDocument(bundle), ctx, { now: NOW });
+		expect(md.split('Only these words')).toHaveLength(3);
+		expect(md.split(ctx.t('state.narrativeOnly'))).toHaveLength(3);
+	});
 
 	it('always has the three required sections and every section heading', () => {
 		const ctx = context('en-US');

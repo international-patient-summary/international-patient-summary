@@ -36,26 +36,26 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-VIEW-1              | `FormatTests.firstReadableNameInThePreferredCategory`, `datesWriteTheMonthAsText`, `ages`; `DocumentTests.patientBanner`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testTheExamplesOpenAndClear`          |
 | M-VIEW-2              | `DocumentTests.documentDetails`                                          |
 | M-VIEW-3              | `DocumentTests.sectionsKeepCompositionOrder`, `aMissingRequiredSectionIsListedLast` |
-| M-VIEW-4              | `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-4              | `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `unnamedEntriesAndWrittenDates`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
 | M-VIEW-5              | `DocumentTests.absentStatesFromEmptyReason`, `aMixedAllergyListIsKnown`, `sectionStatesFollowTheViewersOrder`; `FormatTests.absentStates`; `IdentitySafetyTests`; UI |
-| M-VIEW-6              | `FormatTests.narrativeBecomesPlainText`                                  |
+| M-VIEW-6              | `FormatTests.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `FormatTests.displayPrefersDisplayThenTextThenSystemAndCode`, `statusesAreCodes` |
 | M-VIEW-8              | UI `testContentsMovesToASection`                                         |
 | M-LOAD-4              | By hand on a simulator: `xcrun simctl openurl <device> file:///path/bundle-minimal.json` opens Martha DeLarosa (cold and warm); a JSON that is not a Bundle shows the `not_a_bundle` alert; nothing is left in `Documents/Inbox` |
 | M-LOAD-2, M-LIST-3    | UI `testPasteRefusalAndShare` (plain text refused as `not_json`, list unchanged; an IPS opens) |
-| M-SHARE-1             | `DocumentTests.sharingGivesBackTheExactBytes`; UI `testPasteRefusalAndShare` (the sheet names `international-patient-summary`, JSON) |
-| M-PRIV-1              | `TemporaryShareTests` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); no networking code or entitlement; UI share tests |
+| M-SHARE-1             | `DocumentTests.sharingGivesBackTheExactBytes`; app `SummaryScreenTests.aShareThatCannotBeWrittenSaysSo`; UI `testPasteRefusalAndShare` (the sheet names `international-patient-summary`, JSON) |
+| M-PRIV-1              | `TemporaryShareTests` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); app `DelegateTests.launchRemovesALeftoverShareFile`, `launchRemovesFilesLeftInTheInbox`; no networking code or entitlement; UI share tests |
 | M-PRIV-3, M-ABOUT-1   | UI `testTheExamplesOpenAndClear`                                         |
 | M-A11Y-2              | UI `testTheLargestTextSize`; `testLanguageAtTheLargestTextSize_ar`, `_he`, `_de`, `_fi`                                              |
 | M-I18N-1              | UI: no ⟦key⟧ on any screen visited                                       |
 | M-TAB-1, M-TAB-2      | UI `testTheListSitsBesideTheSummaryOnIPad` (side by side, ⌘E, selection, delete, Clear all); `testRightToLeftOnIPad` |
 | M-TAB-3               | `DocumentFileTests` (size before bytes); the drop itself by hand          |
-| M-PEOPLE-1            | `PeopleTests.theExamplesAreThreePeople`, `aSharedIdentifierIsTheSamePerson`, `theSameValueInAnotherSystemIsNot`, `theSameNameAndBirthDateIgnoringCaseAccentsAndSpacing`, `aNameWithoutABirthDateIsAPersonOfTheirOwn`, `linksAreTransitive`; `PeopleDateTests` |
+| M-PEOPLE-1            | `PeopleTests.theExamplesAreThreePeople`, `aSharedIdentifierIsTheSamePerson`, `theSameValueInAnotherSystemIsNot`, `theSameNameAndBirthDateIgnoringCaseAccentsAndSpacing`, `marksThatAreNotAccentsKeepNamesApart`, `aNameWithoutABirthDateIsAPersonOfTheirOwn`, `linksAreTransitive`; `PeopleDateTests` |
 | M-PEOPLE-2            | UI `testFamiliesAndCarers` (headings; Martha's three summaries together)  |
 | M-PEOPLE-3            | `PeopleTests.aPersonKeepsTheirRelationshipWhenAnotherSummaryOpens`, `onlyOnePersonIsMe`, `deletingTheSummaryThatHeldTheRelationshipKeepsIt`, `everyRelationshipHasAString`; UI `testFamiliesAndCarers` (heading and banner) |
 | M-PEOPLE-4            | `PeopleTests.forgettingSummariesForgetsTheirRelationship`; UI `testFamiliesAndCarers` (the count, then Forget) |
 | M-SHARE-2             | UI `testFamiliesAndCarers` (three people: Share asks first); `testPasteRefusalAndShare` (one person: no question) |
-| M-PDF-1               | `PDFPlanTests.sectionsFollowThePriorityOrderAfterTheBox`, `paperAndFileName`; `DocumentTests.bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testShareAsPDF` (the sheet names `international-patient-summary-2024-09-13`, PDF) |
+| M-PDF-1               | `PDFPlanTests.sectionsFollowThePriorityOrderAfterTheBox`, `paperAndFileName`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage`, `aScopedNoKnownBesideAnAllergyIsOnThePage`; `DocumentTests.bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testShareAsPDF` (the sheet names `international-patient-summary-2024-09-13`, PDF) |
 | M-PDF-2               | `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn` |
 | M-PDF-3               | `TemporaryShareTests` (isolated PDF/JSON lifetimes and cleanup); UI `testShareAsPDF` (M-SHARE-2's question first, then the sheet) |
 | M-STORE-1             | `EncryptedStoreTests.whatIsSavedComesBackAfterARestart`; UI `testSummariesOutlastARelaunch` (the five summaries and a relationship after the app is ended) |

@@ -32,10 +32,12 @@ if [[ ! "${n2}" =~ ^1\.([0-9]+)$ ]]; then
 fi
 n1="1.$(( BASH_REMATCH[1] + 1 ))"
 
+# Read once: "grep -q" closing a pipe early would fail it at random under pipefail.
+installed="$(rustup toolchain list)"
 failed=0
 for toolchain in "${n2}" "${n1}"; do
   label="N-2"; [[ "${toolchain}" == "${n1}" ]] && label="N-1"
-  if ! rustup toolchain list | grep -Eq "^${toolchain}([.-]|$)"; then
+  if ! grep -Eq "^${toolchain}([.-]|$)" <<< "${installed}"; then
     echo "Rust ${toolchain} (${label}) is not installed:" >&2
     echo "  rustup toolchain install ${toolchain} --profile minimal" >&2
     failed=1

@@ -3,6 +3,7 @@
 	// every section in Composition order, and export. Clinical content keeps
 	// the document's own language (spec §4.3).
 	import {
+		Alert,
 		Button,
 		ContentsLink,
 		ContentsList,
@@ -58,53 +59,64 @@
 
 <svelte:window onbeforeprint={beforeprint} onafterprint={afterprint} />
 
-<div class="print-header" aria-hidden="true">{printHeader}</div>
+<svelte:boundary>
+	<div class="print-header" aria-hidden="true">{printHeader}</div>
 
-<article class="viewer" aria-labelledby="viewer-heading">
-	<div class="viewer-toolbar">
-		<h1 id="viewer-heading" tabindex="-1" {@attach focusOnOpen}>{t('viewer.documentHeading')}</h1>
-		<Button class="viewer-close" onclick={() => viewer.clear()}>{t('viewer.loadAnother')}</Button>
-	</div>
-	{#if viewer.loaded}
-		<p class="hint viewer-loaded" role="status">
-			{t('loader.loadedAs', { format: viewer.loaded.format.toUpperCase(), source })}
-		</p>
-	{/if}
-
-	<SaveToService />
-
-	<PatientBanner {doc} />
-
-	<EditPatient {doc} />
-
-	<div class="viewer-layout">
-		<aside class="viewer-aside">
-			<ContentsNav class="viewer-contents" label={t('viewer.contents')}>
-				<ContentsList>
-					{#each doc.sections as section (section.id)}
-						<ContentsListItem data-state={section.state}>
-							<ContentsLink href="#{section.id}">{t(`sections.${section.key}.title`)}</ContentsLink>
-						</ContentsListItem>
-					{/each}
-				</ContentsList>
-			</ContentsNav>
-			<ToggleButton
-				class="viewer-codes"
-				label={t('viewer.showCodes')}
-				bind:pressed={viewer.showCodes}
-			>
-				{t('viewer.showCodes')}
-			</ToggleButton>
-		</aside>
-
-		<div class="viewer-main">
-			<p class="hint">{t('viewer.documentLanguage')}</p>
-			<DocumentChecks checks={doc.checks} />
-			{#each doc.sections as section (section.id)}
-				<SectionView {section} {doc} />
-			{/each}
-			<DocumentMeta {doc} />
-			<ExportMenu {doc} />
+	<article class="viewer" aria-labelledby="viewer-heading">
+		<div class="viewer-toolbar">
+			<h1 id="viewer-heading" tabindex="-1" {@attach focusOnOpen}>{t('viewer.documentHeading')}</h1>
+			<Button class="viewer-close" onclick={() => viewer.clear()}>{t('viewer.loadAnother')}</Button>
 		</div>
-	</div>
-</article>
+		{#if viewer.loaded}
+			<p class="hint viewer-loaded" role="status">
+				{t('loader.loadedAs', { format: viewer.loaded.format.toUpperCase(), source })}
+			</p>
+		{/if}
+
+		<SaveToService />
+
+		<PatientBanner {doc} />
+
+		<EditPatient {doc} />
+
+		<div class="viewer-layout">
+			<aside class="viewer-aside">
+				<ContentsNav class="viewer-contents" label={t('viewer.contents')}>
+					<ContentsList>
+						{#each doc.sections as section (section.id)}
+							<ContentsListItem data-state={section.state}>
+								<ContentsLink href="#{section.id}">
+									{t(`sections.${section.key}.title`)}
+								</ContentsLink>
+							</ContentsListItem>
+						{/each}
+					</ContentsList>
+				</ContentsNav>
+				<ToggleButton
+					class="viewer-codes"
+					label={t('viewer.showCodes')}
+					bind:pressed={viewer.showCodes}
+				>
+					{t('viewer.showCodes')}
+				</ToggleButton>
+			</aside>
+
+			<div class="viewer-main">
+				<p class="hint">{t('viewer.documentLanguage')}</p>
+				<DocumentChecks checks={doc.checks} />
+				{#each doc.sections as section (section.id)}
+					<SectionView {section} {doc} />
+				{/each}
+				<DocumentMeta {doc} />
+				<ExportMenu {doc} />
+			</div>
+		</div>
+	</article>
+	<!-- Nothing of the error is shown or logged: it may quote the document (§5). -->
+	{#snippet failed()}
+		<Alert type="error" role="alert">
+			<p>{t('viewer.documentFailed')}</p>
+			<Button class="viewer-close" onclick={() => viewer.clear()}>{t('viewer.loadAnother')}</Button>
+		</Alert>
+	{/snippet}
+</svelte:boundary>

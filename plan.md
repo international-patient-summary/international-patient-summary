@@ -10,3 +10,17 @@ Ship the offline viewer first. The current apps can import, display, group and s
 4. **A signed build passes the device checks.** Exercise the oldest supported OS and a current phone, plus a wide window, with fictional summaries. Record the build, OS, locale, text size and outcome alongside each platform's existing §9 checklist. Keep screenshots and test reports free of real records.
 
 The [release checklist](tasks.md) puts data integrity and privacy ahead of new capabilities.
+
+## Audit work, from 2026-12-22
+
+The [audit of 22 December](docs/audits/2026-12-22.md) covers every project, not only the apps. Its tasks, AU1 to AU40, are in [tasks.md](tasks.md). The release goals above now depend on them: a reader cannot yet trust the displayed record (goal 1) while the PDF or a mobile screen can leave out an allergy, a dose or a result without saying so.
+
+Work in this order:
+
+1. **Stop the PDF and the banner misleading.** AU1, AU3, AU4, AU5, AU7, AU8 and AU12: small fixes that need no new clinical wording. AU2 follows, because it needs a choice of fonts.
+2. **Agree what every reader must show.** Settle the proposed [clinical reading rules](spec/clinical-reading/index.md) with a clinical reviewer, add each as shared fixtures, then change the readers together: AU6, AU9, AU10, AU11, then AU16 to AU20.
+3. **Protect the record.** AU13 to AU15 and AU21 to AU25: strict parsing, edits that lose nothing, no crash on odd input, and no plaintext copy left behind.
+4. **Guard the repository.** AU27 to AU29 can start at once, beside step 1: CI for the website's tests, coverage gates, GitHub's protections and the Codeberg mirror.
+5. **Speed, website and the rest.** AU26, AU30 to AU34, then the low items AU35 to AU40.
+
+Hold clinical use of the PDFs, and of the mobile apps for medicines and results, until steps 1 and 2 are done.

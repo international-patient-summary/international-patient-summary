@@ -104,11 +104,51 @@ class FormatTest {
         assertNull(Format.quantity(json("""{}""")))
     }
 
+    /** The same cases as the iOS app's `FormatTests`. */
+    @Test fun narrativeIsReadAsTheOtherAppReadsIt() {
+        val cases = listOf(
+            "<div>Allergies<p>Penicillin</p>Rash<h3>Notes</h3>None</div>" to
+                "Allergies\nPenicillin\nRash\nNotes\nNone",
+            "<table><caption>Results</caption><tr><th>Test</th><th>Value</th></tr><tr><td>Potassium</td><td>4.00 mmol/L</td></tr></table>" to
+                "Results\nTest | Value\nPotassium | 4.00 mmol/L",
+            "<dl><dt>Dose</dt><dd>5.0 mg</dd></dl><blockquote>Take with food</blockquote>" to
+                "Dose\n5.0 mg\nTake with food",
+            "<ul><li>Rash</li><li></li><li><p>Hives</p></li></ul>" to
+                "• Rash\n• Hives",
+            "a<!-- <p>hidden</p> -->b" to
+                "ab",
+            "<a title=\"x > y\" href='z'>shown</a>" to
+                "shown",
+            "<style>p { color: red }</style><SCRIPT>if (a < b) alert(1)</SCRIPT>text" to
+                "text",
+            "Sodium <5 mmol/L and > 3 &lt;b&gt;" to
+                "Sodium <5 mmol/L and > 3 <b>",
+            "&eacute;&alpha;&mu;&nbsp;&le;&#8805;&#x1F600;&apos;" to
+                "éαμ ≤≥😀'",
+            "a &unknown; b & c &#0; &#xD800;" to
+                "a &unknown; b & c &#0; &#xD800;",
+            "<pre>one\n two</pre>x\n  y" to
+                "one\ntwo\nx y",
+            "open <b never closed" to
+                "open <b never closed",
+        )
+        for ((xhtml, text) in cases) assertEquals(text, Narrative.plainText(xhtml))
+        // Broken markup costs no more than its length.
+        val broken = Narrative.plainText("<b '".repeat(100_000))
+        assertEquals(true, broken?.startsWith("<b '"))
+    }
+
     @Test fun narrativeBecomesPlainText() {
         val text = Narrative.plainText(
             """<div xmlns="http://www.w3.org/1999/xhtml"><script>alert(1)</script><p>Penicillin &amp; <b>amoxicillin</b></p><table><tr><td>A</td><td>B</td></tr></table><img src="http://x/y.png"/>&#233;</div>""",
         )
         assertEquals("Penicillin & amoxicillin\nA | B\né", text)
         assertNull(Narrative.plainText("<div> </div>"))
+    }
+
+    @Test fun aUnitWithNoValueIsNoQuantity() {
+        fun quantity(json: String) = Format.quantity(kotlinx.serialization.json.Json.parseToJsonElement(json))
+        org.junit.Assert.assertNull(quantity("""{"unit":"mg"}"""))
+        org.junit.Assert.assertTrue(quantity("""{"value":5.0,"unit":"mg"}""")!!.startsWith("5.0"))
     }
 }
