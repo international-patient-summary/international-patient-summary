@@ -163,6 +163,7 @@
    "share_pdf": "แชร์เป็น PDF",
    "share_title": "แชร์สรุป",
    "state_missing": "เอกสารไม่มีส่วนนี้",
+   "state_narrative_only": "ไม่มีรายการแบบมีโครงสร้าง ข้อความบรรยายของเอกสารอยู่ด้านล่าง",
    "state_none_known": "ไม่มีเท่าที่ทราบ",
    "state_not_recorded": "ไม่ได้บันทึก",
    "state_unavailable": "ไม่มีข้อมูล",

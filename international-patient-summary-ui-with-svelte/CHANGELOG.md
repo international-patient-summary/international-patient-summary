@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The PDF writes `>=`, `<=` and `~`: its fonts draw ≥, ≤ and ≈ as the same empty box.
+- The banner and the PDF say when an allergy or alert could not be found, and name an entry of another type; "No active
+  allergies" never appears while one is unresolved. The PDF prints an allergies or alerts section written only as text.
+- An entry or a result listed twice no longer stops the document showing.
+- Opening a stored summary that cannot be shown keeps the document on Home, and a late answer never replaces a later one.
+- An allergy with no code takes the name of the substance its reaction gives.
+
 ## 0.2.0 — 2026-12-20
 
 - `@playwright/test` 1.66.1; removed the stale `dompurify@3.4.18` release-age exemption.

@@ -163,6 +163,7 @@
    "share_pdf": "Kopīgot kā PDF",
    "share_title": "Kopīgot kopsavilkumu",
    "state_missing": "Dokumentā nav šīs sadaļas",
+   "state_narrative_only": "Nav strukturētu ierakstu. Tālāk seko dokumenta teksts.",
    "state_none_known": "Nav zināmu",
    "state_not_recorded": "Nav reģistrēts",
    "state_unavailable": "Informācija nav pieejama",

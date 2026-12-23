@@ -82,7 +82,8 @@
 		{lang}
 		data-empty-reason={emptyReasonCode(section.emptyReason)}
 	>
-		{#each models as m (m.id)}
+		<!-- The index keeps the key unique: a section may list one entry twice (§7). -->
+		{#each models as m, i (`${m.id}#${i}`)}
 			{#if m.kind === 'allergy'}
 				<AllergyRecordListItem
 					substance={m.title}
@@ -184,7 +185,7 @@
 				<RecordListItem updated={m.effective} updatedLabel={m.effectiveLabel}>
 					<span class="record-title">{m.title}</span>
 					<ul class="observation-components">
-						{#each m.results as r (r.id)}
+						{#each m.results as r, j (`${r.id}#${j}`)}
 							<li>
 								<span class="observation-component-name">{r.title}</span>
 								<ObservationValue model={r} />

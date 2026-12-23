@@ -163,6 +163,7 @@
    "share_pdf": "Als PDF delen",
    "share_title": "Samenvatting delen",
    "state_missing": "Sectie ontbreekt in document",
+   "state_narrative_only": "Geen gestructureerde items. De tekst van het document volgt.",
    "state_none_known": "Geen bekend",
    "state_not_recorded": "Niet vastgelegd",
    "state_unavailable": "Informatie niet beschikbaar",

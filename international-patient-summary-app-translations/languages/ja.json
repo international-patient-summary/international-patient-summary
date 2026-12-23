@@ -163,6 +163,7 @@
    "share_pdf": "PDFとして共有",
    "share_title": "サマリーを共有",
    "state_missing": "文書にこのセクションがありません",
+   "state_narrative_only": "構造化された項目はありません。以下は文書のナラティブです。",
    "state_none_known": "既知のものはなし",
    "state_not_recorded": "記録なし",
    "state_unavailable": "情報なし",

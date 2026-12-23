@@ -163,6 +163,7 @@
    "share_pdf": "Dela som PDF",
    "share_title": "Dela sammanfattning",
    "state_missing": "Avsnittet saknas i dokumentet",
+   "state_narrative_only": "Inga strukturerade poster. Dokumentets text följer.",
    "state_none_known": "Inga kända",
    "state_not_recorded": "Ej registrerat",
    "state_unavailable": "Information saknas",

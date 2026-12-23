@@ -163,6 +163,7 @@
    "share_pdf": "هم‌رسانی به‌صورت PDF",
    "share_title": "هم‌رسانی خلاصه",
    "state_missing": "این بخش در سند نیست",
+   "state_narrative_only": "مورد ساختاریافته‌ای وجود ندارد. متن سند در ادامه آمده است.",
    "state_none_known": "موردی شناخته نشده",
    "state_not_recorded": "ثبت نشده",
    "state_unavailable": "اطلاعات در دسترس نیست",

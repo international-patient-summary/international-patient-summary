@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The PDF's box prints the text of an allergies or alerts section that has no entries, and keeps a scoped "no known"
+  listed beside other allergies.
+- An allergy with no code takes the name of the substance its reaction gives.
+
 ## 0.2.0 — 2026-12-20
 
 - `clinicalStatus` and `verificationStatus` select from their HL7 `CodeSystem`; duplicate `#id` contained references stay unresolved; `Clear all` surfaces directory/Keychain erasure failures and retries on `Try again` (M-STORE-4/5); `openIncoming` removes only files inside `Documents/Inbox`; added `PrivacyLogTests`.

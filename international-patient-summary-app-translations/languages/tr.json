@@ -163,6 +163,7 @@
    "share_pdf": "PDF olarak paylaş",
    "share_title": "Özeti paylaş",
    "state_missing": "Bölüm belgede yok",
+   "state_narrative_only": "Yapılandırılmış kayıt yok. Belgenin metni aşağıdadır.",
    "state_none_known": "Bilinen yok",
    "state_not_recorded": "Kaydedilmemiş",
    "state_unavailable": "Bilgi mevcut değil",

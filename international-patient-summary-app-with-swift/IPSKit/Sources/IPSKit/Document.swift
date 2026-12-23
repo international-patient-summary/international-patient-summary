@@ -404,8 +404,12 @@ public struct Entry: Sendable {
             || r["status"]?.text == "entered-in-error"
         self.isInactiveOrRefuted = inactiveOrRefuted
         absent = inactiveOrRefuted ? nil : absentState(ofConcept: concept)
+        // With no code, the substance a reaction names.
+        let substance =
+            type == "AllergyIntolerance"
+            ? (r["reaction"]?.items ?? []).lazy.compactMap { displayOf($0["substance"]) }.first : nil
         text =
-            displayOf(concept) ?? r["medicationReference"]?["display"]?.text
+            displayOf(concept) ?? substance ?? r["medicationReference"]?["display"]?.text
             ?? r["device"]?["display"]?.text ?? r["title"]?.text ?? r["description"]?.text
             ?? displayOfAny(r["category"]) ?? type ?? "?"
 

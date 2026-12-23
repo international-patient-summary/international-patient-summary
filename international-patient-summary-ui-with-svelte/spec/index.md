@@ -438,7 +438,10 @@ Errors block rendering; warnings and info render in a collapsible
   with `MedicalBanner`. Allergies with high criticality and active
   Alerts (Flag) surface in a danger box in the banner. Include every
   allergy and alert section. When a known section has only historical or
-  filtered entries, say that the section lists no active entries.
+  filtered entries, say that the section lists no active entries. Never say
+  that while an entry is unresolved: say beside the section's list how many
+  entries could not be found (§6.2). Name an entry of another type, such as
+  a Condition, there too.
   For patient and author names, use the first readable official name, then
   usual, then any other current use, then old or maiden. Display nonblank
   name text as supplied, trimming outer whitespace. When constructing a
@@ -456,7 +459,7 @@ Errors block rendering; warnings and info render in a collapsible
 - **F-VIEW-4 Per-section renderers.** At minimum:
   - Medications: medication (code/text or referenced Medication), status,
     dosage text/timing/route, effective period.
-  - Allergies: substance, type, category, criticality, clinical and
+  - Allergies: substance (with no code, the substance a reaction names), type, category, criticality, clinical and
     verification status, reactions (manifestation, severity), onset. Where the
     reactions' severities differ, each is written with its own manifestations
     ("Hives (Severe reaction); Itch (Mild reaction)") and no single severity stands for the entry.
@@ -595,7 +598,9 @@ over or printing:
 - Paper size: US Letter for `en-US`, A4 otherwise; person can override.
 - Layout: header band with patient name, birth date and age, gender,
   and primary identifier; a danger box with **alerts and allergies**
-  (substance, criticality, reaction); then sections in clinical
+  (substance, criticality, reaction), with the same words as the banner for
+  entries that are unresolved or of another type (F-VIEW-1), and the
+  narrative of a section that has no entries; then sections in clinical
   priority order: active medications, active problems, immunizations,
   recent results, procedures, devices, advance directives, then the
   rest. Footer: generated-at, source document date, IPS version,
@@ -616,7 +621,8 @@ over or printing:
   exceeds one page" on both pages, and the export UI warns before
   download.
 - Fonts: embed Noto Sans; embed Noto Sans SC only if any rendered text
-  contains CJK characters (checked on content, not on UI locale). Text
+  contains CJK characters (checked on content, not on UI locale). Neither
+  can draw ≤, ≥ or ≈, so the PDF writes `<=`, `>=` and `~`. Text
   gets the PDF document language (`lang`) of the UI locale; PDF metadata
   title is the non-identifying filename (see F-EXP-5), not the patient name.
 - Accessibility: the PDF is a convenience copy, not the accessible
@@ -730,7 +736,8 @@ has a service.
   ordinary viewer with source "service", and "Back to the stored summaries".
   A stored summary the viewer cannot show (the service checks less than
   §6.2) is explained on this page with the same error summary as a load, and
-  nowhere else.
+  nowhere else; a document open on Home stays, with its edits. An answer that
+  arrives after another document was opened, edited or closed is dropped.
 - **F-SIGN-7 Save to service.** While the tab is signed in, the viewer
   offers "Save to service" for a document it did not open from the service;
   it stores the document as loaded and confirms "Saved to the service." Once
@@ -845,7 +852,8 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
 - **Responsive**: usable from 320 px width; tables collapse to cards on
   narrow viewports.
 - **Robustness**: never crash on unexpected shapes; unknown fields are
-  ignored, unknown sections use the generic renderer.
+  ignored, unknown sections use the generic renderer. An entry listed twice
+  is shown twice.
 
 ## 8. Safety notes
 

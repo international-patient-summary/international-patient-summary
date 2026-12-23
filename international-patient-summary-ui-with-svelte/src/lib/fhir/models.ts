@@ -299,6 +299,14 @@ function base(
 	};
 }
 
+function reactionSubstance(r: AllergyIntolerance): string | undefined {
+	for (const reaction of r.reaction ?? []) {
+		const words = displayOf(reaction.substance);
+		if (words) return words;
+	}
+	return undefined;
+}
+
 function allergyModel(
 	entry: ResolvedEntry,
 	r: AllergyIntolerance,
@@ -329,7 +337,8 @@ function allergyModel(
 	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start ?? r.onsetString;
 	const m: AllergyModel = {
-		...base(entry, r, displayOf(r.code), t, r.code),
+		// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
+		...base(entry, r, displayOf(r.code) ?? reactionSubstance(r), t, r.code),
 		kind: 'allergy',
 		reaction: reactionText || undefined,
 		severity,
@@ -1147,6 +1156,46 @@ export function scopedAbsentModels(
 }
 
 /** Words for a section's state, used by every renderer and export alike. */
+/** What the danger box says of one Alerts or Allergies section (F-VIEW-1, F-EXP-3). */
+export interface DangerContent {
+	/** The section's own kind of entry that is active, in document order. */
+	active: (AllergyModel | AlertModel)[];
+	/** Entries of another type, such as a Condition: shown by name, never dropped. */
+	others: EntryModel[];
+	/** True only when every entry was found and read, and none of them is active. */
+	noneActive: boolean;
+}
+
+export function dangerContent(
+	section: IpsSection,
+	doc: IpsDocument,
+	ctx: FormatContext
+): DangerContent {
+	const models = section.state === 'known' ? sectionModels(section, doc, ctx) : [];
+	const kind = section.key === 'alerts' ? 'alert' : 'allergy';
+	const active = models.filter((m): m is AllergyModel | AlertModel => {
+		if (m.kind !== kind) return false;
+		if (m.kind === 'alert') return m.active;
+		return (
+			m.kind === 'allergy' &&
+			m.clinicalStatus !== 'inactive' &&
+			m.clinicalStatus !== 'resolved' &&
+			m.verificationStatus !== 'refuted' &&
+			!m.enteredInError
+		);
+	});
+	const others = models.filter((m) => m.kind !== kind && !m.enteredInError);
+	return {
+		active,
+		others,
+		noneActive:
+			section.state === 'known' &&
+			active.length === 0 &&
+			others.length === 0 &&
+			section.unresolved.length === 0
+	};
+}
+
 export function stateLabel(section: IpsSection, t: Translate): string {
 	if (section.state === 'omitted') return t('state.omitted');
 	if (section.narrativeOnly) return t('state.narrativeOnly');

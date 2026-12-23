@@ -14,7 +14,15 @@ import { sectionModels, type ObservationModel, type ReportModel } from '../fhir/
 import { setupI18n } from '../i18n.ts';
 import { viewer } from '../state.svelte.ts';
 import { buildDocument } from '../fhir/composition.ts';
-import { context, exampleDoc, fixtureDoc, fixtureText } from '../test-helpers.ts';
+import {
+	allergiesDoc,
+	allergyReference,
+	context,
+	exampleDoc,
+	exampleJson,
+	fixtureDoc,
+	fixtureText
+} from '../test-helpers.ts';
 
 beforeAll(async () => {
 	setupI18n();
@@ -403,5 +411,30 @@ describe('nested observation panels in ResultsTable', () => {
 		expect(body).toContain('C-reactive protein');
 		expect(body).toContain('42');
 		expect(body).toContain('mg/L');
+	});
+});
+
+describe('a reference listed twice (spec §7, never crash)', () => {
+	it('shows the document when a section repeats an entry', () => {
+		const { container } = render(Viewer, { doc: allergiesDoc({ add: [allergyReference()] }) });
+		expect(container.querySelector('.patient-name')).not.toBeNull();
+		expect(
+			container.querySelectorAll('[data-section="allergies"] .allergy-record-list-item').length
+		).toBe(2);
+	});
+
+	it('shows every section when all their entries, and a report its results, repeat', () => {
+		interface Repeats {
+			entry: { resource: { section?: { entry?: object[] }[]; result?: object[] } }[];
+		}
+		const bundle = exampleJson('bundle-ips-all-sections') as Repeats;
+		for (const { resource } of bundle.entry) {
+			if (resource.result) resource.result = [...resource.result, ...resource.result];
+			for (const section of resource.section ?? [])
+				if (section.entry) section.entry = [...section.entry, ...section.entry];
+		}
+		const doc = buildDocument(bundle);
+		const { container } = render(Viewer, { doc });
+		expect(container.querySelectorAll('.ips-section').length).toBe(doc.sections.length);
 	});
 });

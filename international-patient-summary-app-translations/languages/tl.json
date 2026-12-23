@@ -163,6 +163,7 @@
    "share_pdf": "Ibahagi bilang PDF",
    "share_title": "Ibahagi ang buod",
    "state_missing": "Wala sa dokumento ang seksiyon",
+   "state_narrative_only": "Walang structured na entry. Narito ang salaysay ng dokumento.",
    "state_none_known": "Walang alam",
    "state_not_recorded": "Hindi naitala",
    "state_unavailable": "Walang makuhang impormasyon",

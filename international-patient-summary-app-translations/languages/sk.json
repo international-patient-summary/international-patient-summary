@@ -163,6 +163,7 @@
    "share_pdf": "Zdieľať ako PDF",
    "share_title": "Zdieľať sumár",
    "state_missing": "Časť v dokumente chýba",
+   "state_narrative_only": "Žiadne štruktúrované záznamy. Nasleduje textová časť dokumentu.",
    "state_none_known": "Žiadne známe",
    "state_not_recorded": "Nezaznamenané",
    "state_unavailable": "Informácie nie sú k dispozícii",

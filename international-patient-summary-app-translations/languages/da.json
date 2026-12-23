@@ -163,6 +163,7 @@
    "share_pdf": "Del som PDF",
    "share_title": "Del oversigt",
    "state_missing": "Afsnittet mangler i dokumentet",
+   "state_narrative_only": "Ingen strukturerede poster. Dokumentets tekst følger.",
    "state_none_known": "Ingen kendte",
    "state_not_recorded": "Ikke registreret",
    "state_unavailable": "Oplysninger ikke tilgængelige",

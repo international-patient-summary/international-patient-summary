@@ -163,6 +163,7 @@
    "share_pdf": "Del som PDF",
    "share_title": "Del sammendrag",
    "state_missing": "Delen mangler i dokumentet",
+   "state_narrative_only": "Ingen strukturerte oppføringer. Dokumentets tekst følger.",
    "state_none_known": "Ingen kjente",
    "state_not_recorded": "Ikke registrert",
    "state_unavailable": "Opplysninger ikke tilgjengelig",

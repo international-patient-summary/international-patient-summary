@@ -163,6 +163,7 @@
    "share_pdf": "Udostępnij jako PDF",
    "share_title": "Udostępnij podsumowanie",
    "state_missing": "Brak sekcji w dokumencie",
+   "state_narrative_only": "Brak wpisów strukturalnych. Poniżej tekst opisowy dokumentu.",
    "state_none_known": "Brak znanych",
    "state_not_recorded": "Nie zapisano",
    "state_unavailable": "Informacje niedostępne",

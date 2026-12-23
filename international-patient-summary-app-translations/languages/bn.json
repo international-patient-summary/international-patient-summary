@@ -163,6 +163,7 @@
    "share_pdf": "PDF হিসেবে শেয়ার করুন",
    "share_title": "সারসংক্ষেপ শেয়ার করুন",
    "state_missing": "অংশটি নথিতে নেই",
+   "state_narrative_only": "কোনো কাঠামোবদ্ধ এন্ট্রি নেই। নিচে নথির বিবরণ দেওয়া হলো।",
    "state_none_known": "জানা নেই",
    "state_not_recorded": "লেখা নেই",
    "state_unavailable": "তথ্য পাওয়া যায়নি",

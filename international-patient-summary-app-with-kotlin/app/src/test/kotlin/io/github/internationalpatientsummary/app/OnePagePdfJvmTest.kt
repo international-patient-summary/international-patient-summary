@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.test.core.app.ApplicationProvider
 import io.github.internationalpatientsummary.app.ips.AllergyAlert
 import io.github.internationalpatientsummary.app.ips.Detail
@@ -22,7 +23,9 @@ import io.github.internationalpatientsummary.app.ips.Section
 import io.github.internationalpatientsummary.app.ips.SectionKey
 import io.github.internationalpatientsummary.app.ips.SectionState
 import io.github.internationalpatientsummary.app.ips.Summary
+import io.github.internationalpatientsummary.app.ips.SummaryReader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,10 +43,34 @@ class OnePagePdfJvmTest {
     private class RecordingSink : PdfSink {
         val sizes = mutableListOf<Triple<Int, Int, Int>>()
         var closed = false
+        val words = StringBuilder()
+
+        /** Keeps the text the layout draws, so a test can read the page. */
+        private inner class ReadableCanvas(bitmap: Bitmap) : Canvas(bitmap) {
+            override fun drawText(text: CharSequence, start: Int, end: Int, x: Float, y: Float, paint: Paint) {
+                words.append(text, start, end).append('\n')
+            }
+
+            override fun drawText(text: String, start: Int, end: Int, x: Float, y: Float, paint: Paint) {
+                words.append(text, start, end).append('\n')
+            }
+
+            override fun drawTextRun(
+                text: CharSequence, start: Int, end: Int, contextStart: Int, contextEnd: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint,
+            ) {
+                words.append(text, start, end).append('\n')
+            }
+
+            override fun drawTextRun(
+                text: CharArray, index: Int, count: Int, contextIndex: Int, contextCount: Int, x: Float, y: Float, isRtl: Boolean, paint: Paint,
+            ) {
+                words.appendRange(text, index, index + count).append('\n')
+            }
+        }
 
         override fun page(width: Int, height: Int, number: Int, draw: (Canvas) -> Unit) {
             sizes += Triple(width, height, number)
-            draw(Canvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
+            draw(ReadableCanvas(Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)))
         }
 
         override fun bytes(): ByteArray = "%PDF-1.4\n".toByteArray()
@@ -76,6 +103,23 @@ class OnePagePdfJvmTest {
                 assertTrue(sink.closed)
             }
         }
+    }
+
+    @Test fun anAllergyWrittenOnlyAsTextIsOnThePage() {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
+                "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},
+                  "text":{"status":"additional","div":"<div>Penicillin: anaphylaxis</div>"}}]}},
+              {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}}
+            ]}
+        """.trimIndent()
+        val (_, sink) = make("en-GB", SummaryReader.open(json.toByteArray(), 1))
+        val page = sink.words.toString()
+        assertTrue(page, "Penicillin: anaphylaxis" in page)
+        assertTrue(page, "No structured entries" in page)
+        assertFalse(page, "Not recorded" in page)
     }
 
     private fun crafted(current: Int, problems: Int): Summary {

@@ -51,7 +51,7 @@
 			</DataTableRow>
 		</DataTableHead>
 		<DataTableBody>
-			{#each models as m (m.id)}
+			{#each models as m, i (`${m.id}#${i}`)}
 				{#if m.kind === 'report'}
 					<DataTableRow class="results-group">
 						<DataTableTH scope="rowgroup" colspan={3}>
@@ -62,7 +62,7 @@
 							<Codes codes={m.codes} />
 						</DataTableTH>
 					</DataTableRow>
-					{#each m.results as r (r.id)}
+					{#each m.results as r, j (`${r.id}#${j}`)}
 						{@render row(r)}
 					{/each}
 				{:else}

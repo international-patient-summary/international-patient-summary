@@ -27,3 +27,30 @@ shown on opening but is not named in a list.
 | Service | `tests/main/api.rs` `a_list_agrees_with_the_shared_reader_fixtures`    |
 
 Add a case here when a reading rule is added or a disagreement is found.
+
+## Planned cases
+
+Not in `readers.json` yet: each arrives with the change that makes every reader pass it. RR
+numbers are the proposed [clinical reading rules](../clinical-reading/index.md); AU numbers are the
+[audit of 22 December](../../docs/audits/2026-12-22.md).
+
+These need new expected fields beside `allergies`, such as the words of a section's entries
+and what the PDF box says:
+
+- An allergy beside a broken reference, and an allergies section holding only a Condition (RR-1).
+- An allergies section with a narrative and no entries (RR-2).
+- A high-criticality allergy with no `code` and no reaction substance (RR-3; with one is in `readers.json`).
+- A `MedicationRequest` with `doNotPerform: true` (RR-4).
+- A report with a result and a conclusion; a panel with members; a value beside components (RR-5).
+- Two dosages without text; one with text after one without; one with only a day or time (RR-6).
+- An estimated delivery date as `valueDateTime` (RR-7); an `onsetAge` with an `abatementAge` (RR-8).
+- A consent that refuses; a vaccine forecast of "Contraindicated"; two interpretations (RR-9).
+
+These fit the present fields (AU34; the viewer and the service disagree today):
+
+- A Composition `fullUrl` that is not `Type/id`, with subject `Patient/7` and two servers' patients.
+- Subjects `Patient/a_b`, `7` and `/Patient/7`.
+- A patient whose `fullUrl` ends `/_history/1` and who has no `id`.
+
+Text that is not JSON (`4d`, `NaN`, `0x1p3`, an unquoted word) cannot be held in a JSON file as a
+`bundle`, so each reader tests it as a string (AU13).

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The PDF prints the text of a section that has no entries, the allergies box included, and the app says "No structured
+  entries" there, not "Not recorded".
+- A high-criticality allergy with no name raises the alert, under its reaction's substance when given.
+- Names that differ only in vowel signs, tone marks or voicing marks (राम, रमा) are no longer taken for one person.
+
 ## 0.2.0 — 2026-12-20
 
 - Forget this person now says how many summaries it deletes (M-PEOPLE-4).

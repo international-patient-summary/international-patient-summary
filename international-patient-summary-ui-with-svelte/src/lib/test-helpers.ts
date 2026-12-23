@@ -124,6 +124,49 @@ export function context(locale = 'en-US'): FormatContext {
 	return { locale, t: translator(locale) };
 }
 
+/**
+ * bundle-minimal with its allergies section changed: more references (repeats
+ * and broken ones allowed), more resources, or the entries replaced.
+ */
+export function allergiesDoc(change: {
+	add?: string[];
+	only?: string[];
+	resources?: { fullUrl: string; resource: object }[];
+	allergy?: object;
+	narrative?: string;
+}): IpsDocument {
+	const bundle = exampleJson('bundle-minimal') as {
+		entry: {
+			fullUrl: string;
+			resource: {
+				resourceType: string;
+				section?: {
+					code: { coding: { code: string }[] };
+					entry?: { reference: string }[];
+					text?: object;
+				}[];
+			};
+		}[];
+	};
+	const section = bundle.entry[0].resource.section!.find(
+		(s) => s.code.coding[0].code === '48765-2'
+	)!;
+	const allergy = bundle.entry.find((e) => e.resource.resourceType === 'AllergyIntolerance')!;
+	Object.assign(allergy.resource, change.allergy);
+	const kept = change.only ?? section.entry!.map((e) => e.reference);
+	section.entry = [...kept, ...(change.add ?? [])].map((reference) => ({ reference }));
+	if (section.entry.length === 0) delete section.entry;
+	if (change.narrative) section.text = { status: 'additional', div: change.narrative };
+	bundle.entry.push(...((change.resources as typeof bundle.entry | undefined) ?? []));
+	return buildDocument(bundle);
+}
+
+/** The reference bundle-minimal's allergies section already holds. */
+export function allergyReference(): string {
+	const doc = exampleDoc('bundle-minimal');
+	return doc.sections.find((s) => s.key === 'allergies')!.entries[0].reference;
+}
+
 /** bundle-minimal with a two-severity allergy and a scoped "no known" beside it. */
 export function scopedSafetyDoc(): IpsDocument {
 	interface Entry {

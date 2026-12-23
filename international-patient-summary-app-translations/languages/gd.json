@@ -163,6 +163,7 @@
    "share_pdf": "Co-roinn mar PDF",
    "share_title": "Co-roinn an geàrr-chunntas",
    "state_missing": "Earrann a dhìth san sgrìobhainn",
+   "state_narrative_only": "Chan eil innteartan structaraichte ann. Tha teacsa na sgrìobhainne a’ leantainn.",
    "state_none_known": "Chan eil gin aithnichte",
    "state_not_recorded": "Gun chlàradh",
    "state_unavailable": "Chan eil fiosrachadh ri fhaighinn",

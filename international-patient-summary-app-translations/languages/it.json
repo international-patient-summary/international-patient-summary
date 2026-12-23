@@ -163,6 +163,7 @@
    "share_pdf": "Condividi come PDF",
    "share_title": "Condividi riepilogo",
    "state_missing": "Sezione assente dal documento",
+   "state_narrative_only": "Nessuna voce strutturata. Segue il testo narrativo del documento.",
    "state_none_known": "Nessuno noto",
    "state_not_recorded": "Non registrato",
    "state_unavailable": "Informazione non disponibile",

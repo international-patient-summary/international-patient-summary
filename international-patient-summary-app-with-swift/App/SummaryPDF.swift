@@ -85,6 +85,14 @@ enum SummaryPDF {
             section.key.map { L10n.sectionTitle($0) } ?? section.title ?? L10n.sectionTitle(nil)
         }
 
+        /// The section's state; one with only a narrative says so, rather than "Not recorded", as on screen.
+        private func stateWords(_ section: Section) -> String? {
+            if section.state == .notRecorded, section.entries.isEmpty, section.narrative != nil {
+                return L10n.text("state.narrativeOnly")
+            }
+            return L10n.state(section.state, reason: section.emptyReason)
+        }
+
         /// Everything on the page under `plan`, in order.
         func blocks(for plan: PDFPlan) -> [Block] {
             let base = plan.fontSize
@@ -112,12 +120,17 @@ enum SummaryPDF {
             let boxSections =
                 document.sections.filter { $0.key == .alerts } + document.sections.filter { $0.key == .allergies }
             for section in boxSections {
-                if let words = L10n.state(section.state, reason: section.emptyReason) {
+                if let words = stateWords(section) {
                     blocks.append(note("\(sectionTitle(section)): \(words)", size: base, boxed: true))
+                }
+                // An allergy written only as text is still an allergy (M-VIEW-6).
+                if section.entries.isEmpty, let narrative = section.narrative {
+                    blocks.append(Block(text: text(isolate(narrative), size: base), boxed: true, spaceBefore: base * 0.15))
                 }
                 for item in section.entries {
                     if item.resolved {
-                        guard item.absent == nil else { continue }
+                        // Said already by the section's state; beside other entries it stays (M-VIEW-4).
+                        guard item.absent == nil || section.state == .known else { continue }
                         blocks.append(entry(item, size: base, boxed: true))
                     } else {
                         blocks.append(note(L10n.text("entry.unresolved"), size: base, boxed: true))
@@ -138,7 +151,7 @@ enum SummaryPDF {
                     notShown.append(title)
                     continue
                 }
-                if let words = L10n.state(section.state, reason: section.emptyReason) {
+                if let words = stateWords(section) {
                     blocks.append(note(words, size: base))
                 }
                 for item in shown {

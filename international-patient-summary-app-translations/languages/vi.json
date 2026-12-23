@@ -163,6 +163,7 @@
    "share_pdf": "Chia sẻ dưới dạng PDF",
    "share_title": "Chia sẻ bản tóm tắt",
    "state_missing": "Tài liệu thiếu mục này",
+   "state_narrative_only": "Không có mục có cấu trúc. Phần tường thuật của tài liệu ở bên dưới.",
    "state_none_known": "Không có thông tin",
    "state_not_recorded": "Chưa ghi nhận",
    "state_unavailable": "Không có thông tin",

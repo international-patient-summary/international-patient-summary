@@ -19,8 +19,8 @@
   and identifiers with their system's short name (SNOMED CT, LOINC, NHS
   number, and so on, as the web viewer's `systemLabel`). Above everything
   else, an alert box lists active, unrefuted allergies with criticality
-  `high`, and says so when the allergies section is missing. Words, not colour
-  alone.
+  `high`, and says so when the allergies section is missing. An allergy with
+  no name is listed there too, under a general word. Words, not colour alone.
   For patient and author names, prefer a readable official name, then
   usual, then another use, then old or maiden. Use the first readable name
   within each group. Prefer its nonblank text as written, otherwise join
@@ -50,7 +50,8 @@
   differs, is shown beneath it as written (the web viewer's `SectionView`).
 - **M-VIEW-4 Entries.** One row per entry. Main text: the entry's concept
   (`code`, `medicationCodeableConcept` or the referenced Medication's
-  `code`, `vaccineCode`, the referenced Device's `type`). Detail lines, when
+  `code`, `vaccineCode`, the referenced Device's `type`; for an allergy with
+  no `code`, the first `substance` its reactions name). Detail lines, when
   present: status (clinical, verification, or `status`); criticality and
   reactions (allergies); dosage text (medications); onset or effective or
   occurrence date; value with unit, or value text, and interpretation
@@ -72,7 +73,9 @@
   web viewer's `src/lib/fhir/absent.ts`.
 - **M-VIEW-6 Narrative.** A section's narrative is shown as plain text, with
   the markup removed; no web view renders it, so nothing in it runs or
-  loads. A section with narrative but no entries shows the narrative.
+  loads. A section with narrative but no entries shows the narrative, and
+  where its state would read "Not recorded" (M-VIEW-5) it says instead that
+  there are no structured entries and the document's text follows.
 - **M-VIEW-7 Codes.** Display prefers `coding.display`, then
   `CodeableConcept.text`, then `system|code` (the web viewer's
   `displayOf`). A status, verification status, allergy type or criticality
@@ -126,7 +129,9 @@ an adult for their parents, a carer for the people they look after.
   their patients share an identifier (the same `system` and `value`; an
   identifier without a `system` links nothing), or
   when both have a name and a birth date and these are the same (the name
-  as the banner writes it, ignoring case, accents and spacing). The link is
+  as the banner writes it, ignoring case, accents and spacing; vowel signs,
+  tone marks and voicing marks, as in Hindi, Thai and Japanese, are part of
+  the name, never accents). The link is
   transitive. A summary whose patient has no identifier and lacks a name or
   a birth date is a person of its own. Linking is for display only: no
   document is merged or changed.

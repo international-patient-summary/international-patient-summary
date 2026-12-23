@@ -163,6 +163,7 @@
    "share_pdf": "Partajați ca PDF",
    "share_title": "Partajați rezumatul",
    "state_missing": "Secțiune absentă din document",
+   "state_narrative_only": "Nicio intrare structurată. Urmează textul narativ al documentului.",
    "state_none_known": "Niciuna cunoscută",
    "state_not_recorded": "Neînregistrat",
    "state_unavailable": "Informații indisponibile",

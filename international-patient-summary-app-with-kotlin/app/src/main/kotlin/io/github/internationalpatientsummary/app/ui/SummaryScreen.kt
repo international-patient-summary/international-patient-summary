@@ -284,7 +284,7 @@ private fun SectionCard(section: Section) {
     var showNarrative by rememberSaveable { mutableStateOf(false) }
     val hasRows = section.entries.isNotEmpty()
     val heading = sectionTitleText(section)
-    val state = stateText(section.state)?.let { stringResource(it) }
+    val state = stateText(section)?.let { stringResource(it) }
     Card(Modifier.fillMaxWidth()) {
         // Lily's section: the heading, the state in words, then the entries (spec §9.1).
         InternationalPatientSummarySection(

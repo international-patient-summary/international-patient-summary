@@ -75,7 +75,7 @@
 
 	{#if scopedAbsent.length > 0}
 		<ul class="ips-section-absent-notes" lang={doc.language}>
-			{#each scopedAbsent as item (item.id)}
+			{#each scopedAbsent as item, i (`${item.id}#${i}`)}
 				<li class="hint">{item.title}</li>
 			{/each}
 		</ul>

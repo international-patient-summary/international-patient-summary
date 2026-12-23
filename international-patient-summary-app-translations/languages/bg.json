@@ -163,6 +163,7 @@
    "share_pdf": "Споделяне като PDF",
    "share_title": "Споделяне на резюмето",
    "state_missing": "Разделът липсва в документа",
+   "state_narrative_only": "Няма структурирани записи. Следва текстът на документа.",
    "state_none_known": "Няма известни",
    "state_not_recorded": "Не е записано",
    "state_unavailable": "Няма налична информация",

@@ -163,6 +163,7 @@
    "share_pdf": "Sdílet jako PDF",
    "share_title": "Sdílet souhrn",
    "state_missing": "Oddíl v dokumentu chybí",
+   "state_narrative_only": "Žádné strukturované záznamy. Následuje textová část dokumentu.",
    "state_none_known": "Žádné známé",
    "state_not_recorded": "Nezaznamenáno",
    "state_unavailable": "Informace nejsou k dispozici",

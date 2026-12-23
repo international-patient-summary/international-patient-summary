@@ -71,6 +71,7 @@
     <string name="state_not_recorded">Neînregistrat</string>
     <string name="state_unavailable">Informații indisponibile</string>
     <string name="state_missing">Secțiune absentă din document</string>
+    <string name="state_narrative_only">Nicio intrare structurată. Urmează textul narativ al documentului.</string>
     <string name="entry_not_found">Intrarea nu a fost găsită în acest document</string>
     <string name="entry_no_concept">%1$s, fără descriere</string>
     <string name="narrative_show">Afișați textul documentului</string>

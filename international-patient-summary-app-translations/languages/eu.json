@@ -163,6 +163,7 @@
    "share_pdf": "Partekatu PDF gisa",
    "share_title": "Partekatu laburpena",
    "state_missing": "Atala falta da dokumentuan",
+   "state_narrative_only": "Ez dago sarrera egituraturik. Jarraian, dokumentuaren testu narratiboa.",
    "state_none_known": "Ezagunik ez",
    "state_not_recorded": "Erregistratu gabe",
    "state_unavailable": "Informazioa ez dago eskuragarri",

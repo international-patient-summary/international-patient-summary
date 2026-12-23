@@ -47,6 +47,9 @@ object EntryReader {
                 ?.let { Format.displayOf(it.field("type")) }
                 ?: resource.obj("device").text("display")
         "Device" -> Format.displayOf(resource.field("type"))
+        // With no code, the substance a reaction names.
+        "AllergyIntolerance" -> Format.displayOf(resource.field("code"))
+            ?: resource.list("reaction").firstNotNullOfOrNull { Format.displayOf(it.field("substance")) }
         else -> Format.displayOf(resource.field("code"))
             ?: resource.list("category").firstNotNullOfOrNull { Format.displayOf(it) }
     }

@@ -45,6 +45,18 @@ class PeopleTest {
         assertEquals("patricia jordana", People.nameKey("PATRÍCIA\t Jordana"))
     }
 
+    @Test fun marksThatAreNotAccentsKeepNamesApart() {
+        // Vowel signs (Hindi), a tone mark (Thai) and voicing marks (Japanese).
+        for ((one, other) in listOf("राम" to "रमा", "ป่า" to "ป้า", "かき" to "かぎ", "ハハ" to "ババ")) {
+            val people = People.group(listOf(summary(one, "1990-01-01"), summary(other, "1990-01-01")))
+            assertEquals("$one $other", 2, people.size)
+            assertEquals(one, 1, People.group(listOf(summary(one, "1990-01-01"), summary(" $one ", "1990-01-01"))).size)
+        }
+        for ((one, other) in listOf("José" to "Jose", "Άννα" to "Αννα", "Алёна" to "Алена", "Nguyễn" to "Nguyen")) {
+            assertEquals("$one $other", 1, People.group(listOf(summary(one, "1990-01-01"), summary(other, "1990-01-01"))).size)
+        }
+    }
+
     @Test fun theLinkIsTransitive() {
         // a and b share an identifier; b and c share name and birth date; a and c share nothing.
         val a = summary("A. Person", "1990-01-01", "urn:x" to "42")

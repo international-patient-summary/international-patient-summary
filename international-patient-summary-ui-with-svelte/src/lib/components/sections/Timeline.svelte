@@ -38,7 +38,7 @@
 </script>
 
 <TimelineList class="ips-timeline" label={t('viewer.timelineLabel', { title })} lang={doc.language}>
-	{#each items as item (item.model.id)}
+	{#each items as item, i (`${item.model.id}#${i}`)}
 		<TimelineListItem datetime={item.date} heading={item.label ?? t('viewer.undated')}>
 			<span class="record-title">{item.model.title}</span>
 			{#if item.status}<span class="status-text">{item.status}</span>{/if}

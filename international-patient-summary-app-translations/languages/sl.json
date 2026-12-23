@@ -163,6 +163,7 @@
    "share_pdf": "Deli kot PDF",
    "share_title": "Deli povzetek",
    "state_missing": "Razdelka v dokumentu ni",
+   "state_narrative_only": "Ni strukturiranih vnosov. Sledi besedilni del dokumenta.",
    "state_none_known": "Nič znanega",
    "state_not_recorded": "Ni zabeleženo",
    "state_unavailable": "Podatki niso na voljo",

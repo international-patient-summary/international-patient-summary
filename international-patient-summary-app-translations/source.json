@@ -244,6 +244,7 @@
    "state_not_recorded": "Not recorded",
    "state_unavailable": "Information unavailable",
    "state_missing": "Section missing from document",
+   "state_narrative_only": "No structured entries. The document text follows.",
    "entry_not_found": "Entry not found in this document",
    "entry_no_concept": "%1$s, no description",
    "narrative_show": "Show document text",

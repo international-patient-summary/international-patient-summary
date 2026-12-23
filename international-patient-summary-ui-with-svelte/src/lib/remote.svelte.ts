@@ -123,21 +123,19 @@ export class RemoteSession {
 		});
 	}
 
+	/** Open a stored summary. A failure, or an answer that comes too late, leaves Home as it is. */
 	open(listing: SummaryListing): Promise<void> {
+		const turn = viewer.claim();
 		return this.#run(async (gen) => {
 			const { bundle, rawJson } = await this.#require().read(listing.id);
-			if (gen !== this.#generation) return;
-			this.openErrors = [];
-			const shown = viewer.open({
+			if (gen !== this.#generation || !viewer.isCurrent(turn)) return;
+			// Said here, not left for Home to show.
+			this.openErrors = viewer.replace({
 				data: bundle,
 				rawJson,
 				format: 'json',
 				source: { kind: 'service', name: listing.patient ?? listing.title ?? listing.id }
 			});
-			if (shown) return;
-			// Said here, not left for Home to show.
-			this.openErrors = viewer.errors;
-			viewer.clear();
 		}, false);
 	}
 

@@ -163,6 +163,7 @@
    "share_pdf": "Bendrinti kaip PDF",
    "share_title": "Bendrinti santrauką",
    "state_missing": "Dokumente nėra šio skyriaus",
+   "state_narrative_only": "Struktūrizuotų įrašų nėra. Toliau pateikiamas dokumento tekstas.",
    "state_none_known": "Nėra žinomų",
    "state_not_recorded": "Neužregistruota",
    "state_unavailable": "Informacijos nėra",

@@ -72,6 +72,15 @@ import Testing
         #expect(people([a, b, c]).map(\.documents.count) == [2, 1])
     }
 
+    /// Vowel signs (Hindi), a tone mark (Thai) and voicing marks (Japanese) are part of a name.
+    @Test(arguments: [("राम", "रमा"), ("ป่า", "ป้า"), ("かき", "かぎ"), ("ハハ", "ババ")])
+    func marksThatAreNotAccentsKeepNamesApart(_ one: String, _ other: String) throws {
+        let a = try Self.summary(name: (one, "X"), birthDate: "1990-01-01")
+        let b = try Self.summary(name: (other, "X"), birthDate: "1990-01-01")
+        let c = try Self.summary(name: (one, "X"), birthDate: "1990-01-01")
+        #expect(people([a, b, c]).map(\.documents.count) == [2, 1])
+    }
+
     @Test func aNameWithoutABirthDateIsAPersonOfTheirOwn() throws {
         let a = try Self.summary(name: ("Sam", "Lee"))
         let b = try Self.summary(name: ("Sam", "Lee"))

@@ -163,6 +163,7 @@
    "share_pdf": "Bagikan sebagai PDF",
    "share_title": "Bagikan ringkasan",
    "state_missing": "Bagian tidak ada dalam dokumen",
+   "state_narrative_only": "Tidak ada entri terstruktur. Berikut narasi dokumen.",
    "state_none_known": "Tidak ada yang diketahui",
    "state_not_recorded": "Tidak tercatat",
    "state_unavailable": "Informasi tidak tersedia",

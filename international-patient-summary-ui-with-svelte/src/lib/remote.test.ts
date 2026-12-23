@@ -131,6 +131,54 @@ describe('RemoteSession', () => {
 		expect(remote.openErrors).toEqual([]);
 	});
 
+	it('keeps the Home document, edits included, when a stored summary cannot be shown', async () => {
+		const { remote } = await signedIn();
+		const unopenable = exampleJson('bundle-minimal') as {
+			entry: { resource: { subject?: { reference: string } } }[];
+		};
+		unopenable.entry[0].resource.subject = { reference: 'urn:uuid:gone' };
+		await remote.store(file(unopenable));
+		viewer.open({
+			data: exampleJson('bundle-minimal'),
+			format: 'json',
+			source: { kind: 'file', name: 'home.json' }
+		});
+		viewer.editPatient({ gender: 'other' });
+		const home = viewer.doc;
+		expect(home?.edited).toBe(true);
+		await remote.open(remote.summaries[0]);
+		expect(remote.openErrors.map((e) => e.key)).toContain('checks.subjectUnresolved');
+		expect(viewer.doc).toBe(home);
+		expect(viewer.loaded?.source.name).toBe('home.json');
+	});
+
+	it('never replaces a later document with a late answer', async () => {
+		const w = world();
+		let release: (() => void) | undefined;
+		let hold = false;
+		const slow = (async (input: RequestInfo | URL, init?: RequestInit) => {
+			if (hold) await new Promise<void>((resolve) => (release = resolve));
+			return w.fetch(input, init);
+		}) as typeof globalThis.fetch;
+		const remote = new RemoteSession(config, slow);
+		await remote.signIn(KEY);
+		await remote.store(file(exampleJson('bundle-minimal')));
+		hold = true;
+		const opening = remote.open(remote.summaries[0]);
+		viewer.open({
+			data: exampleJson('bundle-ips-all-sections'),
+			format: 'json',
+			source: { kind: 'file', name: 'later.json' }
+		});
+		const later = viewer.doc;
+		await expect.poll(() => release).toBeDefined();
+		release!();
+		await opening;
+		expect(viewer.doc).toBe(later);
+		expect(viewer.loaded?.source.name).toBe('later.json');
+		expect(remote.openErrors).toEqual([]);
+	});
+
 	it('says why a file was not stored', async () => {
 		const { remote } = await signedIn();
 		await remote.store(file({ resourceType: 'Bundle', type: 'collection' }));

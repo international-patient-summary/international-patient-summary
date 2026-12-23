@@ -163,6 +163,7 @@
    "share_pdf": "Jaga PDF-ina",
    "share_title": "Jaga kokkuvõtet",
    "state_missing": "Jaotis puudub dokumendist",
+   "state_narrative_only": "Struktureeritud kirjeid pole. Järgneb dokumendi vabatekst.",
    "state_none_known": "Teadaolevalt puudub",
    "state_not_recorded": "Märkimata",
    "state_unavailable": "Teave pole saadaval",

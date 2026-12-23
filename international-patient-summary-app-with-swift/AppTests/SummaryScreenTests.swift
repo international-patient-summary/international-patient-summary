@@ -105,6 +105,40 @@ import UIKit
         #expect(banner().contains(relationship))
     }
 
+    /// The text of the PDF made for a document whose allergies section is `section`.
+    private func pdfText(allergies section: String, _ resources: String = "") throws -> String {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
+                "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},\(section)}]}},
+              {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}}\(resources)
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        return try #require(PDFDocument(data: SummaryPDF.make(document).data)?.string)
+    }
+
+    @Test func anAllergyWrittenOnlyAsTextIsOnThePage() throws {
+        let page = try pdfText(
+            allergies: #""text":{"status":"additional","div":"<div>Penicillin: anaphylaxis</div>"}"#)
+        #expect(page.contains("Penicillin: anaphylaxis"))
+        #expect(page.contains(L10n.text("state.narrativeOnly")))
+        #expect(!page.contains(L10n.text("state.notRecorded")))
+    }
+
+    @Test func aScopedNoKnownBesideAnAllergyIsOnThePage() throws {
+        let page = try pdfText(
+            allergies: #""entry":[{"reference":"urn:uuid:a"},{"reference":"urn:uuid:n"}]"#,
+            #"""
+            ,{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","code":{"text":"Penicillin"}}},
+            {"fullUrl":"urn:uuid:n","resource":{"resourceType":"AllergyIntolerance","code":{"coding":[
+              {"system":"http://snomed.info/sct","code":"429625007","display":"No known food allergy"}]}}}
+            """#)
+        #expect(page.contains("Penicillin"))
+        #expect(page.contains("No known food allergy"))
+    }
+
     @Test func theOnePagePDFIsOnePageNamedByTheDocumentDate() throws {
         for document in try documents() {
             let pdf = SummaryPDF.make(document, now: Date(timeIntervalSince1970: 1_700_000_000))

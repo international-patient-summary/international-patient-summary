@@ -163,6 +163,7 @@
    "share_pdf": "Share as PDF",
    "share_title": "Share summary",
    "state_missing": "Di section no dey for document",
+   "state_narrative_only": "No structured entries. Di document narrative dey below.",
    "state_none_known": "Nothing wey dem know",
    "state_not_recorded": "Dem no record am",
    "state_unavailable": "Information no dey",

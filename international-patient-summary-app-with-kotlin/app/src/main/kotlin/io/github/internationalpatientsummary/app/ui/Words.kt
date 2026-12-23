@@ -67,6 +67,14 @@ fun sectionTitleText(section: Section): String = when (val key = section.key) {
     else -> stringResource(sectionTitle(key))
 }
 
+/** The section's state in words; one with only a narrative says so, rather than "Not recorded" (M-VIEW-6). */
+fun stateText(section: Section): Int? =
+    if (section.state == SectionState.NOT_RECORDED && section.entries.isEmpty() && section.narrative != null) {
+        R.string.state_narrative_only
+    } else {
+        stateText(section.state)
+    }
+
 fun stateText(state: SectionState): Int? = when (state) {
     SectionState.KNOWN -> null
     SectionState.NONE_KNOWN -> R.string.state_none_known

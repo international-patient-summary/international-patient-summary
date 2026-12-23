@@ -163,6 +163,7 @@
    "share_pdf": "Share as PDF",
    "share_title": "Share summary",
    "state_missing": "Section missin frae document",
+   "state_narrative_only": "Nae structured entries. The document’s narrative follaes.",
    "state_none_known": "Nane kent",
    "state_not_recorded": "No recordit",
    "state_unavailable": "Information no available",

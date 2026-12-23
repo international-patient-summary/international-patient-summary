@@ -163,6 +163,7 @@
    "share_pdf": "以 PDF 分享",
    "share_title": "分享摘要",
    "state_missing": "文件缺少呢個部分",
+   "state_narrative_only": "冇結構化項目。以下係文件嘅敘述。",
    "state_none_known": "冇已知",
    "state_not_recorded": "冇記錄",
    "state_unavailable": "冇資料",

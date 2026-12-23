@@ -48,7 +48,7 @@
     is one line: its concept in bold, then its details (M-VIEW-4) joined
     with " · "; an entry never splits across a page. Absent states read
     as on screen (M-VIEW-5); a section with narrative but no entries
-    prints its narrative as plain text (M-VIEW-6).
+    prints its narrative as plain text (M-VIEW-6), in the box too.
   - A footer on every page: when it was made, the source document's date,
     "IPS 2.0.1 (HL7 FHIR R4)", the not-a-medical-device notice, and
     "Page 1 of 1".

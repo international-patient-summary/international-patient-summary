@@ -163,6 +163,7 @@
    "share_pdf": "Megosztás PDF-ként",
    "share_title": "Összefoglaló megosztása",
    "state_missing": "A szakasz hiányzik a dokumentumból",
+   "state_narrative_only": "Nincsenek strukturált bejegyzések. Alább a dokumentum szövege következik.",
    "state_none_known": "Nincs ismert",
    "state_not_recorded": "Nincs rögzítve",
    "state_unavailable": "Az információ nem érhető el",

@@ -12,6 +12,14 @@ beforeAll(async () => {
 });
 
 describe('Timeline', () => {
+	it('lists an entry twice when the section does', () => {
+		const doc = exampleDoc('bundle-ips-all-sections');
+		const procedures = doc.sections.find((s) => s.key === 'procedures')!;
+		const section = { ...procedures, entries: [...procedures.entries, ...procedures.entries] };
+		const { container } = render(Timeline, { section, doc, title: 'Procedures' });
+		expect(container.querySelectorAll('.timeline-list-item').length).toBe(section.entries.length);
+	});
+
 	it('lists an entry that is neither a procedure nor an immunization as not recorded', () => {
 		const doc = exampleDoc('bundle-ips-all-sections');
 		const section = doc.sections.find((s) => s.key === 'allergies')!;

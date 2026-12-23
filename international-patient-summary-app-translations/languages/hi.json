@@ -163,6 +163,7 @@
    "share_pdf": "PDF के रूप में शेयर करें",
    "share_title": "सारांश शेयर करें",
    "state_missing": "अनुभाग दस्तावेज़ में नहीं है",
+   "state_narrative_only": "कोई संरचित प्रविष्टि नहीं। नीचे दस्तावेज़ का विवरण है।",
    "state_none_known": "कोई ज्ञात नहीं",
    "state_not_recorded": "दर्ज नहीं",
    "state_unavailable": "जानकारी उपलब्ध नहीं",
