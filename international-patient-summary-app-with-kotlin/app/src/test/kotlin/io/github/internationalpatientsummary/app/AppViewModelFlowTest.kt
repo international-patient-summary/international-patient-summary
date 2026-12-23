@@ -128,8 +128,9 @@ class AppViewModelFlowTest {
     @Test fun examplesOpenNewestFirstAndAFailureIsReported() {
         val (vm, _) = model()
         vm.openExamples(listOf("bundle-minimal", "bundle-ips-all-sections")) { Fixtures.bytes(it) }
-        waitFor("examples") { vm.summaries.size == 2 }
-        assertEquals(2, vm.people.size.coerceAtLeast(1).coerceAtMost(2))
+        // The people are set after the summaries, on the reading thread: wait for the later one.
+        waitFor("examples") { vm.people.size == 2 }
+        assertEquals(2, vm.summaries.size)
         vm.openExamples(listOf("x")) { throw IOException("missing") }
         waitFor("example failure") { vm.problem == Problem.Unreadable }
         vm.openExamples(listOf("y")) { "{}".toByteArray() }
@@ -182,7 +183,7 @@ class AppViewModelFlowTest {
         assertEquals(imported.toList(), shown.bytes.toList())
 
         val (next, _) = model(disk)
-        waitFor("relaunch") { next.summaries.size == 2 }
+        waitFor("relaunch") { next.people.size == 2 }
         assertEquals(imported.toList(), next.summaries.first().bytes.toList())
         assertEquals(Relationship.SIBLING, next.personOf(next.summaries.first().id)!!.relationship)
         assertEquals(Relationship.PARENT, next.personOf(savedId)!!.relationship)
