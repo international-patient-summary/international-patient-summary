@@ -22,7 +22,7 @@ owns every hop it configures; this repository owns its code.
 | Browser to viewer, viewer URL import | viewer `fetch` | Browser TLS | Key exchange | Browser; the host asked | Browser defaults; no setting in code |
 | Viewer to service | the person's own computer | Plain HTTP over loopback | No: it never leaves the computer | The person | The service refuses to listen elsewhere (service S-SAFE-1) |
 | Service to Postgres | service, `sqlx` | `rustls` with `aws-lc-rs` | Key exchange | The person's Postgres | Offers `X25519MLKEM768` first, `X25519` kept (`tests/main/crypto.rs`). Negotiated group not measured |
-| Git push and `bin/publish` | developers | SSH | Key exchange | GitHub, GitLab, Codeberg, CodeFloe | OpenSSH 10.6 negotiated `mlkem768x25519-sha256` with the first three and `sntrup761x25519-sha512` with CodeFloe |
+| Git push and `bin/publish` | developers | SSH | Key exchange | GitHub, GitLab, CodeFloe | OpenSSH 10.6 negotiated `mlkem768x25519-sha256` with the first two and `sntrup761x25519-sha512` with CodeFloe |
 | HTTPS to `github.com` | CI, developers | TLS | Key exchange | GitHub | Refused `X25519MLKEM768` alone; negotiated X25519 |
 | Service access key | service (`axa-api-tokens`) | `sha2` SHA-256 of a random secret; only the hash is stored | No | | |
 | Summaries at rest on iOS | `EncryptedStore.swift`, `KeychainKeys.swift` | CryptoKit AES-256-GCM, key in the Keychain | No | | Symmetric; no key is wrapped with RSA or elliptic curves by the app |

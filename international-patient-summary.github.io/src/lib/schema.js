@@ -1,13 +1,6 @@
 // Schema.org JSON-LD builders: only what the page itself shows or is.
 
-import {
-	CODEBERG_REPO,
-	GITLAB_REPO,
-	SITE_REPO,
-	SITE_TITLE,
-	SITE_URL,
-	SOURCE_REPO
-} from './site.js';
+import { GITLAB_REPO, SITE_REPO, SITE_TITLE, SITE_URL, SOURCE_REPO } from './site.js';
 
 const LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
@@ -66,7 +59,7 @@ export function organizationEntity() {
 		'@id': `${SITE_URL}/#organization`,
 		name: SITE_TITLE,
 		url: `${SITE_URL}/`,
-		sameAs: [SOURCE_REPO, SITE_REPO, CODEBERG_REPO, GITLAB_REPO]
+		sameAs: [SOURCE_REPO, SITE_REPO, GITLAB_REPO]
 	};
 }
 

@@ -12,7 +12,7 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 
 - Root `AGENTS.md` (`CLAUDE.md` is just `@AGENTS.md`): rules for every project, supply-chain policy, verify commands.
 - The project's own `AGENTS.md` before touching it: `international-patient-summary-ui-with-svelte/`, `-service-with-axum/`, `-app-with-swift/`, `-app-with-kotlin/`. The translations project has only a README; the website has a README and Makefile.
-- `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `licenses`, `github-discussions-for-organization-repository`, `locales-for-global-sharing-with-svelte` with `locales.tsv`).
+- `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `licenses`, `locales-for-global-sharing-with-svelte`).
 - Root `plan.md` (mobile release plan) and `tasks.md` (release checklist: mostly done; open items are language review for release and device/distribution checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
 
 ## Rules (from AGENTS.md; confirm there)
@@ -28,7 +28,7 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 - Supply chain: Cargo has a two-day minimum publish age and pnpm a minimum release age; never disable either; exempt only an exact version the user names (`pnpm-workspace.yaml` `minimumReleaseAgeExclude`; for Cargo lock that crate alone). Dependabot (`.github/dependabot.yml`) uses the same two-day cooldown weekly.
 - Toolchains: Rust edition 2024, `rust-toolchain.toml` pins `1.100.1` (`rust-version = "1.98"`, stable minus two); Axa `0.27`, Postgres `19`; Node 26, pnpm 11, TypeScript 6; iOS Swift 6 mode; Android Kotlin only, versions in `gradle/libs.versions.toml`.
 - Keep each `AGENTS.md` under 40 kB; keep `llms.txt`/`llms.json` current when files, commands, or features change.
-- **Commit or push only when asked.** `origin` pushes to GitHub, GitLab, Codeberg, and Codefloe.
+- **Commit or push only when asked.** `origin` pushes to GitHub, GitLab, and Codefloe.
 
 ## Verify (per project; CI runs these on PRs and on main pushes touching the folder)
 

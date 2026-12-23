@@ -23,7 +23,7 @@ reach them.
 | Framework     | Axum 0.8 with Axa 0.27                                    | Requested; Axa gives health, config, errors, middleware, shutdown, CLI without a framework |
 | Database      | Postgres through sqlx 0.9, `axa` feature `postgres-sqlx`  | Requested; sqlx is Axa's preferred database path                                        |
 | SQL           | Runtime-checked `sqlx::query`, not `query!` macros        | Builds with no database at compile time; three queries do not need the macros          |
-| Storage       | Whole Bundle as `jsonb`, one row per document             | The viewer needs the document, not a relational model of it                            |
+| Storage       | Whole Bundle as `json`, one row per document              | The viewer needs the document, not a relational model of it                            |
 | Ids           | Server-issued v4 UUIDs, written into `Bundle.id`          | Unguessable; FHIR servers own resource ids                                              |
 | API shape     | `/fhir/Bundle` paths, `application/fhir+json`             | Familiar to FHIR tools; the viewer's URL loader opens it as-is                         |
 | Local TLS     | No certificate; viewer permits literal loopback HTTP in development only | Keeps production HTTPS-only without local certificate setup                            |

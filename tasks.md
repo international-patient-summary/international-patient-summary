@@ -97,8 +97,7 @@ owner items below. The website publishes on each push to `main` that changes it.
   `src/crypto.rs`; a new Axa feature needs the owner's approval first.
 - Local Android builds need `JAVA_HOME` set to a JDK directory and `ANDROID_HOME`
   set, because the Lily checkout has no `local.properties`.
-- `origin` has four push URLs: GitHub, GitLab, Codeberg and Codefloe. Codeberg returns 404
-  (AU29), so `git push` reports failure even when the other three succeed.
+- `origin` has three push URLs: GitHub, GitLab and Codefloe.
 - A push to `main` that touches the website or locales publishes the public site.
 
 ## Audit follow-up, 2026-12-22
@@ -174,9 +173,10 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [ ] **AU27** CI: (done 2026-12-23: a website `test` script, run by `site-check`, which `publish-site`
       calls; an iPad run of the two UI tests an iPhone skips; line coverage limits: service 98%, IPSKit 98%, iOS
       app 90%, Android 98%, website 98%, and viewer branches 95%). Left: the site repository's own `pages`.
-- [ ] **AU28** GitHub (owner): turn on Dependabot alerts and security updates, secret scanning and
-      push protection, and protect `main`.
-- [ ] **AU29** Codeberg (owner, D7): the repository and organisation return 404.
+- [ ] **AU28** GitHub (done 2026-12-23: Dependabot alerts, secret scanning, and `main` refuses force pushes
+      and deletion). Owner: Dependabot security updates and secret push protection are still off.
+- [x] **AU29** Codeberg: the repository and organisation return 404, so its push URL, website link and
+      mentions are gone (D7).
 - [x] **AU30** Website: section links keep their anchor.
 - [x] **AU31** Website: English pages are marked English, whatever language is saved.
 - [x] **AU32** Website: `?utm_source=` and similar do not start a search.
@@ -208,16 +208,16 @@ Measured 2026-12-22. Lines unless said.
 - [x] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
       Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling. The owner chose the
       `-001` page as canonical for each group of identical pages, and to drop the hidden FAQ markup).
-- [ ] **AU39** (Done 2026-12-23: the iOS simulator's OS, CI's Rust version and MSRV tests, the Cargo age
-      rule in CONTRIBUTING.) Owner: rewrite or remove the Discussions
-      and locales specs, which describe things this repository does not have.
+- [x] **AU39** (Done 2026-12-23: the iOS simulator's OS, CI's Rust version and MSRV tests, the Cargo age
+      rule in CONTRIBUTING, the Discussions spec removed, the locales spec rewritten for this repository, and the service plan's
+      column type.)
 - [ ] **AU40** Take `katex` 0.18.2 when `markdownlint` allows it; (done 2026-12-23: the `grep -q` pipe in
       `bin/make-ci-minimum-supported-rust-version`). `chrono` (RUSTSEC-2026-0543) waits on `axa-test`.
 
 ### Decisions for the owner
 
 - [ ] **D6 Clinical wording** for RR-1, RR-2, RR-4, RR-6 and RR-10, with a clinical reviewer (beside D4).
-- [ ] **D7 Codeberg**: restore the mirror, or drop its push URL, website link and mentions.
+- [x] **D7 Codeberg**: dropped, 2026-12-23.
 
 ## Implemented in the readiness review
 

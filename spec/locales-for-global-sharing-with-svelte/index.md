@@ -1,218 +1,80 @@
-# Locales for major projects with SvelteKit
+# Locales
 
-Translate content into multiple locales.
+How the one-page introduction to the International Patient Summary is kept in many
+locales, and how the website serves them. The viewer and the mobile apps translate
+their own interfaces separately; see [Other projects](#other-projects).
 
-How this site supports multiple locales end to end: content, web
-routing, UI chrome, and bugs.
+## Content
 
-Read locales via file `locales.tsv`.
+1. Each locale is one folder, `locales/<code>/`, holding:
+   - `index.md`: the page, in full, in that language and its own script.
+   - `README.md`: a symbolic link to `index.md`.
+   - `.locale-peer-id`: 32 lowercase hexadecimal digits and a newline, the same in
+     every locale. It marks the pages as versions of one another. No code reads it.
+   - `sitemap.xml`: that locale's address on the website. No code reads it; the
+     website's build writes its own.
+2. A code is lowercase: a language and a region, such as `fr-ca`. The region `001`
+   means the world, so `fr-001` is general French. `en-gb-oxendict` is British English
+   with Oxford spelling.
+3. A regional page may repeat the general page word for word, or have its own text.
+4. Headings, tables, numbered references and links match across locales. Codes, such as
+   LOINC's, and the names of standards and organisations are never translated.
+5. A change of fact is made in every locale in the same commit. Treat a translation as
+   unreviewed until a fluent speaker has checked it.
 
-Locale code priority order:
+## English spelling
 
-- en-001
-- en-us
-- en-gb
-- en-gb-oxendict
-- cy-gb (then copy to cy-001)
-- zh-cn (then copy to zh-001)
-- ar-001
-- hi-in (then copy to hi-001)
+- `en-us`: American throughout: organization, license, program, canceled, analog.
+- `en-gb`: British throughout: organise, colour, centre, defence, licence, programme,
+  modelled, cancelled, analogue, maths.
+- `en-gb-oxendict`: as `en-gb`, with Oxford's `-ize`: organize, realize, optimize.
+  Words in `-yse`, such as analyse, keep their `s`.
+- Proper names keep their own spelling in every locale.
 
-## .locale-peer.id file
+## Website
 
-`.locale-peer-id` file is a byte-identical 32-character hexadecimal lowercase
-number then newline, across every locale's version of "the same" topic,
-regardless of slug.
+1. `pnpm run sync:content` copies each `index.md` into the website's `content/locales/`.
+   The copies are not edited. `site-check` and `bin/publish` fail if they are stale.
+2. Each locale is one page at `/<code>/`. The home page and `/about/` have no locale and
+   are marked as English.
+3. Every locale has a label in its own language in `LOCALE_LABELS` (`src/lib/locales.js`).
+   The site frame's words come from `src/lib/i18n.js` and the headline from
+   `src/lib/hero.js`, each by language, falling back to English.
+4. The page's `lang` and `dir` follow its address, not a saved choice. Arabic, Hebrew,
+   Persian and Urdu run right to left.
+5. A first visit to the home page goes to the page that best matches the browser's
+   languages (`matchLocale`): the exact locale, then the general page. A Traditional
+   Chinese tag, by script or region, means `zh-tw`.
+6. Pages with the same text name one of them as canonical (`canonicalLocale`): the `-001`
+   page, or the first by code if there is none. The main `sitemap.xml` lists only
+   canonical pages. Every page still lists every locale as an `hreflang` alternate, with
+   `en-001` as the default.
 
-`.locale-peer-id` id is how the project resolves "this page, in locale X".
+`scripts/test-site.mjs` tests points 4 to 6.
 
-## Guidance
+## Adding a locale
 
-- en-us: consistent American spelling; fix any stray en-gb forms (organisation→organization, licence→license, programme→program, cancelled→canceled, analogue→analog).
+1. Add `locales/<code>/` with the four files above. Copy `.locale-peer-id` unchanged.
+2. Add its label to `LOCALE_LABELS`, and its language to the frame's words and headline.
+3. In the website's folder, run `pnpm run sync:content`, then lint, check, build and test.
 
-- en-gb: the -ize/-ise family (optimise, realise, organise, prioritise, utilise, etc.), -or/-our (colour, behaviour, favour, labour, neighbours), -er/-re (centre, theatre for the metaphorical sense), -ense/-ce (defence, licence), doubled-L forms (modelled, labelled, cancelled, enrol/enrolment), analogue, programme, and math→maths.
+## Other projects
 
-- en-gb-oxendict: use en-gb then revert just the -ise family back to Oxford -ize spelling (optimize, realise→realize, organise→organize, etc.), while correctly keeping -yse forms (analyse/analysable) unchanged, since Oxford style never uses -yze, and keeping all other British forms (colour, centre, defence, licence, programme, maths, modelled) intact.
+- The viewer's interface has four locales: [its spec](../../international-patient-summary-ui-with-svelte/spec/index.md), §4.3.
+- Both mobile apps' interfaces have 65 languages:
+  [international-patient-summary-app-translations](../../international-patient-summary-app-translations/README.md).
 
-## Guard against corruption
+[locales.tsv](locales.tsv) lists languages with their own names and English names, for
+reference. No code reads it, and it does not list every language above.
 
-Keep proper nouns unconverted. Example: "Hospital Readmissions Reduction Program" (a real United States federal program name).
+## Why these locales
 
-## Verify
-
-For each locale subdirectory:
-
-- File exists: `index.md`
-- Symlink exists: `README.md`
-- Locale peer id tracking file exists: `.locale-peer-id`
-
-Then:
-
-- Fix any broken internal links
-- Fix any residual wrong-dialect spellings
-- Update `./spec/locale/index.md`
-
-## Content structure (book side)
-
-Each locale is `locales/<code>/` in the book repo, containing:
-
-- `locales/<code>/topics/<slug>/index.md` + `.locale-peer-id` — one per topic.
-  `README.md` is a symlink to `index.md`.
-- `locales/<code>/index.md` + `.locale-peer-id` + `README.md` symlink — the
-  locale's own translated README (site home/contents page source). Every
-  locale gets this file scaffolded (matching the topic-file pattern) even
-  before it has a translation; it starts empty.
-
-## Slugs
-
-Slugs are per-locale, not shared.** Translated locales rename topic directories
-to native-script/accented slugs.
-
-Example: `es-001` `año-de-vida-ajustado-por-calidad`, `ur-001` `صحت-ایڈجسٹڈ-متوقع-زندگی`.
-
-Nothing in the site assumes slugs match across locales.
-
-## Locale picker (labels + ordering)
-
-- Labels live in `locales.js`'s `LOCALE_LABELS`, one entry per code, in that
-  language (e.g. `'fr-001': 'Français (Monde)'`). Falls back to the raw code
-  via `localeLabel()` if a code has no label yet.
-- Header `PickerBar` order comes from `content.js`'s `locales()` (sorted by
-  code) — the `-001` suffix happens to sort before any letter-starting
-  regional suffix, so variants already come first there.
-- Home page's locale list (`+page.server.js`) sorts explicitly: default
-  locale first, then grouped by language name (label text before the `(`),
-  with the `-001`/World variant sorted before its regional siblings within
-  each group, then alphabetically by label. This does NOT fall out of
-  alphabetical-by-label sort on its own (e.g. "España" < "Mundo") — it needs
-  the explicit `-001` check.
-
-## Bug fixes (regression watch-list)
-
-### Bug: ASCII-only `\w` regexes broke every non-Latin/non-accented slug
-
-Bug: matched topic slugs with `[\w.-]+` (ASCII word chars only). Any locale with
-an accented or native-script slug (Spanish, French, Russian, Chinese, Arabic,
-Welsh, Hindi, Bengali, Portuguese, Indonesian, Urdu) silently failed peer-id
-resolution and cross-topic links.
-
-Fix by widening the slug capture group to `[^/]+`.
-
-### Bug: Every locale's home/contents page showed canonical English content
-
-Bug: code and content always read a single top-level `/README.md` for title,
-intro, "New here?" picks, part headings, and blurbs — only topic _links_ were
-ever localized.
-
-Fix: populate the previously-empty `locales/<code>/index.md` per locale.
-
-## Bug: Link extraction was hardcoded to literal English phrase
-
-Bug: link silently found nothing once the README was translated.
-
-Fix: extract all links from the whole pre-`##` intro block instead of
-regex-matching the English sentence.
-
-### Bug: UI chrome was hardcoded English in the `.svelte` templates
-
-Bug: nav labels, subtitles, page titles, intros, breadcrumbs, topic position,
-pagination, picker/share labels.
-
-Fix: add `i18n.js` and threading `ui(locale)` through every locale-scoped route
-and `+layout.svelte`.
-
-### Bug: header/footer brand wordmark stayed English
-
-Bug: wordmark came only from the root (locale-agnostic) `+layout.server.js`,
-which deliberately never picks a locale.
-
-Fix: have `locales/[locale]/+layout.server.js` supply this locale's own title,
-which overrides the root layout's canonical one via SvelteKit's merged
-`page.data` on any route under `/locales/<locale>/` — the root picker and
-`/about/` (no locale in the URL) correctly keep the canonical English title.
-
-## Defer to do manually
-
-Goal: translate our projects into locales; work serially NOT subagents.
-
-Verify project website "https://<project>.github.io/" works and page has translations (and fix any missing or errors):
-
-- hero headline
-- hero subheadline
-- hero one-paragraph introduction
-- if the project is lily-design-system then show icons of frameworks
-- hero one-sentence "Translations: " with comma list of *-001 translation locale endodyms; example using locale en-001: "Translations: العربية, বাংলা, Cymraeg, Deutsch, English, Español, Français, हिन्दी, Bahasa Indonesia, 日本語, 한국어, Português, Русский, اردو, 中文"
-- each pickerbar button: hover changes the color
-- each pickerbar button: dropdown appears under the button, and does not shift the page
-- has file `https://<project>.github.io/sitemap.xml` that is a site map XML of the website
-
-For each locale in order:
-
-- en-001
-- en-us
-- en-gb
-- zh-cn then copy to zh-001
-- hi-in then copy to hi-001
-- cy-gb then copy to cy-001
-- ar-001
-- es-001
-- fr-001
-- ru-001
-- bn-001
-- id-001
-- ja-jp then copy to ja-001
-- ko-kr then copy to ko-001
-- sw-tz then copy to sw-001
-- sv-se then copy to sv-001
-- nl-nl then copy to nl-001
-- is-is then copy to is-001
-
-Verify project locale works (and fix any missing or errors)
-
-- has file `/locales/<locale>/sitemap.xml` that is a sitemap of the subdirectory routes
-- has all its content files
-- each `/locales/<locale>/` subdirectory contains tracking file `.locale-peer-id`
-- each `/locales/<locale>/` subdirectory segment is translated into language and character set (not merely romanized)
-
-If project is missing a locale:
-
-- create the locale and translate the content serially NOT subagents.
-- commit and push and publish
-- verify browser "https://<project>.github.io/<locale>/" successfully renders the locale.
-
-Verify project locale website "https://<project>.github.io/<locale>/" works and page has translations (and fix any missing or errors):
-
-- hero headline
-- hero subheadline
-- hero one-paragraph introduction
-- hero one-sentence "Translations: " with comma list of translation locale endodyms; example using locale en-001: "Translations: العربية, বাংলা, Cymraeg, Deutsch, English, Español, Français, हिन्दी, Bahasa Indonesia, 日本語, 한국어, Português, Русский, اردو, 中文"
-
-Continue until all complete.
-
-## Stop
-
-More locales:
-
-- de-001
-- pt-001
-- ur-001
-- bn-001
-- da-001
-- et-ee then copy to et-001
-- id-id then copy to id-001
-- fi-fi then copy to fi-001
-- it-it then copy to it-001
-- th-th then copy to th-001
-- tr-tr then copy to tr-001
-- vi-vn then copy to vi-001
-- zh-tw
-
-## Locale choice reasoning
+The owner’s reasons for the locales chosen so far. A locale can appear more than once.
 
 Where I live:
 
 - en-gb English - Great Britain
-- cy-gb Cymreag - Great Britain
+- cy-gb Welsh - Great Britain
 
 Worldwide top 3 order by count:
 
@@ -248,7 +110,7 @@ Worldwide by country population:
 - pt-br Portuguese - Brazil
 - es-mx Spanish - Mexico
 
-Eurpean Union top 3:
+European Union top 3:
 
 - de-de German - Germany
 - fr-fr French - France
@@ -283,7 +145,7 @@ Worldwide top 10 order by count:
 - bn-bd Bengali - Bangladesh
 - ru-ru Russian - Russia
 - pt-pt Portuguese - Portugal
-- ur-pn Urdu - Pakistan
+- ur-001 Urdu (Pakistan)
 
 Public health government leadership recommendations:
 
@@ -301,39 +163,39 @@ Nordic countries order by count:
 Countries that welcomed me:
 
 - vi-vn Vietnamese - Vietnam
-- lo-la Laotian - Lao
-- km-kh Cambodian - Cambodia
+- lo-la Lao - Laos
+- km-kh Khmer - Cambodia
 - th-th Thai - Thailand
 
 Celtic top 3 order by proximity:
 
-- cy-cy Cymraeg - Cymru
+- cy-gb Welsh - Wales
 - gd-gb Scottish Gaelic - Scotland
 - ga-ie Irish - Ireland
 
 North America:
 
-- en-us
-- es-mx
-- fr-ca
+- en-us English - United States
+- es-mx Spanish - Mexico
+- fr-ca French - Canada
 
-Eurpean Union order by speaker count:
+European Union order by speaker count:
 
 - de-de German - Germany
-- fr-fr France - French
+- fr-fr French - France
 - it-it Italian - Italy
 - es-es Spanish - Spain
 - pl-pl Polish - Poland
 - ro-ro Romanian - Romania
 - nl-nl Dutch - Netherlands
 - cs-cz Czech - Czechia
-- sv-se Sweden - Swedish
+- sv-se Swedish - Sweden
 - pt-pt Portuguese - Portugal
 - hu-hu Hungarian - Hungary
 - de-at German - Austria
 - el-gr Greek - Greece
 - bg-bg Bulgarian - Bulgaria
-- da-dk Denmark - Danish
+- da-dk Danish - Denmark
 - fi-fi Finnish - Finland
 - sk-sk Slovak - Slovakia
 - fr-be French - Belgium
@@ -352,20 +214,14 @@ More languages with 50M+ speakers in order of count:
 - pa-001 ਪੰਜਾਬੀ Punjabi
 - mr-001 मराठी Marathi
 - te-001 తెలుగు Telugu
-- ha-001 Harshen Hausa Hausa
+- ha-001 Harshen Hausa — Hausa
 - ta-001 தமிழ் Tamil
 - fa-001 فارسی Persian
 - jv-001 Basa Jawa Javanese
 - gu-001 ગુજરાતી Gujarati
 - bh-001 भोजपुरी Bhojpuri
 
-Supressed languages:
+Suppressed languages:
 
 - cy-gb Cymraeg Welsh
 - eu-001 Euskara Basque
-
-TODO:
-
-- hr-001 Hrvatski Croatian
-- hu-001 Magyar Hungarian
-- tr-001 Türkçe Turkish

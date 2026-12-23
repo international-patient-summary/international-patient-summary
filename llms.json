@@ -56,10 +56,6 @@
     ],
     "Specifications": [
       {
-        "name": "GitHub Discussions",
-        "path": "spec/github-discussions-for-organization-repository/index.md"
-      },
-      {
         "name": "Locales",
         "path": "spec/locales-for-global-sharing-with-svelte/index.md"
       },

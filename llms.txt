@@ -34,5 +34,4 @@
 - [Clinical reading rules](spec/clinical-reading/index.md): proposed, partly implemented; what every reader must show or say it left out
 - [Audit, 2026-12-22](docs/audits/2026-12-22.md): findings AU1 to AU40; the work is in tasks.md
 - [Licenses](spec/licenses/index.md): SPDX license choice and consistency rules
-- [GitHub Discussions](spec/github-discussions-for-organization-repository/index.md)
-- [Locales](spec/locales-for-global-sharing-with-svelte/index.md)
+- [Locales](spec/locales-for-global-sharing-with-svelte/index.md): the 127 introduction pages and how the website serves them

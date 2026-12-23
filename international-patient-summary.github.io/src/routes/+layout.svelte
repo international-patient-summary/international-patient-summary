@@ -9,7 +9,6 @@
 	import { targetFromSearch } from '#lib/search.js';
 	import { ui } from '#lib/i18n.js';
 	import {
-		CODEBERG_REPO,
 		GITLAB_REPO,
 		SITE_REPO,
 		SITE_TITLE,
@@ -49,7 +48,6 @@
 		// Absolute, so the prerender crawler does not treat this generated file as a route.
 		{ id: 'llms', label: 'llms.txt', href: `${SITE_URL}/llms.txt` },
 		{ id: 'github', label: 'GitHub', href: SOURCE_REPO, newTab: true },
-		{ id: 'codeberg', label: 'Codeberg', href: CODEBERG_REPO, newTab: true },
 		{ id: 'gitlab', label: 'GitLab', href: GITLAB_REPO, newTab: true }
 	]);
 
