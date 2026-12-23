@@ -89,7 +89,7 @@ IPS ni familia ya viwango vilivyoratibiwa. Viwango vya ISO na CEN hufafanua *nin
 | Kiwango | Taasisi | Jukumu |
 |---|---|---|
 | **EN 17269** | CEN (Kamati ya Ulaya ya Usanifishaji) | Seti dhahania ya data ya IPS, iliyochapishwa mwaka 2019 |
-| **ISO 27269** | ISO (Shirika la Kimataifa la Usanifishaji) | Toleo la kimataifa la seti dhahania ya data ya IPS, lililochapishwa mwaka 2021 |
+| **ISO 27269:2025** | ISO (Shirika la Kimataifa la Usanifishaji) | Toleo la kimataifa la seti dhahania ya data ya IPS, lililochapishwa mwaka 2025 |
 | **CEN/TS 17288** | CEN | Mwongozo wa kutekeleza IPS kwa matumizi ya kuvuka mipaka |
 | **Mwongozo wa Utekelezaji wa HL7 FHIR IPS** | HL7 International | Usimbaji wa kisasa, rafiki kwa API, na muundo mkuu wa utekelezaji. STU 2 (2.0.x) iliongeza sehemu za Tahadhari na Hadithi ya Mgonjwa, iliruhusu sehemu tupu, ilifafanua `$summary`, na kuhamia istilahi ya SNOMED CT IPS [[9]](#ref-9). |
 | **Mwongozo wa Utekelezaji wa HL7 CDA IPS** | HL7 International | Usimbaji unaotegemea hati za XML, unaotumika sana katika miundombinu iliyopo ya kitaifa na ya Ulaya |
@@ -320,7 +320,7 @@ IPS ni kiwango, si sheria. Sheria huamua kama nchi lazima ibadilishane muhtasari
 - Mwongozo wa Utekelezaji wa HL7 FHIR IPS: <https://hl7.org/fhir/uv/ips/>
 - Ujenzi endelevu wa IPS: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Tovuti ya mradi wa Muhtasari wa Kimataifa wa Mgonjwa: <https://international-patient-summary.net/>
-- ISO 27269 (Taarifa za afya — Muhtasari wa kimataifa wa mgonjwa): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Taarifa za afya — Muhtasari wa kimataifa wa mgonjwa): <https://www.iso.org/standard/84639.html>
 - Istilahi ya SNOMED CT IPS: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Viungo hivi vinahusu vyanzo, vipimo, programu, miradi, video, vitabu na utafiti 
 - [Utengenezaji wa IPS na ujumuishaji wa data](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) unahusu `$summary` na jinsi ya kuchagua maudhui.
 - [Mwongozo wa Utekelezaji wa HL7 CDA IPS, ujenzi endelevu](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Muhtasari wa bidhaa ya HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Taarifa za afya — Muhtasari wa kimataifa wa mgonjwa](https://www.iso.org/standard/79491.html) *(haijakaguliwa)*
+- [ISO 27269, Taarifa za afya — Muhtasari wa kimataifa wa mgonjwa](https://www.iso.org/standard/84639.html) *(haijakaguliwa)*
 - [Kamati ya Taarifa za Afya ya ISO/TC 215](https://www.iso.org/committee/54960.html) *(haijakaguliwa)*
 - [Wasifu wa IHE FHIR Muhtasari wa Kimataifa wa Mgonjwa (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [Nyongeza ya IHE PCC ya Muhtasari wa Kimataifa wa Mgonjwa, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Manukuu yaliyohesabiwa katika maandishi, kama [1], yanaunganisha na kiingizo kin
 
 Vyanzo hivi havijanukuliwa hapo juu, lakini ni marejeleo ya msingi ya kiwango chenyewe.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

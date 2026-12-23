@@ -89,7 +89,7 @@ IPS je rodina koordinovaných štandardov. Normy ISO a CEN určujú, *čo* musí
 | Štandard | Orgán | Úloha |
 |---|---|---|
 | **EN 17269** | CEN (Európsky výbor pre normalizáciu) | Abstraktná dátová sada IPS, vydaná v roku 2019 |
-| **ISO 27269** | ISO (Medzinárodná organizácia pre normalizáciu) | Medzinárodná verzia abstraktnej dátovej sady IPS, vydaná v roku 2021 |
+| **ISO 27269:2025** | ISO (Medzinárodná organizácia pre normalizáciu) | Medzinárodná verzia abstraktnej dátovej sady IPS, vydaná v roku 2025 |
 | **CEN/TS 17288** | CEN | Pokyny na implementáciu IPS na cezhraničné použitie |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | Moderné kódovanie priateľské k API a hlavný implementačný formát. STU 2 (2.0.x) pridalo sekcie Alerts a Patient Story, povolilo prázdne sekcie, spresnilo `$summary` a prešlo na terminológiu SNOMED CT IPS [[9]](#ref-9). |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | Kódovanie dokumentov v XML, bežné v existujúcich národných a európskych infraštruktúrach |
@@ -320,7 +320,7 @@ IPS je štandard, nie zákon. Zákony určujú, či krajina musí vymieňať sú
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - IPS continuous build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - International Patient Summary project site: <https://international-patient-summary.net/>
-- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Tieto odkazy pokrývajú zdroje, špecifikácie, softvér, projekty, videá, kni
 - [IPS generation and data inclusion](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) pokrýva `$summary` a spôsob výberu obsahu.
 - [HL7 CDA IPS Implementation Guide, continuous build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/79491.html) *(neskontrolované)*
+- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/84639.html) *(neskontrolované)*
 - [ISO/TC 215 Health informatics committee](https://www.iso.org/committee/54960.html) *(neskontrolované)*
 - [IHE FHIR International Patient Summary profile (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Tieto odkazy pokrývajú zdroje, špecifikácie, softvér, projekty, videá, kni
 
 Tieto zdroje nie sú vyššie citované, ale sú základnými odkazmi pre samotný štandard.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

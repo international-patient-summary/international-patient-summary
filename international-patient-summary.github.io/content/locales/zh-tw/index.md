@@ -89,7 +89,7 @@ IPS 是一組相互協調的標準。ISO 與 CEN 標準定義病人摘要*必須
 | 標準 | 機構 | 角色 |
 |---|---|---|
 | **EN 17269** | CEN（歐洲標準化委員會） | 抽象的 IPS 資料集，2019 年發布 |
-| **ISO 27269** | ISO（國際標準化組織） | 抽象 IPS 資料集的國際版本，2021 年發布 |
+| **ISO 27269:2025** | ISO（國際標準化組織） | 抽象 IPS 資料集的國際版本，2025 年發布 |
 | **CEN/TS 17288** | CEN | 針對跨境使用實作 IPS 的指引 |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | 現代且對 API 友善的編碼方式，也是主要的實作格式。STU 2（2.0.x）新增了 Alerts 與 Patient Story 章節、允許空白章節、釐清 `$summary`，並改用 SNOMED CT IPS 術語 [[9]](#ref-9)。 |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | 以 XML 文件為基礎的編碼，常見於現有的國家與歐洲基礎設施 |
@@ -320,7 +320,7 @@ IPS 是標準，不是法律。法律決定一個國家是否必須交換病人�
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - IPS continuous build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - International Patient Summary project site: <https://international-patient-summary.net/>
-- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS 是標準，不是法律。法律決定一個國家是否必須交換病人�
 - [IPS generation and data inclusion](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) 涵蓋 `$summary` 以及如何選擇內容。
 - [HL7 CDA IPS Implementation Guide, continuous build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/79491.html) *（未檢查）*
+- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/84639.html) *（未檢查）*
 - [ISO/TC 215 Health informatics committee](https://www.iso.org/committee/54960.html) *（未檢查）*
 - [IHE FHIR International Patient Summary profile (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS 是標準，不是法律。法律決定一個國家是否必須交換病人�
 
 以下來源未在上文中被引用，但它們是標準本身的主要參考資料。
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

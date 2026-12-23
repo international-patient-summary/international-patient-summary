@@ -89,7 +89,7 @@ Teulu o safonau cydlynol yw'r IPS. Mae'r safonau ISO a CEN yn diffinio *beth* y 
 | Safon | Corff | Rôl |
 |---|---|---|
 | **EN 17269** | CEN (Pwyllgor Safoni Ewrop) | Set ddata haniaethol yr IPS, a gyhoeddwyd yn 2019 |
-| **ISO 27269** | ISO (Sefydliad Safonau Rhyngwladol) | Fersiwn ryngwladol set ddata haniaethol yr IPS, a gyhoeddwyd yn 2021 |
+| **ISO 27269:2025** | ISO (Sefydliad Safonau Rhyngwladol) | Fersiwn ryngwladol set ddata haniaethol yr IPS, a gyhoeddwyd yn 2025 |
 | **CEN/TS 17288** | CEN | Canllawiau ar weithredu'r IPS ar gyfer defnydd trawsffiniol |
 | **Canllaw Gweithredu HL7 FHIR IPS** | HL7 International | Yr amgodio modern, cyfeillgar i API, a'r prif fformat gweithredu. Ychwanegodd STU 2 (2.0.x) yr adrannau Rhybuddion a Stori'r Claf, caniataodd adrannau gwag, eglurodd `$summary`, a symudodd i derminoleg SNOMED CT IPS [[9]](#ref-9). |
 | **Canllaw Gweithredu HL7 CDA IPS** | HL7 International | Yr amgodio XML sy'n seiliedig ar ddogfennau, sy'n gyffredin mewn seilweithiau cenedlaethol ac Ewropeaidd presennol |
@@ -320,7 +320,7 @@ Safon yw'r IPS, nid cyfraith. Cyfreithiau sy'n penderfynu a oes rhaid i wlad gyf
 - Canllaw Gweithredu HL7 FHIR IPS: <https://hl7.org/fhir/uv/ips/>
 - Adeiladwaith parhaus IPS: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - Gwefan prosiect y Crynodeb Rhyngwladol o Gleifion: <https://international-patient-summary.net/>
-- ISO 27269 (Gwybodeg iechyd — Crynodeb rhyngwladol o glaf): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Gwybodeg iechyd — Crynodeb rhyngwladol o glaf): <https://www.iso.org/standard/84639.html>
 - Terminoleg SNOMED CT IPS: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ Mae'r dolenni hyn yn cwmpasu ffynonellau, manylebau, meddalwedd, prosiectau, fid
 - [Cynhyrchu IPS a chynnwys data](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) yn cwmpasu `$summary` a sut i ddewis cynnwys.
 - [Canllaw Gweithredu HL7 CDA IPS, adeiladwaith parhaus](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [Briff cynnyrch HL7 CDA IPS](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Gwybodeg iechyd — Crynodeb rhyngwladol o glaf](https://www.iso.org/standard/79491.html) *(heb ei wirio)*
+- [ISO 27269, Gwybodeg iechyd — Crynodeb rhyngwladol o glaf](https://www.iso.org/standard/84639.html) *(heb ei wirio)*
 - [Pwyllgor gwybodeg iechyd ISO/TC 215](https://www.iso.org/committee/54960.html) *(heb ei wirio)*
 - [Proffil Crynodeb Rhyngwladol o Gleifion FHIR IHE (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [Atodiad Crynodeb Rhyngwladol o Gleifion IHE PCC, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ Mae dyfyniadau wedi'u rhifo yn y testun, megis [1], yn cysylltu â'r cofnod cyfa
 
 Nid yw'r ffynonellau hyn wedi'u dyfynnu uchod, ond nhw yw'r prif gyfeiriadau ar gyfer y safon ei hun.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".

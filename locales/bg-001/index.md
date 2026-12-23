@@ -89,7 +89,7 @@ IPS е семейство от координирани стандарти. Ст
 | Стандарт | Организация | Роля |
 |---|---|---|
 | **EN 17269** | CEN (Европейски комитет по стандартизация) | Абстрактният набор от данни на IPS, публикуван през 2019 г. |
-| **ISO 27269** | ISO (Международна организация по стандартизация) | Международната версия на абстрактния набор от данни на IPS, публикувана през 2021 г. |
+| **ISO 27269:2025** | ISO (Международна организация по стандартизация) | Международната версия на абстрактния набор от данни на IPS, публикувана през 2025 г. |
 | **CEN/TS 17288** | CEN | Насоки за внедряване на IPS за трансгранично използване |
 | **HL7 FHIR IPS Implementation Guide** | HL7 International | Съвременното, удобно за API кодиране и основният формат за внедряване. STU 2 (2.0.x) добави разделите Alerts и Patient Story, позволи празни раздели, поясни `$summary` и премина към терминологията SNOMED CT IPS [[9]](#ref-9). |
 | **HL7 CDA IPS Implementation Guide** | HL7 International | Кодирането на документи в XML, обичайно в съществуващите национални и европейски инфраструктури |
@@ -320,7 +320,7 @@ IPS е стандарт, а не закон. Законите определят
 - HL7 FHIR IPS Implementation Guide: <https://hl7.org/fhir/uv/ips/>
 - IPS continuous build: <https://build.fhir.org/ig/HL7/fhir-ips/>
 - International Patient Summary project site: <https://international-patient-summary.net/>
-- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/79491.html>
+- ISO 27269 (Health informatics — International patient summary): <https://www.iso.org/standard/84639.html>
 - SNOMED CT IPS Terminology: <https://www.snomed.org/international-patient-summary-terminology>
 - SMART Health Links: <https://docs.smarthealthit.org/smart-health-links/>
 
@@ -341,7 +341,7 @@ IPS е стандарт, а не закон. Законите определят
 - [IPS generation and data inclusion](https://build.fhir.org/ig/HL7/fhir-ips/en/Generation-and-Data-Inclusion.html) обхваща `$summary` и как се избира съдържанието.
 - [HL7 CDA IPS Implementation Guide, continuous build](https://build.fhir.org/ig/HL7/CDA-IPS/)
 - [HL7 CDA IPS product brief](https://www.hl7.org/implement/standards/product_brief.cfm?product_id=483)
-- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/79491.html) *(непроверено)*
+- [ISO 27269, Health informatics — International patient summary](https://www.iso.org/standard/84639.html) *(непроверено)*
 - [ISO/TC 215 Health informatics committee](https://www.iso.org/committee/54960.html) *(непроверено)*
 - [IHE FHIR International Patient Summary profile (FIIO)](https://profiles.ihe.net/PCC/FIIO/volume-1.html)
 - [IHE PCC International Patient Summary supplement, 2020 (PDF)](https://www.ihe.net/uploadedFiles/Documents/PCC/IHE_PCC_Suppl_IPS_Rev1-0_PC_2020-03-17.pdf)
@@ -476,7 +476,7 @@ IPS е стандарт, а не закон. Законите определят
 
 Тези източници не са цитирани по-горе, но са основните препратки за самия стандарт.
 
-- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/79491.html)". 2021.
+- ISO. "[ISO 27269: Health informatics — International patient summary](https://www.iso.org/standard/84639.html)". 2025.
 - CEN. "EN 17269: Health informatics — The International Patient Summary". 2019.
 - CEN. "CEN/TS 17288: Health informatics — The International Patient Summary: Guideline for European implementation".
 - HL7 International. "[International Patient Summary Implementation Guide (FHIR)](https://hl7.org/fhir/uv/ips/)".
