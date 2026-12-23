@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { htmlAttributes, localeLabel, matchLocale } from '../src/lib/locales.js';
+import { canonicalLocale, htmlAttributes, localeLabel, matchLocale } from '../src/lib/locales.js';
 import {
 	dedupeByUrl,
 	dedupeByUrlAndText,
@@ -103,6 +103,40 @@ test('a locale is labelled in its own language, or by its code', () => {
 	assert.equal(localeLabel('xx-001'), 'xx-001');
 });
 
+test('canonicalLocale names the general page of a text, or the page itself', () => {
+	const pages = { 'fr-001': 'a', 'fr-be': 'a', 'fr-ca': 'b', 'en-gb': 'c', 'en-ie': 'c' };
+	for (const [code, main] of [
+		['fr-001', 'fr-001'],
+		['fr-be', 'fr-001'],
+		['fr-ca', 'fr-ca'],
+		['en-gb', 'en-gb'],
+		['en-ie', 'en-gb']
+	])
+		assert.equal(canonicalLocale(code, pages), main, code);
+});
+
+test('built pages that repeat a text name one main page, and the sitemap lists only that', () => {
+	const canonicalOf = (code) =>
+		readFileSync(join(BUILD, code, 'index.html'), 'utf8').match(
+			/<link rel="canonical" href="https:\/\/[^/]+\/([^/]+)\/"/
+		)?.[1];
+	for (const [code, main] of [
+		['fr-fr', 'fr-001'],
+		['fr-001', 'fr-001'],
+		['en-ie', 'en-gb'],
+		['en-us', 'en-us'],
+		['pt-br', 'pt-br']
+	])
+		assert.equal(canonicalOf(code), main, code);
+	const sitemap = readFileSync(join(BUILD, 'sitemap.xml'), 'utf8');
+	const { locales } = JSON.parse(readFileSync(join(BUILD, 'search-index.json'), 'utf8'));
+	for (const code of locales) {
+		const main = canonicalOf(code);
+		assert.equal(canonicalOf(main), main, `${code} names ${main}, which names another`);
+		assert.equal(sitemap.includes(`/${code}/</loc>`), code === main, `${code} in the sitemap`);
+	}
+});
+
 test('search lists each page once, and each text once', () => {
 	const a = { u: '/a/', x: 'one' };
 	const b = { u: '/b/', x: 'one' };
@@ -133,7 +167,7 @@ test('serializeJsonLd escapes script-breaking characters', () => {
 	assert.deepEqual(JSON.parse(serialized), { text: '</script><img src=x>&' });
 });
 
-test('Schema.org JSON-LD builders emit valid graphs with language-appropriate FAQ', () => {
+test('Schema.org JSON-LD builders emit valid graphs', () => {
 	const home = homeJsonLd({
 		title: 'International Patient Summary',
 		summary: 'Summary',
@@ -141,7 +175,6 @@ test('Schema.org JSON-LD builders emit valid graphs with language-appropriate FA
 	});
 	assert.equal(home['@context'], 'https://schema.org');
 	assert.ok(home['@graph'].some((n) => n['@type'] === 'WebSite'));
-	assert.ok(home['@graph'].some((n) => n['@type'] === 'FAQPage'));
 
 	const enPage = localeJsonLd({
 		locale: 'en-001',
@@ -152,7 +185,6 @@ test('Schema.org JSON-LD builders emit valid graphs with language-appropriate FA
 	});
 	assert.ok(enPage['@graph'].some((n) => n['@type'] === 'TechArticle'));
 	assert.ok(enPage['@graph'].some((n) => n['@type'] === 'BreadcrumbList'));
-	assert.ok(enPage['@graph'].some((n) => n['@type'] === 'FAQPage'));
 
 	const frPage = localeJsonLd({
 		locale: 'fr-001',
@@ -162,7 +194,6 @@ test('Schema.org JSON-LD builders emit valid graphs with language-appropriate FA
 		sections: [{ text: 'Pourquoi' }]
 	});
 	assert.ok(frPage['@graph'].some((n) => n['@type'] === 'TechArticle'));
-	assert.ok(!frPage['@graph'].some((n) => n['@type'] === 'FAQPage'));
 
 	const about = aboutJsonLd({ localeCount: 127 });
 	assert.ok(about['@graph'].some((n) => n['@type'] === 'AboutPage'));
@@ -196,10 +227,10 @@ test('built search index is split per locale with a compact manifest', () => {
 
 test('built HTML pages contain valid Schema.org JSON-LD', () => {
 	const checks = [
-		{ file: 'index.html', types: ['Organization', 'WebSite', 'FAQPage'] },
+		{ file: 'index.html', types: ['Organization', 'WebSite'] },
 		{
 			file: 'en-001/index.html',
-			types: ['Organization', 'BreadcrumbList', 'TechArticle', 'FAQPage']
+			types: ['Organization', 'BreadcrumbList', 'TechArticle']
 		},
 		{ file: 'fr-001/index.html', types: ['Organization', 'BreadcrumbList', 'TechArticle'] },
 		{ file: 'about/index.html', types: ['Organization', 'AboutPage'] }
@@ -214,8 +245,7 @@ test('built HTML pages contain valid Schema.org JSON-LD', () => {
 		for (const expected of types) {
 			assert.ok(foundTypes.includes(expected), `${file} JSON-LD missing ${expected}`);
 		}
-		if (file === 'fr-001/index.html') {
-			assert.ok(!foundTypes.includes('FAQPage'), 'fr-001 must not include English FAQPage');
-		}
+		// Markup must match what a visitor sees, and no page shows an FAQ.
+		assert.ok(!foundTypes.includes('FAQPage'), `${file} has hidden FAQ markup`);
 	}
 });

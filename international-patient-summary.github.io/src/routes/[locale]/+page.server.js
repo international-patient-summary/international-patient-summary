@@ -1,5 +1,5 @@
 import { render } from '#lib/markdown.js';
-import { locales, readPage } from '#lib/server/content.js';
+import { canonicalOf, locales, readPage } from '#lib/server/content.js';
 import { LOCALE_LABELS } from '#lib/locales.js';
 import { hero } from '#lib/hero.js';
 
@@ -14,5 +14,14 @@ export function load({ params }) {
 	const languages = allLocales
 		.filter((code) => code.endsWith('-001'))
 		.map((code) => ({ code, label: LOCALE_LABELS[code] ?? code }));
-	return { title, summary, html, headings, languages, allLocales, hero: hero(params.locale) };
+	return {
+		title,
+		summary,
+		html,
+		headings,
+		languages,
+		allLocales,
+		canonical: canonicalOf(params.locale),
+		hero: hero(params.locale)
+	};
 }

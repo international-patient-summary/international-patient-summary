@@ -1,6 +1,6 @@
 // Builds build/sitemap.xml listing every prerendered page, so it always
 // matches what the site publishes. Run after `vite build`.
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { SITE_URL } from '../src/lib/site.js';
 
@@ -74,12 +74,23 @@ const urlEntry = (u) =>
 
 const URLSET_OPEN =
 	'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
-const body = urls.map(urlEntry).join('\n');
+// The main sitemap leaves out a page that names another as its canonical (the same
+// text under another locale); it stays among the alternates and in its own sitemap.
+const isCanonical = (u) => {
+	const rel = decodeURI(u.slice(SITE_URL.length));
+	const html = readFileSync(join(BUILD, rel.endsWith('/') ? `${rel}index.html` : rel), 'utf8');
+	const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+	return !canonical || canonical === u;
+};
+const canonicalUrls = urls.filter(isCanonical);
+const body = canonicalUrls.map(urlEntry).join('\n');
 writeFileSync(
 	join(BUILD, 'sitemap.xml'),
 	`<?xml version="1.0" encoding="UTF-8"?>\n${URLSET_OPEN}\n${body}\n</urlset>\n`
 );
-console.log(`sitemap: ${urls.length} urls`);
+console.log(
+	`sitemap: ${canonicalUrls.length} urls (${urls.length - canonicalUrls.length} copies left out)`
+);
 
 // Per-locale sitemaps: build/<locale>/sitemap.xml lists that locale's routes.
 for (const [locale, list] of byLocale) {

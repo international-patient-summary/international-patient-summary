@@ -34,7 +34,7 @@
 <svelte:head>
 	<title>{data.title.startsWith(SITE_TITLE) ? data.title : `${data.title} — ${SITE_TITLE}`}</title>
 	<meta name="description" content={data.summary} />
-	<link rel="canonical" href="{SITE_URL}/{data.locale}/" />
+	<link rel="canonical" href="{SITE_URL}/{data.canonical}/" />
 	{#each data.allLocales as code (code)}
 		<link rel="alternate" hreflang={hreflangOf(code)} href="{SITE_URL}/{code}/" />
 	{/each}

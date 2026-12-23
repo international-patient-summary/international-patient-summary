@@ -60,13 +60,14 @@ Files under `content/` and `static/assets/themes/` are generated. Change them up
 bin/sync-content.mjs     vendor ../locales/*/index.md into content/
 bin/vendor-lily.mjs      vendor theme stylesheets from @lilydesignsystem/themes
 content/                 vendored Markdown (generated; do not edit)
-scripts/                 post-build: search index, llms.txt/json, sitemap
+scripts/                 post-build: search index, llms.txt/json, sitemap (one page per
+                         text: a regional copy names its -001 page as canonical)
 src/lib/site.js          site name, URLs, repository links
 src/lib/locales.js       locale labels and browser-language matching
 src/lib/i18n.js          interface strings, with English fallback
 src/lib/markdown.js      Markdown -> HTML with heading ids
 src/lib/server/          content access (server-only, build time)
-src/lib/schema.js        Schema.org JSON-LD entity and FAQ builders
+src/lib/schema.js        Schema.org JSON-LD builders
 src/lib/JsonLd.svelte    head injector for safely serialized JSON-LD
 src/lib/search.js        locale selection and client-side search scoring
 src/lib/SearchGate.svelte  search results for /?<query>, loading per-locale indexes first and falling back across canonical locales

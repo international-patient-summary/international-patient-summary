@@ -144,6 +144,19 @@ export const LOCALE_LABELS = {
 
 export const DEFAULT_LOCALE = 'en-001';
 
+/**
+ * The locale whose page is the main one for `code`'s text. Regional pages often
+ * repeat the general one word for word; search engines are told which copy to
+ * list: the '-001' locale, or with none the first A–Z. A page with its own text
+ * is its own. `pages` maps each locale code to its text.
+ */
+export function canonicalLocale(code, pages) {
+	const same = Object.keys(pages)
+		.filter((other) => pages[other] === pages[code])
+		.sort();
+	return same.find((other) => other.endsWith('-001')) ?? same[0] ?? code;
+}
+
 export function localeLabel(code) {
 	return LOCALE_LABELS[code] ?? code;
 }

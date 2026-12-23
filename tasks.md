@@ -205,9 +205,9 @@ Measured 2026-12-22. Lines unless said.
 - [ ] **AU37** Mobile text (done 2026-12-23: narrative as plain text by one set of rules in both apps, an
       entry nothing names, a vaccine forecast's date). Left for the clinical reviewer: reaction severity
       stays in English, and an interpretation with only a code shows as `system|code` (M-VIEW-7).
-- [ ] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
-      Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling). Owner: which of 45
-      groups of identical pages is canonical, and whether to show the FAQ on the page or drop its markup.
+- [x] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
+      Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling. The owner chose the
+      `-001` page as canonical for each group of identical pages, and to drop the hidden FAQ markup).
 - [ ] **AU39** (Done 2026-12-23: the iOS simulator's OS, CI's Rust version and MSRV tests, the Cargo age
       rule in CONTRIBUTING.) Owner: rewrite or remove the Discussions
       and locales specs, which describe things this repository does not have.

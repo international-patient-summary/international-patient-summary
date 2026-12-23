@@ -7,6 +7,8 @@
 // $lib/server guarantees none of it can reach a browser bundle. Pages read it
 // from a `+page.server.js` load, which runs at build time under prerendering.
 
+import { canonicalLocale } from '#lib/locales.js';
+
 const markdownModules = import.meta.glob('/content/locales/*/index.md', {
 	query: '?raw',
 	import: 'default',
@@ -24,6 +26,11 @@ const pages = Object.fromEntries(
 /** Every locale that has an index.md, sorted A–Z. */
 export function locales() {
 	return Object.keys(pages).sort();
+}
+
+/** The locale whose page is the main one for this locale's text. */
+export function canonicalOf(locale) {
+	return canonicalLocale(locale, pages);
 }
 
 /** Raw Markdown for one locale's page, or undefined. */
