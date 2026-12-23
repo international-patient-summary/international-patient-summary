@@ -422,10 +422,12 @@ public struct Entry: Sendable {
         let substance =
             type == "AllergyIntolerance"
             ? (r["reaction"]?.items ?? []).lazy.compactMap { displayOf($0["substance"]) }.first : nil
-        let name =
-            displayOf(concept) ?? substance ?? r["medicationReference"]?["display"]?.text
-            ?? r["device"]?["display"]?.text ?? r["title"]?.text ?? r["description"]?.text
-            ?? displayOfAny(r["category"])
+        // In steps: one long chain takes older Swift compilers too long to type-check.
+        let coded: String? = displayOf(concept) ?? substance
+        let referenced: String? =
+            r["medicationReference"]?["display"]?.text ?? r["device"]?["display"]?.text
+        let titled: String? = r["title"]?.text ?? r["description"]?.text
+        let name: String? = coded ?? referenced ?? titled ?? displayOfAny(r["category"])
         text = name ?? type ?? "?"
         isNamed = name != nil
 
