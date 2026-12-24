@@ -16,8 +16,8 @@ android {
         applicationId = "io.github.internationalpatientsummary.app"
         minSdk = 29
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.2.4"
         // The Compose smoke test in src/androidTest (P1-T13), on an emulator or device.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

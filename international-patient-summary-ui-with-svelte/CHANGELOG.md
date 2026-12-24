@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4 — 2026-12-24
 
 - The PDF chooses a font for each run of text: one Chinese character no longer takes the letters `ŵ` and `ŷ`, or bold, from
   the rest of the page.

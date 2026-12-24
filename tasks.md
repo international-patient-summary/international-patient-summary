@@ -13,6 +13,9 @@ releases.
 
 **Newest work.**
 
+- 24 December, 0.2.4: both apps' PDFs no longer cut off a text taller than a page, an allergy list among them; the
+  viewer's PDF warns of characters it cannot draw; website section links open below the header; browser tests for the
+  website; tests for `bin/publish`, `tools/` and `translations.py`; CodeQL skips Swift where a pull request has none.
 - 24 December, 0.2.3: `chrono` gone from the service's tests (they have their own client and databases);
   `katex` 0.18.10 by an override; the website's About page shows an FAQ and marks up exactly that; two iOS
   tests that failed on a slow CI machine wait for what they need.
@@ -24,14 +27,14 @@ releases.
 - 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
   FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Last verified.** 2026-12-24, local, Postgres 19: service format, clippy, 52 tests, 98.63% of lines, Rust
-1.98.1, 1.99.1 and 1.100.1, benchmarks (parse 171 us, check 115 ns, NUL scan 15 us); viewer lint, types, 656
-unit tests (19 skipped; 100% of lines, 95.43% of branches), 93 browser tests, 3 against the real service;
-website lint, types, build, 14 tests; IPSKit 134 tests; the iOS app's 42 unit and 13 UI tests on an iPhone 18
+**Last verified.** 2026-12-24, local, Postgres 19: service format, clippy, 53 tests, 98.63% of lines, Rust
+1.98.1, 1.99.1 and 1.100.1 and benchmarks at 0.2.2 (parse 171 us, check 115 ns, NUL scan 15 us); viewer lint, types, 678
+unit tests (19 skipped; 100% of lines, 96.01% of branches), 93 browser tests, 3 against the real service (0.2.3);
+website lint, types, build, 14 tests, 15 browser tests; IPSKit 134 tests; the iOS app's 46 unit and 13 UI tests on an iPhone 18
 Pro Max, iOS 27.2 (3 skipped: iPad and older iOS); Android unit tests, build and lint; translations and the
 crypto inventory.
 
-**Versions.** Every project is `0.2.3` (mobile build 5). The service is published on crates.io; the
+**Versions.** Every project is `0.2.4` (mobile build 6). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.4 — 2026-12-24
 
 - The PDF loses nothing of a text taller than a page. An allergy list written as one long narrative was cut off at
   the end of its page; it now runs on to further pages, cut at the end of a line.
