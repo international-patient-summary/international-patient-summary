@@ -243,3 +243,50 @@ async fn a_read_that_cannot_be_logged_sends_nothing() {
     assert_ne!(listed.json::<Value>()["resourceType"], json!("Bundle"));
     db.close().await;
 }
+
+/// A document is written or deleted together with its log row, or not at all.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn a_change_that_cannot_be_logged_is_undone() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let owner = bearer(&auth::new_key(&db.pool).await.expect("a key"));
+    let server = server(db.pool.clone());
+    let create = || {
+        server
+            .post("/fhir/Bundle")
+            .authorization(&owner)
+            .json(&example())
+    };
+    let id = create().await.json::<Value>()["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    sqlx::query("ALTER TABLE ips_access_log RENAME TO moved_away")
+        .execute(&db.pool)
+        .await
+        .expect("rename");
+
+    let created = create().expect_failure().await;
+    assert_eq!(created.status_code(), 500);
+    assert!(
+        !created.text().contains("\"resourceType\""),
+        "no document in the answer"
+    );
+    let deleted = server
+        .delete(&format!("/fhir/Bundle/{id}"))
+        .authorization(&owner)
+        .expect_failure()
+        .await;
+    assert_eq!(deleted.status_code(), 500);
+
+    let kept: Vec<String> = sqlx::query_scalar("SELECT id::text FROM ips_documents")
+        .fetch_all(&db.pool)
+        .await
+        .expect("documents");
+    assert_eq!(
+        kept,
+        [id],
+        "the new one is not kept, the old one is not gone"
+    );
+    db.close().await;
+}
