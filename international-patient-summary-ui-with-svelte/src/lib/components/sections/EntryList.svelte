@@ -56,9 +56,6 @@
 			models.length > 0 &&
 			models.every((m) => m.kind === 'observation' || m.kind === 'report')
 	);
-	const status = $derived(
-		section.state === 'known' && models.length === 0 ? 'not-recorded' : section.state
-	);
 	const lang = $derived(doc.language);
 	// With nothing to list, the list says so in the interface's words.
 	const listLang = $derived(section.state === 'known' ? lang : undefined);
@@ -81,8 +78,9 @@
 		{lang}
 	/>
 {:else if section.state !== 'known' || models.length > 0}
+	<!-- A known section with nothing to list has its content in the narrative. -->
 	<List
-		{status}
+		status={section.state}
 		statusLabel={section.state === 'known' ? title : stateLabel(section, t)}
 		label={title}
 		lang={listLang}
