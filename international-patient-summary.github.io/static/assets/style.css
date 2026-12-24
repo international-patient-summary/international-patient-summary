@@ -24,6 +24,8 @@
 :root {
 	--site-scale: 1;
 	--site-header-height: 3.75rem;
+	/* How much of the page the header covers: nothing, unless it stays at the top (below). */
+	--site-header-cover: 0rem;
 	--site-measure: 46rem;
 }
 
@@ -94,11 +96,24 @@ pre {
 /* --- Header -------------------------------------------------------------- */
 
 .site-header {
-	position: sticky;
-	top: 0;
+	position: relative;
 	z-index: 100;
 	background-color: var(--lily-surface);
 	border-bottom: 1px solid var(--lily-border);
+}
+
+/* The header stays at the top only where it is one row. On a narrower screen or
+ * in larger text it wraps to as much as two fifths of a phone's screen, over what
+ * the visitor is reading and over the section a link opens. */
+@media (min-width: 72rem) {
+	:root:not([data-text-size^='larg']) {
+		--site-header-cover: 6rem;
+	}
+
+	:root:not([data-text-size^='larg']) .site-header {
+		position: sticky;
+		top: 0;
+	}
 }
 
 .site-header-inner {
@@ -634,7 +649,7 @@ pre {
 	padding-bottom: 0.25rem;
 	border-bottom: 2px solid var(--lily-border);
 	font-size: 1.25em;
-	scroll-margin-top: calc(var(--site-header-height) + 1rem);
+	scroll-margin-top: calc(var(--site-header-cover) + 1rem);
 }
 
 .letter-list,
@@ -862,19 +877,19 @@ pre {
 	border-bottom: 1px solid var(--lily-border);
 	font-size: 1.45em;
 	line-height: 1.25;
-	scroll-margin-top: calc(var(--site-header-height) + 1rem);
+	scroll-margin-top: calc(var(--site-header-cover) + 1rem);
 }
 
 .prose h3 {
 	margin-block: 1.75rem 0.5rem;
 	font-size: 1.15em;
-	scroll-margin-top: calc(var(--site-header-height) + 1rem);
+	scroll-margin-top: calc(var(--site-header-cover) + 1rem);
 }
 
 .prose h4 {
 	margin-block: 1.5rem 0.5rem;
 	font-size: 1em;
-	scroll-margin-top: calc(var(--site-header-height) + 1rem);
+	scroll-margin-top: calc(var(--site-header-cover) + 1rem);
 }
 
 .prose ul,

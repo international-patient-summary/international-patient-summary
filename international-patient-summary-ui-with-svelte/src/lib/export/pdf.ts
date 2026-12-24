@@ -22,6 +22,7 @@ import {
 import { identifierText } from '../fhir/format.ts';
 import { narrativeToText } from '../fhir/narrative.ts';
 import { documentSummary, patientSummary } from '../fhir/summary.ts';
+import { drawsOf, runsOf, type Draws } from './glyphs.ts';
 import type { FormatContext, IpsDocument, IpsSection, SectionKey } from '../fhir/types.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -59,28 +60,14 @@ export interface PdfResult {
 	/** Section keys trimmed or omitted to fit, in the order they were cut. */
 	notShown: SectionKey[];
 	fontSize: number;
+	/** True when some text is drawn with Noto Sans SC. */
 	cjk: boolean;
+	/** True when no font could draw some character, so it prints as an empty box. */
+	missingCharacters: boolean;
 }
 
 export const FONT_SIZES = [10, 9.5, 9, 8.5, 8];
 const MUST_SHOW: SectionKey[] = ['alerts', 'allergies'];
-const CJK =
-	/[\u2e80-\u2fdf\u3000-\u303f\u3040-\u30ff\u3100-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/;
-
-/** True when any text contains CJK characters (checked on content, not on the UI locale). */
-export function containsCjk(texts: Iterable<string>): boolean {
-	for (const text of texts) if (CJK.test(text)) return true;
-	return false;
-}
-
-/** Every string in a pdfmake content tree. */
-export function textsOf(node: Content, out: string[] = []): string[] {
-	if (typeof node === 'string') out.push(node);
-	else if (Array.isArray(node)) for (const n of node) textsOf(n, out);
-	else if (node && typeof node === 'object')
-		for (const [k, v] of Object.entries(node)) if (k !== 'image' && k !== 'svg') textsOf(v, out);
-	return out;
-}
 
 export function paperFor(locale: string, paper: PaperSize = 'auto'): 'A4' | 'LETTER' {
 	if (paper !== 'auto') return paper;
@@ -156,7 +143,6 @@ function definition(
 	prepared: PreparedSection[],
 	plan: Plan,
 	options: PdfOptions,
-	font: string,
 	measured: { pageCount: number; continued: boolean }
 ): DocDefinition {
 	const { t, locale } = ctx;
@@ -294,7 +280,7 @@ function definition(
 			producer: 'pdfmake'
 		},
 		language: locale,
-		defaultStyle: { font, fontSize: base, lineHeight: 1.12 },
+		defaultStyle: { font: FONTS[0], fontSize: base, lineHeight: 1.12 },
 		header: measured.continued
 			? () => ({
 					text: t('summary.continued'),
@@ -350,6 +336,56 @@ function wrapFn(fn: (...a: unknown[]) => unknown) {
 	return (...args: unknown[]) => printableContent(fn(...args));
 }
 
+/** The fonts, in the order they are tried for each character. */
+const FONTS = ['NotoSans', 'NotoSansSC'];
+const FONT_FILES = {
+	NotoSans: {
+		normal: 'NotoSans-Regular.ttf',
+		bold: 'NotoSans-Bold.ttf',
+		italics: 'NotoSans-Regular.ttf',
+		bolditalics: 'NotoSans-Bold.ttf'
+	},
+	NotoSansSC: {
+		normal: 'NotoSansSC-Regular.otf',
+		bold: 'NotoSansSC-Regular.otf',
+		italics: 'NotoSansSC-Regular.otf',
+		bolditalics: 'NotoSansSC-Regular.otf'
+	}
+};
+
+/** What `withFonts` met: the indexes of the fonts used, and -1 for a character none can draw. */
+type Used = Set<number>;
+
+/** Give each run of text the font that can draw it. */
+function withFonts(node: Content, fonts: Draws[], used: Used): Content {
+	const runs = (text: string): Content[] =>
+		runsOf(text, fonts).map((run) => {
+			used.add(run.font);
+			return run.font > 0 ? { text: run.text, font: FONTS[run.font] } : run.text;
+		});
+	const inText = (text: Content): Content => {
+		const parts = [text]
+			.flat()
+			.flatMap((part) => (typeof part === 'string' ? runs(part) : [walk(part)]));
+		return parts.length === 1 && typeof text === 'string' && typeof parts[0] === 'string'
+			? text
+			: parts;
+	};
+	const walk = (n: Content): Content => {
+		if (Array.isArray(n)) return n.map(walk);
+		if (!n || typeof n !== 'object') return n;
+		const out: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(n)) {
+			if (k === 'text') out[k] = inText(v);
+			else if (k === 'header' || k === 'footer')
+				out[k] = v && ((...args: unknown[]) => walk((v as (...a: unknown[]) => unknown)(...args)));
+			else out[k] = typeof v === 'function' ? v : walk(v);
+		}
+		return out;
+	};
+	return walk(node);
+}
+
 /** The order in which plans are tried: shrink, then trim, then omit. */
 export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	for (const fontSize of FONT_SIZES) yield { fontSize, caps: new Map() };
@@ -400,48 +436,39 @@ export async function exportPdf(
 	const prepared = prepare(doc, ctx);
 	const measured = { pageCount: 0, continued: false };
 
-	// Fonts: Noto Sans always; Noto Sans SC only when the content has CJK text.
-	const probe = definition(
-		doc,
-		ctx,
-		prepared,
-		{ fontSize: FONT_SIZES[0], caps: new Map() },
-		options,
-		'NotoSans',
-		measured
-	);
-	const cjk =
-		containsCjk(textsOf(probe.content)) ||
-		containsCjk([
-			ctx.t('summary.notMedicalDevice'),
-			ctx.t('summary.pageOf', { page: 1, count: 1 })
-		]);
-	const files = cjk ? ['NotoSansSC-Regular.otf'] : ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'];
+	const define = (plan: Plan) =>
+		printableContent(definition(doc, ctx, prepared, plan, options, measured)) as DocDefinition;
+
+	// Noto Sans always; Noto Sans SC only when Noto Sans lacks a character.
 	const vfs: Record<string, string> = {};
-	for (const file of files) vfs[file] = await deps.loadFont(file);
+	const load = async (name: keyof typeof FONT_FILES): Promise<Draws> => {
+		const files = FONT_FILES[name];
+		for (const file of new Set(Object.values(files))) vfs[file] = await deps.loadFont(file);
+		return drawsOf(vfs[files.normal]);
+	};
+	const fonts = [await load('NotoSans')];
+	const everything = define({ fontSize: FONT_SIZES[0], caps: new Map() });
+	const probe: Used = new Set();
+	withFonts([everything.content, everything.footer(1, 1)], fonts, probe);
+	if (probe.has(-1)) fonts.push(await load('NotoSansSC'));
 	deps.pdfMake.addVirtualFileSystem(vfs);
-	deps.pdfMake.fonts = cjk
-		? {
-				NotoSansSC: {
-					normal: 'NotoSansSC-Regular.otf',
-					bold: 'NotoSansSC-Regular.otf',
-					italics: 'NotoSansSC-Regular.otf',
-					bolditalics: 'NotoSansSC-Regular.otf'
-				}
-			}
-		: {
-				NotoSans: {
-					normal: 'NotoSans-Regular.ttf',
-					bold: 'NotoSans-Bold.ttf',
-					italics: 'NotoSans-Regular.ttf',
-					bolditalics: 'NotoSans-Bold.ttf'
-				}
-			};
-	const font = cjk ? 'NotoSansSC' : 'NotoSans';
-	const build = (plan: Plan) =>
-		printableContent(
-			definition(doc, ctx, prepared, plan, options, font, measured)
-		) as DocDefinition;
+	deps.pdfMake.fonts = fonts.length > 1 ? { ...FONT_FILES } : { [FONTS[0]]: FONT_FILES.NotoSans };
+
+	let used: Used = new Set();
+	const build = (plan: Plan): DocDefinition => {
+		const def = define(plan);
+		used = new Set();
+		withFonts(def.content, fonts, used);
+		// Said on the page too: whoever is handed it never saw the warning before the download.
+		if (used.has(-1))
+			def.content.splice(1, 0, {
+				text: ctx.t('summary.missingCharacters'),
+				bold: true,
+				color: '#b42318',
+				margin: [0, 0, 0, plan.fontSize * 0.6]
+			});
+		return withFonts(def, fonts, used);
+	};
 
 	let chosen: Plan | undefined;
 	let last: Plan = { fontSize: FONT_SIZES[0], caps: new Map() };
@@ -477,7 +504,8 @@ export async function exportPdf(
 		overflow,
 		notShown,
 		fontSize: chosen.fontSize,
-		cjk
+		cjk: used.has(1),
+		missingCharacters: used.has(-1)
 	};
 }
 

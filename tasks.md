@@ -8,8 +8,8 @@ Start here. Git keeps the older handoffs: `git show 4ddb552:tasks.md`.
 
 **Where things stand.** The project is a personal tool for one user (D1). Everything is committed on
 `main`. The audit of 22 December is assessed and its file deleted; what is left of it
-([AU2 to AU40](#audit-follow-up-2026-12-22)) waits on clinical wording (D6), a choice of PDF fonts, or
-others' releases.
+([AU2 to AU40](#audit-follow-up-2026-12-22)) waits on clinical wording (D6) or others'
+releases.
 
 **Newest work.**
 
@@ -83,7 +83,7 @@ proposed [clinical reading rules](spec/clinical-reading/index.md).
 ### First: no new wording needed
 
 Fixed 2026-12-22, each with its spec and tests: AU1, AU3 (viewer), AU4, AU5, AU7, AU8 and AU12, and
-AU19 from the next list. AU2 is left: it needs a choice of fonts.
+AU19 from the next list. AU2 followed on 24 December.
 
 - [x] **AU1** Viewer PDF: `≤`, `≥` and `≈` print as the same empty box. Accept: `>=90` and `<=90`
       read differently in the PDF, and a test fails when the formatter can write a symbol that
@@ -101,10 +101,10 @@ AU19 from the next list. AU2 is left: it needs a choice of fonts.
 - [x] **AU8** Android: a high-criticality allergy with no name still raises the alert, as on iOS (RR-3).
 - [x] **AU12** Android: `nameKey` keeps vowel signs, tone marks and voicing marks. Accept: `राम` and
       `रमा` born the same day stay two people on both apps; `José` and `Jose` are still one.
-- [ ] **AU2** Viewer PDF: a script with no glyphs is drawn, or the person is warned before the
-      download. Now such names and allergies print as boxes (`export/pdf.ts` bundles Noto Sans and Noto Sans SC
-      only), and one Chinese character moves the whole page to a font without Welsh `ŵ` and `ŷ`. Choose the
-      font per run of text. Accept: Arabic, Hebrew, Devanagari, Thai and Hangul names, and `Siân Ŵyn 王`.
+- [x] **AU2** Viewer PDF (done 2026-12-24): the font is chosen per run of text (`export/glyphs.ts`), so `Siân Ŵyn 王`
+      prints whole; where neither font has a character, the page says so and the viewer warns before the
+      download. Drawing Arabic, Hebrew, Devanagari, Thai and Hangul still needs more fonts, right-to-left layout and an
+      owner's choice of download size.
 
 ### Next: one rule for every reader
 
@@ -176,8 +176,9 @@ Measured 2026-12-22. Lines unless said.
 - [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
 - [ ] Android 99.31%, but 83.72% of branches.
 - [ ] Viewer 100%, but 95.43% of branches (2026-12-24): `remote.svelte.ts` and `EntryList.svelte` first.
-- [ ] Website 99.63% of four modules (2026-12-24): bring in the rest, and a browser test for AU30 to AU32.
-- [ ] `translations.py` about 26%; `tools/` and `bin/` have no tests.
+- [ ] Website 99.67% of five modules (2026-12-24): bring in the rest. Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
+      visitor lands, the FAQ, search and axe. They found section links opening under the header, now fixed.
+- [ ] `bin/` has no tests. `translations.py` and both scripts in `tools/` have (2026-12-24).
 
 ### Low
 

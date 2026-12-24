@@ -575,6 +575,7 @@ export:
   downloaded: '已下载 {$filename}'
   failed: 无法生成文件。
   overflowWarning: 必须显示的内容（身份信息、警示、过敏、在用药物）无法容纳在一页内。PDF 超过一页，并在每一页上均有说明。
+  missingCharactersWarning: 此 PDF 无法显示本摘要中的部分字符。这些字符会打印为空方框，可能遮盖姓名、过敏或药物的部分内容。Markdown 导出会保留所有字符。
   yamlComment: '由国际患者摘要查看器导出的 HL7 FHIR Bundle 的 YAML 形式。YAML 不是 FHIR 官方格式；它与 FHIR JSON 一一对应。'
 
 summary:
@@ -582,6 +583,7 @@ summary:
   sourceDocument: '源文档 {$identifier}，日期 {$date}'
   sourceDate: '源文档日期 {$date}'
   edited: '本摘要在文档签发后经过编辑。'
+  missingCharacters: 部分字符无法打印，显示为空方框。请对照原始记录核对姓名、过敏和药物。
   notMedicalDevice: 不属于医疗器械。临床决策请以原始记录为准。
   notShown: '本页未显示：{$sections}'
   moreNotShown: |-

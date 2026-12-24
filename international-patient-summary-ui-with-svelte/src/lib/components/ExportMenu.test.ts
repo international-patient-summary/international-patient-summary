@@ -8,12 +8,14 @@ import { exampleDoc } from '../test-helpers.ts';
 
 const pdf = vi.hoisted(() => ({
 	overflow: false,
+	missingCharacters: false,
 	exportPdf: vi.fn(async (...args: [unknown, unknown, { paper: string }]) => {
 		void args;
 		return {
 			bytes: new Uint8Array([37, 80, 68, 70]),
 			pageCount: 1,
 			overflow: pdf.overflow,
+			missingCharacters: pdf.missingCharacters,
 			omitted: [],
 			cjk: false
 		};
@@ -33,6 +35,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
 	pdf.overflow = false;
+	pdf.missingCharacters = false;
 	pdf.exportPdf.mockClear();
 	vi.stubGlobal('URL', {
 		createObjectURL: vi.fn(() => 'blob:test'),
@@ -107,6 +110,19 @@ describe('ExportMenu', () => {
 		const confirm = await screen.findByRole('button', { name: 'Download the PDF anyway' });
 		expect(URL.createObjectURL).not.toHaveBeenCalled();
 		await user.click(confirm);
+		expect(URL.createObjectURL).toHaveBeenCalledOnce();
+	});
+
+	it('warns before downloading a PDF that cannot draw every character', async () => {
+		pdf.missingCharacters = true;
+		const user = userEvent.setup();
+		render(ExportMenu, { doc: exampleDoc('bundle-minimal') });
+		await user.click(screen.getByRole('button', { name: 'Download' }));
+		const alert = await screen.findByRole('alert');
+		expect(alert.textContent).toContain('They print as empty boxes');
+		expect(alert.textContent).not.toContain('more than one page');
+		expect(URL.createObjectURL).not.toHaveBeenCalled();
+		await user.click(screen.getByRole('button', { name: 'Download the PDF anyway' }));
 		expect(URL.createObjectURL).toHaveBeenCalledOnce();
 	});
 

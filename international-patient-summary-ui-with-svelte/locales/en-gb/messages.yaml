@@ -592,6 +592,7 @@ export:
   downloaded: 'Downloaded {$filename}'
   failed: The file could not be made.
   overflowWarning: The must-show content (identity, alerts, allergies, active medicines) does not fit on one page. The PDF runs to more than one page, and says so on every page.
+  missingCharactersWarning: This PDF cannot draw some of the characters in this summary. They print as empty boxes, which may hide part of a name, an allergy or a medicine. The Markdown export keeps them all.
   yamlComment: 'YAML form of an HL7 FHIR Bundle, exported by the International Patient Summary viewer. YAML is not an official FHIR format; it maps one to one to FHIR JSON.'
 
 summary:
@@ -599,6 +600,7 @@ summary:
   sourceDocument: 'Source document {$identifier}, dated {$date}'
   sourceDate: 'Source document dated {$date}'
   edited: 'This summary was edited after the document was issued.'
+  missingCharacters: Some characters could not be printed and show as empty boxes. Check names, allergies and medicines against the source record.
   notMedicalDevice: Not a medical device. Check clinical decisions against the source record.
   notShown: 'Not shown on this page: {$sections}'
   moreNotShown: |-

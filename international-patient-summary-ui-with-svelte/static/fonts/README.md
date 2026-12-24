@@ -8,6 +8,6 @@ Self-hosted so a PDF export makes no request beyond the app's own origin
   <https://github.com/notofonts/notofonts.github.io/tree/main/fonts/NotoSans/hinted/ttf>.
 - `NotoSansSC-Regular.otf` — Noto Sans SC (Simplified Chinese subset), from
   <https://github.com/notofonts/noto-cjk/tree/main/Sans/SubsetOTF/SC>.
-  Embedded only when the PDF's text contains CJK characters.
+  Loaded only when the PDF's text has a character Noto Sans lacks.
 
 All are licensed under the SIL Open Font License 1.1: see `OFL.txt`.

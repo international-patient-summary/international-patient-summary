@@ -172,7 +172,7 @@ fixtures (§9).
 - **PDF**: `pdfmake` (0.3.x), lazy-loaded only when a PDF is requested.
   Chosen over `pdf-lib` (unmaintained since 2022) and `jsPDF` for its
   declarative tables and text flow. Fonts: Noto Sans (Latin, incl. Welsh
-  ŵ ŷ) and, loaded only when the content contains CJK characters, Noto
+  ŵ ŷ) and, loaded only when the content has a character that lacks, Noto
   Sans SC; both self-hosted in `static/fonts/` (SIL OFL).
 - **Sanitising narrative**: DOMPurify (or equivalent) with an allowlist
   matching FHIR's narrative XHTML rules.
@@ -630,10 +630,14 @@ over or printing:
   includes all of it on a second page, with "CONTINUED — this summary
   exceeds one page" on both pages, and the export UI warns before
   download.
-- Fonts: embed Noto Sans; embed Noto Sans SC only if any rendered text
-  contains CJK characters (checked on content, not on UI locale). Neither
-  can draw ≤, ≥ or ≈, so the PDF writes `<=`, `>=` and `~`. Text
-  gets the PDF document language (`lang`) of the UI locale; PDF metadata
+- Fonts: each run of text takes the first font that draws it, Noto Sans
+  and then Noto Sans SC, read from the fonts' own character maps; Noto Sans
+  SC loads only if Noto Sans lacks a character of the content. Neither
+  can draw ≤, ≥ or ≈, so the PDF writes `<=`, `>=` and `~`.
+- **Characters neither font draws** (Arabic, Hebrew, Devanagari, Thai and
+  Hangul among them) print as empty boxes. A page with any says so above the
+  danger box, and the export UI warns before download.
+- Text gets the PDF document language (`lang`) of the UI locale; PDF metadata
   title is the non-identifying filename (see F-EXP-5), not the patient name.
 - Accessibility: the PDF is a convenience copy, not the accessible
   primary format; the Markdown and HTML views remain the accessible

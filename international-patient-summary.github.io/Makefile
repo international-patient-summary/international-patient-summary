@@ -41,6 +41,7 @@ check: ## Type-check Svelte and JavaScript (svelte-check)
 
 test: lint check build ## Lint, type-check, build, and test
 	pnpm test
+	pnpm run test:e2e
 
 ci: install test ## What the GitHub Actions workflow runs
 

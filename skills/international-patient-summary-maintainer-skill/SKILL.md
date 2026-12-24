@@ -13,7 +13,7 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 - Root `AGENTS.md` (`CLAUDE.md` is just `@AGENTS.md`): rules for every project, supply-chain policy, verify commands.
 - The project's own `AGENTS.md` before touching it: `international-patient-summary-ui-with-svelte/`, `-service-with-axum/`, `-app-with-swift/`, `-app-with-kotlin/`. The translations project has only a README; the website has a README and Makefile.
 - `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `clinical-reading` (proposed rules), `licenses`, `locales-for-global-sharing-with-svelte`).
-- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist and open audit findings: what is left waits on clinical wording, PDF fonts, language review and device checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
+- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist and open audit findings: what is left waits on clinical wording, language review and device checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
 
 ## Rules (from AGENTS.md; confirm there)
 
@@ -43,7 +43,7 @@ cd international-patient-summary-ui-with-svelte && pnpm run test:e2e:service
 # service (AXA_TEST_DB_URL: Postgres 19 role that may create databases)
 cd international-patient-summary-service-with-axum && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo nextest run --run-ignored all
 # website
-cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test
+cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test && pnpm run test:e2e
 # iOS
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android

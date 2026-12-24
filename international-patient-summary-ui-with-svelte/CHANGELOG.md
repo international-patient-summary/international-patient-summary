@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The PDF chooses a font for each run of text: one Chinese character no longer takes the letters `ŵ` and `ŷ`, or bold, from
+  the rest of the page.
+- When neither font can draw a character (Arabic, Hebrew, Devanagari, Thai and Hangul among them), the PDF says so on the
+  page, and the viewer warns before the download. Such names and allergies used to print as empty boxes with no word.
+
 ## 0.2.3 — 2026-12-24
 
 - `katex` 0.18.10, which only the tests use (through `markdownlint`), for its security fix. No behaviour change.

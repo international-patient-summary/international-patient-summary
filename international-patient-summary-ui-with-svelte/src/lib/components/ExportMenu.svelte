@@ -36,9 +36,10 @@
 	let paper = $state<PaperSize>('auto');
 	let busy = $state(false);
 	let failed = $state(false);
-	let warning = $state(false);
+	/** What to say of the PDF before it is downloaded. */
+	let warnings = $state<string[]>([]);
 	let announcement = $state('');
-	/** A PDF that overflowed one page, held until the person confirms (F-EXP-3). */
+	/** A PDF with something to warn of, held until the person confirms (F-EXP-3). */
 	let pending = $state.raw<{ blob: Blob; filename: string; of: IpsDocument } | undefined>(
 		undefined
 	);
@@ -58,7 +59,7 @@
 	async function download() {
 		busy = true;
 		failed = false;
-		warning = false;
+		warnings = [];
 		pending = undefined;
 		announcement = '';
 		const filename = exportFilename(doc, format);
@@ -79,8 +80,9 @@
 				const result = await exportPdf(of, ctx, { title: filename, paper }, deps);
 				if (closed || doc !== of) return;
 				blob = new Blob([result.bytes.slice().buffer as ArrayBuffer], { type: 'application/pdf' });
-				if (result.overflow) {
-					warning = true;
+				if (result.missingCharacters) warnings.push('export.missingCharactersWarning');
+				if (result.overflow) warnings.push('export.overflowWarning');
+				if (warnings.length > 0) {
 					pending = { blob, filename, of };
 					return;
 				}
@@ -162,9 +164,11 @@
 		<Alert type="error">{t('export.failed')}</Alert>
 	{/if}
 	<!-- Never a PDF made before the patient details were edited. -->
-	{#if warning && pending?.of === doc}
+	{#if warnings.length > 0 && pending?.of === doc}
 		<Alert type="warning" role="alert">
-			<p>{t('export.overflowWarning')}</p>
+			{#each warnings as key (key)}
+				<p>{t(key)}</p>
+			{/each}
 			<Button onclick={() => pending && save(pending.blob, pending.filename)}>
 				{t('export.downloadAnyway')}
 			</Button>

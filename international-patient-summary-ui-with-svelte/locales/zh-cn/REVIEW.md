@@ -33,7 +33,7 @@ which assumes the label is shown only for immunizations.
 
 ## Changed 2026-12-18
 
-The `edit.*` and `editEntry.*` strings (19 December), `fields.source`, `values.patientStated`, `export.jsonEdited`, `summary.edited` and `service.save.copy` are new machine drafts.
+The `edit.*` and `editEntry.*` strings (19 December), `fields.source`, `values.patientStated`, `export.jsonEdited`, `summary.edited`, `service.save.copy`, `export.missingCharactersWarning` and `summary.missingCharacters` (24 December) are new machine drafts.
 
 ## Changed 2026-12-05
 

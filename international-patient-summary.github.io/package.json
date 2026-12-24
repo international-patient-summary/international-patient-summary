@@ -18,6 +18,7 @@
 		"preview": "sirv build --port 4173 --dev",
 		"check": "svelte-kit sync && svelte-check --threshold error",
 		"test": "node --test --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-lines=98 scripts/test-site.mjs",
+		"test:e2e": "playwright test",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."
 	},
@@ -32,7 +33,9 @@
 		"marked": "^18.4.2"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "4.14.1",
 		"@eslint/js": "^10.0.1",
+		"@playwright/test": "1.66.1",
 		"@sveltejs/adapter-static": "^4.0.2",
 		"@sveltejs/kit": "^3.6.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",

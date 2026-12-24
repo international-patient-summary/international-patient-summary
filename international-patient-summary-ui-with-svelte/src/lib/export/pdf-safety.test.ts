@@ -3,66 +3,44 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { drawsOf, runsOf } from './glyphs.ts';
 import { exportPdf, printable, type PdfDeps } from './pdf.ts';
 import { formatQuantityValue } from '../fhir/format.ts';
 import type { IpsDocument } from '../fhir/types.ts';
-import { allergiesDoc, context } from '../test-helpers.ts';
+import { allergiesDoc, context, exampleDoc } from '../test-helpers.ts';
 
 const FONTS = join(import.meta.dirname, '..', '..', '..', 'static', 'fonts');
 
-/** Whether a font's Unicode cmap (format 4 or 12) has a glyph for a code point. */
-function glyphs(file: string): (codePoint: number) => boolean {
-	const bytes = readFileSync(join(FONTS, file));
-	const tables = bytes.readUInt16BE(4);
-	let cmap = 0;
-	for (let i = 0; i < tables; i++)
-		if (bytes.toString('latin1', 12 + i * 16, 16 + i * 16) === 'cmap')
-			cmap = bytes.readUInt32BE(12 + i * 16 + 8);
-	const has = new Set<number>();
-	for (let i = 0; i < bytes.readUInt16BE(cmap + 2); i++) {
-		const at = cmap + bytes.readUInt32BE(cmap + 4 + i * 8 + 4);
-		const format = bytes.readUInt16BE(at);
-		if (format === 12)
-			for (let g = 0; g < bytes.readUInt32BE(at + 12); g++) {
-				const group = at + 16 + g * 12;
-				for (let c = bytes.readUInt32BE(group); c <= bytes.readUInt32BE(group + 4); c++) has.add(c);
-			}
-		if (format === 4) {
-			const segments = bytes.readUInt16BE(at + 6) / 2;
-			for (let s = 0; s < segments; s++) {
-				const end = bytes.readUInt16BE(at + 14 + s * 2);
-				const start = bytes.readUInt16BE(at + 16 + segments * 2 + s * 2);
-				for (let c = start; c <= end && c < 0xffff; c++) has.add(c);
-			}
-		}
-	}
-	return (codePoint) => has.has(codePoint);
-}
+const base64 = (file: string) => readFileSync(join(FONTS, file)).toString('base64');
 
-async function pdfText(doc: IpsDocument): Promise<string> {
+async function pdfOf(doc: IpsDocument, locale?: string) {
 	const module = await import('pdfmake/build/pdfmake.js');
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const pdfMake = ((module as any).default ?? module) as PdfDeps['pdfMake'];
-	const { bytes } = await exportPdf(
+	const result = await exportPdf(
 		doc,
-		context(),
+		context(locale),
 		{ title: 'x.pdf', now: new Date('2026-12-22T12:00:00Z') },
-		{ pdfMake, loadFont: async (file) => readFileSync(join(FONTS, file)).toString('base64') }
+		{ pdfMake, loadFont: async (file) => base64(file) }
 	);
 	const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-	const pdf = await pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false }).promise;
+	const pdf = await pdfjs.getDocument({ data: result.bytes.slice(), useSystemFonts: false })
+		.promise;
 	const { items } = await (await pdf.getPage(1)).getTextContent();
-	return items
+	const text = items
 		.map((item) => ('str' in item ? item.str : ''))
 		.join(' ')
 		.replace(/\s+/g, ' ');
+	return { ...result, text };
 }
+
+const pdfText = async (doc: IpsDocument) => (await pdfOf(doc)).text;
 
 describe('signs in the PDF', () => {
 	it.each(['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf', 'NotoSansSC-Regular.otf'])(
 		'%s has a glyph for every sign the formatter writes',
 		(font) => {
-			const has = glyphs(font);
+			const has = drawsOf(base64(font));
 			expect(has('A'.codePointAt(0)!)).toBe(true);
 			for (const comparator of ['<', '<=', '>=', '>'] as const) {
 				const words = formatQuantityValue({ value: 90, comparator, unit: 'mL/min' }, 'en-US');
@@ -104,5 +82,65 @@ describe('the PDF danger box', () => {
 		);
 		expect(text).toContain('No structured entries');
 		expect(text).toContain('Penicillin: anaphylaxis');
+	});
+});
+
+describe('the font of each run of text', () => {
+	const latin = (c: number) => c < 0x250;
+	const han = (c: number) => c < 0x80 || (c >= 0x4e00 && c < 0xa000);
+
+	it('takes the first font that draws a character, and says when none does', () => {
+		expect(runsOf('Siân Ŵyn 王', [latin, han])).toEqual([
+			{ text: 'Siân Ŵyn ', font: 0 },
+			{ text: '王', font: 1 }
+		]);
+		expect(runsOf('王 小 A', [latin, han])).toEqual([
+			{ text: '王 小 ', font: 1 },
+			{ text: 'A', font: 0 }
+		]);
+		expect(runsOf('A م', [latin, han])).toEqual([
+			{ text: 'A ', font: 0 },
+			{ text: 'م', font: -1 }
+		]);
+		expect(runsOf('', [latin])).toEqual([]);
+	});
+
+	it('never splits a letter from its marks, and ignores what is not drawn', () => {
+		// The font has the letter but not its mark, so it cannot draw the two.
+		const accented = 'e\u{301}';
+		const joined = 'a\u{200d}\nb';
+		expect(runsOf(accented, [latin])).toEqual([{ text: accented, font: -1 }]);
+		expect(runsOf(joined, [latin])).toEqual([{ text: joined, font: 0 }]);
+	});
+});
+
+describe('names the fonts can and cannot draw', () => {
+	const NOTE = 'Some characters could not be printed and show as empty boxes.';
+	const named = (family: string) => {
+		const doc = exampleDoc('bundle-minimal');
+		doc.patient!.name = [{ text: family }];
+		return doc;
+	};
+
+	it('draws Welsh and Chinese in one name, and says nothing', async () => {
+		const { text, missingCharacters, cjk } = await pdfOf(named('Siân Ŵyn 王'));
+		expect(text.replace(/\s/g, '')).toContain('SiânŴyn王');
+		expect({ missingCharacters, cjk }).toEqual({ missingCharacters: false, cjk: true });
+		expect(text).not.toContain(NOTE);
+	});
+
+	it.each([
+		['Arabic', 'محمد'],
+		['Hebrew', 'דוד'],
+		['Thai', 'สมชาย']
+	])('says on the page that %s is not drawn', async (_script, name) => {
+		const { text, missingCharacters, cjk } = await pdfOf(named(name));
+		expect({ missingCharacters, cjk }).toEqual({ missingCharacters: true, cjk: false });
+		expect(text).toContain(NOTE);
+	});
+
+	it('says so in the language of the page', async () => {
+		const { text } = await pdfOf(named('محمد'), 'zh-CN');
+		expect(text.replace(/\s/g, '')).toContain('部分字符无法打印');
 	});
 });
