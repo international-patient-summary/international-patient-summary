@@ -2,8 +2,8 @@
 // tools: android.graphics.pdf.PdfDocument, StaticLayout and the system fonts,
 // which cover every script. What the page says, and which plan fits, is the
 // core's (ips/OnePage.kt); this puts each block in the reader's words, lays
-// it out, counts pages and draws. An entry is one layout, so it never splits
-// across a page. Every line runs in the reader's direction (right to left for
+// it out, counts pages and draws. An entry is one layout, so it splits across
+// pages only when it is taller than one. Every line runs in the reader's direction (right to left for
 // Arabic, Hebrew, Persian, Urdu), with the document's text isolated within it.
 package io.github.internationalpatientsummary.app
 
@@ -235,7 +235,7 @@ class OnePagePdf(
                     },
                 )
             }
-        }
+        }.flatMap(::split)
     }
 
     private fun blockPiece(
@@ -252,6 +252,29 @@ class OnePagePdf(
         PdfBlock.SectionNotShown -> piece(italic(string(R.string.pdf_section_not_shown)), group, 1f, paint, false)
         is PdfBlock.More -> piece(italic(string(R.string.pdf_more, block.count)), group, 1f, paint, false)
         is PdfBlock.NotShown -> piece(bold(string(R.string.pdf_not_shown, list(block.sections.map(::sectionName)))), group, base * 0.6f, paint, false)
+    }
+
+    /**
+     * [piece], or, when it is taller than a page, pieces of it at most a quarter as tall: what runs past
+     * the end of a page is lost, and an allergy may be written as one long text. A cut falls at the end
+     * of a line of the text, so a drug keeps its reaction, or between words when one line is that long.
+     */
+    private fun split(piece: Piece): List<Piece> {
+        val room = paper.height - BOTTOM - TOP_CONTINUED - 2 * padTop(Group.HEADER)
+        val whole = piece.layout
+        if (whole.height <= room) return listOf(piece)
+        return buildList {
+            var line = 0
+            while (line < whole.lineCount) {
+                val first = line++
+                while (line < whole.lineCount && whole.getLineBottom(line) - whole.getLineTop(first) <= room / 4) line++
+                if (line < whole.lineCount) {
+                    (line downTo first + 1).firstOrNull { whole.text[whole.getLineEnd(it - 1) - 1] == '\n' }?.let { line = it }
+                }
+                val text = whole.text.subSequence(whole.getLineStart(first), whole.getLineEnd(line - 1)).trimEnd('\n')
+                add(Piece(layout(text, whole.paint, whole.width), piece.group, if (first == 0) piece.spaceBefore else 0f))
+            }
+        }
     }
 
     private fun padTop(group: Group) = when (group) {

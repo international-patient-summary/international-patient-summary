@@ -30,8 +30,14 @@ async function pdfText(bytes: Uint8Array): Promise<{ pages: number; text: string
 	const pdf = await pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: false }).promise;
 	let text = '';
 	for (let i = 1; i <= pdf.numPages; i++) {
-		const content = await (await pdf.getPage(i)).getTextContent();
-		text += content.items.map((it) => ('str' in it ? it.str : '')).join(' ') + '\n';
+		const page = await pdf.getPage(i);
+		const height = page.view[3];
+		const content = await page.getTextContent();
+		// Only what is on the page: text can be drawn past its edge, where nobody reads it.
+		const seen = content.items.filter(
+			(it) => 'str' in it && it.transform[5] >= 0 && it.transform[5] <= height
+		);
+		text += seen.map((it) => ('str' in it ? it.str : '')).join(' ') + '\n';
 	}
 	return { pages: pdf.numPages, text: text.replace(/\s+/g, ' ') };
 }
@@ -276,6 +282,51 @@ describe('one-page PDF', () => {
 		for (let i = 0; i < 80; i++) expect(text).toContain(`Test substance number ${i} `);
 		expect(text.match(/CONTINUED/g)?.length).toBe(pages);
 	});
+
+	it.each(['its narrative', 'one entry'])(
+		'loses nothing of an allergy longer than a page, written as %s',
+		async (where) => {
+			const words = Array.from({ length: 3000 }, (_, i) => `word${i}`);
+			const entry = where === 'one entry';
+			const doc = buildDocument({
+				resourceType: 'Bundle',
+				type: 'document',
+				entry: [
+					{
+						fullUrl: 'urn:uuid:c',
+						resource: {
+							resourceType: 'Composition',
+							type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+							subject: { reference: 'urn:uuid:p' },
+							section: [
+								{
+									code: { coding: [{ system: 'http://loinc.org', code: '48765-2' }] },
+									...(entry
+										? { entry: [{ reference: 'urn:uuid:a' }] }
+										: { text: { status: 'additional', div: `<div>${words.join(' ')}</div>` } })
+								}
+							]
+						}
+					},
+					{ fullUrl: 'urn:uuid:p', resource: { resourceType: 'Patient' } },
+					{
+						fullUrl: 'urn:uuid:a',
+						resource: { resourceType: 'AllergyIntolerance', code: { text: words.join(' ') } }
+					}
+				]
+			});
+			const result = await exportPdf(
+				doc,
+				context('en-US'),
+				{ title: 'x.pdf', now: NOW },
+				await deps()
+			);
+			const { pages, text } = await pdfText(result.bytes);
+			expect(pages).toBeGreaterThan(1);
+			const seen = new Set(text.split(' '));
+			expect(words.filter((word) => !seen.has(word))).toEqual([]);
+		}
+	);
 
 	it('lists exactly the trimmed sections on the "Not shown" line', async () => {
 		const doc = fixtureDoc('eighty-allergies.json');

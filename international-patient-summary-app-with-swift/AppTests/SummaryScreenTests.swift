@@ -107,16 +107,63 @@ import UIKit
 
     /// The text of the PDF made for a document whose allergies section is `section`.
     private func pdfText(allergies section: String, _ resources: String = "") throws -> String {
+        try #require(try pdf(allergies: section, resources).string)
+    }
+
+    /// That PDF, with `more` sections after the allergies.
+    private func pdf(allergies section: String, more: String = "", _ resources: String = "") throws -> PDFDocument {
         let json = """
             {"resourceType":"Bundle","type":"document","entry":[
               {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
                 "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
-                "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},\(section)}]}},
+                "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},\(section)}\(more)]}},
               {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}}\(resources)
             ]}
             """
         let document = try Document.open(Data(json.utf8)).get()
-        return try #require(PDFDocument(data: SummaryPDF.make(document).data)?.string)
+        return try #require(PDFDocument(data: SummaryPDF.make(document).data))
+    }
+
+    /// The text inside the page's edges: what a reader sees, without what was drawn past them.
+    private func seen(_ pdf: PDFDocument) -> String {
+        (0..<pdf.pageCount).compactMap { pdf.page(at: $0) }
+            .map { $0.selection(for: $0.bounds(for: .mediaBox))?.string ?? "" }.joined(separator: "\n")
+    }
+
+    /// As lines, each of which stays whole, and as one paragraph.
+    @Test(arguments: [("<br/>", " is severe"), (" ", "")])
+    func anAllergyTextLongerThanAPageRunsOnAndSaysSo(separator: String, reaction: String) throws {
+        let lines = (1...2000).map { "Allergy\($0)\(reaction)" }
+        let pdf = try pdf(
+            allergies: "\"text\":{\"status\":\"additional\",\"div\":\"<div>\(lines.joined(separator: separator))</div>\"}")
+        let text = seen(pdf).replacing(/\s+/, with: " ") + " "
+        #expect(pdf.pageCount > 1)
+        #expect(text.contains(L10n.text("pdf.continued")))
+        #expect(lines.filter { !text.contains($0 + " ") } == [], "none is lost")
+    }
+
+    @Test func anAllergyTheDocumentLacksSaysSo() throws {
+        let page = try pdfText(
+            allergies: #""entry":[{"reference":"urn:uuid:a"},{"reference":"urn:uuid:gone"}]"#,
+            #",{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","code":{"text":"Penicillin"}}}"#)
+        #expect(page.contains("Penicillin"))
+        #expect(page.contains(L10n.text("entry.unresolved")))
+    }
+
+    @Test func aSectionLeftOutForWantOfRoomIsNamed() throws {
+        let story = (1...400).map { "Line \($0)" }.joined(separator: "<br/>")
+        let pdf = try pdf(
+            allergies: #""entry":[{"reference":"urn:uuid:a"}]"#,
+            more: """
+                ,{"title":"Story","code":{"coding":[{"system":"http://loinc.org","code":"81338-6"}]},
+                  "text":{"status":"additional","div":"<div>\(story)</div>"}}
+                """,
+            #",{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","code":{"text":"Penicillin"}}}"#)
+        let text = seen(pdf)
+        #expect(pdf.pageCount == 1)
+        #expect(text.contains("Penicillin"))
+        #expect(text.contains(L10n.text("pdf.sectionNotShown")))
+        #expect(text.contains(L10n.text("pdf.notShown", L10n.sectionTitle(.patientStory))))
     }
 
     @Test func anAllergyWrittenOnlyAsTextIsOnThePage() throws {

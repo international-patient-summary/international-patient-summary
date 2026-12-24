@@ -173,7 +173,8 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 Measured 2026-12-22. Lines unless said.
 
 - [ ] Service 98.63% (2026-12-24): mostly database error paths in `store.rs`, and `crypto.rs`.
-- [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
+- [ ] iOS app, from unit tests (92.41% on 2026-12-22): `SummaryListViewController` and `SummaryViewController` are left. Testing
+      `SummaryPDF` found both apps' PDFs cutting off a text taller than a page, an allergy list among them; fixed 2026-12-24.
 - [ ] Android 99.31%, but 83.72% of branches.
 - [ ] Viewer 100%, but 96.01% of branches (2026-12-24). An answer that comes after signing out is tested at every step;
       most of what is left are fallbacks for odd documents.

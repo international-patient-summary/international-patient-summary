@@ -56,13 +56,13 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-PEOPLE-4            | `PeopleTests.forgettingSummariesForgetsTheirRelationship`; UI `testFamiliesAndCarers` (the count, then Forget) |
 | M-SHARE-2             | UI `testFamiliesAndCarers` (three people: Share asks first); `testPasteRefusalAndShare` (one person: no question) |
 | M-PDF-1               | `PDFPlanTests.sectionsFollowThePriorityOrderAfterTheBox`, `paperAndFileName`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage`, `aScopedNoKnownBesideAnAllergyIsOnThePage`; `DocumentTests.bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testShareAsPDF` (the sheet names `international-patient-summary-2024-09-13`, PDF) |
-| M-PDF-2               | `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn` |
+| M-PDF-2               | `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn`; `SummaryScreenTests.anAllergyTextLongerThanAPageRunsOnAndSaysSo`, `aSectionLeftOutForWantOfRoomIsNamed` |
 | M-PDF-3               | `TemporaryShareTests` (isolated PDF/JSON lifetimes and cleanup); UI `testShareAsPDF` (M-SHARE-2's question first, then the sheet) |
 | M-STORE-1             | `EncryptedStoreTests.whatIsSavedComesBackAfterARestart`; UI `testSummariesOutlastARelaunch` (the five summaries and a relationship after the app is ended) |
 | M-STORE-2             | `EncryptedStoreTests.backupExclusionSurvivesClearingAndReimporting`, `nothingIsReadableOnDisk`, `theSameBytesSealTwiceDiffer`, `oneSummaryCannotStandInForAnother` |
 | M-STORE-3             | `EncryptedStoreTests.aDamagedSummaryIsLeftOutAndDeleted`, `aDamagedIndexOrAnotherKeyStartsEmpty`, `withoutTheKeyTheStoreIsDeleted`, `aKeyThatCannotBeReadNowLeavesTheStoreAlone`, `aFileThatCannotBeReadNowLeavesTheStoreAlone` |
 | M-STORE-4             | `EncryptedStoreTests.deletingASummaryDeletesItsFile`, `clearAllDeletesEveryFileAndTheKey`; UI `testSummariesOutlastARelaunch` (empty after Clear all) |
-| M-STORE-5             | `EncryptedStoreTests.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`, `aFileThatCannotBeReadNowLeavesTheStoreAlone`; `PeopleTests.reopeningPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `CatalogTests` (localized message and Try again) |
+| M-STORE-5             | `EncryptedStoreTests.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`, `aFileThatCannotBeReadNowLeavesTheStoreAlone`; `PeopleTests.reopeningPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `SummaryStoreTests.tryAgainKeepsWhatWasSavedAndWhatWasOpenedMeanwhile`; `CatalogTests` (localized message and Try again) |
 
 Manual, before a release: the PDF of every example opened and read
 (`pdfinfo`, `pdftotext`; Patricia JORDANA's fits one page with four sections

@@ -97,4 +97,37 @@ import Testing
         let reloaded = SummaryStore(saving: EncryptedStore(directory: dir, keys: keys))
         #expect(reloaded.documents.isEmpty)
     }
+
+    /// M-STORE-5: what is saved comes back under what was opened while it could not be read.
+    @Test func tryAgainKeepsWhatWasSavedAndWhatWasOpenedMeanwhile() throws {
+        final class KeysAfterUnlock: StoreKeys {
+            private let key = SymmetricKey(size: .bits256)
+            let locked = Mutex(false)
+            func existing() throws -> SymmetricKey? {
+                if locked.withLock({ $0 }) { throw CocoaError(.fileReadNoPermission) }
+                return key
+            }
+            func create() throws -> SymmetricKey { key }
+            func delete() {}
+        }
+        let directory = FileManager.default.temporaryDirectory.appending(path: "unlocked-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let keys = KeysAfterUnlock()
+        let examples = Examples.data()
+        SummaryStore(saving: EncryptedStore(directory: directory, keys: keys)).open(examples[0])
+
+        keys.locked.withLock { $0 = true }
+        let store = SummaryStore(saving: EncryptedStore(directory: directory, keys: keys))
+        #expect(store.saving == .unavailable)
+        #expect(store.documents.isEmpty)
+        store.open(examples[1])
+        #expect(store.saving == .unavailable)
+
+        keys.locked.withLock { $0 = false }
+        store.retry()
+        #expect(store.saving == .saved)
+        #expect(store.documents.map(\.data) == [examples[1], examples[0]])
+        let reloaded = SummaryStore(saving: EncryptedStore(directory: directory, keys: keys))
+        #expect(reloaded.documents.map(\.data) == [examples[1], examples[0]])
+    }
 }

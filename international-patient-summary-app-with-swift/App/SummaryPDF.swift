@@ -19,9 +19,9 @@ enum SummaryPDF {
         return (writer.draw(fit, title: name), name)
     }
 
-    /// One unbreakable piece of the page: a line, a heading, an entry.
+    /// One piece of the page: a line, a heading, an entry. It splits only when taller than a page.
     struct Block {
-        let text: NSAttributedString
+        var text: NSAttributedString
         /// Inside the red "Alerts and allergies" box.
         var boxed = false
         var spaceBefore: CGFloat = 0
@@ -188,13 +188,52 @@ enum SummaryPDF {
             return ceil(size.height) + block.spaceBefore + (block.boxed ? 2 : 0)
         }
 
-        /// The blocks on each page, with their heights; a block never splits.
+        /// `block`, or, when it is taller than `room`, pieces of it at most a quarter as tall: what runs past
+        /// the end of a page is lost, and an allergy may be written as one long text. A cut falls at the end
+        /// of a line of the text, so a drug keeps its reaction, or between words when one line is that long.
+        private func pieces(of block: Block, room: CGFloat) -> [(block: Block, height: CGFloat)] {
+            let whole = height(of: block)
+            guard whole > room else { return [(block, whole)] }
+            var pieces: [(block: Block, height: CGFloat)] = []
+            var rest = block
+            while true {
+                let string = rest.text.string as NSString
+                // More than a quarter of a page holds at 8 pt, so a very long text is not measured whole each time.
+                var (fits, tooLong) = (1, min(string.length, 10_000))
+                if string.length == tooLong {
+                    let height = height(of: rest)
+                    if height <= room / 4 || string.length < 2 { return pieces + [(rest, height)] }
+                }
+                var piece = rest
+                while tooLong - fits > 1 {
+                    let middle = (fits + tooLong) / 2
+                    piece.text = rest.text.attributedSubstring(from: NSRange(location: 0, length: middle))
+                    if height(of: piece) <= room / 4 { fits = middle } else { tooLong = middle }
+                }
+                let fitting = NSRange(location: 1, length: fits)
+                var gap = string.rangeOfCharacter(from: .newlines, options: .backwards, range: fitting)
+                if gap.location == NSNotFound {
+                    gap = string.rangeOfCharacter(from: .whitespaces, options: .backwards, range: fitting)
+                }
+                if gap.location == NSNotFound {
+                    let character = string.rangeOfComposedCharacterSequence(at: fits).location
+                    gap = NSRange(location: character > 0 ? character : fits, length: 0)
+                }
+                piece.text = rest.text.attributedSubstring(from: NSRange(location: 0, length: gap.location))
+                pieces.append((piece, height(of: piece)))
+                rest.text = rest.text.attributedSubstring(
+                    from: NSRange(location: NSMaxRange(gap), length: string.length - NSMaxRange(gap)))
+                rest.spaceBefore = 0
+            }
+        }
+
+        /// The blocks on each page, with their heights.
         func pages(for plan: PDFPlan, continued: Bool) -> [[(block: Block, height: CGFloat)]] {
             let room = page.height - top(continued: continued) - Self.footer
             var pages: [[(block: Block, height: CGFloat)]] = [[]]
             var used: CGFloat = 0
-            for block in blocks(for: plan) {
-                let height = height(of: block)
+            let tallest = page.height - top(continued: true) - Self.footer
+            for (block, height) in blocks(for: plan).flatMap({ pieces(of: $0, room: tallest) }) {
                 if used + height > room, !pages[pages.count - 1].isEmpty {
                     let lastIndex = pages.count - 1
                     if let trailing = pages[lastIndex].last, trailing.block.keepWithNext, pages[lastIndex].count > 1 {
