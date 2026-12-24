@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4 — 2026-12-24
+
+- No change to the service: it keeps the version number of the other projects. A new test shows that a create or delete
+  which cannot be logged is undone (S-AUDIT-1).
+
 ## 0.2.3 — 2026-12-24
 
 - The request tests have their own client and databases (`tests/main/support.rs`) in place of `axa-test`, so `chrono`
