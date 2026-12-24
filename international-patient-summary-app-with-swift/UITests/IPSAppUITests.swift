@@ -248,7 +248,7 @@ final class IPSAppUITests: XCTestCase {
         XCTAssertTrue(sheet.waitForExistence(timeout: 5) || app.sheets.firstMatch.waitForExistence(timeout: 2))
         // The sheet's caption names the file, never the patient, and types it JSON.
         let caption = app.otherElements["LP.CaptionBar.TopCaption"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 20))
+        XCTAssertTrue(caption.waitForExistence(timeout: 60), "the share sheet names the file (slow to draw on CI)")
         XCTAssertEqual(caption.label, "international-patient-summary")
         XCTAssertTrue(app.otherElements["LP.CaptionBar.BottomCaption"].label.hasPrefix("JSON"))
         screenshot(app, "8-share")
@@ -409,7 +409,7 @@ final class IPSAppUITests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.buttons["Share"].tap()
         let caption = app.otherElements["LP.CaptionBar.TopCaption"]
-        XCTAssertTrue(caption.waitForExistence(timeout: 20))
+        XCTAssertTrue(caption.waitForExistence(timeout: 60), "the share sheet names the file (slow to draw on CI)")
         XCTAssertEqual(caption.label, "international-patient-summary-2024-09-13")
         XCTAssertTrue(app.otherElements["LP.CaptionBar.BottomCaption"].label.hasPrefix("PDF"))
         screenshot(app, "pdf-1-share")

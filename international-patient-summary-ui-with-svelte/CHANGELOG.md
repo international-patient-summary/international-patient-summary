@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — 2026-12-24
+
+- `katex` 0.18.10, which only the tests use (through `markdownlint`), for its security fix. No behaviour change.
+
 ## 0.2.2 — 2026-12-24
 
 - SvelteKit 3.6.0 and `adapter-static` 4.0.2. No behaviour change.

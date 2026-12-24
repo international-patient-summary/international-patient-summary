@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3 — 2026-12-24
+
+- The request tests have their own client and databases (`tests/main/support.rs`) in place of `axa-test`, so `chrono`
+  (RUSTSEC-2026-0543) and 44 other crates are no longer in `Cargo.lock`. No change to the service.
+
 ## 0.2.2 — 2026-12-24
 
 - No change to the service: it keeps the version number of the other projects. Its plan says what is done.

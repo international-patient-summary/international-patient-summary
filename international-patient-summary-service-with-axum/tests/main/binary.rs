@@ -11,8 +11,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-use axa_test::postgres::TestDatabase;
 use ips_service::MIGRATOR;
+
+use crate::support::TestDatabase;
 
 const BIN: &str = env!("CARGO_BIN_EXE_international-patient-summary-service-with-axum");
 

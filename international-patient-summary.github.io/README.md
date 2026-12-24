@@ -67,7 +67,8 @@ src/lib/locales.js       locale labels and browser-language matching
 src/lib/i18n.js          interface strings, with English fallback
 src/lib/markdown.js      Markdown -> HTML with heading ids
 src/lib/server/          content access (server-only, build time)
-src/lib/schema.js        Schema.org JSON-LD builders
+src/lib/faq.js           the About page's questions and answers, shown and marked up from here
+src/lib/schema.js        Schema.org JSON-LD builders: only what a page shows
 src/lib/JsonLd.svelte    head injector for safely serialized JSON-LD
 src/lib/search.js        locale selection and client-side search scoring
 src/lib/SearchGate.svelte  search results for /?<query>, loading per-locale indexes first and falling back across canonical locales

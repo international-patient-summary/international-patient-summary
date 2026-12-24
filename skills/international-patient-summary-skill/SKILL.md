@@ -45,4 +45,4 @@ Open a summary from a file or the clipboard; try **Load examples**, then open **
 - *Viewer cannot reach the service:* both run on the same computer; build the viewer with `VITE_IPS_SERVICE_URL=http://localhost:1241` (the dev server needs no setting) and set the service's `CORS_ALLOWED_ORIGINS` to the viewer's origin.
 - *Access key refused:* only the newest key works; make another with `task key-new`. *Service will not start:* `BINDING` must be a loopback address.
 - *Another language:* the site, viewer, and apps follow browser/OS language; `locales/<code>/` holds the introduction.
-- The root `README.md` still says "work in progress"; the project versions are 0.2.2, and the mobile apps are in a pre-release readiness phase (see `plan.md`, `tasks.md`).
+- The root `README.md` still says "work in progress"; the project versions are 0.2.3, and the mobile apps are in a pre-release readiness phase (see `plan.md`, `tasks.md`).

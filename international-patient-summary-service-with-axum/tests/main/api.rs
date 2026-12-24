@@ -3,14 +3,15 @@
 //! Tests marked `#[ignore]` need Postgres: set `AXA_TEST_DB_URL` to a role that may create
 //! databases and run `cargo test -- --include-ignored`. Each gets a database of its own.
 
-use std::{net::SocketAddr, time::Duration};
+use std::time::Duration;
 
 use axa::{Environment, config::Config, context::Db};
-use axa_test::{TestServer, postgres::TestDatabase};
 use axum::Extension;
 use ips_service::{BODY_LIMIT, MIGRATOR, app_routes, auth::Caller, context, defaults, store};
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
+
+use crate::support::{TestDatabase, TestServer};
 
 fn server(pool: Db) -> TestServer {
     let environment = Environment::Test;
@@ -25,7 +26,7 @@ fn server(pool: Db) -> TestServer {
         .into_router(context(environment, pool, config))
         .layer(Extension(caller));
     let router = axa::middleware::apply(unchecked, &http).expect("router");
-    TestServer::new(router.into_make_service_with_connect_info::<SocketAddr>())
+    TestServer::new(router)
 }
 
 /// A pool that never connects, for routes that answer before asking the database.
