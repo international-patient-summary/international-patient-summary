@@ -280,6 +280,85 @@ describe('RemoteSession', () => {
 		expect(remote.signedIn).toBe(false);
 	});
 
+	// Each step at which a call may be waiting for the service when the person signs out.
+	it.each<[string, number, (remote: RemoteSession, id: string) => Promise<unknown>]>([
+		['the list', 1, (remote) => remote.refresh()],
+		['a summary', 1, (remote) => remote.open(remote.summaries[0])],
+		['a deletion', 1, (remote, id) => remote.remove(id)],
+		['the list after a deletion', 2, (remote, id) => remote.remove(id)],
+		['a file stored', 1, (remote) => remote.store(file(exampleJson('bundle-minimal')))],
+		['the list after storing', 2, (remote) => remote.store(file(exampleJson('bundle-minimal')))],
+		['a save', 1, (remote) => remote.save({ data: exampleJson('bundle-minimal') })],
+		['the list after a save', 2, (remote) => remote.save({ data: exampleJson('bundle-minimal') })]
+	])('forgets %s that comes after signing out', async (_, call, start) => {
+		const w = world();
+		const gate = Promise.withResolvers<void>();
+		let until = Infinity;
+		let held = false;
+		const remote = new RemoteSession(config, async (input, init) => {
+			if (--until === 0) {
+				held = true;
+				await gate.promise;
+			}
+			return w.fetch(input, init);
+		});
+		await remote.signIn(KEY);
+		await remote.store(file(exampleJson('bundle-minimal')));
+		until = call;
+		const pending = start(remote, remote.summaries[0].id);
+		await expect.poll(() => held).toBe(true);
+		remote.signOut();
+		gate.resolve();
+		await pending;
+		expect(remote.signedIn).toBe(false);
+		expect(remote.summaries).toEqual([]);
+		expect(remote.saveResult).toBeUndefined();
+		expect(remote.error).toBeUndefined();
+		expect(remote.busy).toBe(false);
+		expect(viewer.doc).toBeUndefined();
+	});
+
+	it('sends no file still being read when the person signs out', async () => {
+		const { remote, state } = await signedIn();
+		const pending = remote.store(file(exampleJson('bundle-minimal')));
+		const calls = state.calls;
+		remote.signOut();
+		await pending;
+		expect(state.calls).toBe(calls);
+		expect(remote.error).toBeUndefined();
+	});
+
+	it('says nothing of a call that fails after signing out', async () => {
+		const w = world();
+		const gate = Promise.withResolvers<void>();
+		let hold = false;
+		const remote = new RemoteSession(config, async (input, init) => {
+			if (!hold) return w.fetch(input, init);
+			await gate.promise;
+			return new Response('down', { status: 500 });
+		});
+		await remote.signIn(KEY);
+		hold = true;
+		const pending = remote.refresh();
+		remote.signOut();
+		gate.resolve();
+		await pending;
+		expect(remote.error).toBeUndefined();
+	});
+
+	it('says nothing of a key refused after signing out', async () => {
+		const gate = Promise.withResolvers<void>();
+		const remote = new RemoteSession(config, async () => {
+			await gate.promise;
+			return json({ code: 'unauthorized' }, 401);
+		});
+		const pending = remote.signIn(KEY);
+		remote.signOut();
+		gate.resolve();
+		expect(await pending).toBe(false);
+		expect(remote.error).toBeUndefined();
+	});
+
 	it('starts signed out', () => {
 		expect(shared.signedIn).toBe(false);
 	});
@@ -292,6 +371,7 @@ describe('errorKey', () => {
 		[new ServiceError(403, 'forbidden'), 'forbidden'],
 		[new ServiceError(404, 'not_found'), 'notFound'],
 		[new ServiceError(413, 'too_large'), 'tooLarge'],
+		[new ServiceError(415, 'media_type'), 'refused'],
 		[new LoadError('tooLarge'), 'tooLarge'],
 		[new ServiceError(500, 'x'), 'service'],
 		[new LoadError('empty'), 'unreadable'],

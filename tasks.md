@@ -175,10 +175,12 @@ Measured 2026-12-22. Lines unless said.
 - [ ] Service 98.63% (2026-12-24): mostly database error paths in `store.rs`, and `crypto.rs`.
 - [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
 - [ ] Android 99.31%, but 83.72% of branches.
-- [ ] Viewer 100%, but 95.43% of branches (2026-12-24): `remote.svelte.ts` and `EntryList.svelte` first.
+- [ ] Viewer 100%, but 96.01% of branches (2026-12-24). An answer that comes after signing out is tested at every step;
+      most of what is left are fallbacks for odd documents.
 - [ ] Website 99.67% of five modules (2026-12-24): bring in the rest. Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
       visitor lands, the FAQ, search and axe. They found section links opening under the header, now fixed.
-- [ ] `bin/` has no tests. `translations.py` and both scripts in `tools/` have (2026-12-24).
+- [x] `translations.py`, `bin/publish` and both scripts in `tools/` have tests (2026-12-24). The other three in `bin/` only
+      run cargo, and CI or a person sees them fail.
 
 ### Low
 
