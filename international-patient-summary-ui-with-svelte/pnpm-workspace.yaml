@@ -3,3 +3,7 @@ minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   # Every @lilydesignsystem package, approved by the owner on 2026-12-18.
   - '@lilydesignsystem/*'
+overrides:
+  # markdownlint (tests only) allows no katex above 0.16, and 0.18.2 fixes GHSA "Existing prototype
+  # pollution can bypass trust restrictions". Drop this when markdownlint takes 0.18.2 itself.
+  'micromark-extension-math>katex': 0.18.10

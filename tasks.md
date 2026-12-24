@@ -13,27 +13,31 @@ others' releases.
 
 **Newest work.**
 
+- 24 December, 0.2.3: `chrono` gone from the service's tests (they have their own client and databases);
+  `katex` 0.18.10 by an override; the website's About page shows an FAQ and marks up exactly that; two iOS
+  tests that failed on a slow CI machine wait for what they need.
 - 24 December, 0.2.2: SvelteKit 3.6; CI builds the apps against Lily's commit of 20 December; the scripts
   below; plans and notes brought up to date.
 - `bin/make-ci-minimum-supported-rust-version` had been testing the newest Rust only, wherever Homebrew's
   `cargo` comes before rustup's: earlier local "1.98 and 1.99" results may be wrong (CI's own 1.98 job was
   right). It now runs the version asked for, or stops; so does `bin/test-coverage`, which had failed there.
-- 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; no FAQ
-  markup (owner); GitHub's alerts, secret scanning and protection of `main` on.
+- 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
+  FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
 **Last verified.** 2026-12-24, local, Postgres 19: service format, clippy, 52 tests, 98.63% of lines, Rust
 1.98.1, 1.99.1 and 1.100.1, benchmarks (parse 171 us, check 115 ns, NUL scan 15 us); viewer lint, types, 656
 unit tests (19 skipped; 100% of lines, 95.43% of branches), 93 browser tests, 3 against the real service;
-website lint, types, build, 13 tests; IPSKit 134 tests; the iOS app's 42 unit and 13 UI tests on an iPhone 18
+website lint, types, build, 14 tests; IPSKit 134 tests; the iOS app's 42 unit and 13 UI tests on an iPhone 18
 Pro Max, iOS 27.2 (3 skipped: iPad and older iOS); Android unit tests, build and lint; translations and the
 crypto inventory.
 
-**Versions.** Every project is `0.2.2` (mobile build 4). The service is published on crates.io; the
+**Versions.** Every project is `0.2.3` (mobile build 5). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 
-**Waiting for a release.** Axa 0.28 and `axa-test` 0.19 (published 2026-12-23) for the two-day age, then for
-a check of what changed; `katex`, `chrono`, AGP, Kotlin and TypeScript as listed below.
+**Waiting for a release.** Axa 0.29 (published 2026-12-24) for the two-day age, then for a check of what changed;
+AGP, Kotlin and TypeScript as listed below. When `markdownlint` takes `katex` 0.18.2 or later itself, drop the
+override in the viewer's `pnpm-workspace.yaml`.
 
 **Open in the repository.**
 
@@ -47,7 +51,7 @@ a check of what changed; `katex`, `chrono`, AGP, Kotlin and TypeScript as listed
          (Swift job, 2026-12-10 to 12-14: the build step alone takes 12 to 31 minutes, the analysis about 2.)
       5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.
       6. **T6** Not adopted, 2026-12-18: `vitest --no-isolate` passes under three shuffle seeds, but saved only 3 to 9 s on a busy machine; the CI step takes 27 to 49 s of a 2 to 3 minute job, not worth losing isolation.
-- [ ] `chrono` reaches the service's tests only through `axa-test`; moving to `jiff` needs that change upstream (service `tasks.md`).
+- [x] `chrono` left the service's tests with `axa-test` (2026-12-24; service `tasks.md`).
 
 **Next, for the owner.**
 
@@ -187,12 +191,12 @@ Measured 2026-12-22. Lines unless said.
       stays in English, and an interpretation with only a code shows as `system|code` (M-VIEW-7).
 - [x] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
       Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling. The owner chose the
-      `-001` page as canonical for each group of identical pages, and to drop the hidden FAQ markup).
+      `-001` page as canonical for each group of identical pages, and to drop the hidden FAQ markup; since 2026-12-24 About shows an FAQ, and marks up that).
 - [x] **AU39** (Done 2026-12-23: the iOS simulator's OS, CI's Rust version and MSRV tests, the Cargo age
       rule in CONTRIBUTING, the Discussions spec removed, the locales spec rewritten for this repository, and the service plan's
       column type.)
-- [ ] **AU40** Take `katex` 0.18.2 when `markdownlint` allows it; (done 2026-12-23: the `grep -q` pipe in
-      `bin/make-ci-minimum-supported-rust-version`). `chrono` (RUSTSEC-2026-0543) waits on `axa-test`.
+- [x] **AU40** (Done 2026-12-23: the `grep -q` pipe in `bin/make-ci-minimum-supported-rust-version`.
+      Done 2026-12-24: `katex` 0.18.10 by an override, and `chrono` (RUSTSEC-2026-0543) out of the lockfile.)
 
 ### Decisions for the owner
 

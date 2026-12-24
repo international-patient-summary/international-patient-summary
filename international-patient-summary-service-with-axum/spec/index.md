@@ -53,7 +53,7 @@ Not in scope yet (see [plans.md](../plans.md)):
 | Database       | Postgres (16 or newer; developed on 19) through sqlx 0.9       |
 | Migrations     | sqlx reversible migrations in `migrations/`, compiled in       |
 | Errors         | RFC 9457 problem details (`application/problem+json`), by Axa  |
-| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `axa-test` 0.18 with a database of its own per test |
+| Tests          | `cargo nextest run` (cargo-nextest; `.config/nextest.toml`); `tests/main/support.rs` sends requests to the full router, and gives each test a database of its own |
 
 Axa is a library, not a framework: `src/main.rs` reads as ordinary Axum from
 the top down.

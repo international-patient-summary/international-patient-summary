@@ -1,6 +1,7 @@
 <script>
 	import { resolve } from '$app/paths';
 	import JsonLd from '#lib/JsonLd.svelte';
+	import { FAQ } from '#lib/faq.js';
 	import { aboutJsonLd } from '#lib/schema.js';
 	import { SITE_REPO, SOURCE_REPO } from '#lib/site.js';
 
@@ -12,7 +13,10 @@
 
 <svelte:head>
 	<title>About — International Patient Summary</title>
-	<meta name="description" content="What this site is, and how it is built." />
+	<meta
+		name="description"
+		content="What this site is, how it is built, and answers to common questions about the IPS."
+	/>
 </svelte:head>
 
 <div class="page page-about">
@@ -38,6 +42,12 @@
 			This site is educational. It is not medical advice, and it is not an official publication of
 			ISO, CEN, or HL7. Check the official specifications before you implement anything.
 		</p>
+
+		<h2 id="faq">Frequently asked questions</h2>
+		{#each FAQ as { question, answer } (question)}
+			<h3>{question}</h3>
+			<p>{answer}</p>
+		{/each}
 
 		<h2>How it is built</h2>
 		<p>

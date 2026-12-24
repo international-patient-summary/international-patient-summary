@@ -8,5 +8,7 @@ mod auth;
 mod binary;
 #[path = "main/crypto.rs"]
 mod crypto;
+#[path = "main/support.rs"]
+mod support;
 #[path = "main/units.rs"]
 mod units;

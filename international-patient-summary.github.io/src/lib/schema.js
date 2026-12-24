@@ -1,5 +1,6 @@
 // Schema.org JSON-LD builders: only what the page itself shows or is.
 
+import { FAQ } from './faq.js';
 import {
 	CODEFLOE_REPO,
 	GITLAB_REPO,
@@ -67,6 +68,22 @@ export function organizationEntity() {
 		name: SITE_TITLE,
 		url: `${SITE_URL}/`,
 		sameAs: [SOURCE_REPO, SITE_REPO, CODEFLOE_REPO, GITLAB_REPO]
+	};
+}
+
+/** The questions the About page shows (faq.js), for the page that shows them only. */
+export function faqEntity(pageUrl) {
+	return {
+		'@type': 'FAQPage',
+		'@id': `${pageUrl}#faq`,
+		url: pageUrl,
+		inLanguage: 'en',
+		isPartOf: { '@id': `${SITE_URL}/#website` },
+		mainEntity: FAQ.map(({ question, answer }) => ({
+			'@type': 'Question',
+			name: question,
+			acceptedAnswer: { '@type': 'Answer', text: answer }
+		}))
 	};
 }
 
@@ -163,7 +180,8 @@ export function aboutJsonLd({ localeCount }) {
 					license: 'https://spdx.org/licenses/CC-BY-SA-4.0.html',
 					description: `Open-source one-page introduction to the International Patient Summary in ${localeCount} locales, built with SvelteKit and the Lily Design System.`
 				}
-			}
+			},
+			faqEntity(pageUrl)
 		]
 	};
 }

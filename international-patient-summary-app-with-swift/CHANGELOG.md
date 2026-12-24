@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 — 2026-12-24
+
+- Two tests wait for an alert, or the share sheet, to appear rather than for a fixed time. No change to the app.
+
 ## 0.2.2 — 2026-12-24
 
 - Continuous integration builds against the Lily Design System of 20 December. No change to the app.

@@ -31,8 +31,8 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 2 }
     groups:
-      # axa-test is built against one axa, so the two move together.
-      axa: { patterns: ['axa', 'axa-*'] }
+      # On its own: a 0.x minor release of Axa may break.
+      axa: { patterns: ['axa'] }
       minor-and-patch: { update-types: [minor, patch] }
 
   - package-ecosystem: gradle

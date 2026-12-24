@@ -9,8 +9,7 @@
     "Axum 0.8",
     "Axa 0.27.1 (postgres-sqlx, api-tokens)",
     "sqlx 0.9",
-    "Postgres 19",
-    "axa-test 0.18"
+    "Postgres 19"
   ],
   "commands": {
     "serve": "cargo run -- start",
@@ -108,7 +107,7 @@
       {
         "name": "tests",
         "path": "tests/main.rs",
-        "description": "folded integration test binary (api.rs, auth.rs, binary.rs, crypto.rs, units.rs); fixtures in tests/fixtures/"
+        "description": "folded integration test binary (api.rs, auth.rs, binary.rs, crypto.rs, units.rs; support.rs is their client and databases); fixtures in tests/fixtures/"
       },
       {
         "name": "request tests",

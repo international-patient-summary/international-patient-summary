@@ -10,6 +10,7 @@ import {
 	search,
 	targetFromSearch
 } from '../src/lib/search.js';
+import { FAQ } from '../src/lib/faq.js';
 import { aboutJsonLd, homeJsonLd, localeJsonLd, serializeJsonLd } from '../src/lib/schema.js';
 
 const BUILD = process.argv[2] ?? 'build';
@@ -245,7 +246,21 @@ test('built HTML pages contain valid Schema.org JSON-LD', () => {
 		for (const expected of types) {
 			assert.ok(foundTypes.includes(expected), `${file} JSON-LD missing ${expected}`);
 		}
-		// Markup must match what a visitor sees, and no page shows an FAQ.
-		assert.ok(!foundTypes.includes('FAQPage'), `${file} has hidden FAQ markup`);
+		// Markup must match what a visitor sees, and only About shows an FAQ.
+		assert.equal(foundTypes.includes('FAQPage'), file === 'about/index.html', `${file} FAQ markup`);
+	}
+});
+
+test('About shows every question and answer its markup names', () => {
+	const html = readFileSync(join(BUILD, 'about/index.html'), 'utf8');
+	const data = JSON.parse(
+		html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+	);
+	const { mainEntity } = data['@graph'].find((n) => n['@type'] === 'FAQPage');
+	assert.equal(mainEntity.length, FAQ.length);
+	const visible = html.replace(/<(script|template)\b[\s\S]*?<\/\1>/g, '');
+	for (const { name, acceptedAnswer } of mainEntity) {
+		assert.ok(visible.includes(`>${name}</h3>`), name);
+		assert.ok(visible.includes(`>${acceptedAnswer.text}</p>`), acceptedAnswer.text);
 	}
 });

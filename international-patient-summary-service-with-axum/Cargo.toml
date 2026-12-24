@@ -1,6 +1,6 @@
 [package]
 name = "international-patient-summary-service-with-axum"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 rust-version = "1.98"
 description = "Backend service that stores and serves HL7 FHIR International Patient Summary documents."
@@ -31,7 +31,9 @@ tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-axa-test = { version = "0.18.1", features = ["postgres-sqlx"] }
+# The request tests' own client and databases (tests/main/support.rs).
+serde = "1"
+tower = { version = "0.5", default-features = false, features = ["util"] }
 # Benchmarks only (benches/ips.rs, `make test-benchmarks`); no plots, no rayon.
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 

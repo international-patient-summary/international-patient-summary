@@ -2,13 +2,14 @@
 //!
 //! Tests marked `#[ignore]` need Postgres, as in `tests/api.rs`.
 
-use std::{net::SocketAddr, time::Duration};
+use std::time::Duration;
 
 use axa::{Environment, config::Config, context::Db};
-use axa_test::{TestServer, postgres::TestDatabase};
 use ips_service::{MIGRATOR, app, auth, context, defaults};
 use serde_json::{Value, json};
 use sqlx::postgres::PgPoolOptions;
+
+use crate::support::{TestDatabase, TestServer};
 
 const ID: &str = "/fhir/Bundle/2b39610e-a2d8-4548-9e5f-eaa9ecd0fc08";
 
@@ -23,7 +24,7 @@ fn server(pool: Db) -> TestServer {
     let environment = Environment::Test;
     let config = Config::from_lookup(&environment, &defaults(), |_| None).expect("config");
     let router = app(context(environment, pool, config)).expect("router");
-    TestServer::new(router.into_make_service_with_connect_info::<SocketAddr>())
+    TestServer::new(router)
 }
 
 fn example() -> Value {

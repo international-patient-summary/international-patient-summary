@@ -12,6 +12,23 @@ import UIKit
 @Suite struct ListAndSplitTests {
     private func settle() async throws { try await Task.sleep(for: .milliseconds(300)) }
 
+    /// Wait for `condition`, for as long as a busy machine may need.
+    private func wait(until condition: () -> Bool) async throws {
+        for _ in 0..<100 where !condition() { try await Task.sleep(for: .milliseconds(100)) }
+    }
+
+    /// The alert shown, once it is.
+    private func alert(in app: App) async throws -> UIAlertController? {
+        try await wait { presented(app) is UIAlertController }
+        return presented(app) as? UIAlertController
+    }
+
+    /// Dismiss what is shown, and wait until it has gone: until then nothing else can be presented.
+    private func dismiss(in app: App) async throws {
+        app.split.dismiss(animated: false)
+        try await wait { presented(app) == nil }
+    }
+
     /// A presentation from the list is made by the window's root, the split view.
     private func presented(_ app: App) -> UIViewController? {
         app.split.presentedViewController ?? app.list.presentedViewController
@@ -143,8 +160,7 @@ import UIKit
 
         UIPasteboard.general.string = "{}"
         app.list.paste()
-        try await settle()
-        #expect(presented(app) is UIAlertController, "a refusal is shown in words")
+        #expect(try await alert(in: app) != nil, "a refusal is shown in words")
         #expect(app.store.documents.count == 1)
     }
 
@@ -164,17 +180,13 @@ import UIKit
         let bad = directory.appending(path: "bad.json")
         try Data("{}".utf8).write(to: bad)
         app.list.documentPicker(UIDocumentPickerViewController(forOpeningContentTypes: [.json]), didPickDocumentsAt: [bad])
-        try await settle()
-        #expect(presented(app) is UIAlertController)
+        #expect(try await alert(in: app) != nil)
         #expect(!FileManager.default.fileExists(atPath: bad.path()), "the picker's copy is removed")
-        app.split.dismiss(animated: false)
-        try await settle()
+        try await dismiss(in: app)
 
         app.list.openIncoming(directory.appending(path: "missing.json"))
-        try await settle()
-        #expect(presented(app) is UIAlertController)
-        app.split.dismiss(animated: false)
-        try await settle()
+        #expect(try await alert(in: app) != nil)
+        try await dismiss(in: app)
 
         app.list.documentPicker(UIDocumentPickerViewController(forOpeningContentTypes: [.json]), didPickDocumentsAt: [])
         app.list.importFile()
@@ -211,8 +223,7 @@ import UIKit
         #expect(store.saving == .unavailable)
         let app = try launched(store)
         defer { withExtendedLifetime(app.window) {} }
-        try await settle()
-        let alert = try #require(presented(app) as? UIAlertController)
+        let alert = try #require(try await alert(in: app))
         #expect(alert.actions.count == 2)
         #expect(alert.view.accessibilityIdentifier == "storageProblem")
     }
@@ -224,10 +235,9 @@ import UIKit
         let store = SummaryStore(saving: EncryptedStore(directory: directory, keys: LockedKeys()))
         let app = try launched(store)
         defer { withExtendedLifetime(app.window) {} }
-        try await settle()
 
         // OK dismisses the alert's record of itself; the problem is not shown twice.
-        let alert = try #require(presented(app) as? UIAlertController)
+        let alert = try #require(try await alert(in: app))
         let ok = try #require(alert.actions.first(where: { $0.style == .cancel }))
         let okHandler = unsafeBitCast(ok.value(forKey: "handler") as AnyObject, to: (@convention(block) (UIAlertAction) -> Void).self)
         okHandler(ok)
