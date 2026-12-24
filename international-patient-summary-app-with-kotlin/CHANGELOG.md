@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The PDF loses nothing of a text taller than a page. An allergy list written as one long narrative was cut off at
+  the end of its page; it now runs on to further pages, cut at the end of a line.
+
 ## 0.2.3 — 2026-12-24
 
 - No change to the app: it keeps the version number of the other projects.

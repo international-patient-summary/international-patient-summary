@@ -31,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDateTime
 import java.util.Locale
 
@@ -120,6 +121,27 @@ class OnePagePdfJvmTest {
         assertTrue(page, "Penicillin: anaphylaxis" in page)
         assertTrue(page, "No structured entries" in page)
         assertFalse(page, "Not recorded" in page)
+    }
+
+    /** As lines, each of which stays whole, and as one paragraph; with Android's own text layout, to wrap it. */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun anAllergyTextLongerThanAPageRunsOnAndLosesNothing() {
+        for ((separator, reaction) in listOf("\n" to " is severe", " " to "")) {
+            val lines = (1..4000).map { "Allergy$it$reaction" }
+            val base = crafted(current = 1, problems = 1)
+            val allergies = Section(
+                SectionKey.ALLERGIES, SectionKey.ALLERGIES.loinc, null, SectionState.NOT_RECORDED, emptyList(), lines.joinToString(separator),
+            )
+            val summary = Summary(
+                base.id, base.bytes, base.patient, base.document, listOf(allergies) + base.sections.drop(1), base.allergyAlert,
+            )
+            val (pdf, sink) = make("en-GB", summary)
+            assertTrue(pdf.fit.continued)
+            // A layout draws only the lines inside the page.
+            val drawn = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
+            assertEquals(emptyList<String>(), lines.filterNot { "$it " in drawn })
+            assertTrue("Medicine 1 " in drawn)
+        }
     }
 
     private fun crafted(current: Int, problems: Int): Summary {

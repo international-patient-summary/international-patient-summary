@@ -301,7 +301,7 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | S-SAFE-2    | `tests/main/binary.rs` `the_logs_carry_no_document_content` (the built binary at `trace`) |
 | S-AUTH-1    | `tests/main/auth.rs` `every_fhir_route_needs_a_key_and_health_does_not`, `a_key_that_cannot_be_checked_lets_nothing_in` |
 | S-AUTH-2    | `tests/main/auth.rs` `only_the_current_key_is_let_in_and_only_its_hash_is_kept`; `tests/main/binary.rs` `key_new_prints_only_the_key_and_stores_no_secret`, `the_tasks_are_listed_without_a_database_and_there_is_no_worker` |
-| S-AUTH-3, S-AUDIT-1 | `tests/main/auth.rs` `the_owner_does_everything_and_every_access_is_logged`, `a_read_that_cannot_be_logged_sends_nothing` |
+| S-AUTH-3, S-AUDIT-1 | `tests/main/auth.rs` `the_owner_does_everything_and_every_access_is_logged`, `a_read_that_cannot_be_logged_sends_nothing`, `a_change_that_cannot_be_logged_is_undone` |
 | S-WEB-4     | Viewer `remote.test.ts`; `pnpm run test:e2e:service` (viewer)             |
 | Routes      | `tests/main/api.rs` `route_census_matches_the_spec`                            |
 | §7.1        | `src/store.rs` `a_status_that_fits_the_column_is_kept_and_one_that_does_not_is_refused` |

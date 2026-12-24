@@ -44,7 +44,7 @@ override in the viewer's `pnpm-workspace.yaml`.
 - [x] **CI, 2026-12-10.** Every workflow passed on GitHub: service, viewer, viewer and service, site and its publish, Android, mobile parity and crypto inventory on `89c23c8`/`4a89ad3`; CodeQL (all six languages) and iOS on `1948318`. CodeQL closed the three **CG1** alerts (none open). On the way, the CI Swift compiler timed out on one chained expression in `Document.swift` (split up), CodeQL refused Kotlin 2.5.0 (kept 2.4.21), and three iOS UI waits were too short for the runner (longer now).
 - [ ] From Dependabot PR #18: AGP 9.5.3 waits for `lily-design-system-kotlin`, and Kotlin 2.5 for CodeQL, which supports only Kotlin below 2.4.30 (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
-      1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. `main` has no branch protection, so no required status waits for it.
+      1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. The ruleset on `main` stops deletion and force pushes but requires no check, so nothing waits for the job.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
       3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage.
       4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
@@ -173,7 +173,8 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 Measured 2026-12-22. Lines unless said.
 
 - [ ] Service 98.63% (2026-12-24): mostly database error paths in `store.rs`, and `crypto.rs`.
-- [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
+- [ ] iOS app, from unit tests (92.41% on 2026-12-22): `SummaryListViewController` and `SummaryViewController` are left. Testing
+      `SummaryPDF` found both apps' PDFs cutting off a text taller than a page, an allergy list among them; fixed 2026-12-24.
 - [ ] Android 99.31%, but 83.72% of branches.
 - [ ] Viewer 100%, but 96.01% of branches (2026-12-24). An answer that comes after signing out is tested at every step;
       most of what is left are fallbacks for odd documents.

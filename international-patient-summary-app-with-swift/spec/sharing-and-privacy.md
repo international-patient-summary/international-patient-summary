@@ -73,7 +73,9 @@
   shown on this page" line. If the never-trimmed content alone does not
   fit on one page at 8 pt, the PDF runs on to further pages, every page
   says "CONTINUED — this summary exceeds one page", and the footer counts
-  the pages.
+  the pages. An entry or a narrative stays in one piece unless it is
+  taller than a page; then it runs on, cut at the end of a line of its
+  text, or between words within a longer line, and none of it is lost.
 - **M-PDF-3 Shared like the file.** The PDF goes to the share sheet as a
   temporary file (with M-SHARE-2's question first when several people
   are open), written with file protection where the platform has it, and
