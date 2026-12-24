@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserPdfDeps, containsCjk, exportPdf, paperFor, type PdfDeps } from './pdf.ts';
+import { browserPdfDeps, exportPdf, paperFor, type PdfDeps } from './pdf.ts';
 import {
 	context,
 	exampleDoc,
@@ -304,8 +304,7 @@ describe('one-page PDF', () => {
 		);
 		expect(result.cjk).toBe(true);
 		expect(result.pageCount).toBe(1);
-		expect(containsCjk(['中文'])).toBe(true);
-		expect(containsCjk(['ŵ ŷ Cymraeg'])).toBe(false);
+		expect(result.missingCharacters).toBe(false);
 	});
 
 	it('chooses US Letter for en-US and A4 elsewhere', () => {

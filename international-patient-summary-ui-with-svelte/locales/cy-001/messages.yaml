@@ -662,6 +662,7 @@ export:
   downloaded: 'Wedi lawrlwytho {$filename}'
   failed: Nid oedd modd creu'r ffeil.
   overflowWarning: Nid yw'r cynnwys y mae'n rhaid ei ddangos (hunaniaeth, rhybuddion, alergeddau, meddyginiaethau gweithredol) yn ffitio ar un dudalen. Mae'r PDF yn fwy nag un dudalen, ac mae'n nodi hynny ar bob tudalen.
+  missingCharactersWarning: Ni all y PDF hwn ddangos rhai o'r nodau yn y crynodeb hwn. Maent yn argraffu fel blychau gwag, a all guddio rhan o enw, alergedd neu feddyginiaeth. Mae'r allforiad Markdown yn eu cadw i gyd.
   yamlComment: 'Ffurf YAML ar Bundle HL7 FHIR, wedi''i allforio gan y Gwyliwr Crynodeb Cleifion Rhyngwladol. Nid yw YAML yn fformat FHIR swyddogol; mae''n cyfateb un i un i FHIR JSON.'
 
 summary:
@@ -669,6 +670,7 @@ summary:
   sourceDocument: 'Dogfen ffynhonnell {$identifier}, dyddiedig {$date}'
   sourceDate: 'Dogfen ffynhonnell dyddiedig {$date}'
   edited: 'Golygwyd y crynodeb hwn ar ôl cyhoeddi''r ddogfen.'
+  missingCharacters: Nid oedd modd argraffu rhai nodau, ac maent yn ymddangos fel blychau gwag. Gwiriwch enwau, alergeddau a meddyginiaethau yn erbyn y cofnod gwreiddiol.
   notMedicalDevice: Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.
   notShown: 'Heb eu dangos ar y dudalen hon: {$sections}'
   moreNotShown: |-

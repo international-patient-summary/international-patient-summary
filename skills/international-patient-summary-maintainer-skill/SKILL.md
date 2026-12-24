@@ -13,7 +13,7 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 - Root `AGENTS.md` (`CLAUDE.md` is just `@AGENTS.md`): rules for every project, supply-chain policy, verify commands.
 - The project's own `AGENTS.md` before touching it: `international-patient-summary-ui-with-svelte/`, `-service-with-axum/`, `-app-with-swift/`, `-app-with-kotlin/`. The translations project has only a README; the website has a README and Makefile.
 - `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `clinical-reading` (proposed rules), `licenses`, `locales-for-global-sharing-with-svelte`).
-- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist and open audit findings: what is left waits on clinical wording, PDF fonts, language review and device checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
+- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist and open audit findings: what is left waits on clinical wording, language review and device checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
 
 ## Rules (from AGENTS.md; confirm there)
 
