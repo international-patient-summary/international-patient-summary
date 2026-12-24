@@ -13,9 +13,11 @@ The [release checklist](tasks.md) puts data integrity and privacy ahead of new c
 
 ## Audit work, from 2026-12-22
 
-The [audit of 22 December](docs/audits/2026-12-22.md) covers every project, not only the apps. Its tasks, AU1 to AU40, are in [tasks.md](tasks.md). The release goals above now depend on them: a reader cannot yet trust the displayed record (goal 1) while the PDF or a mobile screen can leave out an allergy, a dose or a result without saying so.
+The audit of 22 December covered every project, not only the apps. Its tasks, AU1 to AU40, are in [tasks.md](tasks.md), with the evidence for each that is open. The release goals above depend on them: a reader cannot yet trust the displayed record (goal 1) while a mobile screen can leave out a dose or a result without saying so.
 
-Work in this order:
+By 2026-12-24, steps 1, 3, 4 and 5 are done but for AU2 (fonts), the wording-bound parts of AU35 and AU37, and AU40 (others' releases). Step 2 is next, and needs the clinical reviewer (D6).
+
+The order:
 
 1. **Stop the PDF and the banner misleading.** AU1, AU3, AU4, AU5, AU7, AU8 and AU12: small fixes that need no new clinical wording. AU2 follows, because it needs a choice of fonts.
 2. **Agree what every reader must show.** Settle the proposed [clinical reading rules](spec/clinical-reading/index.md) with a clinical reviewer, add each as shared fixtures, then change the readers together: AU6, AU9, AU10, AU11, then AU16 to AU20.

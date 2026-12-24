@@ -12,4 +12,10 @@ if [[ -z "${AXA_TEST_DB_URL:-}" ]]; then
 fi
 cd "${ROOT}/international-patient-summary-service-with-axum"
 if [[ $# -eq 0 ]]; then set -- --summary-only; fi
+# The pinned toolchain has the coverage tools (llvm-tools); another cargo first on PATH, such as Homebrew's, has not.
+channel="$(sed -nE 's/^channel *= *"([^"]+)".*/\1/p' "${ROOT}/rust-toolchain.toml")"
+if command -v rustup >/dev/null && cargo_path="$(rustup which --toolchain "${channel}" cargo)"; then
+  bin="$(dirname "${cargo_path}")"
+  export PATH="${bin}:${PATH}" RUSTC="${bin}/rustc" RUSTDOC="${bin}/rustdoc" RUSTUP_TOOLCHAIN="${channel}"
+fi
 cargo llvm-cov nextest --locked --run-ignored all "$@"

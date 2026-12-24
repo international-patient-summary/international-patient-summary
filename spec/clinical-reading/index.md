@@ -1,7 +1,7 @@
 # Clinical reading rules
 
 **Status: proposed, 2026-12-22. RR-3 is in every reader; RR-1, RR-2 and RR-11 are in some.** These are the rules the
-[audit of 22 December](../../docs/audits/2026-12-22.md) found missing or unevenly kept. Each
+audit of 22 December, whose open items are in the root [tasks.md](../../tasks.md), found missing or unevenly kept. Each
 project's own specification governs until a rule is agreed; then the rule moves into the
 viewer spec and the mobile spec (§4), in the same commit as its code, tests and
 [shared fixtures](../fixtures/index.md), and its row below says so.

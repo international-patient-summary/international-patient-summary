@@ -12,7 +12,7 @@ YAML, Markdown, or a one-page PDF.
 - Checklist: [tasks.md](tasks.md) — task IDs (`P1-T1`), acceptance
   criteria, and verify commands.
 
-Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.5 and Lily headless 0.23.0 / record-editor 0.3.0; initial plan 2026-09-30).
+Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.6 and Lily headless 0.23.0 / record-editor 0.3.0; initial plan 2026-09-30).
 
 ## Goal
 

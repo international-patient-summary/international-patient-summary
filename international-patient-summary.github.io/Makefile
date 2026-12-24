@@ -39,7 +39,8 @@ format: ## Rewrite files with Prettier
 check: ## Type-check Svelte and JavaScript (svelte-check)
 	pnpm run check
 
-test: lint check build ## Lint, type-check, and build
+test: lint check build ## Lint, type-check, build, and test
+	pnpm test
 
 ci: install test ## What the GitHub Actions workflow runs
 

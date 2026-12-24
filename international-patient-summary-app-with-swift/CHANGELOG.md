@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-24
+
+- Continuous integration builds against the Lily Design System of 20 December. No change to the app.
+
 ## 0.2.1 — 2026-12-23
 
 - The PDF's box prints the text of an allergies or alerts section that has no entries, and keeps a scoped "no known"

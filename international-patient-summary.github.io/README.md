@@ -43,7 +43,7 @@ Run `make help` for the full list.
 | `make lint`         | `pnpm run lint`         | Prettier check, then ESLint                                                                                                        |
 | `make format`       | `pnpm run format`       | Rewrite files with Prettier                                                                                                        |
 | `make check`        | `pnpm run check`        | svelte-check                                                                                                                       |
-| `make test`         |                         | Lint, check, and build                                                                                                             |
+| `make test`         |                         | Lint, check, build, test                                                                                                           |
 | `make publish`      |                         | Push this folder to the site repository                                                                                            |
 
 `sync:content` reads the parent directory by default. Point it elsewhere with `SOURCE`:
@@ -83,7 +83,7 @@ This folder lives inside the main repository, which is the source of truth. It i
 - **By hand:** `make publish` (or `../bin/publish`). Add `--dry-run` to check first.
 - **Automatically:** the main repository's `.github/workflows/publish-site.yml` runs the same split on every push to `main` that changes this folder or `locales/`, after the `site-check` checks pass.
 
-The site repository's `.github/workflows/pages.yml` then lints, type-checks, builds, and deploys to GitHub Pages. In that repository's settings, set **Pages → Source** to **GitHub Actions**. Pull requests run the same checks without deploying.
+The site repository's `.github/workflows/pages.yml` then lints, type-checks, builds, tests, and deploys to GitHub Pages. In that repository's settings, set **Pages → Source** to **GitHub Actions**. Pull requests run the same checks without deploying.
 
 The configuration follows the SvelteKit guidance for [GitHub Pages](https://svelte.dev/docs/kit/adapter-static#GitHub-Pages):
 
