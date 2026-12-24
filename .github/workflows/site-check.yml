@@ -51,3 +51,8 @@ jobs:
       - run: pnpm run check
       - run: pnpm run build
       - run: pnpm test
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # The built site in a browser: where visitors land, section links, accessibility.
+      - run: pnpm run test:e2e
+        env:
+          CI: 'true'

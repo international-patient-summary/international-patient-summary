@@ -43,7 +43,7 @@ cd international-patient-summary-ui-with-svelte && pnpm run test:e2e:service
 # service (AXA_TEST_DB_URL: Postgres 19 role that may create databases)
 cd international-patient-summary-service-with-axum && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo nextest run --run-ignored all
 # website
-cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test
+cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test && pnpm run test:e2e
 # iOS
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android

@@ -176,7 +176,8 @@ Measured 2026-12-22. Lines unless said.
 - [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
 - [ ] Android 99.31%, but 83.72% of branches.
 - [ ] Viewer 100%, but 95.43% of branches (2026-12-24): `remote.svelte.ts` and `EntryList.svelte` first.
-- [ ] Website 99.63% of four modules (2026-12-24): bring in the rest, and a browser test for AU30 to AU32.
+- [ ] Website 99.67% of five modules (2026-12-24): bring in the rest. Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
+      visitor lands, the FAQ, search and axe. They found section links opening under the header, now fixed.
 - [ ] `translations.py` about 26%; `tools/` and `bin/` have no tests.
 
 ### Low
