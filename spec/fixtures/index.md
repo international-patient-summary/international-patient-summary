@@ -32,7 +32,7 @@ Add a case here when a reading rule is added or a disagreement is found.
 
 Not in `readers.json` yet: each arrives with the change that makes every reader pass it. RR
 numbers are the proposed [clinical reading rules](../clinical-reading/index.md); AU numbers are the
-[audit of 22 December](../../docs/audits/2026-12-22.md).
+audit of 22 December, whose open items are in the root [tasks.md](../../tasks.md).
 
 These need new expected fields beside `allergies`, such as the words of a section's entries
 and what the PDF box says:

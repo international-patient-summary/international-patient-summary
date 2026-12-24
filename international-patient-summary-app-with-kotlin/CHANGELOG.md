@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-24
+
+- Continuous integration builds against the Lily Design System of 20 December. No change to the app.
+
 ## 0.2.1 — 2026-12-23
 
 - The PDF prints the text of a section that has no entries, the allergies box included, and the app says "No structured

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-24
+
+- SvelteKit 3.6.0 and `adapter-static` 4.0.2. No behaviour change.
+
 ## 0.2.1 — 2026-12-23
 
 - Going to Home from another page sets the page title again, so the browser tab and screen readers no longer name the page left.

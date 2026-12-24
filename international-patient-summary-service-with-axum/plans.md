@@ -41,12 +41,12 @@ Crate, migration, `POST`/`GET`/`DELETE /fhir/Bundle`, the IPS gate, health
 with a migrations check, production refusal, unit and request tests (the
 five IG examples as fixtures), compose file for local Postgres, CI.
 
-### Phase 2 — Viewer integration
+### Phase 2 — Viewer integration (done)
 
-The viewer now accepts `http:` only for literal loopback hosts in development
-builds (viewer F-LOAD-3); deployed builds remain HTTPS-only. Add a "Save to
-service" export and an "Open from service" loader option to the viewer once
-P3 gives it a way to authenticate.
+The viewer accepts `http:` only for literal loopback hosts in development
+builds (viewer F-LOAD-3); deployed builds remain HTTPS-only. Its Service page takes
+the access key, lists, opens and deletes summaries, and "Save to service" stores one
+(viewer spec §6.10).
 
 ### Phase 3 — Authentication (done)
 
@@ -55,13 +55,13 @@ replaced by one owner and one access key (spec §6.1); the access log stays.
 Nobody else is a user, so there is nothing to decide about who reads whose
 summary.
 
-### Phase 4 — Listing
+### Phase 4 — Listing (done, but for one decision)
 
-`GET /fhir/Bundle` with Axa's `cursor-pagination` (no totals), of the owner's documents. Possibly `Bundle.identifier` uniqueness, so a
+`GET /fhir/Bundle` with Axa's `cursor-pagination` (no totals), of the owner's documents. To decide (P4-T2): `Bundle.identifier` uniqueness, so a
 re-sent document is a `409` rather than a duplicate.
 
 ### Phase 5 — Operations
 
-`DB_STATEMENT_TIMEOUT_MS` under `REQUEST_TIMEOUT_SECONDS`, retention of stored
-records and the access log, backup and restore notes. The container image was
+Done: the list query stops after 30 seconds, and [deployment.md](deployment.md) has the backup
+and restore steps. To decide (P3-T6, P5-T2): retention of stored records and the access log. The container image was
 removed (2026-12-05): it had to listen on every interface.

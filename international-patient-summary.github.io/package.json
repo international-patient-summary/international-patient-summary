@@ -1,6 +1,6 @@
 {
 	"name": "international-patient-summary.github.io",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "International Patient Summary website",
 	"type": "module",
 	"private": true,
@@ -33,8 +33,8 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
-		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.5.2",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.6.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",

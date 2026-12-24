@@ -4,8 +4,10 @@
 # The MSRV is read from `rust-version` in the Cargo.toml files (they must agree).
 # N-1 is the next minor version up, so both ends of the supported range are
 # proven. For each toolchain this runs `cargo check --all-targets` and
-# `cargo test` in every Cargo workspace/package root, using RUSTUP_TOOLCHAIN
-# (which overrides rust-toolchain.toml). Install a missing toolchain with:
+# `cargo test` in every Cargo workspace/package root, with that toolchain's own
+# programs first on PATH: RUSTUP_TOOLCHAIN alone does nothing when another cargo,
+# such as Homebrew's, comes before rustup's. It stops if the compiler is not the
+# version asked for. Install a missing toolchain with:
 #   rustup toolchain install <version> --profile minimal
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -43,11 +45,21 @@ for toolchain in "${n2}" "${n1}"; do
     failed=1
     continue
   fi
+  bin="$(dirname "$(rustup which --toolchain "${toolchain}" cargo)")"
+  for tool in cargo rustc; do
+    version="$("${bin}/${tool}" --version)"
+    if [[ "${version}" != "${tool} ${toolchain}."* ]]; then
+      echo "wanted ${tool} ${toolchain} (${label}), got '${version}'" >&2
+      exit 2
+    fi
+  done
   for dir in "${roots[@]}"; do
-    echo "==> ${label}: Rust ${toolchain} in ${dir}"
-    (cd "${dir}" \
-      && RUSTUP_TOOLCHAIN="${toolchain}" cargo check --all-targets \
-      && RUSTUP_TOOLCHAIN="${toolchain}" cargo test) || failed=1
+    echo "==> ${label}: $("${bin}/rustc" --version) in ${dir}"
+    (
+      cd "${dir}"
+      export PATH="${bin}:${PATH}" RUSTC="${bin}/rustc" RUSTDOC="${bin}/rustdoc" RUSTUP_TOOLCHAIN="${toolchain}"
+      "${bin}/cargo" check --locked --all-targets && "${bin}/cargo" test --locked
+    ) || failed=1
   done
 done
 exit "${failed}"

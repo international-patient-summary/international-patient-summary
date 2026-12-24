@@ -2,72 +2,38 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-20
+## Handoff, 2026-12-24
 
-Start here. **Newest work: [the audit of 22 December](#audit-follow-up-2026-12-22)**, AU1 to AU40;
-what is left there waits on wording, fonts or others' releases. On 23 December: release 0.2.1 of every
-project, the service on crates.io, dependencies updated (Axa 0.28 and `axa-test` 0.19 wait for the two-day
-age), Codefloe in place of Codeberg on the website, and the viewer's Home page title. On 20 December: the website's search index
-was split per locale (compact 1.8 KB `search-index.json` manifest + 127
-`search-index/<locale>.json` files, 69 canonical, down from a single 2.05 MB file) with
-preferred-locale loading and canonical cross-language fallback, and Schema.org JSON-LD
-entity/FAQ markup was added (`src/lib/schema.js`, `JsonLd.svelte`, `scripts/test-site.mjs`;
-English `FAQPage` emitted on English pages only). In the service, `Cargo.lock` refreshed
-within the two-day publish age (`aws-lc-rs` 1.20.0, `aws-lc-sys` 0.48.0, `axum-test`
-21.1.0, `serde` 1.0.230, `tracing-subscriber` 0.3.24, `rand` 0.10.5), and `Cargo.toml`,
-`README.md`, `spec/index.md`, `llms.txt`, `llms.json`, and
-`spec/post-quantum-cryptography/inventory.md` were aligned with Axa 0.27, `axa-test` 0.18,
-`benches/ips.rs`, and the folded `tests/main/` suite. In the viewer, `@playwright/test`
-moved to 1.66.1 and the stale `dompurify@3.4.18` release-age exemption was removed.
-All seven `LICENSE.md` files were harmonized to the exact 7-license list and SPDX
-expression in `spec/licenses/index.md` (removing stray Lily boilerplate from four
-subproject files); specs, plans, `llms.txt`/`llms.json`, root `AGENTS.md`, and both
-`skills/*/SKILL.md` files were updated; stale root `target/` and empty `.claude/` were
-removed; the three unread Dependabot notification threads (#16, #18, #36) were cleared
-on GitHub; and the `0.1.0 — unreleased` version bump hold was removed, bumping all five
-projects to `0.2.0` (mobile build numbers `1` → `2`).
+Start here. Git keeps the older handoffs: `git show 4ddb552:tasks.md`.
 
-Earlier, on 18 December: dependency updates in every project but iOS, Lily
-`svelte-headless` 0.23.0 with the fixes it needed, the record editor editing patient
-details in the viewer (P10-T1), matched Dependabot groups, and the Android spec's store
-recovery text. It covers Dependabot PRs #20 to #29 and, but for Kotlin, AGP and
-coroutines-test, #30. On 19 December: Dependabot PRs #24, #26 and #31 to #35 (Axa 0.27,
-Svelte 5.61, Vite 8.4.4, tracing, CI actions); #36 is held back; the viewer edits
-allergies, problems and medication statements (P10-T2), not yet reviewed by a clinician
-(P10-T4, owner).
+**Where things stand.** The project is a personal tool for one user (D1). Everything is committed on
+`main`. The audit of 22 December is assessed and its file deleted; what is left of it
+([AU2 to AU40](#audit-follow-up-2026-12-22)) waits on clinical wording (D6), a choice of PDF fonts, or
+others' releases.
 
-**Where things stand.** The project is a personal tool for one user (D1). On 2026-12-10:
-the 7 December audit fixes, CodeQL's three high alerts (**CG1**), the no-PHI log canaries
-(**Q3**) and the CI speedups were committed (`9745da7`); both audit files in
-`docs/audits/codex/` were assessed and removed (git keeps them; their leftover CI trials
-are T1 to T6 below); the service moved to **Postgres 19** (`deployment.md` says how to carry
-a Postgres 18 volume across); dependencies were updated in every project; and the root
-`Makefile` gained `ci-minimum-supported-rust-version`, `test-benchmarks` (criterion) and
-`test-coverage` (cargo-llvm-cov). Licences were already `CC-BY-SA-4.0`, not
-`CC-BY-NC-SA-4.0`; private vulnerability reporting is on.
+**Newest work.**
 
-**Last verified.** 2026-12-20, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest
-tests, 98.58% line coverage (902/915), criterion benchmarks (`parse` 322 us, `check`
-150 ns, NUL scan 21.1 us), and Rust 1.98, 1.99 (`make ci-minimum-supported-rust-version`)
-and 1.100.1; viewer `lint`, `check`, 599 unit tests (13 skipped), 90 browser tests
-(171.6 KB gzipped initial JS) and 3 against the real service; website `lint`, `check`,
-`build` and 7 site tests; IPSKit 131 tests and the iOS app suite on `iPhone 18 Pro Max`
-(13 UI tests: 10 passed, 3 expected device/runtime skips); Android unit tests,
-`assembleDebug` and `lintDebug`; mobile spec §1–§7 parity, 65 translation catalogs,
-`AGENTS.md` sizes (all < 8 KB), and the crypto inventory.
-Before that, 2026-12-18, local, with Postgres 19: service `fmt`, `clippy`, 49 nextest tests,
-and Rust 1.98 and 1.99; viewer `lint`, `check`, unit tests, 79 browser tests and 3 against the real
-service; website `lint`, `check`, `build`; IPSKit tests; Android unit tests, `assembleDebug`,
-`lintDebug`; the crypto inventory. The iOS app suite was not run (nothing there changed), nor any CI.
-Before that, 2026-12-10, local, with Postgres 19.0: service `fmt`, `clippy`, 49
-nextest tests and 98.58% line coverage, and Rust 1.98, 1.99 and 1.100.1; viewer `lint`,
-`check`, unit tests and 79 browser tests; website `lint`, `check`, `build`; IPSKit 131
-tests and the iOS app suite; Android unit tests, `assembleDebug`, `lintDebug`; the crypto
-inventory.
+- 24 December, 0.2.2: SvelteKit 3.6; CI builds the apps against Lily's commit of 20 December; the scripts
+  below; plans and notes brought up to date.
+- `bin/make-ci-minimum-supported-rust-version` had been testing the newest Rust only, wherever Homebrew's
+  `cargo` comes before rustup's: earlier local "1.98 and 1.99" results may be wrong (CI's own 1.98 job was
+  right). It now runs the version asked for, or stops; so does `bin/test-coverage`, which had failed there.
+- 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; no FAQ
+  markup (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Versions.** Every project is `0.2.1` (bumped 2026-12-23). The service is published on
-crates.io; the `package.json` packages stay private. Clinical and app-store distribution still wait on the
-owner items below. The website publishes on each push to `main` that changes it.
+**Last verified.** 2026-12-24, local, Postgres 19: service format, clippy, 52 tests, 98.63% of lines, Rust
+1.98.1, 1.99.1 and 1.100.1, benchmarks (parse 171 us, check 115 ns, NUL scan 15 us); viewer lint, types, 656
+unit tests (19 skipped; 100% of lines, 95.43% of branches), 93 browser tests, 3 against the real service;
+website lint, types, build, 13 tests; IPSKit 134 tests; the iOS app's 42 unit and 13 UI tests on an iPhone 18
+Pro Max, iOS 27.2 (3 skipped: iPad and older iOS); Android unit tests, build and lint; translations and the
+crypto inventory.
+
+**Versions.** Every project is `0.2.2` (mobile build 4). The service is published on crates.io; the
+`package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
+below. The website publishes on each push to `main` that changes it.
+
+**Waiting for a release.** Axa 0.28 and `axa-test` 0.19 (published 2026-12-23) for the two-day age, then for
+a check of what changed; `katex`, `chrono`, AGP, Kotlin and TypeScript as listed below.
 
 **Open in the repository.**
 
@@ -104,8 +70,9 @@ owner items below. The website publishes on each push to `main` that changes it.
 
 ## Audit follow-up, 2026-12-22
 
-From the [audit of 22 December](docs/audits/2026-12-22.md), which gives the evidence and the
-place in the code for each. [plan.md](plan.md) gives the order. Each behaviour fix carries its
+From the audit of 22 December. Its file was assessed and deleted on 2026-12-24, once the evidence for
+each open item was below; `git show 4ddb552:docs/audits/2026-12-22.md` prints it. Its main advice still
+holds: more shared reader cases, not more line coverage, will find the next bug. [plan.md](plan.md) gives the order. Each behaviour fix carries its
 spec, code and test edits together; the two mobile apps share spec §1–§7. **RR** numbers are the
 proposed [clinical reading rules](spec/clinical-reading/index.md).
 
@@ -131,20 +98,31 @@ AU19 from the next list. AU2 is left: it needs a choice of fonts.
 - [x] **AU12** Android: `nameKey` keeps vowel signs, tone marks and voicing marks. Accept: `राम` and
       `रमा` born the same day stay two people on both apps; `José` and `Jose` are still one.
 - [ ] **AU2** Viewer PDF: a script with no glyphs is drawn, or the person is warned before the
-      download. Accept: Arabic, Hebrew, Devanagari, Thai and Hangul names, and `Siân Ŵyn 王`.
+      download. Now such names and allergies print as boxes (`export/pdf.ts` bundles Noto Sans and Noto Sans SC
+      only), and one Chinese character moves the whole page to a font without Welsh `ŵ` and `ŷ`. Choose the
+      font per run of text. Accept: Arabic, Hebrew, Devanagari, Thai and Hangul names, and `Siân Ŵyn 王`.
 
 ### Next: one rule for every reader
 
 Agree the rule and its wording (D6), add the shared fixture, then change every reader.
 
-- [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android.
-- [ ] **AU9** Report results, conclusions and panel members in both apps (RR-5).
-- [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6).
-- [ ] **AU11** Date, time and period results in both apps (RR-7).
-- [ ] **AU16** Onset and end given as an age or a range (RR-8), in all three. Android shows no end date at all.
+- [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android. No reader looks at
+      `MedicationRequest.doNotPerform`, so an order not to give aspirin shows as "Aspirin, active" and counts as a
+      current medicine.
+- [ ] **AU9** Report results, conclusions and panel members in both apps (RR-5). `DiagnosticReport.result`,
+      `conclusion` and `Observation.hasMember` are never read: a report concluding "LDL critically high" shows only
+      "Lipid panel, final". The viewer shows them.
+- [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6). The apps read only
+      `dosage.text`, so methotrexate 7.5 mg once a week shows no dose. The viewer (`summariseDosage`) takes structured
+      parts from the first dosage only: 10 mg in the morning and 5 mg in the evening shows as "10 mg, morning".
+- [ ] **AU11** Date, time and period results in both apps (RR-7): `valueDateTime`, `valuePeriod` and `valueTime`
+      are not read, so an estimated delivery date shows only "final". The viewer reads all three.
+- [ ] **AU16** Onset and end given as an age or a range (RR-8), in all three: an ended problem can look current.
+      Android shows no end at all, not even a plain date.
 - [ ] **AU17** The detail both apps drop: components beside a value, ends of periods, consent
       provisions, forecast status, every interpretation (RR-5, RR-9).
-- [ ] **AU18** Both apps say when the patient has died (RR-10).
+- [ ] **AU18** Both apps say when the patient has died (RR-10). They read it only to leave out the age; the banner
+      and PDF say nothing.
 - [x] **AU19** iOS PDF: keep a scoped "no known" listed beside real allergies.
 - [x] **AU20** Android: a unit with no value does not hide why the result is absent.
 
@@ -172,9 +150,9 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [x] **AU26** Service: `OFFSET 0` in the list query's lateral subquery, a benchmark or test over
       documents of 400 entries, and a statement timeout below the request timeout. This reopens "Not
       taken up" in the 30 November audit below: the request timeout does not stop the query.
-- [ ] **AU27** CI: (done 2026-12-23: a website `test` script, run by `site-check`, which `publish-site`
+- [x] **AU27** CI (done 2026-12-23: a website `test` script, run by `site-check`, which `publish-site`
       calls; an iPad run of the two UI tests an iPhone skips; line coverage limits: service 98%, IPSKit 98%, iOS
-      app 90%, Android 98%, website 98%, and viewer branches 95%). Left: the site repository's own `pages`.
+      app 90%, Android 98%, website 98%, viewer branches 95%, and the tests in the site repository's own `pages`).
 - [x] **AU28** GitHub (done 2026-12-23): Dependabot alerts and security updates, secret scanning and push
       protection are on, and `main` refuses force pushes and deletion.
 - [x] **AU29** Codeberg: the repository and organisation return 404, so its push URL is gone and the
@@ -190,11 +168,11 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 
 Measured 2026-12-22. Lines unless said.
 
-- [ ] Service 98.79%: `store.rs` 106, 118, 123, 126, 132, 157; `crypto.rs` 28–30.
+- [ ] Service 98.63% (2026-12-24): mostly database error paths in `store.rs`, and `crypto.rs`.
 - [ ] iOS app 92.41% from unit tests: `SummaryListViewController`, `SummaryViewController`, `SummaryPDF`.
 - [ ] Android 99.31%, but 83.72% of branches.
-- [ ] Viewer 100%, but 95.12% of branches: `remote.svelte.ts` and `EntryList.svelte` first.
-- [ ] Website 93.50% of four modules: bring in the rest, and a browser test for AU30 to AU32.
+- [ ] Viewer 100%, but 95.43% of branches (2026-12-24): `remote.svelte.ts` and `EntryList.svelte` first.
+- [ ] Website 99.63% of four modules (2026-12-24): bring in the rest, and a browser test for AU30 to AU32.
 - [ ] `translations.py` about 26%; `tools/` and `bin/` have no tests.
 
 ### Low

@@ -37,7 +37,7 @@ jobs:
           repository: LilyDesignSystem/lily-design-system
           # Pinned, so a change in Lily cannot change this build unseen. Move it on
           # purpose, to a commit at least two days old, in ios-check and android-check.
-          ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
+          ref: 7d0437b440f5ba8d5386765cfebc5f290be761df # 2026-12-20
           path: lily
       - name: Link Lily where Package.swift expects it
         working-directory: ${{ github.workspace }}

@@ -12,8 +12,8 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 
 - Root `AGENTS.md` (`CLAUDE.md` is just `@AGENTS.md`): rules for every project, supply-chain policy, verify commands.
 - The project's own `AGENTS.md` before touching it: `international-patient-summary-ui-with-svelte/`, `-service-with-axum/`, `-app-with-swift/`, `-app-with-kotlin/`. The translations project has only a README; the website has a README and Makefile.
-- `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `licenses`, `locales-for-global-sharing-with-svelte`).
-- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist: mostly done; open items are language review for release and device/distribution checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
+- `spec/`: cross-project specs (`post-quantum-cryptography` with `inventory.md`, `data-flow`, `fixtures` with `readers.json`, `clinical-reading` (proposed rules), `licenses`, `locales-for-global-sharing-with-svelte`).
+- Root `plan.md` (mobile release plan) and `tasks.md` (release checklist and open audit findings: what is left waits on clinical wording, PDF fonts, language review and device checks); per-project `plans.md`/`tasks.md`/`CHANGELOG.md`; `llms.txt`/`llms.json` at root and in each project.
 
 ## Rules (from AGENTS.md; confirm there)
 
@@ -43,7 +43,7 @@ cd international-patient-summary-ui-with-svelte && pnpm run test:e2e:service
 # service (AXA_TEST_DB_URL: Postgres 19 role that may create databases)
 cd international-patient-summary-service-with-axum && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo nextest run --run-ignored all
 # website
-cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && node scripts/test-site.mjs
+cd international-patient-summary.github.io && pnpm run lint && pnpm run check && pnpm run build && pnpm test
 # iOS
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android
@@ -54,13 +54,13 @@ Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `viewer-serv
 
 ## Website, locales, publish
 
-- Locale content is `locales/<code>/index.md` (`<language>-<region>` codes; 127 locales; 65 mobile app languages in `international-patient-summary-app-translations/`); the site vendors it into `international-patient-summary.github.io/content/` with `make sync` (`SOURCE=...` to override). `content/` and `static/assets/themes/` are generated; change upstream and re-sync. Build writes per-locale search indexes (`search-index.json` manifest + `search-index/<locale>.json`), Schema.org JSON-LD entity/FAQ markup, `llms.txt`/`llms.json`, and `sitemap.xml`.
+- Locale content is `locales/<code>/index.md` (`<language>-<region>` codes; 127 locales; 65 mobile app languages in `international-patient-summary-app-translations/`); the site vendors it into `international-patient-summary.github.io/content/` with `make sync` (`SOURCE=...` to override). `content/` and `static/assets/themes/` are generated; change upstream and re-sync. Build writes per-locale search indexes (`search-index.json` manifest + `search-index/<locale>.json`), Schema.org JSON-LD entity markup (no FAQ markup: the owner removed it on 2026-12-23, as no page shows an FAQ), `llms.txt`/`llms.json`, and `sitemap.xml`.
 - Publish the site with `bin/publish [--dry-run]`: it refuses uncommitted changes under the site folder, runs a deterministic `git subtree split`, and pushes the split to the site repository's `main` (`SITE_REMOTE` overrides). CI does the same through `publish-site.yml` on pushes touching the site; `make publish` in the site folder is the local wrapper.
 - Local service dev: `compose.yml` gives Postgres 19 on loopback; `cargo run -- task key-new` makes the access key; use podman, not Docker Desktop.
 
 ## Release and versioning
 
-Projects are versioned together (currently `0.2.1`, recorded in each `CHANGELOG.md`); the service is on crates.io (`cargo publish` from its folder, only when the owner asks, from a commit on `main` whose checks passed: a published version cannot be replaced), `package.json` keeps `"private": true`, and `bin/publish` publishes the website. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
+Projects are versioned together (currently `0.2.2`, recorded in each `CHANGELOG.md`); the service is on crates.io (`cargo publish` from its folder, only when the owner asks, from a commit on `main` whose checks passed: a published version cannot be replaced), `package.json` keeps `"private": true`, and `bin/publish` publishes the website. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
 
 ## Pitfalls
 

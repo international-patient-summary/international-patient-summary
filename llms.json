@@ -83,11 +83,6 @@
         "description": "proposed, partly implemented; what every reader must show or say it left out"
       },
       {
-        "name": "Audit, 2026-12-22",
-        "path": "docs/audits/2026-12-22.md",
-        "description": "findings AU1 to AU40; the work is in tasks.md"
-      },
-      {
         "name": "Licenses",
         "path": "spec/licenses/index.md",
         "description": "SPDX license choice and consistency rules"

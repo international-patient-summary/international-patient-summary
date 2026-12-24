@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 — 2026-12-24
+
+- No change to the service: it keeps the version number of the other projects. Its plan says what is done.
+
 ## 0.2.1 — 2026-12-23
 
 - Published on crates.io.
