@@ -178,7 +178,7 @@ Measured 2026-12-22. Lines unless said.
 - [ ] Viewer 100%, but 95.43% of branches (2026-12-24): `remote.svelte.ts` and `EntryList.svelte` first.
 - [ ] Website 99.67% of five modules (2026-12-24): bring in the rest. Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
       visitor lands, the FAQ, search and axe. They found section links opening under the header, now fixed.
-- [ ] `translations.py` about 26%; `tools/` and `bin/` have no tests.
+- [ ] `bin/` has no tests. `translations.py` and both scripts in `tools/` have (2026-12-24).
 
 ### Low
 
