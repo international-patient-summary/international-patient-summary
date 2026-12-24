@@ -68,8 +68,30 @@ jobs:
         with:
           category: /language:java-kotlin
 
-  # Swift too, and only on macOS.
+  # Whether a pull request can change what the Swift analysis finds.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      swift: ${{ steps.changed.outputs.swift }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out as its merge into main, whose first parent is main
+      - id: changed
+        run: |
+          swift=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files="$(git diff --name-only HEAD^1 HEAD)"
+            grep -qE '^(international-patient-summary-app-with-swift/|\.github/workflows/codeql\.yml$)' <<< "$files" || swift=false
+          fi
+          echo "swift=$swift" | tee -a "$GITHUB_OUTPUT"
+
+  # Swift too, and only on macOS, whose machines GitHub is often short of: a pull
+  # request that leaves the iOS app alone goes without. Every push to main, the
+  # weekly run and a manual run analyse it whatever changed.
   swift:
+    needs: changes
+    if: needs.changes.outputs.swift == 'true'
     runs-on: macos-26
     permissions:
       contents: read
