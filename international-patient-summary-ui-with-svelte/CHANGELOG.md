@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.5 — 2026-12-25
+
+- Renaming a patient or clinical entry updates only references that resolve to that entry in context.
+  Editing a medicine preserves hidden dosage details and resources of the wrong type.
+- Unmatched URLs no longer select local patients. A broken report link cannot hide an allergy.
+- Results retain large exponents and show absence reasons even when a unit is present.
+  YAML input preserves hexadecimal and octal integers and requires string mapping keys.
+
 ## 0.2.4 — 2026-12-24
 
 - The PDF chooses a font for each run of text: one Chinese character no longer takes the letters `ŵ` and `ŷ`, or bold, from

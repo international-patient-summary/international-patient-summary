@@ -1,6 +1,6 @@
 {
 	"name": "international-patient-summary-ui-with-svelte",
-	"version": "0.2.4",
+	"version": "0.2.5",
 	"description": "A client-side viewer for HL7 FHIR International Patient Summary (IPS) documents, built with Svelte 5, SvelteKit 3 and the Lily Design System.",
 	"type": "module",
 	"private": true,

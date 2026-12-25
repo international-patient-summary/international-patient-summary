@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — 2026-12-25
+
+- The document list ignores whitespace around subject references and requires an exact URL match
+  for any URI scheme or leading double slash. An unmatched URL can no longer name a different patient.
+
 ## 0.2.4 — 2026-12-24
 
 - No change to the service: it keeps the version number of the other projects. A new test shows that a create or delete
