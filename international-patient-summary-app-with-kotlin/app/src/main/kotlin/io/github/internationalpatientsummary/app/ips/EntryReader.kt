@@ -35,6 +35,7 @@ object EntryReader {
         "MedicationStatement", "MedicationRequest" ->
             Format.displayOf(resource.field("medicationCodeableConcept"))
                 ?: index.resolve(resource.field("medicationReference"), fullUrl, resource)
+                    ?.takeIf { it.string("resourceType") == "Medication" }
                     ?.let { Format.displayOf(it.field("code")) }
                 ?: resource.obj("medicationReference").text("display")
         "Immunization" -> Format.displayOf(resource.field("vaccineCode"))
@@ -44,6 +45,7 @@ object EntryReader {
             }
         "DeviceUseStatement" ->
             index.resolve(resource.field("device"), fullUrl, resource)
+                ?.takeIf { it.string("resourceType") == "Device" }
                 ?.let { Format.displayOf(it.field("type")) }
                 ?: resource.obj("device").text("display")
         "Device" -> Format.displayOf(resource.field("type"))

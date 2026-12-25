@@ -25,7 +25,7 @@ const observation = (extra: Record<string, unknown>): FhirResource =>
 
 describe('observation values of every type', () => {
 	it.each([
-		['a quantity without a number', { valueQuantity: { unit: 'mg' } }, ''],
+		['a quantity without a number', { valueQuantity: { unit: 'mg' } }, 'mg'],
 		['a quantity with a code only', { valueQuantity: { value: 5, code: 'mg' } }, '5'],
 		['a concept', { valueCodeableConcept: { text: 'Positive' } }, 'Positive'],
 		['a string', { valueString: 'fine' }, 'fine'],
@@ -42,6 +42,25 @@ describe('observation values of every type', () => {
 		expect(m.kind).toBe('observation');
 		if (m.kind !== 'observation') return;
 		expect(clean(observationText(m))).toContain(expected);
+	});
+
+	it('shows the reason for a missing number even when the unit is given', () => {
+		const m = model(
+			observation({
+				valueQuantity: { unit: 'mg' },
+				dataAbsentReason: {
+					coding: [
+						{ system: 'http://terminology.hl7.org/CodeSystem/data-absent-reason', code: 'masked' }
+					]
+				}
+			})
+		);
+		expect(m).toMatchObject({
+			kind: 'observation',
+			status: 'masked',
+			value: '',
+			statusLabel: 'Masked'
+		});
 	});
 
 	it('records why a value is absent, with or without a stated code', () => {

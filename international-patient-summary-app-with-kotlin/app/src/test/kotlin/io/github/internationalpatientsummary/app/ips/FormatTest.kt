@@ -13,6 +13,13 @@ import java.util.Locale
 class FormatTest {
     private fun json(text: String): JsonElement = Json.parseToJsonElement(text)
 
+    @Test fun yearZeroStaysAsWrittenWithoutAnAge() {
+        for (date in listOf("0000", "0000-01", "0000-01-01")) {
+            assertEquals(date, Format.date(date, Locale.US))
+            assertNull(Format.ageText(date, LocalDate.of(2026, 12, 25), Locale.US))
+        }
+    }
+
     @Test fun displayPrefersCodingDisplayThenTextThenSystemAndCode() {
         assertEquals(
             "Asthma",

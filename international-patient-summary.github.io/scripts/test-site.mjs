@@ -69,6 +69,41 @@ test('search ranks preferred languages and escapes HTML in snippets', () => {
 	assert.ok(frHits[0].snippet.includes('&lt;script&gt;'));
 });
 
+test('a browser language alias ranks its matching index ahead of English', () => {
+	for (const [tag, code] of [
+		['fil-PH', 'tl-001'],
+		['bho', 'bh-001'],
+		['iw', 'he-001'],
+		['in', 'id-001'],
+		['nn', 'nb-001'],
+		['no', 'nb-001']
+	]) {
+		const manifest = { locales: ['en-001', code] };
+		const locales = preferredSearchLocales(manifest, [tag]);
+		assert.deepEqual(locales, [code, 'en-001']);
+		const pages = locales.map((l) => ({
+			l,
+			u: l,
+			t: l === 'en-001' ? 'IPS IPS' : 'IPS',
+			h: '',
+			x: 'IPS'
+		}));
+		assert.equal(search(pages, 'IPS', 50, [tag])[0].locale, code);
+	}
+});
+
+test('search keeps the preferred script and region ahead of a higher-scoring variant', () => {
+	const pages = ['zh-001', 'zh-tw', 'en-001', 'en-gb'].map((l) => ({
+		l,
+		u: l,
+		t: l.endsWith('-001') ? 'IPS IPS' : 'IPS',
+		h: '',
+		x: 'IPS'
+	}));
+	assert.equal(search(pages, 'IPS', 50, ['zh-HK'])[0].locale, 'zh-tw');
+	assert.equal(search(pages, 'IPS', 50, ['en-GB'])[0].locale, 'en-gb');
+});
+
 test('a page is in its route’s language, and English without one', () => {
 	assert.deepEqual(htmlAttributes(undefined), { lang: 'en', dir: 'ltr' });
 	assert.deepEqual(htmlAttributes('ar-001'), { lang: 'ar', dir: 'rtl' });

@@ -90,7 +90,7 @@
       {
         "name": "Document",
         "path": "IPSKit/Sources/IPSKit/Document.swift",
-        "description": "references, patient, sections, entries"
+        "description": "exact URI and contextual relative references, patient, sections and typed targets"
       },
       {
         "name": "Sections",

@@ -102,8 +102,7 @@ public struct Document: Sendable, Identifiable {
         }
 
         private static func isAbsolute(_ ref: String) -> Bool {
-            let lower = ref.lowercased()
-            return lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("urn:")
+            ref.hasPrefix("//") || ref.range(of: #"^[A-Za-z][A-Za-z0-9+.-]*:"#, options: .regularExpression) != nil
         }
 
         /// The `Type/id` a reference or full URL ends in, and its `/_history/` version: a type
@@ -390,11 +389,13 @@ public struct Entry: Sendable {
         let concept: JSON?
         switch type {
         case "MedicationStatement", "MedicationRequest":
-            concept =
-                r["medicationCodeableConcept"]
-                ?? resolve(r["medicationReference"]?["reference"]?.text)?["code"]
+            let target = resolve(r["medicationReference"]?["reference"]?.text)
+            concept = r["medicationCodeableConcept"]
+                ?? (target?["resourceType"]?.string == "Medication" ? target?["code"] : nil)
         case "Immunization": concept = r["vaccineCode"]
-        case "DeviceUseStatement": concept = resolve(r["device"]?["reference"]?.text)?["type"]
+        case "DeviceUseStatement":
+            let target = resolve(r["device"]?["reference"]?.text)
+            concept = target?["resourceType"]?.string == "Device" ? target?["type"] : nil
         case "Device": concept = r["type"]
         case "ImmunizationRecommendation": concept = r["recommendation"]?[0]?["vaccineCode"]?[0]
         default: concept = r["code"]

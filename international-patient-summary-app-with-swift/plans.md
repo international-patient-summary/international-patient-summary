@@ -117,3 +117,7 @@ months, or years by band.
 Confirmations for Forget this person state how many summaries will be deleted
 (M-PEOPLE-4).
 
+
+## 25 December 2026 audit
+
+Use the shared reference cases for unfamiliar schemes and check medication and device targets before reading their concepts.

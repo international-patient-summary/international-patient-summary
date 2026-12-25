@@ -132,6 +132,16 @@ object Format {
 
     private val COMPARATORS = setOf("<", "<=", ">=", ">")
 
+    /** The ISO calendar has a year zero. A FHIR birth date never does. */
+    internal fun calendarDay(value: String?): LocalDate? {
+        if (value == null || value.startsWith("0000") || !FULL_DATE.matches(value)) return null
+        return try {
+            LocalDate.parse(value)
+        } catch (_: DateTimeParseException) {
+            null
+        }
+    }
+
     private val YEAR = Regex("""^\d{4}$""")
     private val YEAR_MONTH = Regex("""^\d{4}-\d{2}$""")
     private val FULL_DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
@@ -143,6 +153,7 @@ object Format {
      */
     fun date(value: String?, locale: Locale, withTime: Boolean = true): String? {
         if (value.isNullOrBlank()) return null
+        if (value.startsWith("0000")) return value
         return try {
             when {
                 YEAR.matches(value) -> Year.parse(value).format(digits(DateTimeFormatter.ofPattern("y", locale), locale))
@@ -183,12 +194,7 @@ object Format {
      * missing, invalid or future birth date.
      */
     fun ageText(birthDate: String?, today: LocalDate, locale: Locale): String? {
-        if (birthDate == null || !FULL_DATE.matches(birthDate)) return null
-        val born = try {
-            LocalDate.parse(birthDate)
-        } catch (_: DateTimeParseException) {
-            return null
-        }
+        val born = calendarDay(birthDate) ?: return null
         if (born.isAfter(today)) return null
         val span = Period.between(born, today)
         val totalDays = ChronoUnit.DAYS.between(born, today)

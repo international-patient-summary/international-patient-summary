@@ -426,3 +426,7 @@ Rules for the executing agent:
       decimals (`04.00`), nested `Observation.hasMember` rendering, HL7 status `CodeSystem`
       selection, duplicate `#id` ambiguity, `RemoteSession`/`SaveToService`/`TourSession`
       transitions, non-DOM narrative scanner, static Welsh plural regexes, and `privacy-logs.test.ts`.
+
+## 25 December 2026 audit
+
+- [x] F-EDIT-3, F-ENTRY-1/3, F-VIEW-1/8, F-LOAD-7 and F-TOUR-4. Check editing, mixed resource types, reference bases and exact results.

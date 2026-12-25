@@ -2,6 +2,15 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Audit follow-up, 2026-12-25
+
+The [25 December report](docs/audits/2026-12-25.md) records the original reproductions.
+
+- [x] 1–3. Preserve other patients' displays, hidden dosage details and wrong-type reference targets during edits. Check medication and device types on both apps.
+- [x] 4–5. Match references consistently across readers. Keep an allergy visible even inside a section with a broken report result.
+- [x] 6–7. Show masked results and large exponents correctly. Preserve non-decimal YAML integers and require string keys.
+- [x] 8–9. Keep year zero out of Android age and grouping. Rank website search hits using the same aliases as locale selection.
+
 ## Handoff, 2026-12-24
 
 Start here. Git keeps the older handoffs: `git show 4ddb552:tasks.md`.

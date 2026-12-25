@@ -23,6 +23,13 @@ import Testing
             let bundle = try JSONSerialization.data(withJSONObject: try #require(item["bundle"]))
             let document = try Document.open(bundle).get()
             #expect(document.patientName == item["patient"] as? String, name)
+            for key in [SectionKey.medications, .devices] {
+                if let expected = item[key.rawValue] as? [String] {
+                    let section = try #require(document.sections.first { $0.key == key })
+                    #expect(section.state == .known, name)
+                    #expect(section.entries.map(\.text) == expected, name)
+                }
+            }
             guard let allergies = item["allergies"] as? [String: Any] else { continue }
             let section = try #require(document.sections.first { $0.key == .allergies })
             #expect(Self.states[section.state] == allergies["state"] as? String, name)

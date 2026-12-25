@@ -116,3 +116,7 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 - [x] **Postgres 19** (2026-12-10): `compose.yml`, `service-check` and `viewer-service-check` use `postgres:19`; `deployment.md` moves a Postgres 18 volume by dump and restore; the 49 tests pass on 19.0. Its `ssl_groups` default is still `X25519:prime256v1`.
 - [x] **Tooling** (2026-12-10): criterion benchmarks (`benches/ips.rs`, `make test-benchmarks`: parse about 270 µs, check about 0.2 µs, NUL scan about 26 µs for the all-sections fixture); `make test-coverage` (cargo-llvm-cov over nextest, 98.58% of lines, 94.95% of regions); `make ci-minimum-supported-rust-version` (Rust 1.98 and 1.99), and Rust 1.100.1 checks too.
 - [x] **Dependencies to replace** (2026-12-24): `chrono` reached only the tests, through `axa-test` → `axum-test` → `expect-json`; `tests/main/support.rs` replaces `axa-test`, so it is gone, and nothing needs `jiff`. `ring` is in `Cargo.lock` but in no build (`cargo tree -i ring --target all` prints nothing). No `cron`, `mimalloc` or `tarpaulin`.
+
+## 25 December 2026 audit
+
+- [x] S-API-7. Exercise exact, missing and padded references with the shared reader fixtures.

@@ -25,23 +25,33 @@ export function setPrimitive(holder: object, key: string, value: string | string
 	else delete target[key];
 }
 
-/** Every Reference that resolves to the edited resource and names it gets the new name. */
-export function renameReferences(
-	value: unknown,
-	isEdited: (reference: string) => boolean,
-	name: string
-): void {
-	if (typeof value !== 'object' || value === null) return;
-	const holder = value as Record<string, unknown>;
-	// A `#id` means something only inside its own resource.
-	if (
-		typeof holder.reference === 'string' &&
-		typeof holder.display === 'string' &&
-		!holder.reference.startsWith('#') &&
-		isEdited(holder.reference)
-	)
-		setPrimitive(holder, 'display', name);
-	for (const child of Object.values(holder)) renameReferences(child, isEdited, name);
+/** Resolve each reference under the entry that owns it, including contained targets. */
+export function* referencesTo(
+	doc: IpsDocument,
+	target: FhirResource
+): Generator<Record<string, unknown>> {
+	for (const entry of list(doc.bundle.entry)) {
+		const owner = entry?.resource as FhirResource | undefined;
+		if (!owner) continue;
+		const pending: unknown[] = [owner];
+		while (pending.length) {
+			const value = pending.pop();
+			if (!value || typeof value !== 'object') continue;
+			const holder = value as Record<string, unknown>;
+			if (
+				typeof holder.reference === 'string' &&
+				doc.resolve(holder.reference, entry.fullUrl, owner) === target
+			)
+				yield holder;
+			for (const child of Object.values(holder)) pending.push(child);
+		}
+	}
+}
+
+export function renameReferences(doc: IpsDocument, target: FhirResource, name: string): void {
+	for (const holder of referencesTo(doc, target)) {
+		if (typeof holder.display === 'string') setPrimitive(holder, 'display', name);
+	}
 }
 
 /** A copy of the document to edit; the loaded one is never changed. */

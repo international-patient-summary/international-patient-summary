@@ -1,7 +1,7 @@
 // Editing the patient details of an open document (spec §6.11). The loaded
 // document is never changed: an edit answers a new one, with every other value
 // and every number's written digits as they were.
-import type { ContactPoint, FhirResource, HumanName, Patient } from 'fhir/r4';
+import type { ContactPoint, HumanName, Patient } from 'fhir/r4';
 import {
 	list,
 	openCopy,
@@ -130,9 +130,9 @@ export function editPatient(
 	rawJson: string | undefined,
 	patch: PatientPatch
 ): Edited {
-	const { bundle, patient, composition, resolve } = openCopy(data, rawJson) as ReturnType<
-		typeof openCopy
-	> & { patient: Patient };
+	const doc = openCopy(data, rawJson);
+	const { bundle } = doc;
+	const patient = doc.patient!;
 
 	const renamed = ['given', 'family', 'name'].some((key) => patch[key] !== undefined);
 	if (renamed) setName(patient, patch);
@@ -141,9 +141,6 @@ export function editPatient(
 	setContacts(patient, patch);
 
 	const name = formatHumanName(patient.name);
-	if (renamed && name) {
-		if (composition.subject?.display) composition.subject.display = name;
-		renameReferences(bundle, (reference) => resolve(reference) === (patient as FhirResource), name);
-	}
+	if (renamed && name) renameReferences(doc, patient, name);
 	return reissue(bundle, patient);
 }

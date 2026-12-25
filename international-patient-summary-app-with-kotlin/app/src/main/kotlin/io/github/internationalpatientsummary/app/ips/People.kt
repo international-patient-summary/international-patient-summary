@@ -3,7 +3,6 @@
 package io.github.internationalpatientsummary.app.ips
 
 import java.text.Normalizer
-import java.time.LocalDate
 import java.util.Locale
 
 object People {
@@ -84,16 +83,12 @@ object People {
         val name = patient.name?.let(::nameKey)?.takeIf { it.isNotEmpty() }
         // Require a full date that exists, so neither a partial one nor a mistyped one
         // merges distinct patients.
-        val born = patient.birthDate?.trim()?.takeIf(::isCalendarDay)
+        val born = Format.calendarDay(patient.birthDate?.trim())
         if (name != null && born != null) keys.add("nb\u0000$name\u0000$born")
         return keys
     }
 
-    private fun isCalendarDay(date: String): Boolean =
-        FULL_DATE.matches(date) && runCatching { LocalDate.parse(date) }.isSuccess
-
     private val ACCENTED_SCRIPTS =
         setOf(Character.UnicodeScript.LATIN, Character.UnicodeScript.GREEK, Character.UnicodeScript.CYRILLIC)
     private val SPACES = Regex("\\s+")
-    private val FULL_DATE = Regex("""^\d{4}-\d{2}-\d{2}$""")
 }

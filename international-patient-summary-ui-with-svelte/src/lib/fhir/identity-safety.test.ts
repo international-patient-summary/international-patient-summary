@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { Bundle } from 'fhir/r4';
 import { indexBundle } from './bundle.ts';
 import { buildDocument, DocumentError } from './composition.ts';
+import { editPatient } from './patient-edit.ts';
 import { stateLabel } from './models.ts';
 import { listingOf } from '../service/service.ts';
 import { context } from '../test-helpers.ts';
@@ -47,6 +48,27 @@ describe.each([
 		const data = bundle('Patient/7', patients);
 		expect(() => buildDocument(data)).toThrow(DocumentError);
 		expect(listingOf('id', data).patient).toBeUndefined();
+	});
+
+	it('renames only displays that resolve to the edited patient after export and reopen', () => {
+		const observations = [BASE_A, BASE_B, undefined].map((base) => ({
+			fullUrl: base && base + '/Observation/o',
+			resource: {
+				resourceType: 'Observation',
+				subject: { reference: 'Patient/7', display: 'Original' }
+			}
+		}));
+		const data = bundle('Patient/7', [...patients, ...observations]);
+		const source = {
+			...data,
+			entry: [{ ...data.entry[0], fullUrl: BASE_A + '/Composition/c' }, ...data.entry.slice(1)]
+		};
+		const copy = editPatient(source, undefined, { family: 'New' });
+		const reopened = buildDocument(JSON.parse(copy.rawJson));
+		expect(reopened.patient?.name?.[0].family).toBe('New');
+		expect(reopened.bundle.entry!.slice(-3)).toMatchObject(
+			['New', 'Original', 'Original'].map((display) => ({ resource: { subject: { display } } }))
+		);
 	});
 
 	it('resolves when it is exact', () => {

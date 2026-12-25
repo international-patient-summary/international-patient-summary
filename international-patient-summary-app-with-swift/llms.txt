@@ -29,7 +29,7 @@
 ## Core (IPSKit)
 
 - [Check](IPSKit/Sources/IPSKit/Check.swift): M-CHECK-1/2, Refusal codes and pointers (the service's S-API-2)
-- [Document](IPSKit/Sources/IPSKit/Document.swift): references, patient, sections, entries
+- [Document](IPSKit/Sources/IPSKit/Document.swift): exact URI and contextual relative references, patient, sections and typed targets
 - [Sections](IPSKit/Sources/IPSKit/Sections.swift): IPS 2.0.1 section registry
 - [Absent](IPSKit/Sources/IPSKit/Absent.swift): none known, not recorded, unavailable, omitted
 - [Format](IPSKit/Sources/IPSKit/Format.swift): displayOf, names, strict dates and ages, exact-token quantities

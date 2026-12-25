@@ -115,9 +115,12 @@ function snippet(text, words) {
  * without a locale are English), then by title, heading then body hits.
  */
 export function search(index, target, limit = 50, languages = ['en']) {
-	const wanted = [...languages, 'en'].map((l) => l.split('-')[0].toLowerCase());
+	// Resolve tags against the indexes actually searched, including the fallback
+	// search. A language prefix alone loses aliases and regional preferences.
+	const locales = [...new Set(index.map((entry) => entry.l ?? DEFAULT_LOCALE))];
+	const wanted = preferredSearchLocales({ locales }, languages);
 	const rank = (locale) => {
-		const at = wanted.indexOf((locale ?? 'en').split('-')[0].toLowerCase());
+		const at = wanted.indexOf(locale ?? DEFAULT_LOCALE);
 		return at === -1 ? wanted.length : at;
 	};
 	const words = target.toLowerCase().split(/\s+/).filter(Boolean);

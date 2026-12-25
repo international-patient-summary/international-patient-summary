@@ -30,6 +30,11 @@ class PeopleTest {
         )
     }
 
+    @Test fun yearZeroDoesNotLinkTwoPeople() {
+        val patients = List(2) { summary("Pat Example", "0000-01-01") }
+        assertEquals(2, People.group(patients).size)
+    }
+
     @Test fun groupsKeepTheOrderGiven() {
         val a = summary("Ann", "2000-01-01", "urn:a" to "1")
         val b = summary("Bob", "2001-01-01", "urn:a" to "2")

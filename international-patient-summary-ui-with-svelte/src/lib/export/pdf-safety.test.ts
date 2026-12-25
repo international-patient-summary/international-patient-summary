@@ -7,7 +7,7 @@ import { drawsOf, runsOf } from './glyphs.ts';
 import { exportPdf, printable, type PdfDeps } from './pdf.ts';
 import { formatQuantityValue } from '../fhir/format.ts';
 import type { IpsDocument } from '../fhir/types.ts';
-import { allergiesDoc, context, exampleDoc } from '../test-helpers.ts';
+import { allergiesDoc, allergyReference, context, exampleDoc } from '../test-helpers.ts';
 
 const FONTS = join(import.meta.dirname, '..', '..', '..', 'static', 'fonts');
 
@@ -143,4 +143,23 @@ describe('names the fonts can and cannot draw', () => {
 		const { text } = await pdfOf(named('محمد'), 'zh-CN');
 		expect(text.replace(/\s/g, '')).toContain('部分字符无法打印');
 	});
+});
+
+it('keeps an allergy even if a report incorrectly lists it as a result', async () => {
+	const doc = allergiesDoc({
+		allergy: { code: { text: 'Test allergen' }, criticality: 'high' },
+		add: ['urn:uuid:report'],
+		resources: [
+			{
+				fullUrl: 'urn:uuid:report',
+				resource: {
+					resourceType: 'DiagnosticReport',
+					status: 'final',
+					code: { text: 'Test report' },
+					result: [{ reference: allergyReference() }]
+				}
+			}
+		]
+	});
+	expect(await pdfText(doc)).toContain('Test allergen');
 });

@@ -198,10 +198,34 @@ describe('entryFields', () => {
 		['two steps', [{ text: 'a' }, { text: 'b' }]],
 		['a maximum', [{ text: 'a', maxDosePerPeriod: {} }]],
 		['a second text', [{ text: 'a', patientInstruction: 'b' }]],
+		[
+			'text and a structured dose',
+			[{ text: 'Take as directed', doseAndRate: [{ doseQuantity: { value: 7.5, unit: 'mg' } }] }]
+		],
+		[
+			'instructions and a structured dose',
+			[
+				{
+					patientInstruction: 'Take as directed',
+					doseAndRate: [{ doseQuantity: { value: 7.5, unit: 'mg' } }]
+				}
+			]
+		],
+		[
+			'a frequency with an event',
+			[{ timing: { repeat: { frequency: 1, period: 1, periodUnit: 'd', when: ['MORN'] } } }]
+		],
+		['partial timing', [{ timing: { repeat: { period: 2, periodUnit: 'd' } } }]],
+		['an explicit non-PRN instruction', [{ asNeededBoolean: false }]],
+		['a typed dose', [{ doseAndRate: [{ type: { text: 'ordered' } }] }]],
+		['both dose forms', [{ doseAndRate: [{ doseQuantity: { value: 2 }, doseRange: {} }] }]],
 		['a count', [{ timing: { repeat: { count: 1 } } }]],
 		['a rate', [{ doseAndRate: [{ rateQuantity: {} }] }]]
 	])('does not offer a dosage with %s the viewer does not show', (_, dosage) => {
-		expect(values(docOf({ ...MEDICINE, dosage }))).not.toHaveProperty('dosage');
+		const doc = docOf({ ...MEDICINE, dosage });
+		expect(values(doc)).not.toHaveProperty('dosage');
+		expect(entryOf(edited(doc, { status: 'stopped' }))).toMatchObject({ dosage });
+		expect(entryOf(edited(doc, { dosage: 'Take with food' }))).toMatchObject({ dosage });
 	});
 
 	it('offers nothing for a prescription, a changed meaning or a contained entry', () => {
@@ -381,4 +405,38 @@ describe('editEntry', () => {
 		if (div?.includes('Old')) expect(text.div).toContain('<p>Old words</p></div>');
 		expect(sanitizeNarrative(text.div)).toContain('Changed &lt;here&gt; &amp; now');
 	});
+});
+
+it('keeps the wrong target of a medicine reference intact when renaming', () => {
+	const condition = { ...CONDITION, id: 'x' };
+	const doc = docOf(
+		{ ...MEDICINE, medicationReference: { reference: 'Condition/x', display: 'Test medicine' } },
+		[condition]
+	);
+	expect(values(doc).name).toBe('Test medicine');
+	const copy = edited(doc, { name: 'New medicine' });
+	expect(copy.resolve('Condition/x')).toEqual(condition);
+	expect(values(copy).name).toBe('New medicine');
+});
+
+it('only changes displays that name this condition under their own base', () => {
+	const doc = docOf(CONDITION);
+	const entries = doc.bundle.entry!;
+	entries[0].fullUrl = 'https://a.example/Composition/c';
+	entries[2].fullUrl = 'https://a.example/Condition/e';
+	const other = { reference: 'Condition/e', display: 'Other condition' };
+	const source = buildDocument({
+		...doc.bundle,
+		entry: [
+			...entries,
+			{ fullUrl: 'https://b.example/Condition/e', resource: { ...CONDITION, id: 'e' } },
+			{
+				fullUrl: 'https://b.example/Observation/o',
+				resource: { resourceType: 'Observation', focus: [other] }
+			}
+		]
+	});
+	const changed = edited(source, { name: 'New condition' });
+	expect(changed.composition.section![0].entry![0].display).toBe('New condition');
+	expect(changed.bundle.entry!.at(-1)?.resource).toMatchObject({ focus: [other] });
 });

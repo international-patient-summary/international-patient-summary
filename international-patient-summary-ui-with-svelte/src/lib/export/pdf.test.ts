@@ -219,54 +219,59 @@ describe('one-page PDF', () => {
 		expect(squash(text)).toContain(squash('No known food allergy'));
 	});
 
-	it('keeps written exponent tokens (1e-21, 1e+21), comparator and reference bounds in the PDF', async () => {
-		const raw = JSON.stringify({
-			resourceType: 'Bundle',
-			type: 'document',
-			entry: [
-				{
-					fullUrl: 'urn:uuid:c',
-					resource: {
-						resourceType: 'Composition',
-						type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
-						subject: { reference: 'urn:uuid:p' },
-						section: [
-							{
-								code: { coding: [{ system: 'http://loinc.org', code: '30954-2' }] },
-								entry: [{ reference: 'urn:uuid:e1' }]
-							}
-						]
+	it.each(['1e-21', '1.00e+309'])(
+		'keeps %s, comparator and reference bounds in the PDF',
+		async (token) => {
+			const raw = JSON.stringify({
+				resourceType: 'Bundle',
+				type: 'document',
+				entry: [
+					{
+						fullUrl: 'urn:uuid:c',
+						resource: {
+							resourceType: 'Composition',
+							type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+							subject: { reference: 'urn:uuid:p' },
+							section: [
+								{
+									code: { coding: [{ system: 'http://loinc.org', code: '30954-2' }] },
+									entry: [{ reference: 'urn:uuid:e1' }]
+								}
+							]
+						}
+					},
+					{
+						fullUrl: 'urn:uuid:p',
+						resource: { resourceType: 'Patient', name: [{ family: 'Exp' }] }
+					},
+					{
+						fullUrl: 'urn:uuid:e1',
+						resource: {
+							resourceType: 'Observation',
+							status: 'final',
+							code: { text: 'Trace' },
+							valueQuantity: { value: 1e-21, comparator: '<', unit: 'mmol/L' },
+							referenceRange: [
+								{ low: { value: 1e-21, unit: 'mmol/L' }, high: { value: 1e21, unit: 'mmol/L' } }
+							]
+						}
 					}
-				},
-				{ fullUrl: 'urn:uuid:p', resource: { resourceType: 'Patient', name: [{ family: 'Exp' }] } },
-				{
-					fullUrl: 'urn:uuid:e1',
-					resource: {
-						resourceType: 'Observation',
-						status: 'final',
-						code: { text: 'Trace' },
-						valueQuantity: { value: 1e-21, comparator: '<', unit: 'mmol/L' },
-						referenceRange: [
-							{ low: { value: 1e-21, unit: 'mmol/L' }, high: { value: 1e21, unit: 'mmol/L' } }
-						]
-					}
-				}
-			]
-		});
-		const data = JSON.parse(raw);
-		recordDecimals(data, raw);
-		const doc = buildDocument(data);
-		const result = await exportPdf(
-			doc,
-			context('en-US'),
-			{ title: 'x.pdf', now: NOW },
-			await deps()
-		);
-		const { text } = await pdfText(result.bytes);
-		expect(text).toContain('<1e-21');
-		expect(text).toContain('1e-21');
-		expect(text).toContain('1e+21');
-	});
+				]
+			}).replaceAll('1e-21', token);
+			const data = JSON.parse(raw);
+			recordDecimals(data, raw);
+			const doc = buildDocument(data);
+			const result = await exportPdf(
+				doc,
+				context('en-US'),
+				{ title: 'x.pdf', now: NOW },
+				await deps()
+			);
+			const { text } = await pdfText(result.bytes);
+			expect(text).toContain('<' + token);
+			expect(text).toContain('1e+21');
+		}
+	);
 
 	it('runs to two pages, never dropping an allergy, when must-show content cannot fit', async () => {
 		const doc = fixtureDoc('eighty-allergies.json');

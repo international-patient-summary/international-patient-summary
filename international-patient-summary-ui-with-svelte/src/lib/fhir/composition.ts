@@ -129,7 +129,7 @@ export function buildDocument(data: unknown): IpsDocument {
 	): FhirResource | undefined =>
 		index.resolve(
 			reference,
-			fromFullUrl ?? (fromResource && index.fullUrlOf(fromResource)) ?? compositionFullUrl,
+			fromFullUrl ?? (fromResource ? index.fullUrlOf(fromResource) : compositionFullUrl),
 			fromResource
 		)?.resource;
 
@@ -191,7 +191,7 @@ export function buildDocument(data: unknown): IpsDocument {
 				continue;
 			}
 			// A contained resource has no fullUrl of its own.
-			const fullUrl = reference.startsWith('#') ? undefined : hit.fullUrl;
+			const fullUrl = reference.trim().startsWith('#') ? undefined : hit.fullUrl;
 			const entry: ResolvedEntry = { reference, resource: hit.resource, fullUrl };
 			const kind = absentKindOfResource(hit.resource, (r) => resolve(r, hit.fullUrl, hit.resource));
 			if (kind) {

@@ -16,6 +16,8 @@ interface Case {
 	bundle: Record<string, unknown>;
 	patient: string | null;
 	listed: string | null;
+	medications?: string[];
+	devices?: string[];
 	allergies?: { state: string; entries: string[]; alert?: string[] };
 }
 
@@ -28,7 +30,8 @@ beforeAll(async () => {
 const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
 const { cases } = JSON.parse(readFileSync(FILE, 'utf8')) as { cases: Case[] };
 
-describe.each(cases)('$name', ({ bundle, patient, listed, allergies }) => {
+describe.each(cases)('$name', (item) => {
+	const { bundle, patient, listed, allergies } = item;
 	it('opens for the patient meant, or not at all', () => {
 		if (patient === null) expect(() => buildDocument(bundle)).toThrow(DocumentError);
 		else expect(buildDocument(bundle).patient?.name?.[0]?.family).toBe(patient);
@@ -37,6 +40,16 @@ describe.each(cases)('$name', ({ bundle, patient, listed, allergies }) => {
 	it('is listed under that name only', () => {
 		expect(listingOf('id', bundle).patient).toBe(listed ?? undefined);
 	});
+
+	for (const key of ['medications', 'devices'] as const) {
+		if (item[key])
+			it('reads the ' + key + ' section', () => {
+				const doc = buildDocument(bundle);
+				const section = doc.sections.find((s) => s.key === key)!;
+				expect(section.state).toBe('known');
+				expect(sectionModels(section, doc, context()).map((m) => m.title)).toEqual(item[key]);
+			});
+	}
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {
 		const doc = buildDocument(bundle);

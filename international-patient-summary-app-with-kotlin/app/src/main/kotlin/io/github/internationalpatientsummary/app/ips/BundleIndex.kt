@@ -74,7 +74,7 @@ class BundleIndex(bundle: JsonElement) {
     companion object {
         private val TYPE_ID = Regex("""(?:^|/)([A-Z][A-Za-z]+)/([A-Za-z0-9\-.]{1,64})(?:/_history/([^/]+))?$""")
         private val HISTORY_SUFFIX = Regex("""/_history/[^/]+$""")
-        private val ABSOLUTE_REF = Regex("""^(?:https?://|urn:)""", RegexOption.IGNORE_CASE)
+        private val ABSOLUTE_REF = Regex("""^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)""")
 
         /** "Type/id" from a reference or fullUrl, or null when it has none. */
         fun typeIdOf(reference: String): String? =

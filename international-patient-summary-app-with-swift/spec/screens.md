@@ -28,8 +28,8 @@
   parts-only name needs a given or family name so a title alone cannot
   identify someone in the banner or family list.
   A valid partial birth date stays partial. If a birth date cannot be
-  parsed, show its source text rather than inventing a date. Show an age
-  only for a valid, full birth date that is not in the future.
+  parsed (including year zero), show its source text. Show an age only for
+  a valid, full birth date that is not in the future.
   The age is written in the units a clinician reads for that age (the NHS
   Common User Interface bands, as Lily Design System's `ageParts`), counted
   in whole calendar units from the birth date to today, in the reader's
@@ -52,9 +52,10 @@
   (`code`, `medicationCodeableConcept` or the referenced Medication's
   `code`, `vaccineCode`, the referenced Device's `type`; for an allergy with
   no `code`, the first `substance` its reactions name); an entry nothing
-  names shows its resource type and says it has no description. Detail
-  lines, when
-  present: status (clinical, verification, or `status`); criticality and
+  names shows its resource type and says it has no description.
+  Only a Medication or Device supplies the corresponding referenced concept
+  or absence code. For a missing or mistyped target use the reference display.
+  Detail lines, when present: status (clinical, verification, or `status`); criticality and
   reactions (allergies); dosage text (medications); onset or effective or
   occurrence date, else `date` or `recordedDate`; value with unit, or value text, and interpretation
   (observations). A JSON numeric clinical value is written with its exact
@@ -133,13 +134,13 @@ an adult for their parents, a carer for the people they look after.
 - **M-PEOPLE-1 Same person.** Two summaries are about the same person when
   their patients share an identifier (the same `system` and `value`; an
   identifier without a `system` links nothing), or
-  when both have a name and a birth date and these are the same (the name
-  as the banner writes it, ignoring case, accents and spacing; vowel signs,
-  tone marks and voicing marks, as in Hindi, Thai and Japanese, are part of
-  the name, never accents). The link is
-  transitive. A summary whose patient has no identifier and lacks a name or
-  a birth date is a person of its own. Linking is for display only: no
-  document is merged or changed.
+  when both have the same name and valid full birth date (year 0001–9999).
+  Compare the name as the banner writes it, ignoring case, accents and
+  spacing. Vowel signs, tone marks and voicing marks, as in Hindi, Thai
+  and Japanese, are part of the name. The link is transitive. A summary
+  whose patient has no identifier and lacks a name or a birth date is a
+  person of its own. Linking is for display only: no document is merged or
+  changed.
 - **M-PEOPLE-2 Grouped list.** The Summaries list is grouped by person.
   Each person has a heading (their name from their newest summary, or
   "Patient not named"; their relationship, if set; and their birth date)

@@ -92,7 +92,7 @@
       {
         "name": "store",
         "path": "src/store.rs",
-        "description": "SQL"
+        "description": "SQL for storage, access logs and patient matching in the document list"
       },
       {
         "name": "migrations",

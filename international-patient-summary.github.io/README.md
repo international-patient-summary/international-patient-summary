@@ -18,6 +18,9 @@ The interface is built from the [Lily Design System](https://github.com/LilyDesi
 
 All three are ordinary npm dependencies. Only the theme stylesheets are vendored.
 
+Search uses the same locale preferences to choose indexes and rank results. For
+example, a browser requesting `fil-PH` gets `tl-001` matches ahead of English.
+
 ## Develop
 
 Requires Node.js 26 or later and pnpm 11 (`packageManager` pins pnpm 11.21.0).

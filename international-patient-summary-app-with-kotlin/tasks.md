@@ -155,3 +155,7 @@ See the [shared release checklist](../tasks.md) for cross-platform work.
 - [x] 2026-12-19: Dependabot PR #36 closed unapplied: all three updates are still held back as below. `.github/dependabot.yml` ignores them; remove each ignore with its move.
 - [ ] Move Kotlin to 2.5 once CodeQL supports it.
 - [ ] Move AGP to 9.5.3 together with `lily-design-system-kotlin`, and the Lily revision pinned in `android-check`.
+
+## 25 December 2026 audit
+
+- [x] M-READ-1, M-VIEW-1/4 and M-PEOPLE-1. Check URI schemes, wrong-type targets and year zero.
