@@ -127,6 +127,22 @@ describe('exponent precision (1e-21, 1e+21)', () => {
 		expect(exportYaml(doc.bundle, 'YAML', viewer.loaded?.rawJson)).toContain('1e+21');
 	});
 
+	it('shows an exponent beyond the finite range but never makes a meter from it', () => {
+		const raw = EXP_BUNDLE.replaceAll('1e-21', '1.00e+309');
+		const parsed = parseText(raw, { filename: 'exp.json' });
+		expect(viewer.open({ ...parsed, source: { kind: 'text' } })).toBe(true);
+		const doc = viewer.doc!;
+		const results = doc.sections.find((s) => s.key === 'results')!;
+		const first = sectionModels(results, doc, context())[0];
+		expect(first).toMatchObject({ value: '<1.00e+309', meter: undefined });
+		expect(spaces(exportMarkdown(doc, context())).replaceAll('\\', '')).toContain(
+			'&lt;1.00e+309 mmol/L'
+		);
+		expect(exportJson(doc.bundle, viewer.loaded?.rawJson)).toContain('1.00e+309');
+		const yaml = exportYaml(doc.bundle, 'YAML', viewer.loaded?.rawJson);
+		expect(parseText(yaml, { filename: 'exp.yaml' }).rawJson).toContain('1.00e+309');
+	});
+
 	it('records exponent numbers even when String(Number(n)) === n', () => {
 		const text = '{"a":{"value":1e-21},"b":{"value":1e+21}}';
 		const data = JSON.parse(text);

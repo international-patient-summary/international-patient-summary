@@ -1,6 +1,6 @@
 {
 	"name": "international-patient-summary.github.io",
-	"version": "0.2.4",
+	"version": "0.2.5",
 	"description": "International Patient Summary website",
 	"type": "module",
 	"private": true,

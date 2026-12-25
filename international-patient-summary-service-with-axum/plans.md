@@ -65,3 +65,7 @@ re-sent document is a `409` rather than a duplicate.
 Done: the list query stops after 30 seconds, and [deployment.md](deployment.md) has the backup
 and restore steps. To decide (P3-T6, P5-T2): retention of stored records and the access log. The container image was
 removed (2026-12-05): it had to listen on every interface.
+
+## 25 December 2026 audit
+
+Normalise the subject reference once per document and limit the list query’s relative lookup to references without a scheme or network authority.

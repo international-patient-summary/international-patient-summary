@@ -274,12 +274,11 @@ export function formatQuantityValue(
 ): string | undefined {
 	if (!quantity) return undefined;
 	const unit = quantity.unit ?? quantity.code ?? '';
+	const written = exact && exactQuantity(quantity, unit, locale);
+	if (written) return written;
 	if (typeof quantity.value !== 'number' || !Number.isFinite(quantity.value))
 		return unit || undefined;
-	return (
-		(exact ? exactQuantity(quantity, unit, locale) : undefined) ??
-		quantityText(quantity.value, unit, locale, comparatorOf(quantity))
-	);
+	return quantityText(quantity.value, unit, locale, comparatorOf(quantity));
 }
 
 /** A result's number only, for ObservationView's value prop (the unit goes separately). */
@@ -287,12 +286,11 @@ export function formatQuantityNumber(
 	quantity: Quantity | undefined,
 	locale: string
 ): string | undefined {
-	if (!quantity || typeof quantity.value !== 'number' || !Number.isFinite(quantity.value))
-		return undefined;
-	return (
-		exactQuantity(quantity, '', locale) ??
-		quantityText(quantity.value, '', locale, comparatorOf(quantity))
-	);
+	if (!quantity) return undefined;
+	const written = exactQuantity(quantity, '', locale);
+	if (written) return written;
+	if (typeof quantity.value !== 'number' || !Number.isFinite(quantity.value)) return undefined;
+	return quantityText(quantity.value, '', locale, comparatorOf(quantity));
 }
 
 export function formatRange(

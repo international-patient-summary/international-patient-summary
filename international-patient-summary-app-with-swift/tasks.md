@@ -157,3 +157,7 @@ See the [shared release checklist](../tasks.md) for cross-platform work.
 ## Phase 15 — Forgetting a person
 
 - [x] P15-T1 The confirmation says how many summaries Forget this person deletes (M-PEOPLE-4, UI `testFamiliesAndCarers`). The new string is a machine draft in every language, as the others are.
+
+## 25 December 2026 audit
+
+- [x] M-READ-1 and M-VIEW-4. Check unfamiliar schemes, padded references and wrong-type medication and device targets.

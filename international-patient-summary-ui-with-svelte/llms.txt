@@ -32,7 +32,7 @@
 
 ## Modules
 
-- [FHIR core](src/lib/fhir/): framework-free parsing, references, sections, absent states, formatting
+- [FHIR core](src/lib/fhir/): JSON and YAML number preservation, contextual references, sections, absent states and formatting
 - [Export](src/lib/export/): JSON, YAML, Markdown, one-page PDF
 - [Service contract](src/lib/service/service.ts): the backend API as IpsService; its IPS check and refusal codes
 - [Tour service](src/lib/service/tour-service.ts): in-memory IpsService for the tour
@@ -41,7 +41,7 @@
 - [Tour session](src/lib/tour.svelte.ts): demo sign-in, seeding, open, delete, sign-out
 - [Viewer state](src/lib/state.svelte.ts): the open document, in memory only
 - [Patient editing](src/lib/fhir/patient-edit.ts): the editable patient details, and a copy with them changed (spec §6.11)
-- [Entry editing](src/lib/fhir/entry-edit.ts): the editable parts of a clinical entry, and a copy with them changed (spec §6.12)
+- [Entry editing](src/lib/fhir/entry-edit.ts): clinical edits that preserve hidden dosage details and unrelated resources (spec §6.12)
 
 ## Locales
 

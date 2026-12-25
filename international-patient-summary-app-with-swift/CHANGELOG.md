@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — 2026-12-25
+
+- An unmatched URL can no longer select a local patient by ID. Medication and device references
+  use the supplied display when the target is missing or has the wrong resource type.
+
 ## 0.2.4 — 2026-12-24
 
 - The PDF loses nothing of a text taller than a page. An allergy list written as one long narrative was cut off at

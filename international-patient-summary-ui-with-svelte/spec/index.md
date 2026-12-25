@@ -407,10 +407,11 @@ Principles:
   Parse with the YAML 1.2 **core** schema (no YAML 1.1 coercions such as
   `no` → `false` or sexagesimal numbers), `uniqueKeys: true`, a low
   `maxAliasCount` (defend against alias-expansion bombs), no custom
-  tags, and a single document only (reject multi-document streams).
+  tags, string mapping keys and a single document only (reject multi-document streams).
   Values YAML would type differently from FHIR JSON (e.g. an unquoted
   `2024-01-01` stays a string in the core schema; `.inf`, `.nan` are
-  rejected) are covered by tests.
+  rejected) are covered by tests. Convert hexadecimal and octal integer tokens
+  to exact decimal integers before exporting them or formatting results.
 
 - **F-LOAD-8 Import selection.** On Home, only the latest file, paste, URL
   or bundled example selection may show a document or a loading error.
@@ -423,7 +424,9 @@ A reference resolves to an exact `fullUrl`, then `Type/id` under the referring
 resource's own base, then a `Type/id` anywhere; `#id` resolves within the
 referring resource's `contained` entries. An `id` is letters, digits, `-` and
 `.`, at most 64, and a `fullUrl` that does not end in `Type/id` has no base. A `/_history/{version}` must equal
-`meta.versionId`, and an absolute reference only matches exactly. When the
+`meta.versionId`, and an absolute reference only matches exactly.
+Ignore surrounding whitespace when matching references. A URI with any
+scheme or a reference starting with `//` requires an exact URL match. When the
 first of these steps that matches (or `#id`) finds more than one match, the
 reference is **unresolved**, so that entry order never chooses a patient.
 
@@ -450,7 +453,8 @@ Errors block rendering; warnings and info render in a collapsible
   filtered entries, say that the section lists no active entries. Never say
   that while an entry is unresolved: say beside the section's list how many
   entries could not be found (§6.2). Name an entry of another type, such as
-  a Condition, there too.
+  a Condition, there too. Group only Observations actually included in
+  a DiagnosticReport. An invalid result link cannot hide another entry.
   For patient and author names, use the first readable official name, then
   usual, then any other current use, then old or maiden. Display nonblank
   name text as supplied, trimming outer whitespace. When constructing a
@@ -497,7 +501,8 @@ Errors block rendering; warnings and info render in a collapsible
   integer, range, ratio, components and reference range show every digit the
   document wrote (`4.00` is never `4`, and a long decimal is never shortened),
   with the locale's grouping and decimal sign; a number written with an
-  exponent is shown as written. This holds on screen, in an entry's source,
+  exponent is shown as written, even outside the finite JavaScript range.
+  A unit without a number never hides a stated absence reason. This holds on screen, in an entry's source,
   Markdown, PDF and both data exports, for documents from a file, pasted
   text, a web address, the tour or the service (`src/lib/fhir/decimals.ts`).
   A comparison, a meter or a calculation may read the number; what a person
@@ -685,8 +690,10 @@ viewer will work with the backend service, without needing it.
   the guide") explains the current step as "Name (step n of 3)".
 - **F-TOUR-4 Summaries.** A Lily `DocumentList` of stored documents, newest
   first, each with the subject's name (none when the subject reference is
-  ambiguous, §6.2; a versioned one names only that `meta.versionId`, as the
-  service's list does), the Composition title and date, and
+  ambiguous, §6.2). Ignore surrounding reference whitespace and require
+  exact URL matches for all schemes and `//` references. A versioned
+  reference names only that `meta.versionId`, as the
+  service's list does. Show the Composition title and date, and
   Open and Delete buttons whose accessible names include the document.
   "Reset the tour" restores the five examples.
 - **F-TOUR-5 Viewing.** Open shows the ordinary viewer (§6.3–§6.7) with
@@ -788,6 +795,8 @@ about. Clinical entries are §6.12.
   altered. Everything else keeps its value, order and written digits
   (F-VIEW-8). With a changed name, its old whole-name `text` goes (or, when the text was
   edited, the parts it said), and references that display the patient's name show the new one.
+  Resolve each display under its own entry's base (§6.2). An ambiguous
+  reference or one belonging to another patient stays untouched.
 - **F-EDIT-4 No longer the issued document.** The copy gets a new
   `Bundle.identifier` (a `urn:uuid:`) and `timestamp` where it had them, and loses
   `Bundle.signature` and `Patient.text`, the generated text that repeats the old
@@ -812,7 +821,10 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   reaction. A condition: name, statuses, onset, date resolved. A medicine: name,
   dosage, status, dates. A part is left out when one field cannot say it whole:
   an onset that is not a date, a reaction with a description, or a dosage with
-  anything the viewer does not show. A prescription (MedicationRequest) is its prescriber's order and is not
+  anything the viewer does not show. This includes text or instructions
+  beside a structured amount, incomplete repeat intervals and event timing
+  alongside frequency. Ignore edits to such a dosage even if supplied directly.
+  A prescription (MedicationRequest) is its prescriber's order and is not
   edited, nor is an entry with a `modifierExtension`. Entries are not added or
   deleted: one made in error is marked "Entered in error".
 - **F-ENTRY-2 Checks.** A name may be corrected, not removed. Dates are real; an
@@ -824,7 +836,9 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   says so first.
 - **F-ENTRY-3 The result.** As F-EDIT-3, F-EDIT-4 and F-EDIT-6, for the entry. A
   new name is text alone: the old code goes, with a reaction's old substance, or
-  the old Medication unless something else uses it. An edited dosage is text
+  the old Medication unless something else uses it. Only a Medication can
+  supply its name or be removed. A reference to a different type keeps its
+  target intact and uses the reference display. An edited dosage is text
   alone. The entry's `asserter` or `informationSource` goes, as they did not say
   this; its `recorder` stays.
 - **F-ENTRY-4 Marked for good.** The entry gets the security label `PATAST`

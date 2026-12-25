@@ -2,7 +2,16 @@
 
 These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Handoff, 2026-12-24
+## Audit follow-up, 2026-12-25
+
+The [25 December report](docs/audits/2026-12-25.md) records the original reproductions.
+
+- [x] 1–3. Preserve other patients' displays, hidden dosage details and wrong-type reference targets during edits. Check medication and device types on both apps.
+- [x] 4–5. Match references consistently across readers. Keep an allergy visible even inside a section with a broken report result.
+- [x] 6–7. Show masked results and large exponents correctly. Preserve non-decimal YAML integers and require string keys.
+- [x] 8–9. Keep year zero out of Android age and grouping. Rank website search hits using the same aliases as locale selection.
+
+## Handoff, 2026-12-25
 
 Start here. Git keeps the older handoffs: `git show 4ddb552:tasks.md`.
 
@@ -13,6 +22,9 @@ releases.
 
 **Newest work.**
 
+- 25 December, 0.2.5 fixes all nine findings in the [audit](docs/audits/2026-12-25.md).
+  See the [follow-up](#audit-follow-up-2026-12-25) for the shared reader and editor changes.
+  Website search ranks results by the same locale preferences used to choose indexes.
 - 24 December, 0.2.4: both apps' PDFs no longer cut off a text taller than a page, an allergy list among them; the
   viewer's PDF warns of characters it cannot draw; website section links open below the header; browser tests for the
   website; tests for `bin/publish`, `tools/` and `translations.py`; CodeQL skips Swift where a pull request has none.
@@ -27,14 +39,14 @@ releases.
 - 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
   FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Last verified.** 2026-12-24, local, Postgres 19: service format, clippy, 53 tests, 98.63% of lines, Rust
-1.98.1, 1.99.1 and 1.100.1 and benchmarks at 0.2.2 (parse 171 us, check 115 ns, NUL scan 15 us); viewer lint, types, 678
-unit tests (19 skipped; 100% of lines, 96.01% of branches), 93 browser tests, 3 against the real service (0.2.3);
-website lint, types, build, 14 tests, 15 browser tests; IPSKit 134 tests; the iOS app's 46 unit and 13 UI tests on an iPhone 18
-Pro Max, iOS 27.2 (3 skipped: iPad and older iOS); Android unit tests, build and lint; translations and the
-crypto inventory.
+**Last verified.** On 25 December the audit fixes passed 53 service tests with PostgreSQL,
+710 viewer tests (24 conditional skips, 100% line coverage), 93 viewer browser tests and three
+against the real service. The website passed 16 unit and 15 browser tests. IPSKit passed 134
+tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad tests on iOS 27.2.
+The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
+specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.4` (mobile build 6). The service is published on crates.io; the
+**Versions.** Every project is `0.2.5` (mobile build 7). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 

@@ -129,3 +129,7 @@ infant and child ages in days, weeks, months, or years by band with ICU
 
 Confirmations for Forget this person state how many summaries will be deleted
 (M-PEOPLE-4).
+
+## 25 December 2026 audit
+
+Check the referenced type before reading a medicine or device. Apply one full-date check to age and patient grouping.

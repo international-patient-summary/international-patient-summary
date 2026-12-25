@@ -10,7 +10,6 @@ import type {
 	Condition,
 	Dosage,
 	FhirResource,
-	Medication,
 	MedicationStatement
 } from 'fhir/r4';
 import {
@@ -18,6 +17,7 @@ import {
 	openCopy,
 	reissue,
 	renameReferences,
+	referencesTo,
 	setPrimitive,
 	words,
 	type Edited,
@@ -144,7 +144,7 @@ function problemFields(r: Condition): EntryField[] {
 }
 
 const SHOWN_DOSAGE = ['id', 'sequence', 'text', 'patientInstruction', 'timing', 'route'];
-const SHOWN_REPEAT = ['frequency', 'period', 'periodUnit', 'when'];
+const SHOWN_REPEAT = ['frequency', 'period', 'periodUnit'];
 const subset = (value: object | undefined, keys: string[]) =>
 	Object.keys(value ?? {}).every((key) => keys.includes(key));
 
@@ -155,15 +155,26 @@ const subset = (value: object | undefined, keys: string[]) =>
 function dosageIsAllShown(dosage: Dosage[]): boolean {
 	if (dosage.length === 0) return true;
 	const [first] = dosage;
+	const repeat = first.timing?.repeat;
+	const dose = first.doseAndRate?.[0];
+	// The single text field uses text OR dose, and frequency OR event timing.
+	// Never replace structured details missing from that field.
 	return (
 		dosage.length === 1 &&
 		subset(first, [...SHOWN_DOSAGE, 'asNeededBoolean', 'asNeededCodeableConcept', 'doseAndRate']) &&
 		!(first.text && first.patientInstruction) &&
 		subset(first.timing, ['code', 'repeat']) &&
 		!(first.timing?.code && first.timing.repeat) &&
-		subset(first.timing?.repeat, SHOWN_REPEAT) &&
+		(!repeat ||
+			(repeat.when
+				? subset(repeat, ['when'])
+				: !!(repeat.frequency && repeat.period && repeat.periodUnit) &&
+					subset(repeat, SHOWN_REPEAT))) &&
+		!(dose && (first.text || first.patientInstruction)) &&
+		!(dose?.doseQuantity && dose.doseRange) &&
+		first.asNeededBoolean !== false &&
 		list(first.doseAndRate).length <= 1 &&
-		subset(first.doseAndRate?.[0], ['type', 'doseQuantity', 'doseRange'])
+		subset(dose, ['doseQuantity', 'doseRange'])
 	);
 }
 
@@ -172,9 +183,10 @@ function medicationFields(
 	doc: IpsDocument,
 	{ locale, t }: FormatContext
 ): EntryField[] {
-	const medication = doc.resolve(r.medicationReference?.reference, undefined, r) as
-		Medication | undefined;
-	const concept = r.medicationCodeableConcept ?? medication?.code;
+	const target = doc.resolve(r.medicationReference?.reference, undefined, r);
+	const concept =
+		r.medicationCodeableConcept ??
+		(target?.resourceType === 'Medication' ? target.code : undefined);
 	const dosage = summariseDosage(r.dosage, locale, t);
 	return [
 		{ key: 'name', value: displayOf(concept) ?? r.medicationReference?.display ?? '' },
@@ -283,16 +295,7 @@ function setProblem(r: Condition, patch: EntryPatch): void {
 
 /** True when anything in the document still points at `target`. */
 function isReferenced(doc: IpsDocument, target: FhirResource): boolean {
-	const points = (value: unknown, from: FhirResource): boolean => {
-		if (typeof value !== 'object' || value === null) return false;
-		const { reference } = value as { reference?: unknown };
-		if (typeof reference === 'string' && doc.resolve(reference, undefined, from) === target)
-			return true;
-		return Object.values(value).some((child) => points(child, from));
-	};
-	return list(doc.bundle.entry).some(
-		(e) => !!e?.resource && points(e.resource, e.resource as FhirResource)
-	);
+	return !referencesTo(doc, target).next().done;
 }
 
 function setMedication(r: MedicationStatement, patch: EntryPatch, doc: IpsDocument): void {
@@ -301,7 +304,7 @@ function setMedication(r: MedicationStatement, patch: EntryPatch, doc: IpsDocume
 		const old = doc.resolve(r.medicationReference?.reference, undefined, r);
 		delete r.medicationReference;
 		r.medicationCodeableConcept = { text: patch.name };
-		if (old && !isReferenced(doc, old)) {
+		if (old?.resourceType === 'Medication' && !isReferenced(doc, old)) {
 			doc.bundle.entry = doc.bundle.entry!.filter((e) => e?.resource !== old);
 			if (r.contained) r.contained = r.contained.filter((c) => c !== old);
 			if (r.contained?.length === 0) delete r.contained;
@@ -311,7 +314,7 @@ function setMedication(r: MedicationStatement, patch: EntryPatch, doc: IpsDocume
 		setPrimitive(r, 'status', patch.status);
 		delete r.statusReason;
 	}
-	if (patch.dosage !== undefined) {
+	if (patch.dosage !== undefined && dosageIsAllShown(list(r.dosage))) {
 		if (patch.dosage) r.dosage = [{ text: patch.dosage }];
 		else delete r.dosage;
 	}
@@ -370,13 +373,13 @@ export function editEntry(
 	note: { text: string; locale: string }
 ): Edited {
 	const doc = openCopy(source.bundle, rawJson);
-	const { bundle, resolve } = doc;
+	const { bundle } = doc;
 	const r = bundle.entry![positionOf(source, resource)].resource as EditableEntry;
 
 	if (r.resourceType === 'AllergyIntolerance') setAllergy(r, patch);
 	else if (r.resourceType === 'Condition') setProblem(r, patch);
 	else setMedication(r, patch, doc);
-	if (patch.name) renameReferences(bundle, (ref) => resolve(ref) === r, patch.name);
+	if (patch.name) renameReferences(doc, r, patch.name);
 	if (!patientAsserted(r))
 		r.meta = { ...r.meta, security: [...list(r.meta?.security), { ...PATIENT_ASSERTED }] };
 	for (const { section, entries } of doc.sections)

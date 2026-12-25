@@ -163,7 +163,9 @@ it, or with a wrong one, `401`, before anything below.
   64), and a `fullUrl` that does not end in one has no base. A
   `/_history/{version}` must equal `meta.versionId`. Resolution considers every
   entry at the best matching step, and includes the subject only when that sole
-  match is a `Patient`. No section, entry, birth date or identifier is listed.
+  match is a `Patient`. Ignore surrounding whitespace when matching a reference.
+  Any URI scheme or leading `//` requires an exact URL match, without falling
+  back to a relative ID. No section, entry, birth date or identifier is listed.
   It has no `total`. Its query takes time in proportion to the entries it
   reads, and stops after 30 seconds, before the request does.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`

@@ -31,10 +31,12 @@ service's and viewer's limit) is refused as `too_large` before it is parsed.
 `id` is letters, digits, `-` and `.`, at most 64, and a `fullUrl` that does not
 end in `ResourceType/id` has no base. A
 `/_history/{version}` must equal `meta.versionId`, and an absolute reference
-only matches exactly. When the first step that matches (or `#id`) finds more
-than one match, the reference does not resolve, so entry order never chooses a
-patient. An entry whose reference does not resolve is shown as "Entry not found
-in this document", never dropped.
+only matches exactly. Ignore surrounding whitespace on references. Every URI
+scheme and every reference starting with `//` requires an exact match.
+When the first step that matches (or `#id`) finds more than one match, the
+reference does not resolve, so entry order never chooses a patient. An
+entry whose reference does not resolve is shown as "Entry not found in
+this document", never dropped.
 
 **M-READ-2** The subject is the Patient the Composition's `subject`
 resolves to. If it does not resolve, the summary still opens, and the

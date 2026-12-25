@@ -136,6 +136,24 @@ describe('parseText errors', () => {
 		expect(error(() => assertJsonCompatible(1n)).key).toBe('yamlNonFinite');
 	});
 
+	it('keeps hexadecimal and octal integers exactly across the safe integer boundary', () => {
+		const result = parseText(
+			'small: 0x1fffffffffffff\nlarge: 0x20000000000001\noctal: 0o400000000000000001\n',
+			{ filename: 'x.yaml' }
+		);
+		expect(result.rawJson).toBe(
+			'{"small":9007199254740991,"large":9007199254740993,"octal":9007199254740993}'
+		);
+	});
+
+	it('requires string keys even alongside preserved numbers', () => {
+		expect(error(() => parseText('x: 4.00\n1: a', { filename: 'x.yaml' })).key).toBe('invalidYaml');
+		expect(parseText('x: 4.00\n"1": a', { filename: 'x.yaml' }).rawJson).toContain('"1":"a"');
+		expect(error(() => parseText('x: 4.00\ny: .inf', { filename: 'x.yaml' })).key).toBe(
+			'yamlNonFinite'
+		);
+	});
+
 	it('keeps trailing zeros and exponents from YAML decimals including leading zeros', () => {
 		const yaml = [
 			'resourceType: Bundle',

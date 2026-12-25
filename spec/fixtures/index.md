@@ -13,6 +13,7 @@ Each case has:
 | `bundle`    | The document                                                               |
 | `patient`   | The family name of the patient an opened document shows, or `null` for none |
 | `listed`    | The family name a list names (viewer and service), or `null` for none       |
+| `medications`, `devices` | When given, the ordered entry names in a known section |
 | `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while
@@ -25,6 +26,10 @@ shown on opening but is not named in a list.
 | Android | `app/src/test/kotlin/.../ips/SharedFixturesTest.kt`                   |
 | iOS     | `IPSKit/Tests/IPSKitTests/SharedFixturesTests.swift`                  |
 | Service | `tests/main/api.rs` `a_list_agrees_with_the_shared_reader_fixtures`    |
+
+The reference cases include surrounding whitespace, unfamiliar schemes and
+network paths. A wrong-type target cannot name a medicine or device, and a
+report referring to an allergy cannot suppress it in the banner.
 
 Add a case here when a reading rule is added or a disagreement is found.
 

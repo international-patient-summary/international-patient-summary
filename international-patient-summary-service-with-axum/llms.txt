@@ -43,7 +43,7 @@
 - [crypto](src/crypto.rs): the process TLS provider (aws-lc-rs, X25519MLKEM768 first); spec §6.3
 - [auth](src/auth.rs): the access key; refuses to listen beyond loopback
 - [ips](src/ips.rs): structural IPS check and refusal codes
-- [store](src/store.rs): SQL
+- [store](src/store.rs): SQL for storage, access logs and patient matching in the document list
 - [migrations](migrations/): sqlx reversible migrations
 - [benchmarks](benches/ips.rs): Criterion benchmarks of JSON parsing, the IPS check, and NUL scanning
 - [tests](tests/main.rs): folded integration test binary (`tests/main/api.rs`, `tests/main/auth.rs`, `tests/main/binary.rs`, `tests/main/crypto.rs`, `tests/main/units.rs`, and `tests/main/support.rs`, their client and databases); fixtures in tests/fixtures/

@@ -207,3 +207,7 @@ multi-page full-summary PDF.
 - Keep commits small, one task per commit, task ID in the message.
 - When a task changes a spec claim, update [spec/index.md](spec/index.md)
   in the same commit.
+
+## 25 December 2026 audit
+
+Resolve edits from each referring resource. Keep incomplete dosages read-only, group only report Observations and preserve number tokens through every export.

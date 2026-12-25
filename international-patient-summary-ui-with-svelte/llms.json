@@ -58,7 +58,7 @@
 			{
 				"name": "FHIR core",
 				"path": "src/lib/fhir/",
-				"description": "framework-free parsing, references, sections, absent states, formatting"
+				"description": "JSON and YAML number preservation, contextual references, sections, absent states and formatting"
 			},
 			{
 				"name": "Export",
@@ -103,7 +103,7 @@
 			{
 				"name": "Entry editing",
 				"path": "src/lib/fhir/entry-edit.ts",
-				"description": "the editable parts of a clinical entry, and a copy with them changed (spec §6.12)"
+				"description": "clinical edits that preserve hidden dosage details and unrelated resources (spec §6.12)"
 			}
 		],
 		"Locales": [

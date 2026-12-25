@@ -75,7 +75,7 @@
       {
         "name": "Shared reader fixtures",
         "path": "spec/fixtures/index.md",
-        "description": "cases the viewer, both apps and the service must read alike (spec/fixtures/readers.json)"
+        "description": "shared cases for reference resolution, entry names and allergy alerts (spec/fixtures/readers.json)"
       },
       {
         "name": "Clinical reading rules",

@@ -678,7 +678,8 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	if (o.valueQuantity) {
 		const number = formatQuantityNumber(o.valueQuantity, locale);
 		if (number) return { value: number, unit: o.valueQuantity.unit ?? o.valueQuantity.code };
-		return { value: formatQuantityValue(o.valueQuantity, locale, true) ?? '' };
+		if (!o.dataAbsentReason)
+			return { value: formatQuantityValue(o.valueQuantity, locale, true) ?? '' };
 	}
 	if (o.valueCodeableConcept) return { value: displayOf(o.valueCodeableConcept) ?? '' };
 	if (typeof o.valueString === 'string') return { value: o.valueString };
@@ -1156,7 +1157,7 @@ export function sectionModels(
 		if (e.resource?.resourceType === 'DiagnosticReport')
 			for (const ref of Array.isArray(e.resource.result) ? e.resource.result : []) {
 				const hit = doc.resolve(ref?.reference, e.fullUrl, e.resource);
-				if (hit) grouped.add(hit);
+				if (hit?.resourceType === 'Observation') grouped.add(hit);
 			}
 	const models = section.entries.map((e) => (e.resource ? modelOf(e, doc, ctx) : undefined));
 	// A report that could not be shown shows no results: they then stand for themselves.

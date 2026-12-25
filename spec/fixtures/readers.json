@@ -1573,6 +1573,398 @@
 			},
 			"patient": "Alpha",
 			"listed": "Alpha"
+		},
+		{
+			"name": "another URI scheme cannot fall back to a local patient",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "ftp://other.example/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a network path cannot fall back to a local patient",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "//other.example/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "an exact URL with a custom scheme names its patient",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "x+doc.2-test://other.example/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "x+doc.2-test://other.example/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha"
+		},
+		{
+			"name": "ignore whitespace around a relative reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": " \tPatient/7 \n"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha"
+		},
+		{
+			"name": "a medicine and a device cannot take their names from another resource type",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "MedicationStatement/m"
+										},
+										{
+											"reference": "MedicationRequest/r"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "46264-8"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DeviceUseStatement/d"
+										}
+									]
+								}
+							],
+							"id": "c"
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"id": "m",
+							"status": "active",
+							"medicationReference": {
+								"reference": "Condition/x",
+								"display": "Test medicine"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationRequest",
+							"id": "r",
+							"status": "active",
+							"medicationReference": {
+								"reference": "Medication/missing",
+								"display": "Other medicine"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DeviceUseStatement",
+							"id": "d",
+							"status": "active",
+							"device": {
+								"reference": "Composition/c",
+								"display": "Test device"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "x",
+							"code": {
+								"coding": [
+									{
+										"system": "http://snomed.info/sct",
+										"code": "716186003",
+										"display": "No known allergy"
+									}
+								]
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"medications": [
+				"Test medicine",
+				"Other medicine"
+			],
+			"devices": [
+				"Test device"
+			]
+		},
+		{
+			"name": "an invalid report result never hides a high-criticality allergy",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "AllergyIntolerance/a"
+										},
+										{
+											"reference": "DiagnosticReport/r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"id": "a",
+							"criticality": "high",
+							"code": {
+								"text": "Test allergen"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"id": "r",
+							"status": "final",
+							"code": {
+								"text": "Test report"
+							},
+							"result": [
+								{
+									"reference": "AllergyIntolerance/a"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Test allergen",
+					"Test report"
+				],
+				"alert": [
+					"Test allergen"
+				]
+			}
 		}
 	]
 }

@@ -26,7 +26,7 @@ export interface BundleIndex {
 }
 
 const TYPE_ID = /(?:^|\/)([A-Z][A-Za-z]+)\/([A-Za-z0-9\-.]{1,64})(?:\/_history\/([^/]+))?$/;
-const ABSOLUTE_REF = /^(?:https?:\/\/|urn:)/i;
+const ABSOLUTE_REF = /^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/\/)/;
 
 /** "Type/id" from a reference or fullUrl, or undefined when it has none. */
 export function typeIdOf(reference: string): string | undefined {
@@ -105,6 +105,7 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 		fromResource?: FhirResource
 	): IndexedEntry | undefined {
 		if (!reference || typeof reference !== 'string') return undefined;
+		reference = reference.trim();
 		if (reference.startsWith('#') && reference.length > 1) {
 			const targetId = reference.slice(1);
 			const contained = (fromResource as { contained?: FhirResource[] } | undefined)?.contained;

@@ -258,17 +258,21 @@ macro_rules! list_select {
               s.entry \
             FROM ips_documents d \
             CROSS JOIN LATERAL ( \
+              SELECT btrim(d.listing #>> '{entry,0,resource,subject,reference}', \
+                           E' \\t\\n\\r\\f\\013\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000') AS ref \
+              OFFSET 0 \
+            ) subject \
+            CROSS JOIN LATERAL ( \
               SELECT d.listing #> '{entry,0,resource}' AS resource, \
-                     d.listing #>> '{entry,0,resource,subject,reference}' AS raw, \
-                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '(?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}/_history/([^/]+)$') AS version, \
-                     regexp_replace(d.listing #>> '{entry,0,resource,subject,reference}', '((?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})/_history/[^/]+$', '\\1') AS reference, \
-                     substring(d.listing #>> '{entry,0,resource,subject,reference}' from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') AS type_id, \
+                     subject.ref AS raw, \
+                     substring(subject.ref from '(?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}/_history/([^/]+)$') AS version, \
+                     regexp_replace(subject.ref, '((?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})/_history/[^/]+$', '\\1') AS reference, \
+                     substring(subject.ref from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') AS type_id, \
                      CASE WHEN (d.listing #>> '{entry,0,fullUrl}') ~* '^https?://' \
                            AND (d.listing #>> '{entry,0,fullUrl}') ~ '/[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}(?:/_history/[^/]+)?$' \
                           THEN regexp_replace(d.listing #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
                      END AS base, \
-                     (d.listing #>> '{entry,0,resource,subject,reference}') IS NOT NULL \
-                       AND (d.listing #>> '{entry,0,resource,subject,reference}') !~* '^(?:https?://|urn:|#)' AS is_relative \
+                     subject.ref !~ '^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)' AS is_relative \
               OFFSET 0 \
             ) c \
             LEFT JOIN LATERAL ( \

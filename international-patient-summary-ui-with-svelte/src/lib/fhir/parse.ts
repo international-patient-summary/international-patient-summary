@@ -154,21 +154,32 @@ function normalizeYamlNumber(source: string): string | undefined {
  * JSON text for a YAML document with its numbers spelled as written, or
  * undefined when parsing them loses no digit. Changes `doc`.
  */
-function rawJsonOf(doc: Document): string | undefined {
+function rawJsonOf(doc: Document, data: unknown): string | undefined {
 	// A marker no document can contain, so no string is ever read as a number.
 	const mark = `raw-number:${crypto.randomUUID()}:`;
 	let lossy = false;
 	visit(doc, {
+		Pair(_, pair) {
+			if (!isScalar(pair.key) || typeof pair.key.value !== 'string')
+				throw new LoadError('invalidYaml');
+		},
 		Scalar(_, node) {
 			if (!isScalar(node) || typeof node.value !== 'number' || !node.source) return;
-			const written = normalizeYamlNumber(node.source);
+			// Convert non-decimal integers from the token, before Number can round them.
+			const written = /^0(?:x[\da-fA-F]+|o[0-7]+)$/.test(node.source)
+				? BigInt(node.source).toString()
+				: normalizeYamlNumber(node.source);
 			if (written === undefined) return;
 			if (written !== String(node.value) || /[eE]/.test(written)) lossy = true;
 			node.value = mark + written;
 		}
 	});
+	// Validate after marking JSON numbers. A large exponent can overflow a
+	// JavaScript number, whereas YAML .inf and .nan must still be refused.
+	const checked = lossy ? doc.toJS({ maxAliasCount: MAX_ALIAS_COUNT }) : data;
+	assertJsonCompatible(checked);
 	if (!lossy) return undefined;
-	const marked = JSON.stringify(doc.toJS({ maxAliasCount: MAX_ALIAS_COUNT }));
+	const marked = JSON.stringify(checked);
 	return marked.replace(new RegExp(`"${mark}([^"]*)"`, 'g'), '$1');
 }
 
@@ -223,8 +234,7 @@ function parseYaml(text: string): { data: unknown; rawJson?: string } {
 			error instanceof Error ? error.message : String(error)
 		);
 	}
-	assertJsonCompatible(data);
-	return { data, rawJson: rawJsonOf(doc) };
+	return { data, rawJson: rawJsonOf(doc, data) };
 }
 
 function yamlResult(source: string): ParseResult {
