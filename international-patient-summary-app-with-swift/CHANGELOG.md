@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 — 2026-12-26
+
+- No change to the app: it keeps the version number of the other projects.
+
 ## 0.2.5 — 2026-12-25
 
 - An unmatched URL can no longer select a local patient by ID. Medication and device references

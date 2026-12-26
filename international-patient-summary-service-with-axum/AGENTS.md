@@ -32,7 +32,7 @@ against that project's spec.
 - The viewer's backendless tour mirrors this API (spec S-WEB-3): change
   `../international-patient-summary-ui-with-svelte/src/lib/service/` and its
   spec §6.8 with any change to spec §4.
-- `rust-version` is stable minus two (1.98 while stable is 1.100), checked
+- `rust-version` is stable minus two (1.99 while stable is 1.101), checked
   by the `msrv` CI job. Bump both together.
 - `Cargo.lock` is committed. This machine's Cargo enforces a minimum publish
   age; do not override it for anything the user has not named.

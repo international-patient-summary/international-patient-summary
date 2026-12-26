@@ -13,7 +13,7 @@ specialty-agnostic health record extract meant to travel across borders:
 | --- | --- |
 | `locales/<code>/index.md` | One-page IPS introduction in 127 locales; website <https://international-patient-summary.github.io/> (per-locale search indexes, Schema.org JSON-LD) |
 | `international-patient-summary-ui-with-svelte/` | Viewer (frontend): Svelte 5, SvelteKit 3, Lily Design System; in-memory editing (patient details, allergies, problems, medication statements) and backendless tour at `/tour/` |
-| `international-patient-summary-service-with-axum/` | Service (backend): Rust 1.98+ (pinned 1.100.1), Axum 0.8, Axa 0.27, sqlx 0.9, Postgres 19; stores IPS Bundles, serves FHIR JSON |
+| `international-patient-summary-service-with-axum/` | Service (backend): Rust 1.99+ (pinned 1.101.0), Axum 0.8, Axa 0.31, sqlx 0.9, Postgres 19; stores IPS Bundles, serves FHIR JSON |
 | `international-patient-summary-app-with-swift/` | iOS/iPadOS app (Swift, SwiftUI first) |
 | `international-patient-summary-app-with-kotlin/` | Android app (Kotlin, Jetpack Compose) |
 | `international-patient-summary-app-translations/` | Both apps' translations (65 languages besides US English) |
@@ -45,4 +45,4 @@ Open a summary from a file or the clipboard; try **Load examples**, then open **
 - *Viewer cannot reach the service:* both run on the same computer; build the viewer with `VITE_IPS_SERVICE_URL=http://localhost:1241` (the dev server needs no setting) and set the service's `CORS_ALLOWED_ORIGINS` to the viewer's origin.
 - *Access key refused:* only the newest key works; make another with `task key-new`. *Service will not start:* `BINDING` must be a loopback address.
 - *Another language:* the site, viewer, and apps follow browser/OS language; `locales/<code>/` holds the introduction.
-- The root `README.md` still says "work in progress"; the project versions are 0.2.5, and the mobile apps are in a pre-release readiness phase (see `plan.md`, `tasks.md`).
+- The root `README.md` still says "work in progress"; the project versions are 0.2.6, and the mobile apps are in a pre-release readiness phase (see `plan.md`, `tasks.md`).

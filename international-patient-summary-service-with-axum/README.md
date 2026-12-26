@@ -11,14 +11,14 @@ computer, one **access key** lets you in, and every create, read and delete is
 written to an access log. There are no other users, accounts or roles.
 
 Built with **Rust**, **Axum** 0.8, [**Axa**](https://crates.io/crates/axa)
-0.27, **sqlx** 0.9, and **Postgres**.
+0.31, **sqlx** 0.9, and **Postgres**.
 
 - Specification: [spec/index.md](spec/index.md)
 - Plan: [plans.md](plans.md) · Checklist: [tasks.md](tasks.md)
 
 ## Quick start
 
-Requires Rust 1.98 or newer, and Postgres 19 (Docker or Podman runs it for you).
+Requires Rust 1.99 or newer, and Postgres 19 (Docker or Podman runs it for you).
 
 ```sh
 podman compose up -d          # or: docker compose up -d
