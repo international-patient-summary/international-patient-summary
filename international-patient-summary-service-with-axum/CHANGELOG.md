@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 — 2026-12-26
+
+- Lockfile update within the two-day publish age (`thiserror` 2.0.24, `uuid` 1.30.0). No behaviour change.
+
 ## 0.2.6 — 2026-12-26
 
 - Axa 0.31.0 (`axa-environment` 0.2.2, `axa-postgres-sqlx` 0.2.5) and `rust-version` 1.99 (Rust 1.101.0); a write that exceeds the request timeout now answers `504` rather than `408` (Axa MID-9).

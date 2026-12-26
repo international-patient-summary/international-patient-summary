@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 — 2026-12-26
+
+- `@lilydesignsystem/svelte-headless` 0.24.0, `@lilydesignsystem/svelte-record-editor` 0.4.0, `@sveltia/i18n` 1.6.1, `@sveltejs/kit` 3.7.0 and `vite` 8.4.6. No behaviour change.
+
 ## 0.2.6 — 2026-12-26
 
 - No change to the viewer: it keeps the version number of the other projects.

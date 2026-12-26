@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 — 2026-12-26
+
+- `androidx.activity:activity-compose` 1.13.1 and `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1; continuous integration builds against the Lily Design System of 24 December. No behaviour change.
+
 ## 0.2.6 — 2026-12-26
 
 - No change to the app: it keeps the version number of the other projects.
