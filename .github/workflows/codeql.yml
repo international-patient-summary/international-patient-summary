@@ -49,7 +49,7 @@ jobs:
         with:
           repository: LilyDesignSystem/lily-design-system
           # Pinned as in ios-check and android-check; move all three together.
-          ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
+          ref: ce9038951630411cb8fd2d654459d4f15399b0f0 # 2026-12-24
           path: lily
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -102,7 +102,7 @@ jobs:
         with:
           repository: LilyDesignSystem/lily-design-system
           # Pinned as in ios-check and android-check; move all three together.
-          ref: b4fc69b604f0ea6c9794772d9bcb6575c76a28a2 # 2026-12-01
+          ref: ce9038951630411cb8fd2d654459d4f15399b0f0 # 2026-12-24
           path: lily
       - name: Link Lily where Package.swift expects it
         run: |
