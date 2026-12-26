@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 — 2026-12-26
+
+- Continuous integration builds against the Lily Design System of 24 December. No change to the app.
+
 ## 0.2.6 — 2026-12-26
 
 - No change to the app: it keeps the version number of the other projects.

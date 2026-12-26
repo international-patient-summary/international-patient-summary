@@ -22,6 +22,7 @@ releases.
 
 **Newest work.**
 
+- 26 December, 0.2.7: dependency updates within the two-day publish age across the service (`thiserror` 2.0.24, `uuid` 1.30.0), viewer and website (Lily `svelte-headless` 0.24.0, `svelte-record-editor` 0.4.0, `@sveltia/i18n` 1.6.1, SvelteKit 3.7.0, Vite 8.4.6), Android (`activity-compose` 1.13.1, `lifecycle-viewmodel-compose` 2.11.1) and CI (`install-action` 2.91.8, Lily commit of 24 December across `ios-check`, `android-check` and `codeql`).
 - 26 December, 0.2.6: service on Axa 0.31.0 (two-day publish age waived by the owner) and Rust 1.101.0 (`rust-version` 1.99). Every other project keeps the version number.
 - 25 December, 0.2.5 fixes all nine findings in the [audit](docs/audits/2026-12-25.md).
   See the [follow-up](#audit-follow-up-2026-12-25) for the shared reader and editor changes.
@@ -40,14 +41,14 @@ releases.
 - 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
   FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Last verified.** On 26 December 0.2.6 passed service format, clippy, 53 tests with PostgreSQL (98.94% line coverage), Rust 1.99.1 and 1.100, criterion benchmarks, and three viewer browser tests against the real service. On 25 December the audit fixes passed 53 service tests with PostgreSQL,
+**Last verified.** On 26 December 0.2.7 passed service format, clippy, 35 non-database tests, viewer lint, types and 710 unit tests (24 conditional skips), website lint, types, build and 16 unit tests (100% line coverage), Android 220 unit tests, build and lint, translations and the cryptography inventory check. On 26 December 0.2.6 passed service format, clippy, 53 tests with PostgreSQL (98.94% line coverage), Rust 1.99.1 and 1.100, criterion benchmarks, and three viewer browser tests against the real service. On 25 December the audit fixes passed 53 service tests with PostgreSQL,
 710 viewer tests (24 conditional skips, 100% line coverage), 93 viewer browser tests and three
 against the real service. The website passed 16 unit and 15 browser tests. IPSKit passed 134
 tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad tests on iOS 27.2.
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.6` (mobile build 8). The service is published on crates.io; the
+**Versions.** Every project is `0.2.7` (mobile build 9). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 
@@ -61,7 +62,7 @@ override in the viewer's `pnpm-workspace.yaml`.
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. The ruleset on `main` stops deletion and force pushes but requires no check, so nothing waits for the job.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
-      3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage.
+      3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage, and lengthen the `ActivityListView` wait at `IPSAppUITests.swift:248` (5 s + 2 s timed out on CI run 51943928490 on 2026-12-26 before reaching line 251's 60 s share-sheet caption wait).
       4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
          (Swift job, 2026-12-10 to 12-14: the build step alone takes 12 to 31 minutes, the analysis about 2.)
       5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.

@@ -1,6 +1,6 @@
 {
 	"name": "international-patient-summary.github.io",
-	"version": "0.2.6",
+	"version": "0.2.7",
 	"description": "International Patient Summary website",
 	"type": "module",
 	"private": true,
@@ -26,7 +26,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@lilydesignsystem/svelte-headless": "^0.23.0",
+		"@lilydesignsystem/svelte-headless": "^0.24.0",
 		"@lilydesignsystem/svelte-picker-bar": "^0.13.0",
 		"@lilydesignsystem/themes": "^0.16.0",
 		"github-slugger": "^2.0.0",
@@ -37,7 +37,7 @@
 		"@eslint/js": "^10.0.1",
 		"@playwright/test": "1.66.1",
 		"@sveltejs/adapter-static": "^4.0.2",
-		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
@@ -49,6 +49,6 @@
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.5"
+		"vite": "^8.4.6"
 	}
 }
