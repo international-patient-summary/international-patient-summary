@@ -26,7 +26,7 @@ A monorepo of six projects plus shared specs. **Spec-driven**: each project's
 - The two mobile apps share spec sections 1-7 word for word; change both. After changing an English string: `python3 translations.py source`, add the string to every `languages/*.json` (`python3 translations.py missing` lists them), then `python3 translations.py generate` (run in `international-patient-summary-app-translations/`).
 - Patient data is never sent anywhere it was not asked to go and never logged. Web viewer: memory only. Apps: on device only, encrypted at rest, out of backups. The tour uses only published fictional examples.
 - Supply chain: Cargo has a two-day minimum publish age and pnpm a minimum release age; never disable either; exempt only an exact version the user names (`pnpm-workspace.yaml` `minimumReleaseAgeExclude`; for Cargo lock that crate alone). Dependabot (`.github/dependabot.yml`) uses the same two-day cooldown weekly.
-- Toolchains: Rust edition 2024, `rust-toolchain.toml` pins `1.100.1` (`rust-version = "1.98"`, stable minus two); Axa `0.27`, Postgres `19`; Node 26, pnpm 11, TypeScript 6; iOS Swift 6 mode; Android Kotlin only, versions in `gradle/libs.versions.toml`.
+- Toolchains: Rust edition 2024, `rust-toolchain.toml` pins `1.101.0` (`rust-version = "1.99"`, stable minus two); Axa `0.31`, Postgres `19`; Node 26, pnpm 11, TypeScript 6; iOS Swift 6 mode; Android Kotlin only, versions in `gradle/libs.versions.toml`.
 - Keep each `AGENTS.md` under 40 kB; keep `llms.txt`/`llms.json` current when files, commands, or features change.
 - **Commit or push only when asked.** `origin` pushes to GitHub, GitLab, and Codefloe.
 
@@ -60,7 +60,7 @@ Workflows in `.github/workflows/`: `viewer-check`, `service-check`, `viewer-serv
 
 ## Release and versioning
 
-Projects are versioned together (currently `0.2.5`, recorded in each `CHANGELOG.md`); the service is on crates.io (`cargo publish` from its folder, only when the owner asks, from a commit on `main` whose checks passed: a published version cannot be replaced), `package.json` keeps `"private": true`, and `bin/publish` publishes the website. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
+Projects are versioned together (currently `0.2.6`, recorded in each `CHANGELOG.md`); the service is on crates.io (`cargo publish` from its folder, only when the owner asks, from a commit on `main` whose checks passed: a published version cannot be replaced), `package.json` keeps `"private": true`, and `bin/publish` publishes the website. Mobile release gating is `tasks.md`: translations are marked needs-review until the clinical language review (M-I18N-2) and a screen-reader walkthrough are recorded; run both apps' section 9 device checklists on release candidates; verify signing and store privacy declarations. Record builds with fictional data only.
 
 ## Pitfalls
 

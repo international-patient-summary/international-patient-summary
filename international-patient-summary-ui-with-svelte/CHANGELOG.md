@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 — 2026-12-26
+
+- No change to the viewer: it keeps the version number of the other projects.
+
 ## 0.2.5 — 2026-12-25
 
 - Renaming a patient or clinical entry updates only references that resolve to that entry in context.

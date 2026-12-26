@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 — 2026-12-26
+
+- Axa 0.31.0 (`axa-environment` 0.2.2, `axa-postgres-sqlx` 0.2.5) and `rust-version` 1.99 (Rust 1.101.0); a write that exceeds the request timeout now answers `504` rather than `408` (Axa MID-9).
+
 ## 0.2.5 — 2026-12-25
 
 - The document list ignores whitespace around subject references and requires an exact URL match

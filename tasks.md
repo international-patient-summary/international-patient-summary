@@ -11,7 +11,7 @@ The [25 December report](docs/audits/2026-12-25.md) records the original reprodu
 - [x] 6–7. Show masked results and large exponents correctly. Preserve non-decimal YAML integers and require string keys.
 - [x] 8–9. Keep year zero out of Android age and grouping. Rank website search hits using the same aliases as locale selection.
 
-## Handoff, 2026-12-25
+## Handoff, 2026-12-26
 
 Start here. Git keeps the older handoffs: `git show 4ddb552:tasks.md`.
 
@@ -22,6 +22,7 @@ releases.
 
 **Newest work.**
 
+- 26 December, 0.2.6: service on Axa 0.31.0 (two-day publish age waived by the owner) and Rust 1.101.0 (`rust-version` 1.99). Every other project keeps the version number.
 - 25 December, 0.2.5 fixes all nine findings in the [audit](docs/audits/2026-12-25.md).
   See the [follow-up](#audit-follow-up-2026-12-25) for the shared reader and editor changes.
   Website search ranks results by the same locale preferences used to choose indexes.
@@ -39,19 +40,18 @@ releases.
 - 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
   FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Last verified.** On 25 December the audit fixes passed 53 service tests with PostgreSQL,
+**Last verified.** On 26 December 0.2.6 passed service format, clippy, 53 tests with PostgreSQL (98.94% line coverage), Rust 1.99.1 and 1.100, criterion benchmarks, and three viewer browser tests against the real service. On 25 December the audit fixes passed 53 service tests with PostgreSQL,
 710 viewer tests (24 conditional skips, 100% line coverage), 93 viewer browser tests and three
 against the real service. The website passed 16 unit and 15 browser tests. IPSKit passed 134
 tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad tests on iOS 27.2.
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.5` (mobile build 7). The service is published on crates.io; the
+**Versions.** Every project is `0.2.6` (mobile build 8). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 
-**Waiting for a release.** Axa 0.29 (published 2026-12-24) for the two-day age, then for a check of what changed;
-AGP, Kotlin and TypeScript as listed below. When `markdownlint` takes `katex` 0.18.2 or later itself, drop the
+**Waiting for a release.** AGP, Kotlin and TypeScript as listed below. When `markdownlint` takes `katex` 0.18.2 or later itself, drop the
 override in the viewer's `pnpm-workspace.yaml`.
 
 **Open in the repository.**
