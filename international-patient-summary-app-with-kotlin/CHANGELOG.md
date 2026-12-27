@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.8 — 2026-12-27
+
+- Clear all invalidates pending reads, including failed retries. Failed file deletion now prompts a retry.
+- Display linked results alongside direct and component values. Preserve reported digits and keep current medicines and doses in PDFs across sections. Align subject whitespace checks with the other readers.
+
 ## 0.2.7 — 2026-12-26
 
 - `androidx.activity:activity-compose` 1.13.1 and `androidx.lifecycle:lifecycle-viewmodel-compose` 2.11.1; continuous integration builds against the Lily Design System of 24 December. No behaviour change.

@@ -59,6 +59,7 @@ releases.
 
 **Newest work.**
 
+- 27 December, 0.2.8 covers all 14 findings in the [26 December audit](docs/audits/2026-12-26.md) and the related code review. The service lockfile updates eight dependencies. Both web projects use pnpm 11.29.1.
 - 26 December, 0.2.7: dependency updates within the two-day publish age across the service (`thiserror` 2.0.24, `uuid` 1.30.0), viewer and website (Lily `svelte-headless` 0.24.0, `svelte-record-editor` 0.4.0, `@sveltia/i18n` 1.6.1, SvelteKit 3.7.0, Vite 8.4.6), Android (`activity-compose` 1.13.1, `lifecycle-viewmodel-compose` 2.11.1) and CI (`install-action` 2.91.8, Lily commit of 24 December across `ios-check`, `android-check` and `codeql`).
 - 26 December, 0.2.6: service on Axa 0.31.0 (two-day publish age waived by the owner) and Rust 1.101.0 (`rust-version` 1.99). Every other project keeps the version number.
 - 25 December, 0.2.5 fixes all nine findings in the [audit](docs/audits/2026-12-25.md).
@@ -78,14 +79,16 @@ releases.
 - 23 December, 0.2.1: the audit's fixes; the service on crates.io; Codefloe in place of Codeberg; the hidden
   FAQ markup removed (owner); GitHub's alerts, secret scanning and protection of `main` on.
 
-**Last verified.** On 26 December 0.2.7 passed service format, clippy, 35 non-database tests, viewer lint, types and 710 unit tests (24 conditional skips), website lint, types, build and 16 unit tests (100% line coverage), Android 220 unit tests, build and lint, translations and the cryptography inventory check. On 26 December 0.2.6 passed service format, clippy, 53 tests with PostgreSQL (98.94% line coverage), Rust 1.99.1 and 1.100, criterion benchmarks, and three viewer browser tests against the real service. On 25 December the audit fixes passed 53 service tests with PostgreSQL,
+**Last verified.** The 27 December audit fixes passed 55 service tests with PostgreSQL, 734 viewer tests (25 conditional skips, 100% line coverage), 93 browser tests and three against the real service. The website passed 18 unit and 15 browser tests. IPSKit passed 136 tests, with 48 app and 10 UI tests passing on the iPhone simulator. The two iPad tests and paste test skipped. Android passed 226 tests, assembly and lint.
+
+On 26 December 0.2.7 passed service format, clippy, 35 non-database tests, viewer lint, types and 710 unit tests (24 conditional skips), website lint, types, build and 16 unit tests (100% line coverage), Android 220 unit tests, build and lint, translations and the cryptography inventory check. On 26 December 0.2.6 passed service format, clippy, 53 tests with PostgreSQL (98.94% line coverage), Rust 1.99.1 and 1.100, criterion benchmarks, and three viewer browser tests against the real service. On 25 December the audit fixes passed 53 service tests with PostgreSQL,
 710 viewer tests (24 conditional skips, 100% line coverage), 93 viewer browser tests and three
 against the real service. The website passed 16 unit and 15 browser tests. IPSKit passed 134
 tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad tests on iOS 27.2.
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.7` (mobile build 9). The service is published on crates.io; the
+**Versions.** Every project is `0.2.8` (mobile build 10). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 
