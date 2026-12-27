@@ -13,6 +13,59 @@ import {
 import { FAQ } from '../src/lib/faq.js';
 import { aboutJsonLd, homeJsonLd, localeJsonLd, serializeJsonLd } from '../src/lib/schema.js';
 
+import { registerHooks } from 'node:module';
+import { hero } from '../src/lib/hero.js';
+import { ui } from '../src/lib/i18n.js';
+import { firstParagraph, render, splitTitle } from '../src/lib/markdown.js';
+
+test('content lookup and rendering use the vendored locale sources', async () => {
+	// Supply the eager raw glob that Vite provides at build time. Run the real
+	// server module under Node so its source appears in the coverage report.
+	const target = new URL('../src/lib/server/content.js', import.meta.url).href;
+	const hook = registerHooks({
+		load(url, context, nextLoad) {
+			const loaded = nextLoad(url, context);
+			if (url !== target) return loaded;
+			const glob = `import {globSync, readFileSync} from 'node:fs';
+			import.meta.glob = pattern => Object.fromEntries(globSync(pattern.slice(1)).map(
+				path => ['/' + path, readFileSync(path, 'utf8')]
+			));`;
+			return { ...loaded, source: glob + loaded.source };
+		}
+	});
+	try {
+		const { locales, canonicalOf, readPage } = await import(target);
+		assert.ok(locales().includes('en-001'));
+		assert.equal(canonicalOf('en-001'), 'en-001');
+		assert.equal(readPage('missing'), undefined);
+		for (const code of locales()) {
+			const page = render(readPage(code));
+			assert.ok(page.title && page.html, code);
+			assert.ok(hero(code).tagline && ui(code).skipToContent, code);
+		}
+	} finally {
+		hook.deregister();
+	}
+});
+
+test('Markdown headings, summaries and safe links', () => {
+	assert.equal(splitTitle('Body').title, '');
+	assert.equal(firstParagraph('# Heading'), '');
+	assert.equal(firstParagraph('Summary. Next:'), 'Summary.');
+	const page = render(
+		'# Title\n\n## Index\n\n## Index\n\n[site](https://example.org "link") [unsafe](javascript:bad)'
+	);
+	assert.deepEqual(
+		page.headings.map((h) => h.id),
+		['index', 'index-1']
+	);
+	assert.match(page.html, /noopener noreferrer/);
+	assert.doesNotMatch(page.html, /javascript:/);
+	assert.equal(hero('pt-pt').language, 'Idioma');
+	assert.equal(hero('zh-tw').language, '語言');
+	assert.deepEqual(hero('unknown'), hero('en'));
+});
+
 const BUILD = process.argv[2] ?? 'build';
 
 test('preferredSearchLocales picks saved, browser, and default locales without duplicates', () => {
