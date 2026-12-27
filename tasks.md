@@ -2,6 +2,15 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Release handoff, 27 December 2026
+
+- [x] Published [v0.2.8](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.8) from `6906e5a`. Verified the annotated tag on GitHub, GitLab and Codefloe. The [service archive](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.8) matches its registry checksum and contains that commit ID. All 55 service tests passed with PostgreSQL, including a repeat without the local kache test runner.
+- [x] Verified [Pages deployment e43da401](https://github.com/international-patient-summary/international-patient-summary.github.io/actions/runs/52095057424) against the release subtree. The home page, English introduction, About and sitemap returned HTTP 200. Both pnpm audits were clear. GitHub reported no open Dependabot alerts or pull requests.
+- [ ] Confirm the final [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906794) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906767) results for `6906e5a`. Their macOS jobs were queued at handoff. All other release workflows passed.
+- [ ] Recheck Axa 0.31.1, `async-trait`, `cc`, `proc-macro2` and `taiki-e/install-action` v2.91.10 once eligible under the dependency age rule. Axum 0.8.9 pins `matchit` to 0.8.4. Keep the current coroutines test version aligned with Compose. The Android and TypeScript compatibility holds are listed below.
+- [ ] Review the unique second audit in `audit-2026-12-25-follow-up` (`b59ce70`) before retiring the branch. The merged and superseded branches have been removed.
+- [ ] Complete the [mobile release checks](#before-release) before clinical or app-store distribution. Build 10 is a source release for evaluation with fictional records.
+
 ## Audit follow-up, 2026-12-26
 
 The [26 December report](docs/audits/2026-12-26.md) gives reproductions and acceptance tests.
