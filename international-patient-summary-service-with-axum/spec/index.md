@@ -117,6 +117,9 @@ it, or with a wrong one, `401`, before anything below.
   matching the viewer and mobile apps' input limit. Larger is `413`, as is a
   document that S-API-3's `id` would make larger. A body that is not JSON is `415` (wrong media type)
   or `400`/`422` (malformed), as Axa answers them.
+- The listing projection uses null for numbers outside its bounds (over
+  1,000 characters or an exponent outside −1,000 through 1,000). Apply
+  these bounds without changing the stored document.
 - **S-API-2** The body must be an IPS document. The checks run in this order,
   and the first that fails answers `422` with a problem whose `code` names
   it and whose `errors[0].pointer` says where:
@@ -163,7 +166,9 @@ it, or with a wrong one, `401`, before anything below.
   64), and a `fullUrl` that does not end in one has no base. A
   `/_history/{version}` must equal `meta.versionId`. Resolution considers every
   entry at the best matching step, and includes the subject only when that sole
-  match is a `Patient`. Ignore surrounding whitespace when matching a reference.
+  match is a `Patient`. Ignore surrounding Unicode White_Space when matching a reference.
+  S-API-2 uses the same set to identify blank subject references. This
+  includes U+0085 and excludes U+FEFF.
   Any URI scheme or leading `//` requires an exact URL match, without falling
   back to a relative ID. No section, entry, birth date or identifier is listed.
   It has no `total`. Its query takes time in proportion to the entries it
@@ -201,6 +206,8 @@ it, or with a wrong one, `401`, before anything below.
 
 ## 6. Safety and privacy
 
+- The `check` command reports the effective redacted startup settings,
+  including the localhost default in production, before connecting to a database.
 - **S-SAFE-1** The service listens only on loopback. With `BINDING` (or
   `--binding`) naming anything but `localhost` or a loopback address, `start`
   and `check` exit non-zero naming it, in every environment. With none set it

@@ -203,15 +203,65 @@ describe('RemoteSession', () => {
 		const { remote, rows } = await signedIn();
 		const first = { data: exampleJson('bundle-minimal') };
 		await remote.save(first);
-		expect(remote.saveResult).toEqual({ for: first, id: [...rows.keys()][0], error: undefined });
+		expect(remote.saveResult?.for.deref()).toBe(first);
+		expect(remote.saveResult).toMatchObject({ id: [...rows.keys()][0], error: undefined });
 		expect(remote.summaries).toHaveLength(1);
 		const refused = { data: { resourceType: 'Bundle', type: 'collection' } };
 		await remote.save(refused);
-		expect(remote.saveResult).toEqual({ for: refused, id: undefined, error: 'refused' });
+		expect(remote.saveResult?.for.deref()).toBe(refused);
+		expect(remote.saveResult).toMatchObject({ id: undefined, error: 'refused' });
 		// Said beside that document, never on the service page as well.
 		expect(remote.error).toBeUndefined();
 		remote.signOut();
 		expect(remote.saveResult).toBeUndefined();
+	});
+
+	it('keeps committed stores and deletions when the follow-up list fails', async () => {
+		const { remote, state, rows } = await signedIn();
+		state.failList = true;
+		await remote.store(file(exampleJson('bundle-minimal')));
+		expect(remote.error).toBeUndefined();
+		expect(remote.listNotice).toBe('storedRefreshFailed');
+		expect(rows.size).toBe(1);
+		const id = remote.summaries[0].id;
+		await remote.remove(id);
+		expect(rows.size).toBe(0);
+		expect(remote.summaries).toEqual([]);
+		expect(remote.error).toBeUndefined();
+		expect(remote.listNotice).toBe('deletedRefreshFailed');
+		state.failList = false;
+		await remote.refresh();
+		expect(remote.listNotice).toBeUndefined();
+	});
+
+	it('does not keep a strong document reference when a save finishes after closing', async () => {
+		const { remote } = await signedIn();
+		viewer.open({ data: exampleJson('bundle-minimal'), format: 'json', source: { kind: 'text' } });
+		const loaded = viewer.loaded!;
+		const pending = remote.save(loaded);
+		viewer.clear();
+		await pending;
+		expect(viewer.loaded).toBeUndefined();
+		expect(remote.saveResult?.for).toBeInstanceOf(WeakRef);
+		expect(JSON.stringify(remote.saveResult)).not.toContain('resourceType');
+	});
+
+	it('marks a capped list on sign-in and refresh and clears the warning after a complete list', async () => {
+		let capped = true;
+		const remote = new RemoteSession(config, async () =>
+			json({
+				resourceType: 'Bundle',
+				entry: [],
+				link: capped ? [{ relation: 'next', url: '/fhir/Bundle?_cursor=1_a' }] : []
+			})
+		);
+		expect(await remote.signIn(KEY)).toBe(true);
+		expect(remote.listNotice).toBe('truncated');
+		await remote.refresh();
+		expect(remote.listNotice).toBe('truncated');
+		capped = false;
+		await remote.refresh();
+		expect(remote.listNotice).toBeUndefined();
 	});
 
 	it('keeps the save confirmation if the list that follows fails', async () => {
@@ -232,7 +282,7 @@ describe('RemoteSession', () => {
 		expect(remote.signedIn).toBe(false);
 		expect(remote.summaries).toEqual([]);
 		expect(remote.error).toBe('expired');
-		expect(remote.saveResult?.for).toBe(doc);
+		expect(remote.saveResult?.for.deref()).toBe(doc);
 		expect(remote.saveResult?.id).toBeTruthy();
 		expect(remote.saveResult?.error).toBeUndefined();
 	});

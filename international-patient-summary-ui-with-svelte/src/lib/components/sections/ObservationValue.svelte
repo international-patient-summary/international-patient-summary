@@ -41,6 +41,7 @@
 		{#each model.components as part, i (`${part.id}#${i}`)}
 			<li>
 				<span class="observation-component-name">{part.title}</span>
+				{#if part.sourceLabel}<span>{part.sourceLabel}</span>{/if}
 				<ObservationValue model={part} />
 			</li>
 		{/each}

@@ -150,6 +150,42 @@ import UIKit
         #expect(page.contains(L10n.text("entry.unresolved")))
     }
 
+    @Test func planOfCareKeepsTheEntireCurrentDoseWhenTrimmed() throws {
+        let dose = String(repeating: "directions ", count: 1200) + "DoseEnd"
+        let document = try pdf(
+            allergies: #""entry":[]"#,
+            more: #",{"code":{"coding":[{"code":"18776-5"}]},"entry":[{"reference":"MedicationRequest/a"},{"reference":"MedicationStatement/b"}]}"#,
+            """
+            ,{"resource":{"resourceType":"MedicationRequest","id":"a","status":"active",
+              "medicationCodeableConcept":{"text":"CurrentDrug"},"dosageInstruction":[{"text":"\(dose)"}]}},
+             {"resource":{"resourceType":"MedicationStatement","id":"b","status":"stopped",
+              "medicationCodeableConcept":{"text":"StoppedDrug"}}}
+            """)
+        let text = seen(document).replacing(/\s+/, with: " ")
+        #expect(document.pageCount > 1)
+        #expect(text.contains("CurrentDrug"))
+        #expect(text.components(separatedBy: "directions").count == 1201)
+        #expect(text.contains("DoseEnd"))
+        #expect(!text.contains("StoppedDrug"))
+    }
+
+    @Test func reportPrintsDirectInlineAndLinkedResultsWithPrecision() throws {
+        let document = try pdf(
+            allergies: #""entry":[]"#,
+            more: #",{"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"DiagnosticReport/r"}]}"#,
+            """
+            ,{"resource":{"resourceType":"DiagnosticReport","id":"r","result":[{"reference":"Observation/p"}]}},
+             {"resource":{"resourceType":"Observation","id":"p","code":{"text":"Panel"},"valueQuantity":{"value":4.00},
+              "component":[{"code":{"text":"Part"},"valueQuantity":{"value":6.000}}],
+              "hasMember":[{"reference":"Observation/m"}]}},
+             {"resource":{"resourceType":"Observation","id":"m","code":{"text":"Member"},"valueQuantity":{"value":7.00}}}
+            """)
+        let text = seen(document).replacing(/\s+/, with: " ")
+        for token in ["Panel: 4.00", "Part: 6.000", "Member: 7.00"] {
+            #expect(text.contains(token))
+        }
+    }
+
     @Test func aSectionLeftOutForWantOfRoomIsNamed() throws {
         let story = (1...400).map { "Line \($0)" }.joined(separator: "<br/>")
         let pdf = try pdf(

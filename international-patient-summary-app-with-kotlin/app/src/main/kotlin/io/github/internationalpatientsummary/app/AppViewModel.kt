@@ -156,6 +156,8 @@ class AppViewModel internal constructor(
             persist()
             return
         }
+        // Clear all advances this counter before queuing erasure on the same writer.
+        val op = ++storageOp
         viewModelScope.launch {
             busy = true
             val result = try {
@@ -163,11 +165,13 @@ class AppViewModel internal constructor(
                     disk.load { id, bytes -> SummaryReader.open(bytes, id) }
                 }
             } catch (_: StoreUnavailable) {
-                saving = Saving.UNAVAILABLE
-                storageProblemVisible = true
                 null
             }
-            if (result != null) {
+            busy = false
+            if (op != storageOp) return@launch
+            if (result == null) {
+                storageProblemVisible = true
+            } else {
                 val moved = store.reopen(result.index, result.items)
                 refresh()
                 // Stay on the summary that was open, under its new id if it got one.
@@ -175,7 +179,6 @@ class AppViewModel internal constructor(
                 saving = Saving.UNSAVED
                 persist()
             }
-            busy = false
         }
     }
 
@@ -258,12 +261,17 @@ class AppViewModel internal constructor(
             loaded.join()
             busy = true
             val result = withContext(Dispatchers.Default) {
-                try {
-                    Result.success(SummaryReader.open(withContext(Dispatchers.IO) { read() }, store.newId()))
+                val bytes = try {
+                    withContext(Dispatchers.IO) { read() }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    // A refusal, or whatever another app's file provider threw.
+                    // A file provider can throw its own exception. Keep this boundary around I/O only.
+                    return@withContext Result.failure(e)
+                }
+                try {
+                    Result.success(SummaryReader.open(bytes, store.newId()))
+                } catch (e: RefusedException) {
                     Result.failure(e)
                 }
             }

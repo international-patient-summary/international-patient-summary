@@ -126,6 +126,9 @@
 
 			<section class="tour-summaries" aria-labelledby="service-summaries-heading">
 				<h2 id="service-summaries-heading" tabindex="-1">{t('service.summaries.heading')}</h2>
+				{#if remote.listNotice}
+					<p role="status">{t(`service.summaries.${remote.listNotice}`)}</p>
+				{/if}
 				{#if remote.summaries.length}
 					<DocumentList class="example-cards" label={t('service.summaries.list')}>
 						{#each remote.summaries as summary (summary.id)}
@@ -180,7 +183,7 @@
 							</DocumentListItem>
 						{/each}
 					</DocumentList>
-				{:else if !remote.busy}
+				{:else if !remote.busy && !remote.listNotice}
 					<p>{t('service.summaries.empty')}</p>
 				{/if}
 				<Button disabled={remote.busy} onclick={() => remote.refresh()}>

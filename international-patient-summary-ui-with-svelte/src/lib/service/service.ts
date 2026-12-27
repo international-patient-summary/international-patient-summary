@@ -5,7 +5,7 @@
 // TourService implements it in memory, so the tour needs no backend;
 // HttpService (http-service.ts) implements it against the backend.
 import type { Bundle, HumanName } from 'fhir/r4';
-import { indexBundle } from '../fhir/bundle.ts';
+import { indexBundle, trimReference } from '../fhir/bundle.ts';
 import { formatHumanName } from '../fhir/format.ts';
 
 /** A stored document: its id, and the Bundle with `id` set to it. */
@@ -60,7 +60,7 @@ export interface IpsService {
 	read(id: string): Promise<StoredSummary>;
 	/** Delete a stored document. Rejects with 404 as read does. */
 	remove(id: string): Promise<void>;
-	/** Every stored document, newest first. */
+	/** Every stored document, newest first. Reject if the paging limit prevents a complete result. */
 	list(): Promise<SummaryListing[]>;
 }
 
@@ -86,7 +86,7 @@ export function checkIps(bundle: unknown): RefusalCode | undefined {
 	if (!isIps) return 'not_a_patient_summary';
 	const subject = composition.subject;
 	const reference = isObject(subject) ? subject.reference : undefined;
-	if (typeof reference !== 'string' || !reference.trim()) return 'no_subject';
+	if (typeof reference !== 'string' || !trimReference(reference)) return 'no_subject';
 	return undefined;
 }
 
@@ -127,7 +127,7 @@ function subjectName(
 	composition: Record<string, unknown> | undefined
 ): string | undefined {
 	const subjectRef = isObject(composition?.subject) ? composition.subject.reference : undefined;
-	if (typeof subjectRef !== 'string' || !subjectRef.trim()) return undefined;
+	if (typeof subjectRef !== 'string' || !trimReference(subjectRef)) return undefined;
 	const fromFullUrl = typeof firstEntry?.fullUrl === 'string' ? firstEntry.fullUrl : undefined;
 	const hit = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl)?.resource;
 	if (!hit || hit.resourceType !== 'Patient') return undefined;

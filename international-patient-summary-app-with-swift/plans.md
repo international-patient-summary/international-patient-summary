@@ -6,6 +6,12 @@ the MyIPS ideas this version leaves for later. Each is a spec change first.
 
 ## Release readiness
 
+Exercise the same linked and mixed result cases on screen and in PDF
+output. Force PDF overflow with a current medicine outside Medications.
+
+Test individual deletion when the index succeeds but cleanup fails.
+Check the shared Unicode subject cases before resolving the patient.
+
 Prioritize storage failure recovery, clinical display parity and language review
 before the network and authoring phases. The [mobile release plan](../plan.md)
 sets the acceptance criteria and the [shared checklist](../tasks.md) tracks them.

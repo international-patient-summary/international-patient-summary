@@ -16,6 +16,16 @@ describe('viewer state', () => {
 		expect(viewer.loaded).toBeUndefined();
 	});
 
+	it('keeps original YAML array positions even when display rows ignore nulls', () => {
+		const data = {
+			...(exampleJson('bundle-minimal') as object),
+			extension: [null, { url: 'urn:test' }]
+		};
+		expect(viewer.open({ data, format: 'yaml', source: { kind: 'text' } })).toBe(true);
+		expect(JSON.parse(viewer.loaded!.rawJson!)).toEqual(data);
+		viewer.clear();
+	});
+
 	it('a stale rejection leaves the newer import busy and its errors untouched', async () => {
 		viewer.clear();
 		const first = Promise.withResolvers<LoadResult>();

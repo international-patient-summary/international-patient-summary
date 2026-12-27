@@ -37,8 +37,20 @@ async fn run() -> Result<()> {
     let defaults = defaults();
     match cli.command {
         Command::Check => {
-            cli::check(&environment, &defaults)?;
-            auth::require_loopback(&load(&cli, &environment, &defaults)?.server.binding)
+            let config = load(&cli, &environment, &defaults)?;
+            auth::require_loopback(&config.server.binding)?;
+            // Axa redacts secrets in settings(). Report the same overrides start uses.
+            println!(
+                "APP_ENV={}",
+                axa::config::redact("APP_ENV", &environment.to_string())
+            );
+            for (name, value) in config.settings() {
+                println!("{name}={value}");
+            }
+            for warning in &config.logger.warnings {
+                println!("warning: {warning}");
+            }
+            Ok(())
         }
         // `health` asks the server on this machine, for an image with no curl; it connects to nothing else.
         Command::Health { ready, port } => cli::health(&environment, &defaults, ready, port).await,

@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import PatientBanner from '../components/PatientBanner.svelte';
 import { buildDocument, DocumentError } from './composition.ts';
-import { sectionModels } from './models.ts';
+import { observationText, sectionModels } from './models.ts';
 import { setupI18n } from '../i18n.ts';
-import { listingOf } from '../service/service.ts';
+import { checkIps, listingOf } from '../service/service.ts';
 import { context } from '../test-helpers.ts';
 
 interface Case {
@@ -17,6 +17,7 @@ interface Case {
 	patient: string | null;
 	listed: string | null;
 	medications?: string[];
+	results?: string[];
 	devices?: string[];
 	allergies?: { state: string; entries: string[]; alert?: string[] };
 }
@@ -28,7 +29,21 @@ beforeAll(async () => {
 });
 
 const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
-const { cases } = JSON.parse(readFileSync(FILE, 'utf8')) as { cases: Case[] };
+const { cases, subjectChecks } = JSON.parse(readFileSync(FILE, 'utf8')) as {
+	cases: Case[];
+	subjectChecks: { reference: string; accepted: boolean }[];
+};
+
+it.each(subjectChecks)('checks Unicode whitespace in $reference', ({ reference, accepted }) => {
+	const composition = {
+		resourceType: 'Composition',
+		type: { coding: [{ system: 'http://loinc.org', code: '60591-5' }] },
+		subject: { reference }
+	};
+	expect(
+		checkIps({ resourceType: 'Bundle', type: 'document', entry: [{ resource: composition }] })
+	).toBe(accepted ? undefined : 'no_subject');
+});
 
 describe.each(cases)('$name', (item) => {
 	const { bundle, patient, listed, allergies } = item;
@@ -50,6 +65,18 @@ describe.each(cases)('$name', (item) => {
 				expect(sectionModels(section, doc, context()).map((m) => m.title)).toEqual(item[key]);
 			});
 	}
+
+	if (item.results)
+		it('keeps direct, inline and linked results once each', () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'results')!;
+			const results = sectionModels(section, doc, context()).flatMap((m) =>
+				m.kind === 'report' ? m.results : []
+			);
+			expect(results.map((r) => r.title + ': ' + observationText(r)).join('; ')).toEqual(
+				item.results?.join('; ')
+			);
+		});
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {
 		const doc = buildDocument(bundle);

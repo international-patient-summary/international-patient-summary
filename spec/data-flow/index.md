@@ -36,14 +36,16 @@ types, or a service. Fetching a web address tells that server the request and th
 visitor's network address; the viewer sends no credentials and caches nothing.
 
 **Kept:** the open document, in memory only, with any patient details and entries the person edits;
-closing or reloading loses it. The browser
+closing or reloading loses it. The save confirmation uses a weak reference so
+it cannot keep the closed document alive. The browser
 keeps only the language, theme and text size (`localStorage`). The service's access key
 stays in memory (a password manager may keep it, if the person lets it).
 
 **Out:**
 
 - Downloads (JSON, YAML, Markdown, PDF) and printing, when asked. The files are then
-  outside the viewer's control.
+  outside the viewer's control. Markdown and PDF include nested result ranges
+  and patient attribution. PDF fitting keeps current medicines in every section.
 - To the person's own service, on their own computer, only once its access key is
   given, and only to store, list, open or delete.
 - Share shares the app's address, never a document.
@@ -82,10 +84,13 @@ device, excluded from backups and device transfer. No account and no network acc
 The window is covered when the app leaves the foreground.
 
 **Out:** only what the person shares: the original file or a one-page PDF, to the app
-they choose, through a temporary copy that is deleted afterwards. What the recipient
-does with it is beyond the app.
+they choose, through a temporary copy that is deleted afterwards. The PDF keeps
+current medicines and their dose in every section. Included result rows carry the
+same direct, inline and linked values as the screen. What the recipient does with
+the file is beyond the app.
 
 **Removed:** Delete, Forget this person and Clear all remove the files at once.
+Clear all also invalidates earlier storage retries so they cannot restore deleted files.
 
 **Leftovers:** if the system ends the app during a share, or before it reads an incoming file,
 an unencrypted copy stays in the app's own storage until the next launch, which deletes it. On

@@ -48,7 +48,7 @@ loader:
   tabUrl: 网址
   tabExamples: 示例
   fileLabel: 选择文件
-  fileHint: JSON（.json）或 YAML（.yaml、.yml）格式的 FHIR Bundle，最大 10 MB。
+  fileHint: JSON（.json）或 YAML（.yaml、.yml）格式的 FHIR Bundle，最大 10 MiB。
   dropHint: 也可将文件拖放到本页任意位置。
   dropActive: 松开鼠标即可打开文件
   fileSelected: |-
@@ -672,6 +672,9 @@ service:
     confirmDelete: 确认删除
     confirmDeleteNamed: '确认删除：{$title}'
     cancelDelete: 取消
+    truncated: 仅显示部分列表。
+    storedRefreshFailed: 摘要已保存。列表更新失败，请刷新。
+    deletedRefreshFailed: 摘要已删除。列表更新失败，请刷新。
     refresh: 刷新
   view:
     back: 返回已存储的摘要
@@ -685,7 +688,7 @@ service:
     forbidden: "服务拒绝了该请求。"
     notFound: 该摘要已不再存储。
     refused: 该服务未存储此文件，因为它不是 IPS 文档。
-    tooLarge: "该文档超过服务可接受的大小（10 MB）。"
+    tooLarge: "该文档超过服务可接受的大小（10 MiB）。"
     unreachable: 无法连接该服务。
     unreadable: 无法将该文件读取为 JSON 或 YAML。
     service: 该服务无法完成此操作。请稍后重试。

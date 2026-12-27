@@ -220,6 +220,20 @@ class EncryptedStoreTest {
         assertEquals(listOf(2L, 1L), load().items.map { it.id })
     }
 
+    @Test fun failedFileRemovalAndListingAreRetriedEvenAfterTheIndexWasSaved() {
+        val memory = saved("bundle-minimal", "bundle-ips-all-sections")
+        memory.remove(1)
+        val store = newStore()
+        store.deleteSummary = { false }
+        assertThrows(IOException::class.java) { store.save(memory.index(), removed = listOf(1)) }
+        assertEquals(setOf("1.bin", "2.bin"), summaryFiles())
+        store.listSummaries = { null }
+        assertThrows(IOException::class.java) { store.save(memory.index()) }
+        newStore().save(memory.index())
+        assertEquals(setOf("2.bin"), summaryFiles())
+        assertEquals(listOf(2L), load().items.map { it.id })
+    }
+
     @Test fun aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart() {
         val memory = saved("bundle-minimal")
         val second = SummaryReader.open(Fixtures.bytes("bundle-ips-all-sections"), memory.newId())

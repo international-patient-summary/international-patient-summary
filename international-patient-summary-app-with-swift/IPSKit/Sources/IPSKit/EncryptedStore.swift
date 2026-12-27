@@ -41,7 +41,7 @@ public final class EncryptedStore {
     /// Seams for the tests, which make a read, write, or clear fail (M-STORE-5).
     var readFile: (URL) throws -> Data = { try Data(contentsOf: $0) }
     var writeFile: (Data, URL, Data.WritingOptions) throws -> Void = { try $0.write(to: $1, options: $2) }
-    var removeDirectory: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
+    var removeItem: (URL) throws -> Void = { try FileManager.default.removeItem(at: $0) }
 
     static let indexName = "index.sealed"
 
@@ -167,7 +167,7 @@ public final class EncryptedStore {
         }
         if documents.isEmpty {
             do {
-                try removeDirectory(directory)
+                try removeItem(directory)
             } catch where Self.isMissing(error) {}
             return
         }
@@ -184,10 +184,12 @@ public final class EncryptedStore {
                 Index.Entry(id: $0.id, relationship: relationships[$0.id].map(\.rawValue))
             })
         try writeFile(seal(JSONEncoder().encode(index), key: key, role: "index"), file(Self.indexName), writing.union(.atomic))
-        // A file left here is not in the index, so the next load deletes it.
+        // Retry scans again even when the new index was already written.
         let kept = Set([Self.indexName] + documents.map { Self.summaryName($0.id) })
         for name in present where !kept.contains(name) {
-            try? FileManager.default.removeItem(at: file(name))
+            do {
+                try removeItem(file(name))
+            } catch where Self.isMissing(error) {}
         }
     }
 
@@ -200,7 +202,7 @@ public final class EncryptedStore {
     private func eraseStorage() throws {
         var firstError: (any Error)?
         do {
-            try removeDirectory(directory)
+            try removeItem(directory)
         } catch where Self.isMissing(error) {
         } catch {
             firstError = error

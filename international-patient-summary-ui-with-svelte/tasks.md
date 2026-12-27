@@ -21,6 +21,13 @@ Rules for the executing agent:
 - One task per commit, task ID in the message. Update the spec in the
   same commit when a task changes something it claims.
 
+## Audit follow-up, 26 December
+
+- [x] F-VIEW-8, F-EXP-1. Verify nested ranges and patient attribution on screen and in both human-readable exports. Preserve source arrays and decimal tokens.
+- [x] F-ENTRY-4. Block conflicting active states with hidden abatement.
+- [x] F-SIGN-5/7, F-HTTP-3. Release closed documents, distinguish a stale list after a write and identify partial lists.
+- [x] F-LOAD-5. Use MiB in all viewer locales. Match the shared subject check and surface unexpected reader errors.
+
 ## Phase 1 — Scaffold and foundations
 
 - [x] **P1-T1 Create the SvelteKit project.**
@@ -273,6 +280,10 @@ Rules for the executing agent:
       filename.
       Verify: PDF for `IPS-examples-Bundle-01` opens; text extracted with
       `pdfjs-dist` contains patient name and every allergy.
+
+- [x] **P6-T7a Current medicines outside Medications.** Force Plan of Care
+      to overflow. Extract every page and verify the current medicine and
+      complete dose remain while the stopped medicine can be trimmed.
 
 - [x] **P6-T7 One-page fitting loop.** Measure page count via `footer`
       callback; shrink to 8 pt floor → trim low-priority sections with

@@ -3,7 +3,8 @@
 // section's state, and collect the structural checks of spec §6.2.
 import type { Bundle, Composition, CompositionSection, FhirResource, Patient } from 'fhir/r4';
 import { absentKindOfResource, stateFromEmptyReason } from './absent.ts';
-import { indexBundle } from './bundle.ts';
+import { indexBundle, trimReference } from './bundle.ts';
+import { recordDecimals, stringifyWritten } from './decimals.ts';
 import { REQUIRED_SECTIONS, sectionByCode } from './sections.ts';
 import type {
 	Check,
@@ -64,26 +65,82 @@ function slug(value: string): string {
 		.replace(/^-|-$/g, '');
 }
 
-/**
- * Take null items out of arrays, which FHIR allows only where a `_name` array beside
- * it says why (a given name withheld). They say nothing, and no reader expects them.
- */
-function dropNullItems(root: object): void {
+// Tolerate stray nulls only in the repeating fields the reader consumes.
+// Never change the input used for saving/export, or shift paired primitive extensions.
+const repeated = new Set([
+	'entry',
+	'section',
+	'coding',
+	'name',
+	'given',
+	'prefix',
+	'suffix',
+	'address',
+	'line',
+	'contact',
+	'relationship',
+	'extension',
+	'event',
+	'code',
+	'deviceName',
+	'telecom',
+	'identifier',
+	'author',
+	'attester',
+	'reaction',
+	'manifestation',
+	'category',
+	'dosage',
+	'dosageInstruction',
+	'ingredient',
+	'doseAndRate',
+	'component',
+	'interpretation',
+	'referenceRange',
+	'hasMember',
+	'result',
+	'contained',
+	'security',
+	'profile',
+	'performer',
+	'activity',
+	'recommendation',
+	'vaccineCode',
+	'conclusionCode',
+	'protocolApplied',
+	'note',
+	'bodySite',
+	'reasonCode',
+	'targetDisease'
+]);
+
+function* listsWithNulls(root: object) {
 	const waiting: object[] = [root];
 	while (waiting.length > 0) {
 		const holder = waiting.pop() as Record<string, unknown>;
 		for (const [key, value] of Object.entries(holder)) {
 			if (typeof value !== 'object' || value === null) continue;
 			if (
+				!(holder === root && key === 'entry') &&
+				repeated.has(key) &&
 				Array.isArray(value) &&
 				value.includes(null) &&
-				!key.startsWith('_') &&
 				!holder[`_${key}`]
 			)
-				holder[key] = value.filter((item) => item !== null);
-			waiting.push(holder[key] as object);
+				yield { holder, key, value };
+			waiting.push(value);
 		}
 	}
+}
+
+function readableBundle(source: Bundle): Bundle {
+	if (listsWithNulls(source).next().done) return source;
+	const raw = stringifyWritten(source);
+	const copy = JSON.parse(raw) as Bundle;
+	recordDecimals(copy, raw);
+	for (const { holder, key, value } of listsWithNulls(copy))
+		holder[key] = value.filter((item) => item !== null);
+	return copy;
 }
 
 /**
@@ -99,17 +156,15 @@ export function buildDocument(data: unknown): IpsDocument {
 			{ severity: 'error', key: found ? 'notBundle' : 'notFhir', values: { found } }
 		]);
 	}
-	const bundle = data as unknown as Bundle;
-	dropNullItems(bundle);
-	if (bundle.type !== 'document')
+	const source = data as unknown as Bundle;
+	if (source.type !== 'document')
 		errors.push({
 			severity: 'error',
 			key: 'notDocument',
-			values: { found: String(bundle.type ?? '') }
+			values: { found: String(source.type ?? '') }
 		});
 
-	const entries = Array.isArray(bundle.entry) ? bundle.entry : [];
-	const first = entries[0]?.resource;
+	const first = Array.isArray(source.entry) ? source.entry[0]?.resource : undefined;
 	if (!first || first.resourceType !== 'Composition') {
 		errors.push({
 			severity: 'error',
@@ -118,7 +173,9 @@ export function buildDocument(data: unknown): IpsDocument {
 		});
 		throw new DocumentError(errors);
 	}
-	const composition = first as Composition;
+	const bundle = readableBundle(source);
+	const entries = bundle.entry!;
+	const composition = entries[0].resource as Composition;
 	const compositionFullUrl =
 		typeof entries[0]?.fullUrl === 'string' ? entries[0].fullUrl : undefined;
 	const index = indexBundle(bundle);
@@ -191,7 +248,7 @@ export function buildDocument(data: unknown): IpsDocument {
 				continue;
 			}
 			// A contained resource has no fullUrl of its own.
-			const fullUrl = reference.trim().startsWith('#') ? undefined : hit.fullUrl;
+			const fullUrl = trimReference(reference).startsWith('#') ? undefined : hit.fullUrl;
 			const entry: ResolvedEntry = { reference, resource: hit.resource, fullUrl };
 			const kind = absentKindOfResource(hit.resource, (r) => resolve(r, hit.fullUrl, hit.resource));
 			if (kind) {

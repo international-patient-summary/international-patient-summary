@@ -213,6 +213,18 @@ final class MemoryKeys: StoreKeys {
         #expect(store().load().relationships == [documents[0].id: .caredFor])
     }
 
+    @Test func failedFileRemovalIsRetriedAfterTheIndexWasSaved() throws {
+        let documents = Array(try examples().prefix(2))
+        let saved = store()
+        try saved.save(documents, relationships: [:])
+        saved.removeItem = { _ in throw CocoaError(.fileWriteNoPermission) }
+        #expect(throws: CocoaError.self) { try saved.save([documents[1]], relationships: [:]) }
+        #expect(files().count == 3)
+        try store().save([documents[1]], relationships: [:])
+        #expect(files().count == 2)
+        #expect(store().load().documents.map(\.id) == [documents[1].id])
+    }
+
     @Test func deletingASummaryDeletesItsFile() throws {
         let documents = try examples()
         try store().save(documents, relationships: [:])
@@ -235,13 +247,13 @@ final class MemoryKeys: StoreKeys {
         try saved.save([docs[0]], relationships: [:])
 
         // Directory removal fails, key deletion succeeds.
-        saved.removeDirectory = { _ in throw CocoaError(.fileWriteNoPermission) }
+        saved.removeItem = { _ in throw CocoaError(.fileWriteNoPermission) }
         #expect(throws: CocoaError.self) { try saved.clear() }
         #expect(!files().isEmpty)
         #expect(keys.deletions.withLock { $0 } == 1)
 
         // Reset, save again, directory removal succeeds while key deletion fails.
-        saved.removeDirectory = { try FileManager.default.removeItem(at: $0) }
+        saved.removeItem = { try FileManager.default.removeItem(at: $0) }
         try saved.clear()
         try saved.save([docs[0]], relationships: [:])
         keys.setFailDelete(true)
@@ -252,14 +264,14 @@ final class MemoryKeys: StoreKeys {
         keys.setFailDelete(false)
         try saved.clear()
         try saved.save([docs[0]], relationships: [:])
-        saved.removeDirectory = { _ in throw CocoaError(.fileWriteNoPermission) }
+        saved.removeItem = { _ in throw CocoaError(.fileWriteNoPermission) }
         keys.setFailDelete(true)
         #expect(throws: CocoaError.self) { try saved.clear() }
         #expect(store().load().documents.count == 1)
 
         // Opening a new document while pending clear fails until erasure can succeed.
         #expect(throws: CocoaError.self) { try saved.save([docs[1]], relationships: [:]) }
-        saved.removeDirectory = { try FileManager.default.removeItem(at: $0) }
+        saved.removeItem = { try FileManager.default.removeItem(at: $0) }
         keys.setFailDelete(false)
         try saved.save([docs[1]], relationships: [:])
         let reloaded = store().load()

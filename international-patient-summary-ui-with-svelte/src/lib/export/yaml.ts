@@ -5,6 +5,7 @@
 // emitted verbatim so trailing zeros and >17-digit FHIR decimals are preserved.
 // The file starts with a comment: YAML is not an official FHIR format.
 import { stringify, type ScalarTag } from 'yaml';
+import { recordDecimals, writtenNumber } from '../fhir/decimals.ts';
 
 class RawDecimal {
 	constructor(readonly raw: string) {}
@@ -18,18 +19,11 @@ export const rawDecimalTag: ScalarTag = {
 	stringify: (item) => (item.value as RawDecimal).raw
 };
 
-function parseWithRawDecimals(rawJson: string): unknown {
-	return JSON.parse(rawJson, function (
-		this: unknown,
-		_key: string,
-		value: unknown,
-		context?: { source?: string }
-	) {
-		if (typeof value === 'number' && typeof context?.source === 'string') {
-			return new RawDecimal(context.source);
-		}
-		return value;
-	} as (key: string, value: unknown) => unknown);
+// Use the same source tokens as the screen, even on engines whose JSON
+// reviver receives only a key and a value.
+function preserveNumber(this: object, key: string, value: unknown): unknown {
+	const token = typeof value === 'number' ? writtenNumber(this, key) : undefined;
+	return token === undefined ? value : new RawDecimal(token);
 }
 
 export const YAML_OPTIONS = {
@@ -48,8 +42,9 @@ export function exportYaml(data: unknown, comment: string, rawJson?: string): st
 		.map((line) => `# ${line}`.trimEnd())
 		.join('\n');
 	if (rawJson) {
-		const preserved = parseWithRawDecimals(rawJson);
-		return `${header}\n${stringify(preserved, { ...YAML_OPTIONS, customTags: [rawDecimalTag] })}`;
+		const preserved = JSON.parse(rawJson);
+		recordDecimals(preserved, rawJson);
+		return `${header}\n${stringify(preserved, preserveNumber, { ...YAML_OPTIONS, customTags: [rawDecimalTag] })}`;
 	}
 	return `${header}\n${stringify(data, YAML_OPTIONS)}`;
 }

@@ -47,7 +47,7 @@ loader:
   tabUrl: Web address
   tabExamples: Examples
   fileLabel: Choose a file
-  fileHint: A FHIR Bundle in JSON (.json) or YAML (.yaml, .yml), up to 10 MB.
+  fileHint: A FHIR Bundle in JSON (.json) or YAML (.yaml, .yml), up to 10 MiB.
   dropHint: Or drop a file anywhere on this page.
   dropActive: Drop the file to open it
   fileSelected: |-
@@ -690,6 +690,9 @@ service:
     confirmDelete: Confirm delete
     confirmDeleteNamed: 'Confirm delete: {$title}'
     cancelDelete: Cancel
+    truncated: Only part of the list is shown.
+    storedRefreshFailed: Summary stored. The list could not be updated. Select Refresh.
+    deletedRefreshFailed: Summary deleted. The list could not be updated. Select Refresh.
     refresh: Refresh
   view:
     back: Back to the stored summaries
@@ -703,7 +706,7 @@ service:
     forbidden: "The service refused that request."
     notFound: That summary is no longer stored.
     refused: The service did not store that file, because it is not an IPS document.
-    tooLarge: "The document is larger than the service takes (10 MB)."
+    tooLarge: "The document is larger than the service takes (10 MiB)."
     unreachable: The service could not be reached.
     unreadable: That file could not be read as JSON or YAML.
     service: The service could not do that. Try again later.

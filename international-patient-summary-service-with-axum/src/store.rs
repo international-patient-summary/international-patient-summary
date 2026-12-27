@@ -110,7 +110,10 @@ fn listable(value: &Value) -> Value {
             let text = number.to_string();
             let exponent = text.split(['e', 'E']).nth(1);
             let fits = text.len() <= 1_000
-                && exponent.is_none_or(|e| e.parse::<i32>().is_ok_and(|e| e.abs() <= 1_000_i32));
+                && exponent.is_none_or(|e| {
+                    e.parse::<i32>()
+                        .is_ok_and(|e| (-1_000_i32..=1_000_i32).contains(&e))
+                });
             if fits { value.clone() } else { Value::Null }
         }
         Value::Array(items) => items.iter().map(listable).collect(),
@@ -237,6 +240,13 @@ pub struct Listed {
 #[derive(sqlx::FromRow)]
 struct ListedRow(Uuid, i64, Json<Value>, Option<Json<Value>>);
 
+// Keep the grammar shared by the SQL version, reference and base URL checks.
+macro_rules! type_id_pattern {
+    () => {
+        "[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}"
+    };
+}
+
 /// Shared `SELECT ... FROM` projection for [`list`], building the subsetted listing in SQL
 /// without loading full Bundles (`OFFSET 0` works out each document's reference once, not
 /// once for every entry it is compared with), guarding field types/sizes, and resolving the Composition's
@@ -265,11 +275,11 @@ macro_rules! list_select {
             CROSS JOIN LATERAL ( \
               SELECT d.listing #> '{entry,0,resource}' AS resource, \
                      subject.ref AS raw, \
-                     substring(subject.ref from '(?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}/_history/([^/]+)$') AS version, \
-                     regexp_replace(subject.ref, '((?:^|/)[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})/_history/[^/]+$', '\\1') AS reference, \
-                     substring(subject.ref from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') AS type_id, \
+                     substring(subject.ref from '(?:^|/)", type_id_pattern!(), "/_history/([^/]+)$') AS version, \
+                     regexp_replace(subject.ref, '((?:^|/)", type_id_pattern!(), ")/_history/[^/]+$', '\\1') AS reference, \
+                     substring(subject.ref from '(?:^|/)(", type_id_pattern!(), ")(?:/_history/[^/]+)?$') AS type_id, \
                      CASE WHEN (d.listing #>> '{entry,0,fullUrl}') ~* '^https?://' \
-                           AND (d.listing #>> '{entry,0,fullUrl}') ~ '/[A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64}(?:/_history/[^/]+)?$' \
+                           AND (d.listing #>> '{entry,0,fullUrl}') ~ '/", type_id_pattern!(), "(?:/_history/[^/]+)?$' \
                           THEN regexp_replace(d.listing #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
                      END AS base, \
                      subject.ref !~ '^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)' AS is_relative \
@@ -318,7 +328,7 @@ macro_rules! list_select {
                 OR (c.is_relative AND ( \
                   (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.type_id \
                   OR (strpos(e ->> 'fullUrl', c.type_id) > 0 \
-                      AND substring(e ->> 'fullUrl' from '(?:^|/)([A-Z][A-Za-z]+/[A-Za-z0-9.-]{1,64})(?:/_history/[^/]+)?$') = c.type_id)))) \
+                      AND substring(e ->> 'fullUrl' from '(?:^|/)(", type_id_pattern!(), ")(?:/_history/[^/]+)?$') = c.type_id)))) \
               ) matched \
               ) ranked \
               WHERE ranked.place = 1 AND ranked.tied = 1 AND ranked.is_patient) s ON true ",
@@ -443,7 +453,25 @@ fn status_column(status: u16) -> Result<i16, sqlx::Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::status_column;
+    use super::{listable, status_column};
+
+    #[test]
+    fn listing_bounds_exponents_without_signed_overflow() {
+        for exponent in [
+            i32::MIN,
+            -1_001_i32,
+            -1_000_i32,
+            1_000_i32,
+            1_001_i32,
+            i32::MAX,
+        ] {
+            let number = serde_json::from_str(&format!("1e{exponent}")).expect("valid number");
+            assert_eq!(
+                listable(&number).is_null(),
+                !(-1_000_i32..=1_000_i32).contains(&exponent)
+            );
+        }
+    }
 
     #[test]
     fn a_status_that_fits_the_column_is_kept_and_one_that_does_not_is_refused() {

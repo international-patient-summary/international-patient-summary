@@ -84,7 +84,10 @@ public enum PDFLayout {
             var mustShow: [Entry] = []
             var others: [(position: Int, entry: Entry)] = []
             for (position, entry) in entries.enumerated() {
-                if section.key == .medications, currentStatuses.contains(entry.detail(.status) ?? "") {
+                if entry.absent == nil,
+                    entry.resourceType == "MedicationStatement" || entry.resourceType == "MedicationRequest",
+                    currentStatuses.contains(entry.detail(.status) ?? "")
+                {
                     mustShow.append(entry)
                 } else {
                     others.append((position, entry))
@@ -108,7 +111,7 @@ public enum PDFLayout {
 
     /// The order plans are tried (M-PDF-2): shrink the font; then, at 8 pt, cap the
     /// lowest-priority sections at 3 and then 1 of their most recent entries; then
-    /// replace them, lowest priority first. A medication section with current
+    /// replace them, lowest priority first. Any section with current
     /// medicines is capped at 0 instead of replaced.
     public static func plans(_ sections: [PDFSection]) -> [PDFPlan] {
         var plans = fontSizes.map { PDFPlan(fontSize: $0, caps: [:]) }

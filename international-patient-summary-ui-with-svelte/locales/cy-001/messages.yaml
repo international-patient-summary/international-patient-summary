@@ -48,7 +48,7 @@ loader:
   tabUrl: Cyfeiriad gwe
   tabExamples: Enghreifftiau
   fileLabel: Dewis ffeil
-  fileHint: Bundle FHIR mewn JSON (.json) neu YAML (.yaml, .yml), hyd at 10 MB.
+  fileHint: Bundle FHIR mewn JSON (.json) neu YAML (.yaml, .yml), hyd at 10 MiB.
   dropHint: Neu gollyngwch ffeil unrhyw le ar y dudalen hon.
   dropActive: Gollyngwch y ffeil i'w hagor
   fileSelected: |-
@@ -764,6 +764,9 @@ service:
     confirmDelete: Cadarnhau dileu
     confirmDeleteNamed: 'Cadarnhau dileu: {$title}'
     cancelDelete: Canslo
+    truncated: Dim ond rhan o’r rhestr a ddangosir.
+    storedRefreshFailed: Cadwyd y crynodeb. Ni ellid diweddaru’r rhestr. Dewiswch Adnewyddu.
+    deletedRefreshFailed: Dilëwyd y crynodeb. Ni ellid diweddaru’r rhestr. Dewiswch Adnewyddu.
     refresh: Adnewyddu
   view:
     back: Yn ôl i'r crynodebau wedi'u storio
@@ -777,7 +780,7 @@ service:
     forbidden: "Gwrthododd y gwasanaeth y cais hwnnw."
     notFound: Nid yw'r crynodeb hwnnw wedi'i storio mwyach.
     refused: Ni storiodd y gwasanaeth y ffeil honno, gan nad yw'n ddogfen IPS.
-    tooLarge: "Mae'r ddogfen yn fwy nag y mae'r gwasanaeth yn ei derbyn (10 MB)."
+    tooLarge: "Mae'r ddogfen yn fwy nag y mae'r gwasanaeth yn ei derbyn (10 MiB)."
     unreachable: Nid oedd modd cyrraedd y gwasanaeth.
     unreadable: Nid oedd modd darllen y ffeil honno fel JSON neu YAML.
     service: Nid oedd modd i'r gwasanaeth wneud hynny. Rhowch gynnig arall arni yn nes ymlaen.

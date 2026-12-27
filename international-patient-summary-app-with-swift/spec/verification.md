@@ -26,7 +26,7 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 
 | Requirement           | Test                                                                     |
 | --------------------- | ------------------------------------------------------------------------ |
-| M-CHECK-1             | `CheckTests` (each code and pointer, the order, the minimal document)    |
+| M-CHECK-1             | `SharedFixturesTests.everyCaseReadsAsTheOtherReadersReadIt`, `CheckTests` (each code and pointer, the order, the minimal document)    |
 | M-CHECK-2             | `CheckTests.aDocumentOver10MiBIsRefusedBeforeParsing`                    |
 | M-READ-1              | `DocumentTests.patientBanner` (Type/id), `anUnresolvedReferenceIsKeptAndMarked`; `IdentitySafetyTests`, `SharedFixturesTests` |
 | M-READ-2              | `DocumentTests.aSubjectNotInTheBundleStillOpens`                         |
@@ -36,7 +36,7 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-VIEW-1              | `FormatTests.firstReadableNameInThePreferredCategory`, `datesWriteTheMonthAsText`, `ages`; `DocumentTests.patientBanner`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testTheExamplesOpenAndClear`          |
 | M-VIEW-2              | `DocumentTests.documentDetails`                                          |
 | M-VIEW-3              | `DocumentTests.sectionsKeepCompositionOrder`, `aMissingRequiredSectionIsListedLast` |
-| M-VIEW-4              | `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `unnamedEntriesAndWrittenDates`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-4              | `SharedFixturesTests.bloodTypingIncludesAllFourMembers`, `FormatTests.quantities`; `DocumentTests.medicationsResolveTheirMedication`, `unnamedEntriesAndWrittenDates`, `observationsHaveAValue`, `bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; `IdentitySafetyTests.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
 | M-VIEW-5              | `DocumentTests.absentStatesFromEmptyReason`, `aMixedAllergyListIsKnown`, `sectionStatesFollowTheViewersOrder`; `FormatTests.absentStates`; `IdentitySafetyTests`; UI |
 | M-VIEW-6              | `FormatTests.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `FormatTests.displayPrefersDisplayThenTextThenSystemAndCode`, `statusesAreCodes` |
@@ -56,12 +56,12 @@ xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp \
 | M-PEOPLE-4            | `PeopleTests.forgettingSummariesForgetsTheirRelationship`; UI `testFamiliesAndCarers` (the count, then Forget) |
 | M-SHARE-2             | UI `testFamiliesAndCarers` (three people: Share asks first); `testPasteRefusalAndShare` (one person: no question) |
 | M-PDF-1               | `PDFPlanTests.sectionsFollowThePriorityOrderAfterTheBox`, `paperAndFileName`; app `SummaryScreenTests.anAllergyWrittenOnlyAsTextIsOnThePage`, `aScopedNoKnownBesideAnAllergyIsOnThePage`; `DocumentTests.bannerScreenAndPDFKeepSourceDatesAndClinicalDecimals`; UI `testShareAsPDF` (the sheet names `international-patient-summary-2024-09-13`, PDF) |
-| M-PDF-2               | `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn`; `SummaryScreenTests.anAllergyTextLongerThanAPageRunsOnAndSaysSo`, `aSectionLeftOutForWantOfRoomIsNamed` |
+| M-PDF-2               | `SummaryScreenTests.planOfCareKeepsTheEntireCurrentDoseWhenTrimmed`, `reportPrintsDirectInlineAndLinkedResultsWithPrecision`, `PDFPlanTests.thePlansShrinkThenCapThenOmitLowestPriorityFirst`, `mustShowEntriesAreNeverTrimmed`, `currentMedicinesAreMustShowAndOthersAreNewestFirst`, `fittingStopsAtTheFirstPlanThatFitsOrRunsOn`; `SummaryScreenTests.anAllergyTextLongerThanAPageRunsOnAndSaysSo`, `aSectionLeftOutForWantOfRoomIsNamed` |
 | M-PDF-3               | `TemporaryShareTests` (isolated PDF/JSON lifetimes and cleanup); UI `testShareAsPDF` (M-SHARE-2's question first, then the sheet) |
 | M-STORE-1             | `EncryptedStoreTests.whatIsSavedComesBackAfterARestart`; UI `testSummariesOutlastARelaunch` (the five summaries and a relationship after the app is ended) |
 | M-STORE-2             | `EncryptedStoreTests.backupExclusionSurvivesClearingAndReimporting`, `nothingIsReadableOnDisk`, `theSameBytesSealTwiceDiffer`, `oneSummaryCannotStandInForAnother` |
 | M-STORE-3             | `EncryptedStoreTests.aDamagedSummaryIsLeftOutAndDeleted`, `aDamagedIndexOrAnotherKeyStartsEmpty`, `withoutTheKeyTheStoreIsDeleted`, `aKeyThatCannotBeReadNowLeavesTheStoreAlone`, `aFileThatCannotBeReadNowLeavesTheStoreAlone` |
-| M-STORE-4             | `EncryptedStoreTests.deletingASummaryDeletesItsFile`, `clearAllDeletesEveryFileAndTheKey`; UI `testSummariesOutlastARelaunch` (empty after Clear all) |
+| M-STORE-4             | `EncryptedStoreTests.failedFileRemovalIsRetriedAfterTheIndexWasSaved`, `EncryptedStoreTests.deletingASummaryDeletesItsFile`, `clearAllDeletesEveryFileAndTheKey`; UI `testSummariesOutlastARelaunch` (empty after Clear all) |
 | M-STORE-5             | `EncryptedStoreTests.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`, `aFileThatCannotBeReadNowLeavesTheStoreAlone`; `PeopleTests.reopeningPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `SummaryStoreTests.tryAgainKeepsWhatWasSavedAndWhatWasOpenedMeanwhile`; `CatalogTests` (localized message and Try again) |
 
 Manual, before a release: the PDF of every example opened and read

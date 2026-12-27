@@ -181,8 +181,9 @@ describe('HttpService lists', () => {
 				link: [{ relation: 'next', url: '/api/fhir/Bundle?_cursor=1_a' }]
 			})
 		);
-		await service(fetch).list();
+		expect(await service(fetch).listWithStatus()).toEqual({ summaries: [], truncated: true });
 		expect(sent).toHaveLength(MAX_PAGES);
+		await expect(service(fetch).list()).rejects.toMatchObject({ code: 'incomplete_list' });
 	});
 
 	it('normalizes root-relative next links behind a subpath and ignores malformed next links', async () => {

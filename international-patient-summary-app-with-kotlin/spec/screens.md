@@ -58,7 +58,12 @@
   Detail lines, when present: status (clinical, verification, or `status`); criticality and
   reactions (allergies); dosage text (medications); onset or effective or
   occurrence date, else `date` or `recordedDate`; value with unit, or value text, and interpretation
-  (observations). A JSON numeric clinical value is written with its exact
+  (observations). Show the direct value together with labelled inline
+  components. Follow DiagnosticReport.result and Observation.hasMember
+  to Observations with the M-READ-1 resolver at each step. Include each
+  resolved observation once per row in reference order, with its name,
+  interpretation and any non-final status. Skip cycles, unresolved links
+  and targets of other types. A JSON numeric clinical value is written with its exact
   source token, including trailing zeroes, precision and exponent, without
   rounding or normalisation. The detail shown on screen and in the PDF is
   the same value. Always keep laboratory result precision and always display

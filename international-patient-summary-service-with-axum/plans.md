@@ -10,6 +10,12 @@ frontend.
 
 Revision: 2026-12-05 (single owner on their own computer). Initial 2026-11-15.
 
+## Audit follow-up, 26 December
+
+Use the startup configuration for the redacted report. Share the SQL
+resource identity pattern and test listing bounds and Unicode subject
+validation alongside the viewer and mobile readers.
+
 ## Goal
 
 A person keeps their summaries (and family members', if they choose) on their own

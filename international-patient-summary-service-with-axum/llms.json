@@ -67,7 +67,7 @@
       {
         "name": "main",
         "path": "src/main.rs",
-        "description": "command line: start, db, task, check, health"
+        "description": "command line for start, db, task, effective redacted configuration check and health"
       },
       {
         "name": "lib",

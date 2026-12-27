@@ -1,4 +1,10 @@
 {
+	"subjectChecks": [
+		{ "reference": " \u0085\u00a0\u2028", "accepted": false },
+		{ "reference": "\ufeff", "accepted": true },
+		{ "reference": "\u001c", "accepted": true },
+		{ "reference": "\u0085Patient/7\u0085", "accepted": true }
+	],
 	"cases": [
 		{
 			"name": "a relative subject two entries could mean",
@@ -1965,6 +1971,136 @@
 					"Test allergen"
 				]
 			}
+		},
+		{
+			"name": "a report with direct, inline and linked values and a cycle",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DiagnosticReport/r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"id": "r",
+							"code": {
+								"text": "Report"
+							},
+							"result": [
+								{
+									"reference": "Observation/p"
+								},
+								{
+									"reference": "Patient/7"
+								}
+							],
+							"status": "final"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "p",
+							"code": {
+								"text": "Panel"
+							},
+							"valueQuantity": {
+								"value": 4.25
+							},
+							"component": [
+								{
+									"code": {
+										"text": "Part"
+									},
+									"valueQuantity": {
+										"value": 6.75
+									}
+								}
+							],
+							"hasMember": [
+								{
+									"reference": "Observation/m"
+								},
+								{
+									"reference": "Observation/missing"
+								}
+							],
+							"status": "final"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "m",
+							"code": {
+								"text": "Member"
+							},
+							"valueQuantity": {
+								"value": 7.5
+							},
+							"hasMember": [
+								{
+									"reference": "Observation/p"
+								}
+							],
+							"status": "final"
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"results": [
+				"Panel: 4.25",
+				"Part: 6.75",
+				"Member: 7.5"
+			]
 		}
 	]
 }

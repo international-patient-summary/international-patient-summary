@@ -1,6 +1,43 @@
 # Mobile release checklist
 
-These tasks track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
+The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
+
+## Audit follow-up, 2026-12-26
+
+The [26 December report](docs/audits/2026-12-26.md) gives reproductions and acceptance tests.
+
+- [x] P0-01. Make Android Clear all invalidate in-flight storage retries, including failed reads. Verify an empty relaunch.
+- [x] P0-02. Keep every current medicine and its complete dose in viewer and mobile PDFs, including in Plan of Care.
+- [x] P0-03. Show linked panel and report results alongside direct and component values on both phones and in PDFs. Preserve precision and stop cycles.
+- [x] P1-04. Retain patient attribution and reference ranges for nested viewer results on screen and in both exports.
+- [x] P1-05. Prevent active, recurrent or relapsed conditions from retaining hidden abatement fields such as abatementPeriod (82de349).
+- [x] P1-06. Surface individual deletion failures and retry removing residual files.
+- [x] P1-07. Release strong references to a closed viewer document when showing save feedback.
+- [x] P1-08. Distinguish a committed change from a failed list refresh.
+- [x] P1-09. Align production configuration reporting with service startup.
+- [x] P1-10. Prevent YAML export from losing digits when reviver source is unavailable.
+- [x] P2-11. Indicate when the saved document list stops at the page cap.
+- [x] P2-12. Agree on subject whitespace across all readers.
+- [x] P2-13. Correct the English upload limit unit.
+- [x] P2-14. Count untested website files in coverage.
+
+### Review of Claude co-authored changes, 2026-12-13 through 2026-12-27
+
+- [x] Preserve structured dose quantities when editing dosage text (82de349, fixed in 139558d). P1-05 above covers the related hidden condition field issue.
+- [x] Validate before any viewer normalization and preserve null array positions in unknown fields during YAML conversion (24f44ff). Test a leading null before Composition.
+- [x] Bound service decimal exponents without signed absolute-value overflow. Test the minimum signed 32-bit value and share the resource type and ID pattern across SQL reference checks in store.rs.
+- [x] Narrow exception handling in viewer models.ts and Android AppViewModel so reader defects remain distinguishable from unreadable input or provider failures.
+- [x] Group fixes by behavior with their regression tests and specifications. Use the review groups below for separate commits when requested.
+
+| Review group | Requirements and regression tests |
+| --- | --- |
+| Storage (01, 06) | M-STORE-4/5, Android AppViewModelFlowTest, both EncryptedStore suites |
+| PDF and clinical rows (02–04) | M-PDF-2, M-VIEW-4, F-VIEW-8, F-EXP-3, mobile shared fixtures and PDF tests, viewer odd-shapes and PDF tests |
+| Editing and data conversion (05, 10) | F-ENTRY-4, F-EXP-1, entry-edit, odd-shapes and decimal tests |
+| Service session (07, 08, 11) | F-SIGN-5/6/7, F-HTTP-3, remote, SaveToService and HTTP service tests |
+| Service settings and projection (09) | S-SAFE-1, S-API-7, binary and store tests |
+| Reader agreement and units (12, 13) | M-CHECK-1, S-API-2, F-LOAD-5, shared subjectChecks and viewer locale tests |
+| Website coverage (14) | Site tests and LCOV membership check for every library module |
 
 ## Audit follow-up, 2026-12-25
 
@@ -129,9 +166,9 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android. No reader looks at
       `MedicationRequest.doNotPerform`, so an order not to give aspirin shows as "Aspirin, active" and counts as a
       current medicine.
-- [ ] **AU9** Report results, conclusions and panel members in both apps (RR-5). `DiagnosticReport.result`,
-      `conclusion` and `Observation.hasMember` are never read: a report concluding "LDL critically high" shows only
-      "Lipid panel, final". The viewer shows them.
+- [ ] **AU9** Show `DiagnosticReport.conclusion` in both apps (RR-5). A report can still omit the
+      conclusion "LDL critically high". P0-03 above covers `DiagnosticReport.result` and
+      `Observation.hasMember` in the structured summary and PDF.
 - [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6). The apps read only
       `dosage.text`, so methotrexate 7.5 mg once a week shows no dose. The viewer (`summariseDosage`) takes structured
       parts from the first dosage only: 10 mg in the morning and 5 mg in the evening shows as "10 mg, morning".

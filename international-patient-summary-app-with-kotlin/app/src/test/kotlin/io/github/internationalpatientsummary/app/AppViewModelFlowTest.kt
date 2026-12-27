@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModelFlowTest {
     /** Runs every task on the caller's thread, so a save has happened when it is asked for. */
-    private class InlineExecutor : AbstractExecutorService() {
+    private open class InlineExecutor : AbstractExecutorService() {
         var stopped = false
         override fun execute(command: Runnable) = command.run()
         override fun shutdown() { stopped = true }
@@ -91,6 +91,36 @@ class AppViewModelFlowTest {
         // The screen changes last, after the save: waiting only for the list would
         // let the test change things while the open is still saving on its thread.
         waitFor("open $name") { summaries.size == before + 1 && screen != shown }
+    }
+
+    @Test fun clearAllInvalidatesBothSuccessfulAndFailedRetryReads() {
+        for (failRetry in listOf(false, true)) {
+            val (first, disk) = model()
+            first.openFixture("bundle-minimal")
+            val queue = ArrayDeque<Runnable>()
+            val writer = object : InlineExecutor() {
+                override fun execute(command: Runnable) = queue.addLast(command)
+            }
+            disk.loadFails = if (failRetry) 2 else 1
+            val vm = AppViewModel(disk, writer)
+            queue.removeFirst().run()
+            assertEquals(Saving.UNAVAILABLE, vm.saving)
+
+            vm.retryStorage()
+            assertTrue(vm.busy)
+            vm.clearAll()
+            // The queued read still sees the old bytes before the queued erase.
+            queue.removeFirst().run()
+            assertTrue(vm.summaries.isEmpty())
+            assertFalse(vm.storageProblemVisible)
+            assertFalse(vm.busy)
+            queue.removeFirst().run()
+            assertTrue(queue.isEmpty())
+            assertEquals(Saving.SAVED, vm.saving)
+            assertEquals(1, disk.cleared)
+            assertTrue(disk.files.isEmpty())
+            assertTrue(model(disk).first.summaries.isEmpty())
+        }
     }
 
     @Test fun openingSavesAndTheNextLaunchLoadsIt() {

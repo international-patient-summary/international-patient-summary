@@ -63,7 +63,7 @@
 			{
 				"name": "Export",
 				"path": "src/lib/export/",
-				"description": "JSON, YAML, Markdown, one-page PDF"
+				"description": "JSON, YAML, Markdown, one-page PDF with current medicines protected in every section"
 			},
 			{
 				"name": "Service contract",
@@ -78,7 +78,7 @@
 			{
 				"name": "Service session",
 				"path": "src/lib/remote.svelte.ts",
-				"description": "the tab's backend session behind /service/ and the viewer's Save to service"
+				"description": "the tab's backend session, partial and stale lists and document-specific save feedback"
 			},
 			{
 				"name": "HTTP service",

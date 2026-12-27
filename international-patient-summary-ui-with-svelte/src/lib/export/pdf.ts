@@ -16,8 +16,7 @@ import {
 	scopedAbsentModels,
 	sectionModels,
 	stateLabel,
-	type EntryModel,
-	type MedicationModel
+	type EntryModel
 } from '../fhir/models.ts';
 import { identifierText } from '../fhir/format.ts';
 import { narrativeToText } from '../fhir/narrative.ts';
@@ -118,13 +117,13 @@ function prepare(doc: IpsDocument, ctx: FormatContext): PreparedSection[] {
 			const flat: EntryModel[] = models.flatMap((m): EntryModel[] =>
 				m.kind === 'report' ? [m, ...m.results] : [m]
 			);
-			const mustShow =
-				section.key === 'medications'
-					? flat.filter((m) => m.kind === 'medication' && (m as MedicationModel).current)
-					: [];
-			const others = flat
-				.filter((m) => !mustShow.includes(m))
-				.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+			const mustShow: EntryModel[] = [];
+			const others: EntryModel[] = [];
+			for (const model of flat) {
+				if (model.kind === 'medication' && model.current) mustShow.push(model);
+				else others.push(model);
+			}
+			others.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
 			return {
 				section,
 				title: ctx.t(`sections.${section.key}.title`),
@@ -403,7 +402,7 @@ export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 		}
 	}
 	for (const p of trimmable) {
-		// Current medicines are must-show, so a medication section is never omitted while it has any.
+		// Current medicines are must-show, so keep any section that contains one.
 		if (p.mustShow.length > 0) {
 			caps.set(p.section, 0);
 		} else caps.set(p.section, 'omit');

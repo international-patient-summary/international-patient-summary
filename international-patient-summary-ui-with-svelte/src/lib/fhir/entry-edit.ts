@@ -119,12 +119,13 @@ function allergyFields(r: AllergyIntolerance): EntryField[] {
 }
 
 function problemFields(r: Condition): EntryField[] {
+	const abatement = datePart(r, 'abatement');
 	return [
 		{ key: 'name', value: displayOf(r.code) ?? '' },
 		{
 			key: 'clinicalStatus',
 			value: statusCodeOf(r.clinicalStatus, CONDITION_CLINICAL_SYSTEM) ?? '',
-			options: ['active', 'recurrence', 'relapse', 'inactive', 'remission', 'resolved']
+			options: [...(abatement.length ? ACTIVE_CONDITION : []), 'inactive', 'remission', 'resolved']
 		},
 		{
 			key: 'verificationStatus',
@@ -139,7 +140,7 @@ function problemFields(r: Condition): EntryField[] {
 			]
 		},
 		...datePart(r, 'onset'),
-		...datePart(r, 'abatement')
+		...abatement
 	];
 }
 
@@ -288,6 +289,12 @@ function setAllergy(r: AllergyIntolerance, patch: EntryPatch): void {
 }
 
 function setProblem(r: Condition, patch: EntryPatch): void {
+	if (
+		patch.clinicalStatus &&
+		ACTIVE_CONDITION.includes(patch.clinicalStatus) &&
+		!datePart(r, 'abatement').length
+	)
+		throw new Error('Active condition conflicts with a non-date abatement');
 	if (patch.name) r.code = { text: patch.name };
 	setStatuses(r, patch, CONDITION_CLINICAL_SYSTEM, CONDITION_VERIFICATION_SYSTEM);
 	setDates(r, patch);

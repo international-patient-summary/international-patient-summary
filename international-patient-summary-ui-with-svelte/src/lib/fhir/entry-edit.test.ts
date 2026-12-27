@@ -62,6 +62,22 @@ const status = (system: string, code: string) => ({
 	coding: [{ system: `http://terminology.hl7.org/CodeSystem/${system}`, code }]
 });
 
+it.each(['active', 'recurrence', 'relapse'])(
+	'keeps hidden abatement periods out of %s edits',
+	(clinicalStatus) => {
+		const abatementPeriod = { start: '2021-01-01', end: '2021-02-01' };
+		const doc = docOf({
+			resourceType: 'Condition',
+			clinicalStatus: status('condition-clinical', 'resolved'),
+			abatementPeriod
+		});
+		const fields = entryFields(entryOf(doc), doc, ctx)!;
+		expect(fields.find((f) => f.key === 'clinicalStatus')?.options).not.toContain(clinicalStatus);
+		expect(() => edited(doc, { clinicalStatus })).toThrow(/abatement/);
+		expect(entryOf(edited(doc, { name: 'New name' }))).toMatchObject({ abatementPeriod });
+	}
+);
+
 const ALLERGY = {
 	resourceType: 'AllergyIntolerance',
 	text: { status: 'generated', div: '<div>Old</div>' },

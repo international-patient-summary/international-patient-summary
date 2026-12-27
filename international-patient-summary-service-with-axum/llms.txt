@@ -38,7 +38,7 @@
 
 ## Modules
 
-- [main](src/main.rs): command line: start, db, task, check, health
+- [main](src/main.rs): command line for start, db, task, effective redacted configuration check and health
 - [lib](src/lib.rs): defaults, routes, context, the app behind the key check
 - [crypto](src/crypto.rs): the process TLS provider (aws-lc-rs, X25519MLKEM768 first); spec §6.3
 - [auth](src/auth.rs): the access key; refuses to listen beyond loopback

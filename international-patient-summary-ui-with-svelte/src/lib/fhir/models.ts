@@ -109,7 +109,7 @@ export interface MedicationModel extends BaseModel {
 	statusLabel?: string;
 	effective?: string;
 	effectiveLabel?: string;
-	/** True when the medicine is current (active, intended, on hold). */
+	/** True when the medicine is current (active, intended, on hold or draft). */
 	current: boolean;
 }
 
@@ -842,12 +842,15 @@ function observationModel(
 		const hit = doc.resolve(member.reference, entry.fullUrl, o);
 		if (hit?.resourceType === 'Observation' && !visited.has(hit))
 			components.push(
-				observationModel(
-					{ reference: member.reference ?? '', resource: hit },
-					hit,
-					doc,
-					ctx,
-					visited
+				withSource(
+					observationModel(
+						{ reference: member.reference ?? '', resource: hit },
+						hit,
+						doc,
+						ctx,
+						visited
+					),
+					t
 				)
 			);
 	}
@@ -877,7 +880,7 @@ function observationModel(
 		fields: []
 	};
 	m.enteredInError = o.status === 'entered-in-error';
-	const valueText = observationText(m);
+	const valueText = observationText(m, t);
 	m.fields = [
 		...field(t, 'observation', m.title),
 		...field(t, 'result', valueText),
@@ -888,7 +891,7 @@ function observationModel(
 }
 
 /** An observation's value, unit, flag and status as one line of text. */
-export function observationText(m: ObservationModel): string {
+export function observationText(m: ObservationModel, t?: Translate): string {
 	if (['cancelled', 'masked', 'not-recorded', 'unavailable'].includes(m.status) && !m.value)
 		return m.statusLabel ?? '';
 	const main = [
@@ -898,7 +901,14 @@ export function observationText(m: ObservationModel): string {
 	]
 		.filter(Boolean)
 		.join(' ');
-	const parts = m.components.map((c) => `${c.title}: ${observationText(c)}`);
+	const parts = m.components.map((c) => {
+		const detail = [
+			observationText(c, t),
+			c.range && t && t('fields.referenceRange') + ': ' + c.range,
+			c.sourceLabel
+		];
+		return c.title + ': ' + detail.filter(Boolean).join(' · ');
+	});
 	return [main, ...parts].filter(Boolean).join('; ');
 }
 
@@ -1099,12 +1109,23 @@ function withSource<T extends EntryModel>(model: T, t: Translate): T {
 
 /** The view model of one resolved entry. */
 export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatContext): EntryModel {
-	try {
-		return withSource(kindOf(entry, doc, ctx), ctx.t);
-	} catch {
-		// A shape no FHIR version has. Say so in its place, never drop it or the page (§7).
+	// Check malformed repeating fields before formatting. Reader and translation
+	// defects must reach the error boundary, even when they throw TypeError.
+	const resource = entry.resource;
+	const invalid = (items: unknown) =>
+		items != null && (!Array.isArray(items) || items.some((item) => item == null));
+	if (
+		(resource?.resourceType === 'AllergyIntolerance' &&
+			(invalid(resource.category) ||
+				invalid(resource.reaction) ||
+				resource.reaction?.some((reaction) => invalid(reaction.manifestation)))) ||
+		(resource?.resourceType === 'DiagnosticReport' &&
+			(invalid(resource.result) || invalid(resource.conclusionCode))) ||
+		(resource?.resourceType === 'Observation' &&
+			(invalid(resource.component) || invalid(resource.hasMember)))
+	)
 		return unreadableModel(entry, ctx.t);
-	}
+	return withSource(kindOf(entry, doc, ctx), ctx.t);
 }
 
 function unreadableModel(entry: ResolvedEntry, t: Translate): GenericModel {
