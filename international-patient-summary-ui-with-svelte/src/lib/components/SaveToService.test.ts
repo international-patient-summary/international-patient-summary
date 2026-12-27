@@ -61,7 +61,7 @@ describe('SaveToService', () => {
 		const loaded = loadAs('file');
 		vi.spyOn(remote, 'signedIn', 'get').mockReturnValue(true);
 		const saveSpy = vi.spyOn(remote, 'save').mockImplementation(async (doc) => {
-			remote.saveResult = { for: doc, id: 'saved-1' };
+			remote.saveResult = { for: new WeakRef(doc), id: 'saved-1' };
 		});
 
 		const { rerender } = render(SaveToService);
@@ -74,7 +74,7 @@ describe('SaveToService', () => {
 		expect(screen.getByRole('status').textContent).toContain('Saved');
 
 		// A save failure for the current document renders an alert.
-		remote.saveResult = { for: loaded, error: 'forbidden' };
+		remote.saveResult = { for: new WeakRef(loaded), error: 'forbidden' };
 		await rerender({});
 		expect(screen.getByRole('alert').textContent).toBeTruthy();
 
@@ -87,13 +87,13 @@ describe('SaveToService', () => {
 
 	it('keeps the save confirmation or expiry error when the session expires on save', () => {
 		const savedDoc = loadAs('file');
-		remote.saveResult = { for: savedDoc, id: 'saved-2' };
+		remote.saveResult = { for: new WeakRef(savedDoc), id: 'saved-2' };
 		const { unmount } = render(SaveToService);
 		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
 		expect(screen.getByRole('status').textContent).toContain('Saved');
 		unmount();
 
-		remote.saveResult = { for: savedDoc, error: 'expired' };
+		remote.saveResult = { for: new WeakRef(savedDoc), error: 'expired' };
 		render(SaveToService);
 		expect(screen.queryByRole('button', { name: 'Save to service' })).toBeNull();
 		expect(screen.getByRole('alert').textContent).toBeTruthy();

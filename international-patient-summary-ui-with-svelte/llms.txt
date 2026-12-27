@@ -33,10 +33,10 @@
 ## Modules
 
 - [FHIR core](src/lib/fhir/): JSON and YAML number preservation, contextual references, sections, absent states and formatting
-- [Export](src/lib/export/): JSON, YAML, Markdown, one-page PDF
+- [Export](src/lib/export/): JSON, YAML, Markdown, one-page PDF with current medicines protected in every section
 - [Service contract](src/lib/service/service.ts): the backend API as IpsService; its IPS check and refusal codes
 - [Tour service](src/lib/service/tour-service.ts): in-memory IpsService for the tour
-- [Service session](src/lib/remote.svelte.ts): the tab's backend session behind /service/ and the viewer's Save to service
+- [Service session](src/lib/remote.svelte.ts): the tab's backend session, partial and stale lists and document-specific save feedback
 - [HTTP service](src/lib/service/http-service.ts): IpsService against the backend: bearer token, problems as ServiceError, paged list through next links (spec §6.9)
 - [Tour session](src/lib/tour.svelte.ts): demo sign-in, seeding, open, delete, sign-out
 - [Viewer state](src/lib/state.svelte.ts): the open document, in memory only

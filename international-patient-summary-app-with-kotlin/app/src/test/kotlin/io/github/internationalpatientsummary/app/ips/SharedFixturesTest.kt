@@ -13,8 +13,21 @@ import java.io.File
 
 class SharedFixturesTest {
     // Unit tests run in the module's folder, two levels below the repository root.
-    private val cases = Json.parseToJsonElement(File("../../spec/fixtures/readers.json").readText())
-        .jsonObject.getValue("cases") as JsonArray
+    private val fixtures = Json.parseToJsonElement(File("../../spec/fixtures/readers.json").readText())
+        .jsonObject
+    private val cases = fixtures.getValue("cases") as JsonArray
+
+    @Test fun subjectUsesUnicodeWhitespace() {
+        for (check in fixtures.getValue("subjectChecks") as JsonArray) {
+            val reference = check.jsonObject.getValue("reference")
+            val bundle = Json.parseToJsonElement("""
+                {"resourceType":"Bundle","type":"document","entry":[{"resource":{"resourceType":"Composition",
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":$reference}}}]}
+            """)
+            val accepted = check.jsonObject.getValue("accepted").jsonPrimitive.content.toBoolean()
+            assertEquals(if (accepted) null else Refusal.NO_SUBJECT, IpsCheck.check(bundle))
+        }
+    }
 
     private val states = mapOf(
         SectionState.KNOWN to "known",
@@ -23,6 +36,13 @@ class SharedFixturesTest {
         SectionState.UNAVAILABLE to "unavailable",
         SectionState.MISSING to "omitted",
     )
+
+    @Test fun bloodTypingIncludesAllFourMembers() {
+        val results = Fixtures.open("IPS-examples-Bundle-01").sections.first { it.key == SectionKey.RESULTS }
+        val panel = results.entries.filterIsInstance<Entry.Resolved>().single { it.text == "Blood typing" }
+        val values = panel.details.single { it.kind == DetailKind.VALUE }.value.split("; ")
+        assertEquals(listOf("Blood group A Rh(D) positive", "Positive", "Positive", "Negative"), values.map { it.substringAfter(": ") })
+    }
 
     @Test fun everyCaseReadsAsTheOtherReadersReadIt() {
         assert(cases.isNotEmpty())
@@ -36,6 +56,11 @@ class SharedFixturesTest {
                 val section = summary.sections.first { it.key == key }
                 assertEquals(name, SectionState.KNOWN, section.state)
                 assertEquals(name, expected.map { it.jsonPrimitive.content }, section.entries.map { (it as Entry.Resolved).text })
+            }
+            (case["results"] as? JsonArray)?.let { expected ->
+                val results = summary.sections.first { it.key == SectionKey.RESULTS }
+                val row = results.entries.single() as Entry.Resolved
+                assertEquals(name, expected.joinToString("; ") { it.jsonPrimitive.content }, row.details.single { it.kind == DetailKind.VALUE }.value)
             }
             val allergies = case["allergies"] as? JsonObject ?: continue
             val section = summary.sections.first { it.key == SectionKey.ALLERGIES }

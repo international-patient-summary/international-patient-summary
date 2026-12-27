@@ -2,6 +2,12 @@
 
 Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
+## Audit follow-up, 26 December
+
+- [x] S-SAFE-1. Verify production check output and explicit loopback overrides.
+- [x] S-API-2/7. Exercise the shared whitespace cases, consolidate Type/id
+      matching and check signed exponent boundaries.
+
 ## P1 — Scaffold and the document API
 
 - [x] **P1-T1** Crate with Axa 0.16, now 0.19 (`postgres-sqlx`), sqlx 0.9, strict lints

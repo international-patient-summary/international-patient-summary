@@ -79,6 +79,8 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     /** Test seams for a temporary read failure, a failed write, or a failed clear. */
     internal var beforeRead: (File) -> Unit = {}
     internal var beforeWrite: (File) -> Unit = {}
+    internal var listSummaries: (File) -> Array<File>? = { it.listFiles() }
+    internal var deleteSummary: (File) -> Boolean = { it.delete() }
     internal var deleteTree: (File) -> Boolean = { it.deleteRecursively() }
     internal var atomicMove: (java.nio.file.Path, java.nio.file.Path) -> Unit = { from, to ->
         Files.move(from, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
@@ -185,8 +187,15 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         // Only remove files after the new index is durable. Retry can therefore
         // always write the complete current state after any earlier failure.
         val kept = index.entries.map { fileOf(it.id).name }.toSet()
-        summaries.listFiles()?.filter { it.name !in kept }?.forEach { it.delete() }
-        removed.forEach { fileOf(it).delete() }
+        if (Files.notExists(summaries.toPath())) return
+        val files = listSummaries(summaries) ?: throw IOException("Cannot list summary files")
+        val obsolete = files.filterTo(mutableSetOf()) { it.name !in kept }
+        removed.mapTo(obsolete, ::fileOf)
+        for (file in obsolete) {
+            if (!deleteSummary(file) && !Files.notExists(file.toPath())) {
+                throw IOException("Cannot remove summary file")
+            }
+        }
     }
 
     /** Delete every file and the key (M-PRIV-3, M-STORE-4); the next save makes a new key. */

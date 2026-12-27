@@ -1,11 +1,11 @@
 {
 	"name": "international-patient-summary.github.io",
-	"version": "0.2.7",
+	"version": "0.2.8",
 	"description": "International Patient Summary website",
 	"type": "module",
 	"private": true,
 	"license": "MIT OR Apache-2.0 OR BSD-3-Clause OR GPL-2.0-only OR GPL-3.0-only OR OGL-UK-3.0 OR CC-BY-SA-4.0",
-	"packageManager": "pnpm@11.21.0",
+	"packageManager": "pnpm@11.29.1",
 	"engines": {
 		"node": ">=26"
 	},
@@ -17,7 +17,7 @@
 		"build": "node bin/sync-content.mjs --optional && vite build && node scripts/build-search-index.mjs build && node scripts/build-llms.mjs build && node scripts/build-sitemap.mjs build",
 		"preview": "sirv build --port 4173 --dev",
 		"check": "svelte-kit sync && svelte-check --threshold error",
-		"test": "node --test --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-lines=98 scripts/test-site.mjs",
+		"test": "node --test --experimental-test-coverage --test-coverage-include='src/lib/**' --test-coverage-lines=98 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=site.lcov scripts/test-site.mjs && node scripts/check-coverage.mjs",
 		"test:e2e": "playwright test",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write ."

@@ -40,6 +40,8 @@ public struct Document: Sendable, Identifiable {
     /// Context-aware FHIR R4 Bundle reference index (M-READ-1).
     struct BundleIndex: Sendable {
         struct IndexedEntry: Sendable {
+            // Aliases of a bundle entry share its position. Contained resources have no bundle position.
+            let position: Int?
             let resource: JSON
             let fullUrl: String?
         }
@@ -49,10 +51,10 @@ public struct Document: Sendable, Identifiable {
         init(_ bundle: JSON) {
             var fullMap: [String: [IndexedEntry]] = [:]
             var typeMap: [String: [IndexedEntry]] = [:]
-            for entry in bundle["entry"]?.items ?? [] {
+            for (position, entry) in (bundle["entry"]?.items ?? []).enumerated() {
                 guard let resource = entry["resource"], resource.isObject else { continue }
                 let fullUrl = entry["fullUrl"]?.text
-                let record = IndexedEntry(resource: resource, fullUrl: fullUrl)
+                let record = IndexedEntry(position: position, resource: resource, fullUrl: fullUrl)
                 if let fullUrl { fullMap[fullUrl, default: []].append(record) }
                 let resourceKey: String? =
                     if let type = resource["resourceType"]?.text, let id = resource["id"]?.text {
@@ -76,7 +78,7 @@ public struct Document: Sendable, Identifiable {
                 let hits = (fromResource?["contained"]?.items ?? []).filter {
                     $0.isObject && $0["id"]?.text == targetId
                 }
-                return hits.count == 1 ? IndexedEntry(resource: hits[0], fullUrl: fromFullUrl) : nil
+                return hits.count == 1 ? IndexedEntry(position: nil, resource: hits[0], fullUrl: fromFullUrl) : nil
             }
             let versionId = Self.versionId(of: reference)
             let unversioned = versionId.map { _ in Self.stripVersion(reference) } ?? reference
@@ -269,9 +271,7 @@ public struct Document: Sendable, Identifiable {
                 else {
                     return Entry.unresolved
                 }
-                return Entry(
-                    resource: hit.resource,
-                    resolve: { index.resolve($0, fromFullUrl: hit.fullUrl, fromResource: hit.resource) })
+                return Entry(hit, index: index)
             }
             let narrative = plainText(fromXHTML: section["text"]?["div"]?.string)
             let key = isLoincOrBare ? code.flatMap(SectionKey.init(code:)) : nil
@@ -374,7 +374,11 @@ public struct Entry: Sendable {
         self.isInactiveOrRefuted = isInactiveOrRefuted
     }
 
-    init(resource r: JSON, resolve: (String?) -> JSON?) {
+    init(_ entry: Document.BundleIndex.IndexedEntry, index: Document.BundleIndex) {
+        let r = entry.resource
+        func resolve(_ reference: String?) -> JSON? {
+            index.resolve(reference, fromFullUrl: entry.fullUrl, fromResource: r)
+        }
         let type = r["resourceType"]?.string
         resourceType = type
         resolved = true
@@ -464,17 +468,7 @@ public struct Entry: Sendable {
         if !details.contains(where: { [.onset, .effective, .occurrence].contains($0.kind) }) {
             add(.effective, formatFHIRDate(r["date"]?.text ?? r["recordedDate"]?.text))
         }
-        let directValue = Self.observationValue(of: r)
-        if let directValue {
-            add(.value, directValue)
-        } else {
-            let parts = (r["component"]?.items ?? []).compactMap { component -> String? in
-                guard let value = Self.observationValue(of: component) else { return nil }
-                if let label = displayOf(component["code"]) { return "\(label): \(value)" }
-                return value
-            }
-            if !parts.isEmpty { add(.value, parts.joined(separator: "; ")) }
-        }
+        add(.value, Self.resultText(entry, index: index))
         add(.interpretation, displayOfAny(r["interpretation"]))
         let range = r["referenceRange"]?[0]
         add(.referenceRange, range?["text"]?.text ?? range.flatMap(formatRange))
@@ -485,6 +479,48 @@ public struct Entry: Sendable {
 
     /// The value of the first detail of `kind`.
     public func detail(_ kind: DetailKind) -> String? { details.first { $0.kind == kind }?.value }
+
+    /// Keep the row in Composition order and expand its results in reference order.
+    /// Visiting bundle positions once stops cycles even when a reference changes form.
+    private static func resultText(_ root: Document.BundleIndex.IndexedEntry, index: Document.BundleIndex) -> String? {
+        var pending = [(root, false)]
+        var visited = Set<Int>()
+        var parts: [String] = []
+        while let (entry, linked) = pending.popLast() {
+            if let position = entry.position, !visited.insert(position).inserted { continue }
+            let node = entry.resource
+            var values: [String] = []
+            if let value = observationValue(of: node) { values.append(value) }
+            for component in node["component"]?.items ?? [] {
+                guard let value = observationValue(of: component) else { continue }
+                let label = displayOf(component["code"])
+                values.append(label.map { "\($0): \(value)" } ?? value)
+            }
+            if linked {
+                if let flag = displayOfAny(node["interpretation"]) { values.append(flag) }
+                if let status = node["status"]?.text, status != "final" { values.append(status) }
+            }
+            if !values.isEmpty {
+                let text = values.joined(separator: "; ")
+                let label = linked ? displayOf(node["code"]) : nil
+                parts.append(label.map { "\($0): \(text)" } ?? text)
+            }
+            let field: String
+            switch node["resourceType"]?.string {
+            case "Observation": field = "hasMember"
+            case "DiagnosticReport": field = "result"
+            default: continue
+            }
+            for ref in (node[field]?.items ?? []).reversed() {
+                if let hit = index.resolveEntry(ref["reference"]?.text, fromFullUrl: entry.fullUrl, fromResource: node),
+                    hit.resource["resourceType"]?.string == "Observation"
+                {
+                    pending.append((hit, true))
+                }
+            }
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: "; ")
+    }
 
     private static func observationValue(of node: JSON) -> String? {
         if let q = formatQuantity(node["valueQuantity"]) { return q }

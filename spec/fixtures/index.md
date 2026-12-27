@@ -6,6 +6,10 @@ drift apart unseen. They cover the identity and safety rules: ambiguous, version
 contained references, and what an `emptyReason` may claim (viewer spec §6.2 and §6.4,
 mobile spec M-READ-1 and M-VIEW-5, service spec S-API-7).
 
+The top-level `subjectChecks` array supplies reference strings and expected
+acceptance to all four structural checks. Blank means Unicode White_Space
+only, including U+0085 and excluding U+FEFF and U+001C.
+
 Each case has:
 
 | Field       | Meaning                                                                    |
@@ -14,6 +18,7 @@ Each case has:
 | `patient`   | The family name of the patient an opened document shows, or `null` for none |
 | `listed`    | The family name a list names (viewer and service), or `null` for none       |
 | `medications`, `devices` | When given, the ordered entry names in a known section |
+| `results` | Ordered labelled values in a report, including a direct value, an inline component and a linked member with a cycle |
 | `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while

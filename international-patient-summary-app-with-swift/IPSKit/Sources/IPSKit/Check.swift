@@ -61,6 +61,8 @@ public func checkIPS(_ bundle: JSON) -> Refusal? {
         $0["system"]?.string == loincSystem && $0["code"]?.string == ipsLOINCCode
     }
     guard isIPS else { return .notAPatientSummary }
-    guard composition["subject"]?["reference"]?.text != nil else { return .noSubject }
+    guard let reference = composition["subject"]?["reference"]?.string,
+        reference.unicodeScalars.contains(where: { !$0.properties.isWhitespace })
+    else { return .noSubject }
     return nil
 }

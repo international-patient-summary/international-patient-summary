@@ -4,6 +4,8 @@ package io.github.internationalpatientsummary.app.ips
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import java.util.Collections
+import java.util.IdentityHashMap
 
 object EntryReader {
     fun read(resource: JsonObject, index: BundleIndex, absent: SectionState?, fullUrl: String? = null): Entry.Resolved {
@@ -23,7 +25,7 @@ object EntryReader {
             }
             dosage(resource, type)?.let { add(Detail(DetailKind.DOSAGE, it)) }
             date(resource)?.let { add(Detail(DetailKind.DATE, it)) }
-            value(resource)?.let { add(Detail(DetailKind.VALUE, it)) }
+            resultText(resource, index, fullUrl)?.let { add(Detail(DetailKind.VALUE, it)) }
             val interpretation = resource.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }
             interpretation?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
         }
@@ -96,14 +98,42 @@ object EntryReader {
             ?: listOf("onsetString", "occurrenceString", "performedString", "date", "recordedDate")
                 .firstNotNullOfOrNull { resource.text(it) }
 
-    private fun value(resource: JsonElement): String? {
-        directValue(resource)?.let { return it }
-        val components = resource.list("component").mapNotNull { component ->
-            val measured = directValue(component) ?: return@mapNotNull null
-            val label = Format.displayOf(component.field("code"))
-            if (label != null) "$label: $measured" else measured
+    /** Expand observations in reference order. Aliases resolve to the same JSON object. */
+    private fun resultText(root: JsonObject, index: BundleIndex, fullUrl: String?): String? {
+        val pending = ArrayDeque<BundleIndex.IndexedEntry>()
+        pending.addLast(BundleIndex.IndexedEntry(root, fullUrl))
+        val visited = Collections.newSetFromMap(IdentityHashMap<JsonObject, Boolean>())
+        val parts = mutableListOf<String>()
+        while (pending.isNotEmpty()) {
+            val (node, url) = pending.removeLast()
+            if (!visited.add(node)) continue
+            val values = mutableListOf<String>()
+            directValue(node)?.let { values.add(it) }
+            for (component in node.list("component")) {
+                val measured = directValue(component) ?: continue
+                val label = Format.displayOf(component.field("code"))
+                values.add(if (label != null) "$label: $measured" else measured)
+            }
+            if (node !== root) {
+                node.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }?.let { values.add(it) }
+                node.text("status")?.takeUnless { it == "final" }?.let { values.add(it) }
+            }
+            if (values.isNotEmpty()) {
+                val text = values.joinToString("; ")
+                val label = if (node !== root) Format.displayOf(node.field("code")) else null
+                parts.add(if (label != null) "$label: $text" else text)
+            }
+            val field = when (node.string("resourceType")) {
+                "Observation" -> "hasMember"
+                "DiagnosticReport" -> "result"
+                else -> continue
+            }
+            for (ref in node.list(field).asReversed()) {
+                val hit = index.resolveEntry(ref.text("reference"), url, node) ?: continue
+                if (hit.resource.string("resourceType") == "Observation") pending.addLast(hit)
+            }
         }
-        return components.joinToString("; ").ifEmpty { null }
+        return parts.joinToString("; ").ifEmpty { null }
     }
 
     private fun directValue(node: JsonElement): String? =

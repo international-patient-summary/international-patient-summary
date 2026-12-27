@@ -118,6 +118,13 @@ table-to-card collapse.
 Exit: `bundle-ips-all-sections` renders every section with no
 "unrendered" fallbacks except where intended.
 
+### Audit follow-up, 26 December
+
+Keep source arrays and decimals intact through validation and export.
+Check the rendered panel, Markdown and PDF together. Separate committed
+service changes from list freshness and retain only weak document identity
+for save feedback. Test hidden condition fields and the shared subject cases.
+
 ### Phase 6 — Export (JSON, YAML, Markdown, one-page PDF)
 
 `src/lib/export/` (framework-free) plus `ExportMenu.svelte` (spec §6.7):
@@ -133,7 +140,8 @@ Exit: `bundle-ips-all-sections` renders every section with no
 5. Export UI: format radio group, options, download, announcements.
 
 Exit: spec §10 criteria 6–7 pass; PDF tests confirm one page for every
-IG fixture and complete must-show text.
+IG fixture and complete must-show text. Select current medicines by
+resource and status in every section before applying any cap.
 
 ### Phase 7 — Accessibility, i18n, print, privacy hardening
 

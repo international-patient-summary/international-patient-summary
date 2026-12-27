@@ -68,8 +68,10 @@
   giving the count; then replace whole sections, lowest priority first,
   with "Section present — not shown on this one-page summary". The
   patient's identity, alerts, allergies and current medications (status
-  active, intended, on-hold or draft) are never trimmed: a medication section with current medications keeps them and
-  is never replaced. Every trimmed or replaced section is named on a "Not
+  active, intended, on-hold or draft) are never trimmed. Every section,
+  including Plan of Care, keeps current MedicationStatement and
+  MedicationRequest entries with their complete dose text. Only the other
+  entries outside the safety box can be trimmed. Every trimmed or replaced section is named on a "Not
   shown on this page" line. If the never-trimmed content alone does not
   fit on one page at 8 pt, the PDF runs on to further pages, every page
   says "CONTINUED — this summary exceeds one page", and the footer counts
@@ -117,7 +119,12 @@ saved on the device, encrypted.
   left on the device's storage can be read. If Clear all fails to erase the
   files or the key, the app surfaces the storage problem and **Try again**
   repeats erasure; any summary opened meanwhile completes erasure before
-  saving under a fresh key.
+  saving under a fresh key. Clear all invalidates earlier retry reads.
+  Their success or failure cannot restore rows, queue writes or change
+  the outcome of erasure.
+  A failed directory listing or file removal during individual deletion
+  leaves the save incomplete. Retry scans for obsolete files even if the
+  updated index is already durable.
 - **M-STORE-5 Save failures can be retried.** If a summary or index write
   or store erasure fails, every remaining summary stays open in memory and
   the app says, in the selected language, that the changes are not saved.

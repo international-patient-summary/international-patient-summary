@@ -38,7 +38,7 @@ on to three pages, each marked CONTINUED); with
 
 | Requirement           | Test                                                                     |
 | --------------------- | ------------------------------------------------------------------------ |
-| M-CHECK-1             | `ips.CheckTest` (each code with a minimal failing document, `not_json`, bare words and invalid UTF-8, the order, `codesAndPointersMatchTheService`) |
+| M-CHECK-1             | `ips.SharedFixturesTest.subjectUsesUnicodeWhitespace`, `ips.CheckTest` (each code with a minimal failing document, `not_json`, bare words and invalid UTF-8, the order, `codesAndPointersMatchTheService`) |
 | M-CHECK-2             | `ips.CheckTest.refusesTooLargeBeforeParsing`                             |
 | M-READ-1              | `ips.BundleIndexTest`; `ips.SummaryReaderTest.resolvesByFullUrlAndByTypeAndId`, `anUnresolvedReferenceIsShownNotDropped`; `ips.IdentitySafetyTest`, `ips.SharedFixturesTest` |
 | M-READ-2              | `ips.SummaryReaderTest.anUnresolvedSubjectStillOpens`                    |
@@ -50,7 +50,7 @@ on to three pages, each marked CONTINUED); with
 | M-VIEW-1              | `ips.FormatTest.firstReadableNameInThePreferredCategory`, `datesNeverInventMissingParts`, `agesAreWholeYearsAndNeverGuessed`; `ips.SummaryReaderTest.readsPatientAndDocumentDetails`, `theBannerAlertListsHighCriticalityAllergies`, `aHighCriticalityAllergyWithNoNameStillRaisesTheAlert`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `SmokeTest.loadOpenAndClearAll` (banner name and alert on screen) |
 | M-VIEW-2              | `ips.SummaryReaderTest.readsPatientAndDocumentDetails`                   |
 | M-VIEW-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder`, `missingRequiredSectionsComeLast` |
-| M-VIEW-4              | `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-4              | `ips.SharedFixturesTest.bloodTypingIncludesAllFourMembers`, `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
 | M-VIEW-5              | `ips.SummaryReaderTest.noInfoSectionsAreUnavailable`, `emptyReasonsAndAbsentCodesMapToTheirStates`; `ips.IdentitySafetyTest` |
 | M-VIEW-6              | `ips.FormatTest.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; `ips.SummaryReaderTest.narrativeWithoutEntriesIsKept`; `ips.OnePageTest.aNarrativeWithNoEntriesIsPrintedAfterTheStateInTheBoxAndTheBody`; `OnePagePdfJvmTest.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `ips.FormatTest.displayPrefersCodingDisplayThenTextThenSystemAndCode`, `statusIsAWordNotAUri`, `systemLabels` |
@@ -63,15 +63,15 @@ on to three pages, each marked CONTINUED); with
 | M-SHARE-1             | `ips.SummaryReaderTest.keepsTheExactBytes`; `MainActivityTest.aShareThatCannotBeWrittenSaysSo`; `SmokeTest.loadOpenAndClearAll` (the menu offers the file and the PDF); manual |
 | M-SHARE-2             | `SmokeTest.loadOpenAndClearAll` (asked first with three people); manual (`AppViewModel.shareAsksFirst` is more than one person) |
 | M-PDF-1               | `ips.OnePageTest` (`sectionsAreInPdfPriorityOrderOutsideTheBox`, `priorityIsTheWebViewers`, `theBoxHasTheAlertsSectionThenAllergiesThenTheMissingNotice`, `everyFixtureHasAPage`, `paperIsLetterOnlyForUsEnglish`, `fileNameHasTheDocumentDateOnly`, `titleIsAddedAsAnIncrementalUpdate`); `ips.SummaryReaderTest.bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `OnePagePdfTest.everyExampleIsOnePageWithItsTitle`; manual 14 |
-| M-PDF-2               | `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage`; `OnePagePdfJvmTest.anAllergyTextLongerThanAPageRunsOnAndLosesNothing` |
+| M-PDF-2               | `OnePagePdfJvmTest.planOfCareKeepsTheEntireCurrentDoseWhenTrimmed`, `reportPrintsDirectInlineAndLinkedResultsWithPrecision`, `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage`; `OnePagePdfJvmTest.anAllergyTextLongerThanAPageRunsOnAndLosesNothing` |
 | M-PDF-3               | `ShareFilesTest` (isolated PDF/JSON lifetimes and cleanup); `SmokeTest.loadOpenAndClearAll`; manual 14 |
 | M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); `ShareLifetimeTest`; `MainActivityTest.aLeftoverShareIsRemovedAtEveryLaunchButNotWhileItsShareIsOpen`; summaries and relationships are written only by `EncryptedStore` |
 | M-PRIV-3              | `SummaryStoreTest.newestFirstAndClearAll`, `clearAllForgetsEveryRelationship`; `SmokeTest.loadOpenAndClearAll` (About, confirm, empty state); manual |
 | M-STORE-1             | `EncryptedStoreTest.aRoundTripKeepsOrderIdsRelationshipsAndBytes`, `nothingSavedLoadsEmpty`, `aRelationshipChangeWritesOnlyTheIndex`; manual 12 |
 | M-STORE-2             | `EncryptedStoreTest.theFilesHoldNoPlaintext`, `eachWriteHasAFreshNonce`, `aSwappedSummaryFileIsDropped`; `ManifestTest.theBackupRulesExcludeEveryDomain`; manual 12 (`run-as` shows no plaintext) |
 | M-STORE-3             | `EncryptedStoreTest.aTamperedSummaryIsDroppedAndDeleted`, `aSummaryThatNoLongerPassesTheCheckIsDropped`, `aCorruptIndexStartsEmptyWithoutACrash`, `anIndexThatIsNotAnIndexStartsEmpty`, `aWrongKeyDeletesTheStore`, `aKeyThatCannotBeReadNowLeavesTheStoreAlone`, `aFileThatCannotBeReadNowLeavesTheStoreAlone`, `leftoversFromAStoppedWriteAreRemoved` |
-| M-STORE-4             | `EncryptedStoreTest.deleteForgetAndClearRemoveFiles` (and the key on Clear all); manual 12 |
-| M-STORE-5             | `EncryptedStoreTest.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`; `SummaryStoreTest.reopenPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `UnavailableStoreTest`; `AppViewModelFlowTest.aSummaryImportedWhileTheStoreCannotBeReadSurvivesRetryAndRelaunch`; `TranslationsTest` (localized message and Try again) |
+| M-STORE-4             | `EncryptedStoreTest.failedFileRemovalAndListingAreRetriedEvenAfterTheIndexWasSaved`, `EncryptedStoreTest.deleteForgetAndClearRemoveFiles` (and the key on Clear all); manual 12 |
+| M-STORE-5             | `AppViewModelFlowTest.clearAllInvalidatesBothSuccessfulAndFailedRetryReads`, `EncryptedStoreTest.aFailedSummaryWriteRetriesTheExactDocumentsAfterRestart`, `aFailedIndexWriteRetriesTheExactRelationshipAfterRestart`; `SummaryStoreTest.reopenPutsSummariesOpenedWhileUnavailableAboveSavedOnes`; `UnavailableStoreTest`; `AppViewModelFlowTest.aSummaryImportedWhileTheStoreCannotBeReadSurvivesRetryAndRelaunch`; `TranslationsTest` (localized message and Try again) |
 | M-I18N-1              | `lintDebug` (`HardcodedText`, `SetTextI18n`; warnings are errors)        |
 | Robustness            | `ips.SummaryReaderTest.wrongJsonTypesReadAsAbsent`                       |
 
@@ -84,7 +84,7 @@ Manual, before a release, on an emulator or phone (`./gradlew
    above the banner; the banner shows birth date, age, gender and
    identifier; sections follow the document's order.
 2. **M-LOAD-1, M-CHECK-2**: Import file; pick a fixture (it opens), then a
-   file over 10 MB (refused, code `too_large`).
+   file over 10 MiB (refused, code `too_large`).
 3. **M-LOAD-2, M-LIST-3**: copy a fixture's text, tap Paste (it opens); copy
    plain text, tap Paste (refused, code `not_json`; the list is unchanged).
 4. **M-LIST-2**: swipe a row away; delete another with its Delete button and

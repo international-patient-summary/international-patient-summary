@@ -24,6 +24,14 @@ function load(dir: string): Record<string, string> {
 	return flatten(parseMessages(text));
 }
 
+it.each(Object.values(DIRS))('uses binary upload units in %s', (dir) => {
+	const messages = load(dir);
+	expect(Object.values(messages).filter((s) => s.includes('10 MiB')).length).toBeGreaterThanOrEqual(
+		2
+	);
+	expect(messages['service.errors.tooLarge']).toContain('10 MiB');
+});
+
 const source = load('en-us');
 const SAMPLE = {
 	count: 3,

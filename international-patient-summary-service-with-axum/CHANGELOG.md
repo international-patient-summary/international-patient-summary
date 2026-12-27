@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.8 — 2026-12-27
+
+- Report effective production settings with secrets redacted. Handle extreme decimal exponents in list projections and share the SQL reference pattern.
+- Check subject whitespace against the same fixtures as all three readers.
+- Update the compression and WebAssembly dependencies in the lockfile.
+
 ## 0.2.7 — 2026-12-26
 
 - Lockfile update within the two-day publish age (`thiserror` 2.0.24, `uuid` 1.30.0). No behaviour change.

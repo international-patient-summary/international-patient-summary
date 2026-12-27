@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.8 — 2026-12-27
+
+- Keep current medicines in PDFs across sections. Show nested result attribution and reference ranges in exports.
+- Preserve numeric precision and array positions through YAML conversion. Check the original Composition and guard against conflicting condition edits.
+- Release closed documents, flag incomplete lists and distinguish a successful save or deletion from a failed refresh. Show the 10 MiB limit consistently.
+- Update pnpm to 11.29.1.
+
 ## 0.2.7 — 2026-12-26
 
 - `@lilydesignsystem/svelte-headless` 0.24.0, `@lilydesignsystem/svelte-record-editor` 0.4.0, `@sveltia/i18n` 1.6.1, `@sveltejs/kit` 3.7.0 and `vite` 8.4.6. No behaviour change.

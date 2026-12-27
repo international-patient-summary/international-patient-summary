@@ -16,7 +16,7 @@
 	);
 	const offered = $derived(remote.signedIn && saveable);
 	const result = $derived(
-		saveable && remote.saveResult && remote.saveResult.for === viewer.loaded
+		saveable && remote.saveResult && remote.saveResult.for.deref() === viewer.loaded
 			? remote.saveResult
 			: undefined
 	);

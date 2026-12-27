@@ -85,6 +85,18 @@ fn the_service_refuses_to_listen_beyond_this_computer() {
     // With no BINDING at all, production too stays on this computer.
     let unset = run(&["--environment", "production", "check"], &[db]);
     assert!(unset.status.success(), "{}", stderr(&unset));
+    assert!(
+        stdout(&unset)
+            .lines()
+            .any(|line| line == "BINDING=localhost")
+    );
+    assert!(!stdout(&unset).contains("secret"));
+    let explicit = run(&["check"], &[db, ("BINDING", "127.0.0.1")]);
+    assert!(
+        stdout(&explicit)
+            .lines()
+            .any(|line| line == "BINDING=127.0.0.1")
+    );
 }
 
 #[test]

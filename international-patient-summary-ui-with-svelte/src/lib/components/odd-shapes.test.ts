@@ -10,6 +10,9 @@ import EntryList from './sections/EntryList.svelte';
 import Timeline from './sections/Timeline.svelte';
 import Viewer from './Viewer.svelte';
 import { buildDocument } from '../fhir/composition.ts';
+import { parseText } from '../fhir/parse.ts';
+import { exportJson } from '../export/json.ts';
+import { recordDecimals } from '../fhir/decimals.ts';
 import { exportMarkdown } from '../export/markdown.ts';
 import { formatQuantityNumber, formatQuantityValue, PATIENT_ASSERTED } from '../fhir/format.ts';
 import { sectionModels } from '../fhir/models.ts';
@@ -49,6 +52,21 @@ describe('null items', () => {
 		}
 	);
 
+	it('rejects a leading null before Composition and never rewrites source arrays', () => {
+		const original = exampleJson('bundle-minimal') as Bundle;
+		expect(() => buildDocument({ ...original, entry: [null, ...original.entry!] })).toThrow();
+		const yaml =
+			'unknown: [null, test, null]\n' +
+			'resourceType: Bundle\ntype: document\nentry: ' +
+			JSON.stringify([...original.entry!, null]);
+		const parsed = parseText(yaml, { filename: 'test.yaml' });
+		const before = structuredClone(parsed.data);
+		const doc = buildDocument(parsed.data);
+		expect(parsed.data).toEqual(before);
+		expect(doc.bundle).toHaveProperty('unknown', [null, 'test', null]);
+		expect(JSON.parse(exportJson(parsed.data as Bundle, parsed.rawJson))).toEqual(before);
+	});
+
 	it('keeps a null that a _name array explains', () => {
 		const bundle = exampleJson('bundle-minimal') as Bundle;
 		const patient = bundle.entry!.find((e) => e.resource!.resourceType === 'Patient')!
@@ -61,6 +79,30 @@ describe('null items', () => {
 
 describe('a shape no FHIR version has', () => {
 	const odd = { reaction: 'hives' };
+
+	it('recognizes malformed component and reaction lists before formatting', () => {
+		for (const resource of [
+			{ resourceType: 'Observation', component: 'bad' },
+			{ resourceType: 'AllergyIntolerance', reaction: [{ manifestation: 'bad' }] }
+		]) {
+			const doc = allergiesDoc({ allergy: resource });
+			const section = doc.sections.find((s) => s.key === 'allergies')!;
+			expect(sectionModels(section, doc, context())[0].kind).toBe('generic');
+		}
+	});
+
+	it('propagates unexpected reader failures', () => {
+		const doc = allergiesDoc({ allergy: {} });
+		const section = doc.sections.find((s) => s.key === 'allergies')!;
+		expect(() =>
+			sectionModels(section, doc, {
+				...context(),
+				t: () => {
+					throw new TypeError('formatter defect');
+				}
+			})
+		).toThrow('formatter defect');
+	});
 
 	it('says in its place that the entry could not be shown', () => {
 		const doc = allergiesDoc({ allergy: odd });
@@ -125,6 +167,49 @@ describe('"Stated by the patient" in every view', () => {
 			if (e.resource!.resourceType !== 'Composition') e.resource!.meta = meta;
 		return buildDocument(bundle);
 	};
+
+	it('shows the source and exact range of a nested member in the rendered row and Markdown', () => {
+		const raw = JSON.stringify({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resourceType: 'Composition',
+					subject: { reference: 'Patient/p' },
+					section: [
+						{ code: { coding: [{ code: '30954-2' }] }, entry: [{ reference: 'Observation/p' }] }
+					]
+				},
+				{ resourceType: 'Patient', id: 'p' },
+				{
+					resourceType: 'Observation',
+					id: 'p',
+					code: { text: 'Panel' },
+					status: 'final',
+					hasMember: [{ reference: 'Observation/m' }]
+				},
+				{
+					resourceType: 'Observation',
+					id: 'm',
+					meta,
+					code: { text: 'Member' },
+					status: 'final',
+					valueQuantity: { value: 4 },
+					referenceRange: [{ high: { value: 6 } }]
+				}
+			].map((resource) => ({ resource }))
+		})
+			.replace('"value":4', '"value":4.00')
+			.replace('"value":6', '"value":6.000');
+		const data = JSON.parse(raw);
+		recordDecimals(data, raw);
+		const doc = buildDocument(data);
+		const section = doc.sections.find((s) => s.key === 'results')!;
+		const row = render(EntryList, { section, doc, title: 'Results' }).container;
+		for (const output of [text(row), exportMarkdown(doc, context())]) {
+			for (const part of ['Member', '4.00', '6.000', said]) expect(output).toContain(part);
+		}
+	});
 
 	it('is in the banner, results, reports and the timeline', () => {
 		const doc = all();

@@ -6,6 +6,11 @@ The checklist for [plans.md](plans.md). `[x]` done, `[ ]` open.
 
 See the [shared release checklist](../tasks.md) for cross-platform work.
 
+- [x] M-STORE-4/5. Report failed file deletion after writing the index and retry cleanup.
+- [x] M-CHECK-1. Use Unicode White_Space for the shared subject boundary cases.
+- [x] M-VIEW-4. Keep direct, inline and linked observations together with exact numeric tokens.
+- [x] M-PDF-2. Preserve current medicines and their dose in any section during fitting.
+- [x] M-STORE-4/5. Invalidate pending retry reads on Clear all.
 - [x] M-LOAD-1. Apply the import limit while streaming and preserve the bytes at the limit.
 - [x] M-VIEW-1. Skip unreadable names and use the preferred readable name in the banner.
 

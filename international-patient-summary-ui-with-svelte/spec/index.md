@@ -390,7 +390,7 @@ Principles:
   and no referrer. A connection lost while reading the body is a network
   failure.
 - **F-LOAD-4** Offer the bundled IG example fixtures (§2.2).
-- **F-LOAD-5** Reject input over a configurable size (default 10 MB),
+- **F-LOAD-5** Reject input over a configurable size (default 10 MiB, 10,485,760 bytes),
   input that is neither valid JSON nor valid YAML, and text that is not
   UTF-8, with an
   `ErrorSummary` naming the problem and, where available, the line and
@@ -496,6 +496,10 @@ Errors block rendering; warnings and info render in a collapsible
   `verificationStatus` and `dataAbsentReason` select from their standard HL7
   code system (or a bare coding without `system`), never from another
   `system`.
+- For nested observations show the patient assertion and reference range
+  beside the member and include both in Markdown and PDF with exact digits.
+  Report malformed input at the entry. Unexpected reader errors propagate
+  to the viewer error boundary.
 - **F-VIEW-8 Laboratory result precision.** Always keep laboratory result
   precision and always display the full precision. An Observation's value,
   integer, range, ratio, components and reference range show every digit the
@@ -576,6 +580,11 @@ downloads. Everything is generated in the browser; nothing is uploaded.
 | Markdown | Human-readable clinical summary                               | `text/markdown`         | `.md`     |
 | PDF      | One-page clinical summary                                     | `application/pdf`       | `.pdf`    |
 
+Validate the original first entry before preparing the display. Ignore
+stray null items only in known repeating fields on a display copy. Keep
+the original arrays intact for data exports, including unknown fields.
+Preserve source number tokens even without JSON reviver source support.
+
 **F-EXP-1 Data exports (JSON, YAML).** Export the Bundle exactly as
 loaded, or as edited here (F-EDIT-3, F-ENTRY-3) — same resources, same field values; key order preserved. They
 are data conversions, not summaries, so a JSON→YAML→JSON round trip must
@@ -630,7 +639,9 @@ over or printing:
   Apply each limit to the individual Composition section, including when
   several sections have the same code.
 - **Must-show content is never trimmed**: patient identity, alerts,
-  allergies and intolerances, and active medications across all sections. If must-show
+  allergies and intolerances, and current medications with their dosage
+  across all sections, including Plan of Care. MedicationStatement and
+  MedicationRequest are current when active, intended, on-hold or draft. If must-show
   content alone cannot fit on one page at 8 pt, the export still
   includes all of it on a second page, with "CONTINUED — this summary
   exceeds one page" on both pages, and the export UI warns before
@@ -726,6 +737,10 @@ and "Open from service"; §6.10 supplies the key.
   root. Each entry, the backend's SUBSETTED document (its S-API-7), is read
   by the same `listingOf` as the tour's, so both list the same title, date
   and patient name.
+  The service page labels a list with a remaining next link at the cap
+  as partial. Callers requiring a complete list receive `incomplete_list`.
+  The subject check and resolver use Unicode White_Space, including U+0085
+  and excluding U+FEFF, in agreement with service S-API-2 and S-API-7.
 - **F-HTTP-4 Privacy.** Documents and the key are held in memory only (§5);
   nothing is sent anywhere but the service root.
 
@@ -760,6 +775,9 @@ has a service.
   §6.2) is explained on this page with the same error summary as a load, and
   nowhere else; a document open on Home stays, with its edits. An answer that
   arrives after another document was opened, edited or closed is dropped.
+  Apply a confirmed creation or deletion immediately. If refreshing the list
+  then fails, confirm the change and direct the user to Refresh. A rejected
+  key still ends the session.
 - **F-SIGN-7 Save to service.** While the tab is signed in, the viewer
   offers "Save to service" for a document it did not open from the service;
   it stores the document as loaded and confirms "Saved to the service." Once
@@ -770,6 +788,8 @@ has a service.
   never beside another, and never an error from the service page. The
   service page shows the viewer only for a document it opened itself. The
   session is the same one, kept in memory across navigation within the app.
+  Save feedback may identify the open document only weakly. Closing or
+  replacing it releases its data even if a save subsequently finishes.
 - **F-SIGN-6 Privacy.** Nothing about the session outlives a page load: no
   key, document or name is written to storage or cookies, and a reload signs
   out. Requests go only to the service root.
@@ -830,7 +850,9 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
 - **F-ENTRY-2 Checks.** A name may be corrected, not removed. Dates are real; an
   onset or date resolved is not in the future, and no end is before its start.
   A date the person did not change, such as one with a time of day, never blocks
-  another correction. An active condition has no date resolved, an entry in error has no clinical
+  another correction. A hidden abatement such as a period precludes
+  active, recurrence and relapse in the editor and in direct patches.
+  An active condition has no date resolved, an entry in error has no clinical
   status, and one that stops being in error needs one (FHIR con-4, con-5,
   ait-1, ait-2). Nothing checks that a change is medically right, and the dialog
   says so first.

@@ -11,6 +11,7 @@ import {
 	scopedSafetyDoc
 } from '../test-helpers.ts';
 import { buildDocument } from '../fhir/composition.ts';
+import { PATIENT_ASSERTED } from '../fhir/format.ts';
 import { recordDecimals } from '../fhir/decimals.ts';
 import { sectionModels } from '../fhir/models.ts';
 import type { IpsDocument } from '../fhir/types.ts';
@@ -145,6 +146,49 @@ describe('one-page PDF', () => {
 		expect(text).not.toContain('Inactive Shellfish Allergy');
 	});
 
+	it('keeps the entire active dose in Plan of Care even when dropping a stopped medicine', async () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resourceType: 'Composition',
+					subject: { reference: 'Patient/p' },
+					section: [
+						{
+							code: { coding: [{ system: 'http://loinc.org', code: '18776-5' }] },
+							entry: [
+								{ reference: 'MedicationStatement/a' },
+								{ reference: 'MedicationStatement/b' }
+							]
+						}
+					]
+				},
+				{ resourceType: 'Patient', id: 'p' },
+				{
+					resourceType: 'MedicationStatement',
+					id: 'a',
+					status: 'active',
+					medicationCodeableConcept: { text: 'CurrentDrug' },
+					dosage: [{ text: 'directions '.repeat(1200) + 'DoseEnd' }]
+				},
+				{
+					resourceType: 'MedicationStatement',
+					id: 'b',
+					status: 'stopped',
+					medicationCodeableConcept: { text: 'StoppedDrug' }
+				}
+			].map((resource) => ({ resource }))
+		});
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { pages, text } = await pdfText(result.bytes);
+		expect(pages).toBeGreaterThan(1);
+		expect(text).toContain('CurrentDrug');
+		expect(text.match(/directions/g)).toHaveLength(1200);
+		expect(text).toContain('DoseEnd');
+		expect(text).not.toContain('StoppedDrug');
+	});
+
 	it('keeps repeated safety sections and current medicines when another medication section is omitted', async () => {
 		const result = await exportPdf(
 			repeatedSectionsDoc(80),
@@ -235,7 +279,7 @@ describe('one-page PDF', () => {
 							section: [
 								{
 									code: { coding: [{ system: 'http://loinc.org', code: '30954-2' }] },
-									entry: [{ reference: 'urn:uuid:e1' }]
+									entry: [{ reference: 'urn:uuid:panel' }]
 								}
 							]
 						}
@@ -245,11 +289,21 @@ describe('one-page PDF', () => {
 						resource: { resourceType: 'Patient', name: [{ family: 'Exp' }] }
 					},
 					{
+						fullUrl: 'urn:uuid:panel',
+						resource: {
+							resourceType: 'Observation',
+							status: 'final',
+							code: { text: 'Panel' },
+							hasMember: [{ reference: 'urn:uuid:e1' }]
+						}
+					},
+					{
 						fullUrl: 'urn:uuid:e1',
 						resource: {
 							resourceType: 'Observation',
 							status: 'final',
 							code: { text: 'Trace' },
+							meta: { security: [PATIENT_ASSERTED] },
 							valueQuantity: { value: 1e-21, comparator: '<', unit: 'mmol/L' },
 							referenceRange: [
 								{ low: { value: 1e-21, unit: 'mmol/L' }, high: { value: 1e21, unit: 'mmol/L' } }
@@ -268,6 +322,7 @@ describe('one-page PDF', () => {
 				await deps()
 			);
 			const { text } = await pdfText(result.bytes);
+			expect(text).toContain('Stated by the patient');
 			expect(text).toContain('<' + token);
 			expect(text).toContain('1e+21');
 		}

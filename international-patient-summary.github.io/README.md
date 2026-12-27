@@ -21,9 +21,15 @@ All three are ordinary npm dependencies. Only the theme stylesheets are vendored
 Search uses the same locale preferences to choose indexes and rank results. For
 example, a browser requesting `fil-PH` gets `tl-001` matches ahead of English.
 
+## Test coverage
+
+`pnpm test` requires 98% line coverage and checks `site.lcov` against
+every JavaScript file under `src/lib/`. The tests supply Vite's raw Markdown
+glob to the server module and render the vendored pages under Node.
+
 ## Develop
 
-Requires Node.js 26 or later and pnpm 11 (`packageManager` pins pnpm 11.21.0).
+Requires Node.js 26 or later and pnpm 11 (`packageManager` pins pnpm 11.29.1).
 
 pnpm enforces a minimum release age for new package versions. `pnpm-workspace.yaml` exempts every `@lilydesignsystem` package in `minimumReleaseAgeExclude` (the owner's decision, 2026-12-18); the policy stays on for every other package.
 

@@ -13,6 +13,22 @@ const YAML_TEXT = `resourceType: Bundle\nid: x\nvalues:\n${DIGITS.map((d) => `  
 const tokens = (text: string) =>
 	DIGITS.filter((d) => new RegExp(`[ \\[,]${d}(?=[,\\]\\s]|$)`, 'm').test(text));
 
+it('exports original digits without a reviver source argument', () => {
+	const parse = JSON.parse;
+	const shim = vi
+		.spyOn(JSON, 'parse')
+		.mockImplementation((text, reviver) =>
+			parse(text, reviver && ((key, value) => reviver(key, value)))
+		);
+	try {
+		const yaml = exportYaml({}, '', '{"value":4.00,"note":"\\u0023number:123"}');
+		expect(yaml).toContain('value: 4.00');
+		expect(yaml).toContain('#number:123');
+	} finally {
+		shim.mockRestore();
+	}
+});
+
 describe.each([
 	['JSON', JSON_TEXT, 'a.json'],
 	['YAML', YAML_TEXT, 'a.yaml']

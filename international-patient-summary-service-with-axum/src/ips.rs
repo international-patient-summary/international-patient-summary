@@ -158,6 +158,24 @@ mod tests {
     }
 
     #[test]
+    fn subject_matches_the_shared_unicode_boundaries() {
+        let fixtures: Value =
+            serde_json::from_str(include_str!("../../spec/fixtures/readers.json"))
+                .expect("fixtures");
+        for case in fixtures["subjectChecks"]
+            .as_array()
+            .expect("subject checks")
+        {
+            let mut bundle = minimal();
+            bundle["entry"][0]["resource"]["subject"]["reference"] = case["reference"].clone();
+            assert_eq!(
+                check(&bundle).is_ok(),
+                case["accepted"].as_bool().expect("expected result")
+            );
+        }
+    }
+
+    #[test]
     fn accepts_a_minimal_ips() {
         assert_eq!(check(&minimal()), Ok(()));
     }

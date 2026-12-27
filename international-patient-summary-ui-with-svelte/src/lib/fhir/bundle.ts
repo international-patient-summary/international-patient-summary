@@ -9,6 +9,10 @@
 //    entries' order.
 import type { Bundle, FhirResource } from 'fhir/r4';
 
+/** Rust str::trim and the service projection use Unicode White_Space. */
+export const trimReference = (value: string) =>
+	value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+
 export interface IndexedEntry {
 	resource: FhirResource;
 	fullUrl?: string;
@@ -105,7 +109,7 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 		fromResource?: FhirResource
 	): IndexedEntry | undefined {
 		if (!reference || typeof reference !== 'string') return undefined;
-		reference = reference.trim();
+		reference = trimReference(reference);
 		if (reference.startsWith('#') && reference.length > 1) {
 			const targetId = reference.slice(1);
 			const contained = (fromResource as { contained?: FhirResource[] } | undefined)?.contained;

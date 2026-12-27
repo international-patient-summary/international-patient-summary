@@ -36,7 +36,7 @@ class BundleIndex(bundle: JsonElement) {
         fromFullUrl: String? = null,
         fromResource: JsonObject? = null,
     ): IndexedEntry? {
-        val ref = reference?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val ref = reference?.trimReference()?.takeIf { it.isNotEmpty() } ?: return null
         if (ref.startsWith("#") && ref.length > 1) {
             val targetId = ref.substring(1)
             val hit = fromResource?.list("contained")?.filterIsInstance<JsonObject>()
@@ -69,7 +69,7 @@ class BundleIndex(bundle: JsonElement) {
 
     /** The resource a Reference element names. */
     fun resolve(reference: JsonElement?, fromFullUrl: String? = null, fromResource: JsonObject? = null): JsonObject? =
-        resolve(reference.text("reference"), fromFullUrl, fromResource)
+        resolve(reference.string("reference"), fromFullUrl, fromResource)
 
     companion object {
         private val TYPE_ID = Regex("""(?:^|/)([A-Z][A-Za-z]+)/([A-Za-z0-9\-.]{1,64})(?:/_history/([^/]+))?$""")

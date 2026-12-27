@@ -20,7 +20,10 @@ the web viewer's `src/lib/service/service.ts` do:
 Text that is not JSON is refused as `not_json` (pointer `#`). The refusal
 names the problem in words and shows the code; it never quotes the document.
 
-**M-CHECK-2** A document larger than 10 MB (10 × 1024 × 1024 bytes, the
+For M-CHECK-1, blank means empty or entirely Unicode White_Space (including
+U+0085, excluding U+FEFF). An accepted reference can still be unresolved.
+
+**M-CHECK-2** A document larger than 10 MiB (10 × 1024 × 1024 bytes, the
 service's and viewer's limit) is refused as `too_large` before it is parsed.
 
 ## 3.2 Reading
@@ -77,7 +80,7 @@ A section with another code is shown with its own title ("generic").
 - **M-LOAD-4** Open from another app: a JSON file sent to the app ("Open
   in", "Open with" or Share from Files, Mail, a browser, a messaging app)
   opens exactly as if imported (M-LOAD-1): refused by its size before it is
-  read when over 10 MB (M-CHECK-2), then the same check (M-CHECK-1); a
+  read when over 10 MiB (M-CHECK-2), then the same check (M-CHECK-1); a
   refusal shows the same alert (M-LIST-3) and the list does not change. A
   summary that opens is saved like any other (M-STORE-1); the app keeps no
   other copy of the file. When several files arrive at once, each is opened.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.8 — 2026-12-27
+
+- Report failed file deletion after an index write and retry cleanup on the next save.
+- Display linked results alongside direct and component values. Preserve reported digits and keep current medicines and doses in PDFs across sections. Align subject whitespace checks with the other readers.
+
 ## 0.2.7 — 2026-12-26
 
 - Continuous integration builds against the Lily Design System of 24 December. No change to the app.

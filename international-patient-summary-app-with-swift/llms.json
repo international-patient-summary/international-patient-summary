@@ -90,7 +90,7 @@
       {
         "name": "Document",
         "path": "IPSKit/Sources/IPSKit/Document.swift",
-        "description": "exact URI and contextual relative references, patient, sections and typed targets"
+        "description": "contextual references, patient, sections, typed targets and linked observation results"
       },
       {
         "name": "Sections",
@@ -134,7 +134,7 @@
       {
         "name": "PDFPlan",
         "path": "IPSKit/Sources/IPSKit/PDFPlan.swift",
-        "description": "M-PDF-1/2: what goes on the one-page PDF and how it is fitted"
+        "description": "M-PDF-1/2: fit the PDF while keeping current medicines in every section"
       }
     ],
     "App": [

@@ -106,6 +106,55 @@ class OnePagePdfJvmTest {
         }
     }
 
+    private fun withSection(code: String, references: String, resources: String): Summary {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"$code"}]},"entry":[$references]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},$resources
+            ]}
+        """
+        return SummaryReader.open(json.toByteArray(), 1)
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun planOfCareKeepsTheEntireCurrentDoseWhenTrimmed() {
+        val dose = "directions ".repeat(1200) + "DoseEnd"
+        val summary = withSection(
+            "18776-5", """{"reference":"MedicationRequest/a"},{"reference":"MedicationStatement/b"}""",
+            """
+            {"resource":{"resourceType":"MedicationRequest","id":"a","status":"active",
+              "medicationCodeableConcept":{"text":"CurrentDrug"},"dosageInstruction":[{"text":"$dose"}]}},
+            {"resource":{"resourceType":"MedicationStatement","id":"b","status":"stopped",
+              "medicationCodeableConcept":{"text":"StoppedDrug"}}}
+            """,
+        )
+        val (pdf, sink) = make("en-GB", summary)
+        val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
+        assertTrue(pdf.fit.continued)
+        assertTrue("CurrentDrug" in text)
+        assertEquals(1200, Regex("directions").findAll(text).count())
+        assertTrue("DoseEnd" in text)
+        assertFalse("StoppedDrug" in text)
+    }
+
+    @Test fun reportPrintsDirectInlineAndLinkedResultsWithPrecision() {
+        val summary = withSection(
+            "30954-2", """{"reference":"DiagnosticReport/r"}""",
+            """
+            {"resource":{"resourceType":"DiagnosticReport","id":"r","result":[{"reference":"Observation/p"}]}},
+            {"resource":{"resourceType":"Observation","id":"p","code":{"text":"Panel"},"valueQuantity":{"value":4.00},
+              "component":[{"code":{"text":"Part"},"valueQuantity":{"value":6.000}}],
+              "hasMember":[{"reference":"Observation/m"}]}},
+            {"resource":{"resourceType":"Observation","id":"m","code":{"text":"Member"},"valueQuantity":{"value":7.00}}}
+            """,
+        )
+        val (_, sink) = make("en-GB", summary)
+        val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
+        for (token in listOf("Panel: 4.00", "Part: 6.000", "Member: 7.00")) assertTrue(text, token in text)
+    }
+
     @Test fun anAllergyWrittenOnlyAsTextIsOnThePage() {
         val json = """
             {"resourceType":"Bundle","type":"document","entry":[

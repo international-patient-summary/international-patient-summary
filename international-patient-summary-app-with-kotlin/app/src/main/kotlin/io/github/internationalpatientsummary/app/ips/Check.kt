@@ -13,6 +13,11 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 
+/** Unicode White_Space, as in the service's subject check and list projection. */
+internal fun String.trimReference(): String = trim {
+    it == '\u0085' || (it.isWhitespace() && it !in '\u001c'..'\u001f')
+}
+
 /** Why a document was refused: a stable code and a JSON pointer, never its content. */
 enum class Refusal(val code: String, val pointer: String) {
     TOO_LARGE("too_large", "#"),
@@ -51,7 +56,7 @@ object IpsCheck {
         }
         if (!isIps) return Refusal.NOT_A_PATIENT_SUMMARY
         val reference = composition.obj("subject").string("reference")
-        if (reference.isNullOrBlank()) return Refusal.NO_SUBJECT
+        if (reference?.trimReference().isNullOrEmpty()) return Refusal.NO_SUBJECT
         return null
     }
 

@@ -5,7 +5,7 @@ import { LoadError } from './fhir/parse.ts';
 import { loadFile } from './fhir/load.ts';
 import { serviceConfig, type ServiceConfig } from './service/config.ts';
 import { HttpService } from './service/http-service.ts';
-import { ServiceError, type SummaryListing } from './service/service.ts';
+import { listingOf, ServiceError, type SummaryListing } from './service/service.ts';
 import { viewer, type ViewerError } from './state.svelte.ts';
 
 /** What went wrong, as an i18n key under `service.errors.`. */
@@ -48,6 +48,9 @@ export function errorKey(error: unknown): RemoteError {
 export class RemoteSession {
 	/** The access key while signed in; in memory only. */
 	#key = $state.raw<string | undefined>(undefined);
+	listNotice = $state<'truncated' | 'storedRefreshFailed' | 'deletedRefreshFailed' | undefined>(
+		undefined
+	);
 	summaries = $state.raw<SummaryListing[]>([]);
 	busy = $state(false);
 	error = $state<RemoteError | undefined>(undefined);
@@ -57,7 +60,7 @@ export class RemoteSession {
 	 * What the last "Save to service" did, and for which loaded document, so its
 	 * confirmation or error shows only beside that document (F-SIGN-7).
 	 */
-	saveResult = $state.raw<{ for: unknown; id?: string; error?: RemoteError } | undefined>(
+	saveResult = $state.raw<{ for: WeakRef<object>; id?: string; error?: RemoteError } | undefined>(
 		undefined
 	);
 	#service: HttpService | undefined;
@@ -101,11 +104,12 @@ export class RemoteSession {
 				fetch: this.fetchImpl,
 				signal: () => controller.signal
 			});
-			const summaries = await service.list();
+			const { summaries, truncated } = await service.listWithStatus();
 			if (gen !== this.#generation) return false;
 			this.#service = service;
 			this.#key = key;
 			this.summaries = summaries;
+			this.listNotice = truncated ? 'truncated' : undefined;
 			return true;
 		} catch (error) {
 			if (gen === this.#generation) {
@@ -118,11 +122,23 @@ export class RemoteSession {
 		}
 	}
 
+	async #updateList(
+		gen: number,
+		committed?: 'storedRefreshFailed' | 'deletedRefreshFailed'
+	): Promise<void> {
+		try {
+			const { summaries, truncated } = await this.#require().listWithStatus();
+			if (gen !== this.#generation) return;
+			this.summaries = summaries;
+			this.listNotice = truncated ? 'truncated' : undefined;
+		} catch (error) {
+			if (!committed || errorKey(error) === 'expired') throw error;
+			if (gen === this.#generation) this.listNotice = committed;
+		}
+	}
+
 	refresh(): Promise<void> {
-		return this.#run(async (gen) => {
-			const summaries = await this.#require().list();
-			if (gen === this.#generation) this.summaries = summaries;
-		});
+		return this.#run((gen) => this.#updateList(gen));
 	}
 
 	/** Open a stored summary. A failure, or an answer that comes too late, leaves Home as it is. */
@@ -145,8 +161,8 @@ export class RemoteSession {
 		return this.#run(async (gen) => {
 			await this.#require().remove(id);
 			if (gen !== this.#generation) return;
-			const summaries = await this.#require().list();
-			if (gen === this.#generation) this.summaries = summaries;
+			this.summaries = this.summaries.filter((summary) => summary.id !== id);
+			await this.#updateList(gen, 'deletedRefreshFailed');
 		});
 	}
 
@@ -155,10 +171,10 @@ export class RemoteSession {
 		return this.#run(async (gen) => {
 			const { data, rawJson } = await loadFile(file);
 			if (gen !== this.#generation) return;
-			await this.#require().create(data, rawJson);
+			const created = await this.#require().create(data, rawJson);
 			if (gen !== this.#generation) return;
-			const summaries = await this.#require().list();
-			if (gen === this.#generation) this.summaries = summaries;
+			this.summaries = [listingOf(created.id, created.bundle), ...this.summaries];
+			await this.#updateList(gen, 'storedRefreshFailed');
 		});
 	}
 
@@ -173,13 +189,8 @@ export class RemoteSession {
 				const created = await this.#require().create(loaded.data, loaded.rawJson);
 				if (runGen !== this.#generation) return;
 				id = created.id;
-				try {
-					const summaries = await this.#require().list();
-					if (runGen === this.#generation) this.summaries = summaries;
-				} catch (error) {
-					// The document was already saved; keep its confirmation unless the key expired.
-					if (errorKey(error) === 'expired') throw error;
-				}
+				this.summaries = [listingOf(id, created.bundle), ...this.summaries];
+				await this.#updateList(runGen, 'storedRefreshFailed');
 			},
 			true,
 			() => {
@@ -188,7 +199,7 @@ export class RemoteSession {
 		);
 		const expectedGen = expiredInRun ? gen + 1 : gen;
 		if (expectedGen !== this.#generation) return;
-		this.saveResult = { for: loaded, id, error: id ? undefined : this.error };
+		this.saveResult = { for: new WeakRef(loaded), id, error: id ? undefined : this.error };
 		// Said beside the document, so not on the service page too, unless the session ended.
 		if (!expiredInRun) this.error = undefined;
 	}
@@ -199,6 +210,7 @@ export class RemoteSession {
 	}
 
 	#clearSession(): void {
+		this.listNotice = undefined;
 		this.#generation++;
 		this.#controller?.abort();
 		this.#controller = undefined;
@@ -243,14 +255,8 @@ export class RemoteSession {
 			this.error = errorKey(error);
 			// A key the service no longer accepts ends the session: clear PHI.
 			if (this.error === 'expired') {
-				this.#generation++;
-				this.#controller?.abort();
-				this.#controller = undefined;
-				this.#key = undefined;
-				this.#service = undefined;
-				this.summaries = [];
-				this.openErrors = [];
-				if (viewer.loaded?.source.kind === 'service') viewer.clear();
+				this.#clearSession();
+				this.error = 'expired';
 				onExpired?.();
 			}
 		} finally {

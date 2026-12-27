@@ -135,7 +135,7 @@ class OnePage private constructor(
      * The order plans are tried (M-PDF-2), the web viewer's `plans()`: shrink
      * the font; then, at the smallest, cap the lowest-priority sections with
      * something to trim at 3, then 1; then replace them, lowest first, except
-     * that a medication section with current medications keeps them (cap 0).
+     * that any section with current medications keeps them (cap 0).
      */
     fun plans(): Sequence<PdfPlan> = sequence {
         for (size in FONT_SIZES) yield(PdfPlan(size))
@@ -210,12 +210,8 @@ class OnePage private constructor(
                 section.state != SectionState.KNOWN -> emptyList()
                 else -> section.entries.map { PdfRow.Item(it) }
             }
-            val (mustShow, others) = if (section.key == SectionKey.MEDICATIONS) {
-                rows.partition { isCurrentMedication(it.entryOrNull()) }
-            } else {
-                Pair(emptyList(), rows)
-            }
             val inBox = section.key in IN_BOX
+            val (mustShow, others) = rows.partition { !inBox && isCurrentMedication(it.entryOrNull()) }
             // The box keeps the document's order; elsewhere the most recent come first.
             return PdfSection(section, mustShow, if (inBox) others else others.sortedByDescending(::dateOf))
         }

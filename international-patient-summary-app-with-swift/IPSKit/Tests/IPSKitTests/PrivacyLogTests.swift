@@ -85,7 +85,7 @@ import Testing
         } catch {
             texts += [error.localizedDescription, String(describing: error)]
         }
-        store.removeDirectory = { _ in throw CocoaError(.fileWriteNoPermission) }
+        store.removeItem = { _ in throw CocoaError(.fileWriteNoPermission) }
         do {
             try store.clear()
         } catch {

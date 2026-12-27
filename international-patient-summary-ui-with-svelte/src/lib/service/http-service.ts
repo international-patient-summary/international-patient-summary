@@ -81,6 +81,13 @@ export class HttpService implements IpsService {
 
 	/** Every stored document, newest first, following the service's `next` links. */
 	async list(): Promise<SummaryListing[]> {
+		const { summaries, truncated } = await this.listWithStatus();
+		if (truncated) throw new ServiceError(0, 'incomplete_list');
+		return summaries;
+	}
+
+	/** The service screen can display a partial list alongside a warning. */
+	async listWithStatus(): Promise<{ summaries: SummaryListing[]; truncated: boolean }> {
 		const out: SummaryListing[] = [];
 		let path: string | undefined = `fhir/Bundle?_count=${PAGE_SIZE}`;
 		for (let page = 0; path && page < MAX_PAGES; page++) {
@@ -91,7 +98,7 @@ export class HttpService implements IpsService {
 			}
 			path = nextPath(bundle, this.#root);
 		}
-		return out;
+		return { summaries: out, truncated: !!path };
 	}
 
 	/** One request, answered or turned into the service's problem as a ServiceError. */

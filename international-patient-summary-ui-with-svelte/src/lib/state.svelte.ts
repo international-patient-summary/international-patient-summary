@@ -109,7 +109,11 @@ class ViewerState {
 			if (result.rawJson) recordDecimals(result.data, result.rawJson);
 			const doc = buildDocument(result.data);
 			this.doc = doc;
-			this.loaded = result;
+			// A cleaned display copy must never stand in for a YAML source during export.
+			this.loaded =
+				doc.bundle !== result.data && result.rawJson === undefined
+					? { ...result, rawJson: JSON.stringify(result.data) }
+					: result;
 			this.errors = [];
 			return [];
 		} catch (error) {
