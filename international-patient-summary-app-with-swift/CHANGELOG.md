@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9 — 2026-12-29
+
+- Show "Stated by the patient" for `PATAST`-marked section entries, alerts, statements of absence and individual linked observations (including nested `hasMember` results) on screen and in PDFs, preserving written decimal precision.
+- Align versioned reference resolution, JSON input limits, narrative parsing, report conclusions, timing periods, interpretations, consent decisions and vaccine forecasts with the shared reader fixtures.
+- Add paste interruption handling and longer share-sheet waits in UI tests, and expand app unit test coverage to 95.01%.
+
 ## 0.2.8 — 2026-12-27
 
 - Report failed file deletion after an index write and retry cleanup on the next save.

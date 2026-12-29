@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.9 — 2026-12-29
+
+- Show "Stated by the patient" for `PATAST`-marked section entries, alerts, statements of absence and individual linked observations (including nested `hasMember` results) on screen and in PDFs, preserving written decimal precision and omitting section state when an entire section is omitted from the PDF.
+- Align versioned reference resolution, JSON input limits, grouping case folding, narrative parsing, report conclusions, timing periods, interpretations, consent decisions and vaccine forecasts with the shared reader fixtures.
+
 ## 0.2.8 — 2026-12-27
 
 - Clear all invalidates pending reads, including failed retries. Failed file deletion now prompts a retry.

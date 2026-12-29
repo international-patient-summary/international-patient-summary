@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9 — 2026-12-29
+
+- Align reads, deletes, cursors, JSON input boundaries, list byte limits and versioned reference resolution with the viewer and mobile readers.
+- Keep binary tests on their isolated PostgreSQL database.
+- Update Axa to 0.31.1 and eligible dependencies within the two-day publish age.
+
 ## 0.2.8 — 2026-12-27
 
 - Report effective production settings with secrets redacted. Handle extreme decimal exponents in list projections and share the SQL reference pattern.

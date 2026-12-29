@@ -200,6 +200,7 @@ releases.
 
 **Newest work.**
 
+- 29 December, 0.2.9 (mobile build 11): cross-reader alignment (62 shared fixtures), patient attribution (`PATAST`) on mobile entries, alerts, statements of absence and individual linked observations, viewer malformed-dosage and sole-substance edit guards, multilingual website search and localized reference headings, iOS UI test reliability (T3) and 95.01% app unit-test coverage.
 - 27 December, 0.2.8 covers all 14 findings in the [26 December audit](docs/audits/2026-12-26.md) and the related code review. The service lockfile updates eight dependencies. Both web projects use pnpm 11.29.1.
 - 26 December, 0.2.7: dependency updates within the two-day publish age across the service (`thiserror` 2.0.24, `uuid` 1.30.0), viewer and website (Lily `svelte-headless` 0.24.0, `svelte-record-editor` 0.4.0, `@sveltia/i18n` 1.6.1, SvelteKit 3.7.0, Vite 8.4.6), Android (`activity-compose` 1.13.1, `lifecycle-viewmodel-compose` 2.11.1) and CI (`install-action` 2.91.8, Lily commit of 24 December across `ios-check`, `android-check` and `codeql`).
 - 26 December, 0.2.6: service on Axa 0.31.0 (two-day publish age waived by the owner) and Rust 1.101.0 (`rust-version` 1.99). Every other project keeps the version number.
@@ -229,7 +230,7 @@ tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad test
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.8` (mobile build 10). The service is published on crates.io; the
+**Versions.** Every project is `0.2.9` (mobile build 11). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 

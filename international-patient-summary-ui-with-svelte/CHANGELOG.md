@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9 — 2026-12-29
+
+- Keep patient attribution on marked statements of absence in the viewer, Markdown and PDF exports, and mark the locale on nested result source labels.
+- Keep narrative-only sections (including patient story) and unnamed high-criticality allergies visible, protect malformed dosage lists and sole allergy substances during edits, and align tour UUID lookup, list limits and versioned reference resolution with the service.
+- Align clinical exports (report conclusions, timing bounds, interpretations, consent decisions and vaccine forecasts) with the shared reader fixtures.
+
 ## 0.2.8 — 2026-12-27
 
 - Keep current medicines in PDFs across sections. Show nested result attribution and reference ranges in exports.
