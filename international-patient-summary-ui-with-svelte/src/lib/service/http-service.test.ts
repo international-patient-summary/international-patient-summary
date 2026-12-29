@@ -207,6 +207,20 @@ describe('HttpService lists', () => {
 		]);
 	});
 
+	it('refuses stored documents with invalid UTF-8, lone surrogates or too many containers', async () => {
+		for (const body of [
+			new Uint8Array([0xff]),
+			'{"id":"x","v":"\\udfff"}',
+			'{"id":"x","v":' + '['.repeat(127) + ']'.repeat(127) + '}'
+		]) {
+			const { fetch } = fake(() => new Response(body));
+			await expect(service(fetch).read(ID)).rejects.toMatchObject({
+				status: 502,
+				code: 'not_a_bundle'
+			});
+		}
+	});
+
 	it('rejects a stored document that is not JSON with 502 not_a_bundle', async () => {
 		const { fetch } = fake(() => new Response('not json', { status: 200 }));
 		await expect(service(fetch).read(ID)).rejects.toMatchObject({

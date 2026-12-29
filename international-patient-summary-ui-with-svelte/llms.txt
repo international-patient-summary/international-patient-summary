@@ -38,7 +38,7 @@
 - [Tour service](src/lib/service/tour-service.ts): in-memory IpsService for the tour
 - [Service session](src/lib/remote.svelte.ts): the tab's backend session, partial and stale lists and document-specific save feedback
 - [HTTP service](src/lib/service/http-service.ts): IpsService against the backend: bearer token, problems as ServiceError, paged list through next links (spec §6.9)
-- [Tour session](src/lib/tour.svelte.ts): demo sign-in, seeding, open, delete, sign-out
+- [Tour session](src/lib/tour.svelte.ts): demo sign-in, seeding, open, delete and sign-out with pending requests
 - [Viewer state](src/lib/state.svelte.ts): the open document, in memory only
 - [Patient editing](src/lib/fhir/patient-edit.ts): the editable patient details, and a copy with them changed (spec §6.11)
 - [Entry editing](src/lib/fhir/entry-edit.ts): clinical edits that preserve hidden dosage details and unrelated resources (spec §6.12)

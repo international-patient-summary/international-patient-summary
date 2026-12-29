@@ -282,7 +282,7 @@ macro_rules! list_select {
                            AND (d.listing #>> '{entry,0,fullUrl}') ~ '/", type_id_pattern!(), "(?:/_history/[^/]+)?$' \
                           THEN regexp_replace(d.listing #>> '{entry,0,fullUrl}', '/[^/]+/[^/]+(?:/_history/[^/]+)?$', '') \
                      END AS base, \
-                     subject.ref !~ '^(?:[A-Za-z][A-Za-z0-9+.-]*:|//|#)' AS is_relative \
+                     subject.ref ~ '^/?", type_id_pattern!(), "(?:/_history/[^/]+)?$' AS is_relative \
               OFFSET 0 \
             ) c \
             LEFT JOIN LATERAL ( \

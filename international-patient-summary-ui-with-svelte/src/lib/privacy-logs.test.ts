@@ -75,6 +75,13 @@ describe('no patient data in console logs or error messages (Q3)', () => {
 			});
 		}
 
+		vi.spyOn(process, 'emitWarning').mockImplementation((warning) => {
+			logged.push(String(warning));
+		});
+		expect(() =>
+			parseText('? { family: CanaryFamilyName }\n: value', { filename: 'canary.yaml' })
+		).toThrow(LoadError);
+
 		const parsed = parseText(CANARY_BUNDLE, { filename: 'canary.json' });
 		expect(viewer.open({ ...parsed, source: { kind: 'text' } })).toBe(true);
 		const doc = viewer.doc!;

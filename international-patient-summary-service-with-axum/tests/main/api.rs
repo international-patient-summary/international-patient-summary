@@ -29,6 +29,24 @@ fn server(pool: Db) -> TestServer {
     TestServer::new(router)
 }
 
+// S-API-1: the timeout distinguishes a safe read from a possible commit.
+#[tokio::test]
+async fn timed_out_writes_have_an_uncertain_outcome() {
+    let mut settings = defaults();
+    settings.request_timeout_seconds = Some(1);
+    let config = Config::from_lookup(&Environment::Test, &settings, |_| None).expect("config");
+    let slow = axum::Router::new().fallback(std::future::pending::<()>);
+    let server = TestServer::new(axa::middleware::apply(slow, &config.http).expect("router"));
+    let (read, store, delete) = tokio::join!(
+        server.get("/fhir/Bundle").into_future(),
+        server.post("/fhir/Bundle").into_future(),
+        server.delete("/fhir/Bundle/id").into_future()
+    );
+    assert_eq!(read.status_code(), 408);
+    assert_eq!(store.status_code(), 504);
+    assert_eq!(delete.status_code(), 504);
+}
+
 /// A pool that never connects, for routes that answer before asking the database.
 fn no_database() -> Db {
     PgPoolOptions::new()
@@ -92,6 +110,30 @@ async fn a_non_ips_body_is_refused_with_a_pointer() {
     assert_eq!(problem["errors"][0]["pointer"], "#/type");
 }
 
+// A syntactically valid probe reaches the first IPS check. No patient data or database needed.
+#[tokio::test]
+async fn json_input_matches_the_shared_reader_boundaries() {
+    let cases: Value = serde_json::from_str(include_str!("../../../spec/fixtures/readers.json"))
+        .expect("shared fixtures");
+    let server = server(no_database());
+    for case in cases["jsonChecks"].as_array().expect("JSON probes") {
+        let body = case["text"].as_str().expect("probe text");
+        let response = server
+            .post("/fhir/Bundle")
+            .bytes(body.to_owned().into())
+            .content_type("application/fhir+json")
+            .expect_failure()
+            .await;
+        let name = &case["name"];
+        if case["accepted"] == true {
+            assert_eq!(response.status_code(), 422, "{name}");
+            assert_eq!(response.json::<Value>()["code"], "not_a_bundle", "{name}");
+        } else {
+            assert_eq!(response.status_code(), 400, "{name}");
+        }
+    }
+}
+
 #[tokio::test]
 async fn a_body_that_is_not_json_is_refused() {
     let server = server(no_database());
@@ -119,7 +161,13 @@ async fn a_body_with_a_nul_character_is_refused() {
 #[tokio::test]
 async fn an_id_this_service_never_issues_is_not_found() {
     let server = server(no_database());
-    for id in ["not-a-uuid", "00000000-0000-0000-0000-000000000000"] {
+    for id in [
+        "not-a-uuid",
+        "00000000-0000-0000-0000-000000000000",
+        "2b39610ea2d845489e5feaa9ecd0fc08",
+        "urn:uuid:2b39610e-a2d8-4548-9e5f-eaa9ecd0fc08",
+        "2b39610e-a2d8-4548-7e5f-eaa9ecd0fc08",
+    ] {
         let path = format!("/fhir/Bundle/{id}");
         assert_eq!(server.get(&path).expect_failure().await.status_code(), 404);
         assert_eq!(
@@ -391,6 +439,47 @@ fn with_patients(reference: &str, patients: &[(&str, &str, &str)]) -> Value {
         })
     }));
     json!({ "resourceType": "Bundle", "type": "document", "entry": entries })
+}
+
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn list_field_limits_count_bytes_and_leave_the_document_intact() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    // PostgreSQL measures the rendered jsonb array, including the space after each colon.
+    let at_limit = "é".repeat(4088);
+    assert_eq!(at_limit.len() + r#"[{"family": ""}]"#.len(), 8192);
+    for extra in ["", "x"] {
+        let family = format!("{at_limit}{extra}");
+        let version = "v".repeat(64) + extra;
+        let mut sent = with_patients("Patient/7", &[("https://a.example", &family, &version)]);
+        sent["entry"][0]["resource"]["title"] = json!("é".repeat(2048) + extra);
+        sent["entry"][0]["resource"]["date"] = json!("d".repeat(64) + extra);
+        let created = server
+            .post("/fhir/Bundle")
+            .json(&sent)
+            .await
+            .json::<Value>();
+        let id = created["id"].as_str().expect("created id");
+        let page = server.get("/fhir/Bundle?_count=1").await.json::<Value>();
+        let listed = &page["entry"][0]["resource"];
+        assert_eq!(listed["id"], id);
+        let entries = &listed["entry"];
+        assert_eq!(entries[1]["resource"]["id"], "7");
+        for (index, field) in [(0, "title"), (0, "date"), (1, "name"), (1, "meta")] {
+            let projected = entries[index]["resource"].get(field);
+            if extra.is_empty() {
+                assert_eq!(projected, Some(&sent["entry"][index]["resource"][field]));
+            } else {
+                assert!(projected.is_none(), "{field}");
+            }
+        }
+        let path = format!("/fhir/Bundle/{}", id.to_ascii_uppercase());
+        let full = server.get(&path).await.json::<Value>();
+        assert_eq!(full["entry"], sent["entry"]);
+        assert_eq!(server.delete(&path).await.status_code(), 204);
+    }
+    db.close().await;
 }
 
 /// A Patient entry: (server base, family name, version).

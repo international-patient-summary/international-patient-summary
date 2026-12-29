@@ -136,6 +136,25 @@ describe('parseText errors', () => {
 		expect(error(() => assertJsonCompatible(1n)).key).toBe('yamlNonFinite');
 	});
 
+	it('checks YAML keys and values after resolving escapes, keeping literal backslashes and pairs', () => {
+		const hint = { filename: 'summary.yaml' };
+		for (const text of ['x: "\\uD800"', '"\\uDFFF": value', 'x: \ud800', 'x: &a [*a]'])
+			expect(error(() => parseText(text, hint)).key).toBe('invalidYaml');
+		expect(parseText('x: "\\uD83D\\uDE00"\ny: \\' + 'ud800', hint).data).toEqual({
+			x: '😀',
+			y: '\\ud800'
+		});
+		expect(error(() => parseText('{"x":"\ud800"}')).key).toBe('invalidJson');
+	});
+
+	it('counts empty YAML containers and scalar leaves consistently with JSON', () => {
+		const hint = { filename: 'summary.yaml' };
+		const nested = (depth: number, leaf: string) => '['.repeat(depth) + leaf + ']'.repeat(depth);
+		expect(parseText(nested(127, '4.00'), hint).rawJson).toContain('4.00');
+		for (const value of [nested(128, ''), nested(128, '0'), nested(3000, '0')])
+			expect(error(() => parseText(value, hint)).key).toBe('invalidYaml');
+	});
+
 	it('keeps hexadecimal and octal integers exactly across the safe integer boundary', () => {
 		const result = parseText(
 			'small: 0x1fffffffffffff\nlarge: 0x20000000000001\noctal: 0o400000000000000001\n',

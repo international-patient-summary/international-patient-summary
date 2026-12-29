@@ -781,6 +781,7 @@ service:
     notFound: Nid yw'r crynodeb hwnnw wedi'i storio mwyach.
     refused: Ni storiodd y gwasanaeth y ffeil honno, gan nad yw'n ddogfen IPS.
     tooLarge: "Mae'r ddogfen yn fwy nag y mae'r gwasanaeth yn ei derbyn (10 MiB)."
+    writeTimeout: Daeth yr amser i ben. Efallai bod y newid wedi’i gadw. Adnewyddwch y rhestr a’i gwirio cyn rhoi cynnig arall arni.
     unreachable: Nid oedd modd cyrraedd y gwasanaeth.
     unreadable: Nid oedd modd darllen y ffeil honno fel JSON neu YAML.
     service: Nid oedd modd i'r gwasanaeth wneud hynny. Rhowch gynnig arall arni yn nes ymlaen.

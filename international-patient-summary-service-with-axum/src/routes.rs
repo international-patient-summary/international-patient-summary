@@ -310,9 +310,13 @@ fn page_limit(count: usize) -> Result<i64> {
 
 /// An id this service could have issued. Anything else is a `404`, as an unknown id is.
 fn parse_id(text: &str) -> Option<Uuid> {
+    // The UUID parser also accepts bare hex, braces and URNs. The viewer uses 8-4-4-4-12.
+    if text.len() != 36 {
+        return None;
+    }
     Uuid::try_parse(text)
         .ok()
-        .filter(|id| id.get_version_num() == 4)
+        .filter(|id| id.get_version_num() == 4 && id.get_variant() == uuid::Variant::RFC4122)
 }
 
 /// A `422` problem saying why the body is not an IPS document, and where.
@@ -377,6 +381,8 @@ mod tests {
             &format!("+1_{ID}"),
             &format!("1 _{ID}"),
             "12_not-a-uuid",
+            "12_2b39610ea2d845489e5feaa9ecd0fc08",
+            "12_2b39610e-a2d8-4548-7e5f-eaa9ecd0fc08",
             "12_00000000-0000-0000-0000-000000000000",
             &format!("9007199254740992_{ID}"),
             &format!("9223372036854775807_{ID}"),

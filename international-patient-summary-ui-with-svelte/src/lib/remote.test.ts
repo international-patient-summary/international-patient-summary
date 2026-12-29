@@ -16,7 +16,14 @@ const json = (body: unknown, status = 200) =>
 function world() {
 	const rows = new Map<string, Record<string, unknown>>();
 	let next = 1;
-	const state = { key: KEY, calls: 0, failList: false, revokeAfterPost: false, down: false };
+	const state = {
+		key: KEY,
+		calls: 0,
+		timeout: false,
+		failList: false,
+		revokeAfterPost: false,
+		down: false
+	};
 	const fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {
 		state.calls++;
 		if (state.down) throw new TypeError('down');
@@ -33,9 +40,12 @@ function world() {
 			const newId = `00000000-0000-4000-8000-${String(next++).padStart(12, '0')}`;
 			rows.set(newId, { ...bundle, id: newId });
 			if (state.revokeAfterPost) state.key = 'revoked';
-			return json(rows.get(newId), 201);
+			return state.timeout ? json({}, 504) : json(rows.get(newId), 201);
 		}
-		if (method === 'DELETE') return new Response(null, { status: rows.delete(id) ? 204 : 404 });
+		if (method === 'DELETE') {
+			const deleted = rows.delete(id);
+			return state.timeout ? json({}, 504) : new Response(null, { status: deleted ? 204 : 404 });
+		}
 		if (id) return rows.has(id) ? json(rows.get(id)) : json({ code: 'not_found' }, 404);
 		if (state.failList) return new Response('down', { status: 500 });
 		return json({
@@ -214,6 +224,27 @@ describe('RemoteSession', () => {
 		expect(remote.error).toBeUndefined();
 		remote.signOut();
 		expect(remote.saveResult).toBeUndefined();
+	});
+
+	it('refreshes once after a write timeout without replaying it or promising success', async () => {
+		const { remote, state, rows } = await signedIn();
+		state.timeout = true;
+		const data = exampleJson('bundle-minimal');
+		await remote.save({ data });
+		expect(remote.saveResult?.error).toBe('writeTimeout');
+		expect(remote.summaries).toHaveLength(1);
+		expect(rows.size).toBe(1);
+		await remote.remove(remote.summaries[0].id);
+		expect(remote.summaries).toHaveLength(0);
+		expect(remote.error).toBe('writeTimeout');
+		state.failList = true;
+		await remote.store(file(data));
+		expect(remote.error).toBe('writeTimeout');
+		expect(state.calls).toBe(7);
+		state.revokeAfterPost = true;
+		await remote.store(file(data));
+		expect(remote.signedIn).toBe(false);
+		expect(remote.error).toBe('expired');
 	});
 
 	it('keeps committed stores and deletions when the follow-up list fails', async () => {

@@ -15,6 +15,7 @@ export type RemoteError =
 	| 'forbidden'
 	| 'notFound'
 	| 'refused'
+	| 'writeTimeout'
 	| 'unreachable'
 	| 'unreadable'
 	| 'service'
@@ -35,6 +36,8 @@ export function errorKey(error: unknown): RemoteError {
 			return 'forbidden';
 		case 404:
 			return 'notFound';
+		case 504:
+			return 'writeTimeout';
 		case 413:
 			return 'tooLarge';
 		case 415:
@@ -252,7 +255,19 @@ export class RemoteSession {
 			if (gen === this.#generation) this.error = undefined;
 		} catch (error) {
 			if (gen !== this.#generation) return;
-			this.error = errorKey(error);
+			// A write may have committed before the service returned 504.
+			// Refresh once, without replaying the write or claiming it succeeded.
+			let why = errorKey(error);
+			if (why === 'writeTimeout') {
+				this.listNotice = undefined;
+				try {
+					await this.#updateList(gen);
+				} catch (refreshError) {
+					if (errorKey(refreshError) === 'expired') why = 'expired';
+				}
+				if (gen !== this.#generation) return;
+			}
+			this.error = why;
 			// A key the service no longer accepts ends the session: clear PHI.
 			if (this.error === 'expired') {
 				this.#clearSession();

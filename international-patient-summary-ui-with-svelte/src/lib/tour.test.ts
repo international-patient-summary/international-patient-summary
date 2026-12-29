@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLES } from './examples.ts';
+import { TourService } from './service/tour-service.ts';
 import { viewer } from './state.svelte.ts';
 import { tour, TOUR_KEY } from './tour.svelte.ts';
 
@@ -58,6 +59,60 @@ describe('tour session', () => {
 		expect(tour.step).toBe('summaries');
 		await tour.open(tour.summaries[0]);
 		expect(tour.step).toBe('view');
+	});
+
+	it('ignores a failed example request after sign-out or a new sign-in', async () => {
+		const first = Promise.withResolvers<Response>();
+		const loading = tour.signIn(TOUR_KEY, href, () => first.promise);
+		tour.signOut();
+		expect(tour.busy).toBe(false);
+		const next = Promise.withResolvers<Response>();
+		const replacement = tour.signIn(TOUR_KEY, href, () => next.promise);
+		first.reject(new Error('offline'));
+		await loading;
+		expect(tour.error).toBeUndefined();
+		expect(tour.busy).toBe(true);
+		tour.signOut();
+		next.resolve(new Response('', { status: 500 }));
+		await replacement;
+		expect(tour.error).toBeUndefined();
+		expect(tour.busy).toBe(false);
+	});
+
+	it('ignores a pending list when the tour is reset', async () => {
+		await tour.signIn(TOUR_KEY, href, fetchExamples);
+		const waiting = Promise.withResolvers<void>();
+		const pending = Promise.withResolvers<[]>();
+		const list = vi.spyOn(TourService.prototype, 'list').mockImplementationOnce(() => {
+			waiting.resolve();
+			return pending.promise;
+		});
+		try {
+			const removing = tour.remove(tour.summaries[0].id);
+			await waiting.promise;
+			await tour.reset(href, fetchExamples);
+			pending.resolve([]);
+			await removing;
+			expect(tour.summaries).toHaveLength(EXAMPLES.length);
+		} finally {
+			list.mockRestore();
+		}
+	});
+
+	it('stops seeding on sign-out and discards any pending open', async () => {
+		const pending = vi.fn(fetchExamples);
+		const loading = tour.signIn(TOUR_KEY, href, pending);
+		tour.signOut();
+		await loading;
+		expect(pending).toHaveBeenCalledTimes(1);
+		expect(tour.summaries).toEqual([]);
+
+		await tour.signIn(TOUR_KEY, href, fetchExamples);
+		const opening = tour.open(tour.summaries[0]);
+		tour.signOut();
+		await opening;
+		expect(viewer.doc).toBeUndefined();
+		expect(tour.summaries).toEqual([]);
 	});
 
 	it('says the service failed when an example cannot be fetched', async () => {

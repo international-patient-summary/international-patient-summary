@@ -7,7 +7,7 @@
   "rust_version": "1.99",
   "stack": [
     "Axum 0.8",
-    "Axa 0.31.0 (postgres-sqlx, api-tokens)",
+    "Axa 0.31.1 (postgres-sqlx, api-tokens)",
     "sqlx 0.9",
     "Postgres 19"
   ],
@@ -45,17 +45,17 @@
       {
         "name": "GET /fhir/Bundle",
         "path": "src/routes.rs",
-        "description": "a page of stored documents, newest first, as a searchset Bundle of SUBSETTED documents (Composition title, date, subject; the subject's name): _count, _cursor, next link; each logged as a read"
+        "description": "a page of stored documents with field byte limits, newest first, as a searchset Bundle of SUBSETTED documents (Composition title, date, subject; the subject's name): _count, _cursor, next link; each logged as a read"
       },
       {
         "name": "GET /fhir/Bundle/{id}",
         "path": "src/routes.rs",
-        "description": "the stored Bundle, Cache-Control: no-store, or 404"
+        "description": "the stored Bundle for a hyphenated v4 UUID, Cache-Control: no-store, or 404"
       },
       {
         "name": "DELETE /fhir/Bundle/{id}",
         "path": "src/routes.rs",
-        "description": "204 or 404"
+        "description": "204 for a stored hyphenated v4 UUID or 404"
       },
       {
         "name": "Health",
@@ -92,7 +92,7 @@
       {
         "name": "store",
         "path": "src/store.rs",
-        "description": "SQL for storage, access logs and patient matching in the document list"
+        "description": "SQL for storage, access logs and exact URL and relative patient matching in the document list"
       },
       {
         "name": "migrations",
@@ -112,7 +112,7 @@
       {
         "name": "request tests",
         "path": "tests/main/api.rs",
-        "description": "request tests; fixtures in tests/fixtures/"
+        "description": "request tests including shared JSON Unicode and nesting cases, fixtures in tests/fixtures/"
       },
       {
         "name": "auth tests",

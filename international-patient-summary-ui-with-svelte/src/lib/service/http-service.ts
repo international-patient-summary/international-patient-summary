@@ -2,6 +2,7 @@
 // (its spec §4), for spec §6.9. Every call carries the bearer token the caller
 // supplies (its §6.1), asks for no caching, and sends no cookies. Patient data
 // goes only to the service the person signed in to, and is kept in memory only.
+import { parseText } from '../fhir/parse.ts';
 import { compactRawJson } from '../export/json.ts';
 import {
 	isServiceId,
@@ -140,8 +141,8 @@ async function storedResponse(response: Response): Promise<StoredSummary> {
 	let rawJson: string;
 	let body: unknown;
 	try {
-		rawJson = await response.text();
-		body = JSON.parse(rawJson);
+		rawJson = new TextDecoder('utf-8', { fatal: true }).decode(await response.arrayBuffer());
+		body = parseText(rawJson, { mimeType: FHIR_JSON }).data;
 	} catch {
 		throw new ServiceError(502, 'not_a_bundle');
 	}

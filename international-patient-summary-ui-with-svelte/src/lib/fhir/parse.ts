@@ -110,12 +110,42 @@ function parseJson(text: string): unknown {
 	}
 }
 
-/** Maximum nesting depth accepted during JSON-compatibility checking. */
-const MAX_DEPTH = 128;
+/** Count open containers, including an empty one and the root, like the service. */
+const MAX_DEPTH = 127;
+
+// In Unicode mode a paired surrogate is one code point outside this range.
+const UNPAIRED = /[\uD800-\uDFFF]/u;
+
+/** Check syntactically valid JSON before a duplicate key can hide a bad value.
+ * Never re-serialize the numbers, even if a valid decimal exceeds Number's range.
+ */
+function checkJsonSource(text: string): void {
+	if (UNPAIRED.test(text)) throw new LoadError('invalidJson');
+	let quoted = false;
+	let depth = 0;
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (c === '"') quoted = !quoted;
+		else if (quoted && c === '\\') {
+			if (text[++i] !== 'u') continue;
+			const unit = parseInt(text.slice(i + 1, i + 5), 16);
+			i += 4;
+			if (unit >= 0xdc00 && unit <= 0xdfff) throw new LoadError('invalidJson');
+			if (unit >= 0xd800 && unit <= 0xdbff) {
+				if (!/^\\u[dD][c-fC-F]/.test(text.slice(i + 1, i + 5))) throw new LoadError('invalidJson');
+				i += 6;
+			}
+		} else if (!quoted && (c === '[' || c === '{')) {
+			if (++depth > MAX_DEPTH) throw new LoadError('invalidJson');
+		} else if (!quoted && (c === ']' || c === '}')) depth--;
+	}
+}
 
 /** Throw if a parsed YAML value holds something FHIR JSON cannot (∞, NaN). */
 export function assertJsonCompatible(value: unknown, path = '', depth = 0): void {
-	if (depth > MAX_DEPTH) throw new LoadError('invalidYaml', { path: path || '/' });
+	if (depth >= MAX_DEPTH && value !== null && typeof value === 'object')
+		throw new LoadError('invalidYaml');
+	if (typeof value === 'string' && UNPAIRED.test(value)) throw new LoadError('invalidYaml');
 	if (typeof value === 'number' && !Number.isFinite(value))
 		throw new LoadError('yamlNonFinite', { path: path || '/' });
 	if (typeof value === 'bigint') throw new LoadError('yamlNonFinite', { path: path || '/' });
@@ -124,7 +154,10 @@ export function assertJsonCompatible(value: unknown, path = '', depth = 0): void
 	if (Array.isArray(value))
 		value.forEach((v, i) => assertJsonCompatible(v, `${path}/${i}`, depth + 1));
 	else if (value && typeof value === 'object')
-		for (const [k, v] of Object.entries(value)) assertJsonCompatible(v, `${path}/${k}`, depth + 1);
+		for (const [k, v] of Object.entries(value)) {
+			if (UNPAIRED.test(k)) throw new LoadError('invalidYaml');
+			assertJsonCompatible(v, path + '/' + k, depth + 1);
+		}
 }
 
 const YAML_DECIMAL = /^([+-])?(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
@@ -186,6 +219,9 @@ function rawJsonOf(doc: Document, data: unknown): string | undefined {
 function parseYaml(text: string): { data: unknown; rawJson?: string } {
 	const docs = parseAllDocuments(text, {
 		schema: 'core',
+		// Collection-key warnings can quote document text during toJS.
+		// Inspect errors and warnings below without logging the source.
+		logLevel: 'silent',
 		uniqueKeys: true,
 		merge: false,
 		strict: true,
@@ -238,8 +274,14 @@ function parseYaml(text: string): { data: unknown; rawJson?: string } {
 }
 
 function yamlResult(source: string): ParseResult {
-	const { data, rawJson } = parseYaml(source);
-	return { data, format: 'yaml', ...(rawJson && { rawJson }) };
+	try {
+		const { data, rawJson } = parseYaml(source);
+		return { data, format: 'yaml', ...(rawJson && { rawJson }) };
+	} catch (error) {
+		// The YAML library can exhaust its own call stack before producing a tree.
+		if (error instanceof RangeError) throw new LoadError('invalidYaml');
+		throw error;
+	}
 }
 
 /**
@@ -258,21 +300,24 @@ export function parseText(
 	if (source.trim() === '') throw new LoadError('empty');
 
 	const hinted = formatFromHint(hint);
-	if (hinted === 'json') return { data: parseJson(source), format: 'json', rawJson: source };
 	if (hinted === 'yaml') return yamlResult(source);
-
 	const trimmed = source.trimStart();
-	if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+	if (hinted === 'json' || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+		let data: unknown;
 		try {
-			return { data: parseJson(source), format: 'json', rawJson: source };
+			data = parseJson(source);
 		} catch (jsonError) {
-			// Flow-style YAML can also start with "{"; if it parses as YAML, accept it.
+			if (hinted === 'json') throw jsonError;
+			// A JSON syntax error might be a flow-style YAML mapping.
 			try {
 				return yamlResult(source);
 			} catch {
 				throw jsonError;
 			}
 		}
+		// A valid JSON spelling outside our input limits cannot retry as YAML.
+		checkJsonSource(source);
+		return { data, format: 'json', rawJson: source };
 	}
 	try {
 		return yamlResult(source);

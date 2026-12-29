@@ -689,6 +689,7 @@ service:
     notFound: 该摘要已不再存储。
     refused: 该服务未存储此文件，因为它不是 IPS 文档。
     tooLarge: "该文档超过服务可接受的大小（10 MiB）。"
+    writeTimeout: 请求超时，更改可能已生效。请刷新并检查列表后再重试。
     unreachable: 无法连接该服务。
     unreadable: 无法将该文件读取为 JSON 或 YAML。
     service: 该服务无法完成此操作。请稍后重试。

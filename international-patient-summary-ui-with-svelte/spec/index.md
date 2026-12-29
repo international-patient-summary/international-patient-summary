@@ -397,9 +397,14 @@ Principles:
   column. For URL imports, check the advertised length before reading,
   count body bytes after HTTP decompression, and cancel the stream as
   soon as the count exceeds the limit. A response exactly at the limit
-  is accepted.
+  is accepted. Reject unpaired surrogates in keys or values, including
+  overwritten JSON values. Allow at most 127 simultaneously open objects
+  and arrays, counting the root and empty containers. Scalars add no level.
+  Apply both limits to YAML after expanding aliases.
 - **F-LOAD-6 Format detection.** By file extension or MIME type first;
-  for pasted text or ambiguous files, try JSON, then YAML. The detected
+  for ambiguous mappings and sequences, try JSON, then YAML on a syntax
+  error. A JSON document that fails the Unicode or nesting checks cannot
+  retry as YAML. The detected
   format is shown ("Loaded as YAML") so a mis-detection is visible.
 - **F-LOAD-7 YAML rules.** FHIR defines no official YAML format; the
   viewer treats YAML as an alternative spelling of FHIR JSON, so a YAML
@@ -408,6 +413,7 @@ Principles:
   `no` → `false` or sexagesimal numbers), `uniqueKeys: true`, a low
   `maxAliasCount` (defend against alias-expansion bombs), no custom
   tags, string mapping keys and a single document only (reject multi-document streams).
+  Handle parser warnings in memory. Never log source text, including invalid mapping keys.
   Values YAML would type differently from FHIR JSON (e.g. an unquoted
   `2024-01-01` stays a string in the core schema; `.inf`, `.nan` are
   rejected) are covered by tests. Convert hexadecimal and octal integer tokens
@@ -688,11 +694,14 @@ viewer will work with the backend service, without needing it.
 - **F-TOUR-2 Backendless.** `TourService` implements `IpsService`, the
   backend's API (`create`, `read`, `remove`, and `list`, the backend's
   `GET /fhir/Bundle`, its S-API-7), entirely in memory. It mirrors the backend's contract:
-  server-issued v4 UUIDs written into `Bundle.id`; the backend's structural
+  server-issued hyphenated v4 UUIDs written into `Bundle.id`; the backend's structural
   IPS check with its five refusal codes and JSON pointers (`not_a_bundle`,
   `not_a_document`, `no_composition`, `not_a_patient_summary`,
   `no_subject`); `404` for an unknown or malformed id; deep copies in and
-  out. The backend's `401` (its S-AUTH-1) has no counterpart: the tour has
+  out. On create, the supplied JSON text takes precedence over the
+  object. Apply F-LOAD-5 and reject NUL in decoded keys and values before
+  the IPS check (service S-API-1). Enforce 10 MiB both on input and after
+  assigning the id. The backend's `401` (its S-AUTH-1) has no counterpart: the tour has
   one owner, who may do everything. Signing in seeds it with the five bundled examples (§2.2), fetched
   from the app's own origin. No other request is made.
 - **F-TOUR-3 Steps.** A Lily `StepList` shows three steps (Sign in, Your
@@ -702,7 +711,7 @@ viewer will work with the backend service, without needing it.
 - **F-TOUR-4 Summaries.** A Lily `DocumentList` of stored documents, newest
   first, each with the subject's name (none when the subject reference is
   ambiguous, §6.2). Ignore surrounding reference whitespace and require
-  exact URL matches for all schemes and `//` references. A versioned
+  exact URL matches except for the local forms in §6.2. A versioned
   reference names only that `meta.versionId`, as the
   service's list does. Show the Composition title and date, and
   Open and Delete buttons whose accessible names include the document.
@@ -712,6 +721,8 @@ viewer will work with the backend service, without needing it.
   button return to the list.
 - **F-TOUR-6 Privacy.** The session (store, open document) lives
   only in memory, like the viewer's (§5). Sign-out or reload ends it.
+  On sign-out or reset, stop requesting further examples from the previous
+  session. Ignore late documents, lists and failures from that session.
   Nothing is written to localStorage, sessionStorage, IndexedDB or cookies,
   apart from the picker preferences.
 
@@ -726,17 +737,27 @@ and "Open from service"; §6.10 supplies the key.
   own computer),
   with `Authorization: Bearer` and the access key, `cache: no-store`,
   `credentials: omit` and `redirect: error`. A body is
-  `application/fhir+json`. An id that is not a v4 UUID is a `404` without
-  any request.
+  `application/fhir+json`. Require a hyphenated v4 UUID (8-4-4-4-12,
+  either case, variant nibble `8`, `9`, `a` or `b`, service S-API-5).
+  Other ids return `404` without any request.
 - **F-HTTP-2 Problems.** A failed answer becomes a `ServiceError` with the
   status and the problem's `code` and `errors[0].pointer` (the backend's
   RFC 9457 problems), `http_error` when the body is not a problem, and status
-  `0` with `unreachable` when the request itself fails.
+  `0` with `unreachable` when the request itself fails. Decode full
+  documents from create and read as strict UTF-8 JSON under F-LOAD-5.
+  Invalid documents or missing string ids give `502` with `not_a_bundle`.
+  A read timeout returns `408`. A write timeout (`504`) leaves the outcome
+  uncertain. Refresh the list once without repeating the write. Tell the
+  reader to check before retrying even when that refresh fails. An expired
+  key still ends the session.
 - **F-HTTP-3 Listing.** `list()` asks for pages of 100 and follows each
   `next` link, at most 100 pages, and never one that leaves the service
   root. Each entry, the backend's SUBSETTED document (its S-API-7), is read
   by the same `listingOf` as the tour's, so both list the same title, date
-  and patient name.
+  and patient name. The service can omit oversized list fields (S-API-7).
+  The byte limits are 4,096 for the title, 64 each for the date and version
+  id, and 8,192 for the name array as PostgreSQL `jsonb` text. Opening the
+  document still retrieves the full values.
   The service page labels a list with a remaining next link at the cap
   as partial. Callers requiring a complete list receive `incomplete_list`.
   The subject check and resolver use Unicode White_Space, including U+0085

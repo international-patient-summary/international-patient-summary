@@ -2,6 +2,19 @@
 
 Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
+## Reader checks, 29 December 2026
+
+- [x] S-API-1. Verify 14 shared Unicode and nesting cases over HTTP and
+  document the NUL refusal before S-API-2.
+- [x] S-API-5–8. Match the viewer's UUID grammar and check projected fields
+  at and one byte over each limit against PostgreSQL.
+
+## Second audit review, 28 December 2026
+
+- [x] S-API-7. Exercise invisible prefixes and schemeless subject paths in the shared cases.
+- [x] §4. Test the read and write timeout responses through the middleware.
+- [x] Update Axa to 0.31.1 and the eligible async-trait, cc and proc-macro2 versions.
+
 ## Audit follow-up, 26 December
 
 - [x] S-SAFE-1. Verify production check output and explicit loopback overrides.

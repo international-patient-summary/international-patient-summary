@@ -10,6 +10,19 @@ frontend.
 
 Revision: 2026-12-05 (single owner on their own computer). Initial 2026-11-15.
 
+## Reader checks, 29 December 2026
+
+Keep the JSON parser's input limits in sync with the viewer and both apps.
+Use the router to distinguish JSON decoding errors from IPS refusals.
+Match the viewer's hyphenated v4 ids for reads, deletes and cursors.
+Verify list field byte limits independently of full document retrieval.
+
+## Second audit review, 28 December 2026
+
+Match only complete relative references by base or ID. Check the timeout
+responses of the configured middleware for reads and writes. Keep the viewer
+in sync with the possible commit after a timed-out write.
+
 ## Audit follow-up, 26 December
 
 Use the startup configuration for the redacted report. Share the SQL

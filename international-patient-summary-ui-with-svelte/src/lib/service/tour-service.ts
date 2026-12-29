@@ -1,6 +1,7 @@
 // The backendless IPS service used by the public tour (spec §6.8): the
 // backend's API, held in memory only. Nothing is stored in the browser or sent
 // anywhere, and everything is gone on sign-out or reload.
+import { LoadError, MAX_INPUT_BYTES, parseText } from '../fhir/parse.ts';
 import { recordDecimals, stringifyWritten } from '../fhir/decimals.ts';
 import {
 	checkIps,
@@ -20,6 +21,13 @@ interface Row {
 	created: number;
 }
 
+// The backend's PostgreSQL projection cannot store NUL in a key or value.
+function containsNul(value: unknown): boolean {
+	if (typeof value === 'string') return value.includes('\0');
+	if (!value || typeof value !== 'object') return false;
+	return Object.entries(value).some(([key, child]) => key.includes('\0') || containsNul(child));
+}
+
 export class TourService implements IpsService {
 	#rows = new Map<string, Row>();
 	#clock = 0;
@@ -27,19 +35,33 @@ export class TourService implements IpsService {
 	constructor(private readonly newId: () => string = () => crypto.randomUUID()) {}
 
 	async create(bundle: unknown, rawJson?: string): Promise<StoredSummary> {
-		const refusal = checkIps(bundle);
+		// The HTTP service receives the written JSON in preference to the object.
+		let parsed: unknown;
+		try {
+			const source = parseText(rawJson ?? JSON.stringify(bundle), { filename: 'bundle.json' });
+			parsed = source.data;
+			if (rawJson !== undefined) rawJson = source.rawJson;
+		} catch (error) {
+			if (error instanceof LoadError && error.key === 'tooLarge')
+				throw new ServiceError(413, 'too_large');
+			throw new ServiceError(400, 'invalid_json');
+		}
+		if (containsNul(parsed)) throw new ServiceError(400, 'invalid_json');
+		const refusal = checkIps(parsed);
 		if (refusal) {
 			const pointer = REFUSALS.find(([code]) => code === refusal)?.[1];
 			throw new ServiceError(422, refusal, pointer);
 		}
 		const id = this.newId();
-		// A deep copy, so later changes to the caller's object never reach the store.
-		const stored = { ...structuredClone(bundle as Record<string, unknown>), id };
+		// Parsing already detached the stored value from the caller.
+		const stored = { ...(parsed as Record<string, unknown>), id };
 		let text: string | undefined;
 		if (rawJson) {
 			recordDecimals(stored, rawJson);
 			text = stringifyWritten(stored);
 		}
+		if (new TextEncoder().encode(text ?? JSON.stringify(stored)).length > MAX_INPUT_BYTES)
+			throw new ServiceError(413, 'payload_too_large');
 		this.#rows.set(id, { bundle: stored, rawJson: text, created: this.#clock++ });
 		return { id, bundle: structuredClone(stored), rawJson: text };
 	}

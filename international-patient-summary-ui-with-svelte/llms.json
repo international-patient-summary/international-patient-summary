@@ -88,7 +88,7 @@
 			{
 				"name": "Tour session",
 				"path": "src/lib/tour.svelte.ts",
-				"description": "demo sign-in, seeding, open, delete, sign-out"
+				"description": "demo sign-in, seeding, open, delete and sign-out with pending requests"
 			},
 			{
 				"name": "Viewer state",

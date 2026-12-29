@@ -52,17 +52,21 @@ class TourSession {
 		if (viewer.loaded?.source.kind === 'tour') viewer.clear();
 		await this.#run(async () => {
 			for (const id of EXAMPLES) {
+				if (service !== this.#service) return;
 				const response = await fetchImpl(exampleHref(id));
 				if (!response.ok) throw new Error(`example ${id}: ${response.status}`);
 				const text = await response.text();
-				await service.create(JSON.parse(text), text);
+				if (service !== this.#service) return;
+				await service.create(undefined, text);
 			}
 		});
 	}
 
 	async open(listing: SummaryListing): Promise<void> {
 		await this.#run(async () => {
-			const { bundle, rawJson } = await this.#require().read(listing.id);
+			const service = this.#require();
+			const { bundle, rawJson } = await service.read(listing.id);
+			if (service !== this.#service) return;
 			viewer.open({
 				data: bundle,
 				rawJson,
@@ -79,6 +83,7 @@ class TourSession {
 	signOut(): void {
 		this.#service = undefined;
 		this.signedIn = false;
+		this.busy = false;
 		this.summaries = [];
 		this.error = undefined;
 		viewer.clear();
@@ -90,16 +95,21 @@ class TourSession {
 	}
 
 	async #run(task: () => Promise<unknown>): Promise<void> {
+		// Reset replaces the service. Work from its predecessor must never change this session.
+		const service = this.#service;
 		this.busy = true;
+		let failure: string | undefined;
 		try {
 			await task();
-			this.error = undefined;
 		} catch (error) {
-			this.error = error instanceof ServiceError && error.status === 404 ? 'notFound' : 'service';
-		} finally {
-			if (this.#service) this.summaries = await this.#service.list();
-			this.busy = false;
+			failure = error instanceof ServiceError && error.status === 404 ? 'notFound' : 'service';
 		}
+		if (service !== this.#service) return;
+		const summaries = await service?.list();
+		if (service !== this.#service) return;
+		if (summaries) this.summaries = summaries;
+		this.error = failure;
+		this.busy = false;
 	}
 }
 

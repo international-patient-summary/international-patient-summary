@@ -34,6 +34,8 @@ Static pages: the introduction, no patient data.
 **In:** a file, pasted text, a bundled fictional example, a web address the person
 types, or a service. Fetching a web address tells that server the request and the
 visitor's network address; the viewer sends no credentials and caches nothing.
+Full documents must have paired surrogates and at most 127 nested containers.
+The same limits apply to expanded YAML.
 
 **Kept:** the open document, in memory only, with any patient details and entries the person edits;
 closing or reloading loses it. The save confirmation uses a weak reference so
@@ -47,16 +49,21 @@ stays in memory (a password manager may keep it, if the person lets it).
   outside the viewer's control. Markdown and PDF include nested result ranges
   and patient attribution. PDF fitting keeps current medicines in every section.
 - To the person's own service, on their own computer, only once its access key is
-  given, and only to store, list, open or delete.
+  given, and only to store, list, open or delete. A write timeout prompts
+  one list refresh to check the outcome. The viewer never repeats the write automatically.
 - Share shares the app's address, never a document.
 - A document's narrative cannot load remote images; a link in it is followed only if
   the person clicks it.
 
 The backendless tour uses published fictional examples and sends nothing.
+Reset and sign-out discard pending results and stop further example requests
+from the old session.
 
 ## Service
 
 **In:** documents and requests from whoever holds the access key.
+The service and in-memory tour reject NUL in decoded keys or values and
+check the size again after assigning the document id.
 
 **Kept:**
 
@@ -69,7 +76,8 @@ The backendless tour uses published fictional examples and sends nothing.
 
 **Out:** documents, and a list with each one's title, date and subject, only to whoever
 holds the access key, and only on the same computer: it listens on loopback and makes
-no other outbound connection.
+no other outbound connection. The list omits oversized titles, dates, patient
+name arrays and version ids under S-API-7. A full read preserves these fields.
 
 **Removed:** a delete removes the row. It keeps the access log and does not reach
 backups. Nothing expires by itself.

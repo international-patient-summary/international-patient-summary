@@ -707,6 +707,7 @@ service:
     notFound: That summary is no longer stored.
     refused: The service did not store that file, because it is not an IPS document.
     tooLarge: "The document is larger than the service takes (10 MiB)."
+    writeTimeout: The request timed out. The change may have gone through. Refresh and check the list before trying again.
     unreachable: The service could not be reached.
     unreadable: That file could not be read as JSON or YAML.
     service: The service could not do that. Try again later.

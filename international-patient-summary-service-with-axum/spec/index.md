@@ -47,7 +47,7 @@ Not in scope yet (see [plans.md](../plans.md)):
 | Concern        | Choice                                                         |
 | -------------- | -------------------------------------------------------------- |
 | Language       | Rust, edition 2024, `rust-version` 1.99 (stable minus two)     |
-| HTTP           | Axum 0.8, through Axa 0.31.0 (`postgres-sqlx`, `api-tokens`)  |
+| HTTP           | Axum 0.8, through Axa 0.31.1 (`postgres-sqlx`, `api-tokens`)  |
 | TLS            | `rustls` 0.23 with `aws-lc-rs` as the process's provider (§6.3); the service listens in plain HTTP |
 | Auth           | One access key, an `axa::api_tokens` token, checked by `src/auth.rs`       |
 | Database       | Postgres (16 or newer; developed on 19) through sqlx 0.9       |
@@ -111,12 +111,22 @@ Every answer carrying a Bundle has `Cache-Control: no-store`, because it is a
 patient's record. Every `/fhir` request needs the access key (§6.1): without
 it, or with a wrong one, `401`, before anything below.
 
+A request that exceeds the middleware timeout returns `408` for a read
+and `504` for a write. A timed-out POST or DELETE may have committed.
+Check the list before retrying. The timeout test in `tests/main/api.rs`
+covers all three methods.
+
 ### 4.1 `POST /fhir/Bundle` — store a document
 
 - **S-API-1** Accepts a JSON body of at most 10 MiB (10 485 760 bytes),
   matching the viewer and mobile apps' input limit. Larger is `413`, as is a
   document that S-API-3's `id` would make larger. A body that is not JSON is `415` (wrong media type)
   or `400`/`422` (malformed), as Axa answers them.
+  The JSON parser rejects unpaired surrogate escapes in keys or values
+  and more than 127 simultaneously open objects and arrays (`400`).
+  The root and empty containers count. Scalars add no level. Before S-API-2,
+  reject NUL in any decoded key or string value (`400`, `invalid_json`)
+  because the PostgreSQL projection cannot store it.
 - The listing projection uses null for numbers outside its bounds (over
   1,000 characters or an exponent outside −1,000 through 1,000). Apply
   these bounds without changing the stored document.
@@ -144,8 +154,10 @@ it, or with a wrong one, `401`, before anything below.
   application/fhir+json`. The viewer's URL loader (its F-LOAD-3) can open
   this URL directly.
 - **S-API-5** `404` for an id that is not stored, and for any text that is
-  not a v4 UUID: the service does not say whether an id is malformed or
-  merely unknown.
+  outside the service's v4 UUID format. Accept hexadecimal digits in either
+  case with hyphens in the 8-4-4-4-12 pattern, version nibble `4` and
+  variant nibble `8`, `9`, `a` or `b`. Apply this format to cursor ids too
+  (S-API-8). Malformed and unknown document ids give the same response.
 
 ### 4.3 `DELETE /fhir/Bundle/{id}` — delete a document
 
@@ -159,7 +171,11 @@ it, or with a wrong one, `401`, before anything below.
   document subsetted to what a list shows (the viewer's `SummaryListing`,
   its spec §6.8) and tagged `SUBSETTED` in `meta.tag`: the Composition with
   only `title`, `date` and `subject.reference`, then the subject's entry
-  with only `resourceType`, `id`, `name` and `meta.versionId`. It is matched
+  with only `resourceType`, `id`, `name` and `meta.versionId`. Omit a field
+  from the list when it exceeds its byte limit. The title may use 4,096
+  UTF-8 bytes, date and version id 64 each, and the complete name array
+  8,192 as PostgreSQL `jsonb` text, including punctuation and spaces.
+  Keep the full fields in the stored document and on read. The subject is matched
   as the viewer matches it: first an exact `fullUrl`, then `Type/id` under
   the Composition's base, then `Type/id` or a `fullUrl` ending in it. A
   `Type/id` is a type name and a FHIR id (letters, digits, `-` and `.`, at most
@@ -169,8 +185,8 @@ it, or with a wrong one, `401`, before anything below.
   match is a `Patient`. Ignore surrounding Unicode White_Space when matching a reference.
   S-API-2 uses the same set to identify blank subject references. This
   includes U+0085 and excludes U+FEFF.
-  Any URI scheme or leading `//` requires an exact URL match, without falling
-  back to a relative ID. No section, entry, birth date or identifier is listed.
+  Only `Type/id` or `/Type/id` with an optional history suffix can match by
+  base or ID. Other paths require an exact URL match. No section, entry, birth date or identifier is listed.
   It has no `total`. Its query takes time in proportion to the entries it
   reads, and stops after 30 seconds, before the request does.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`
@@ -282,7 +298,7 @@ declared here, and an input outside its range is an error, never a bound or a de
 | Figure | Type and range | Unknown / absent | Out of range or malformed | Fallback |
 | ------ | -------------- | ---------------- | ------------------------- | -------- |
 | Body size | at most 10 MB (S-API-1) | an empty body is not JSON: `400`/`422` | `413`, never truncated | none |
-| Bundle id | a version 4 UUID (S-API-5) | no route without one | `404`, as for an id not stored | none |
+| Bundle id | a hyphenated version 4 UUID (S-API-5) | no route without one | `404`, as for an id not stored | none |
 | `ips_access_log.status` | `u16` HTTP status, stored as `smallint` (`i16`) | always supplied | the write is refused with an error naming the column, and so the request fails; no other value is logged (RCA-P-9) | none |
 | `PORT` and other settings | as Axa declares them | the default in §7 applies only when the variable is not set | startup fails naming the setting | none |
 
@@ -298,11 +314,11 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | Requirement | Test                                                                      |
 | ----------- | ------------------------------------------------------------------------- |
 | §3 table    | `tests/main/api.rs` `the_table_holds_only_a_document_bundle_with_an_entry_array` |
-| S-API-1     | `tests/main/api.rs` `a_body_that_is_not_json_is_refused`, `a_document_its_id_makes_too_large_is_refused` |
+| S-API-1     | `tests/main/api.rs` `a_body_that_is_not_json_is_refused`, `json_input_matches_the_shared_reader_boundaries`, `a_body_with_a_nul_character_is_refused`, `a_document_its_id_makes_too_large_is_refused` |
 | S-API-2     | `src/ips.rs` tests; `tests/main/api.rs` `a_non_ips_body_is_refused_with_a_pointer` |
 | S-API-3/4/6 | `tests/main/api.rs` `every_example_round_trips` (all five IG examples)         |
 | S-API-5     | `tests/main/api.rs` `an_id_this_service_never_issues_is_not_found`             |
-| S-API-7/8/9 | `src/routes.rs` tests; `tests/main/api.rs` `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/main/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
+| S-API-7/8/9 | `src/routes.rs` tests; `tests/main/api.rs` `list_field_limits_count_bytes_and_leave_the_document_intact`, `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/main/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
 | S-HEALTH-1  | `tests/main/api.rs` `liveness_answers_without_a_database`, `readiness_answers_once_migrated` |
 | S-PQC-1     | `src/crypto.rs` `only_a_provider_that_prefers_the_hybrid_is_accepted`    |
 | S-PQC-3     | `tests/main/crypto.rs` `the_postgres_connection_offers_the_hybrid_first_and_still_a_classical_group` |
