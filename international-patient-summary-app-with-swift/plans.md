@@ -6,6 +6,9 @@ the MyIPS ideas this version leaves for later. Each is a spec change first.
 
 ## Reader checks, 29 December 2026
 
+Check that an unnamed high-criticality allergy stays in the alert beside
+one named only by a later reaction.
+
 Check the version before choosing between a literal URL and the same
 URL without its history suffix. Test ties and malformed target fields
 against the shared patient cases.

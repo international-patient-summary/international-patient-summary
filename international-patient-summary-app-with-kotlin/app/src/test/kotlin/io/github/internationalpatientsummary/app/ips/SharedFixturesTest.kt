@@ -125,13 +125,13 @@ class SharedFixturesTest {
             assertEquals(name, allergies.getValue("state").jsonPrimitive.content, states[section.state])
             assertEquals(
                 name,
-                (allergies.getValue("entries") as JsonArray).map { it.jsonPrimitive.content },
+                (allergies.getValue("entries") as JsonArray).map { it.asString() },
                 section.entries.map { (it as Entry.Resolved).text },
             )
             val alert = allergies["alert"] as? JsonArray ?: continue
             assertEquals(
                 name,
-                alert.map { it.jsonPrimitive.content },
+                alert.map { it.asString() ?: "AllergyIntolerance" },
                 summary.allergyAlert.highCriticality,
             )
         }

@@ -30,7 +30,7 @@
 - [Post-quantum cryptography](spec/post-quantum-cryptography/index.md): guidance; the [inventory](spec/post-quantum-cryptography/inventory.md) of this repository, checked by `tools/check_crypto_inventory.py`
 - [Coverage check](tools/check_coverage.py): fails when an app's coverage report is below a minimum
 - [Where patient data goes](spec/data-flow/index.md): what each project holds and sends
-- [Shared reader fixtures](spec/fixtures/index.md): shared cases for JSON nesting, Unicode, name grouping, author and identifier labels, medication sources, versioned references and entry names, allergy alerts, results and interpretations, period bounds, consent decisions and vaccine forecasts
+- [Shared reader fixtures](spec/fixtures/index.md): shared cases for JSON nesting, Unicode, name grouping, author and identifier labels, medication sources, versioned references and entry names, named and unnamed allergy alerts, results and interpretations, period bounds, consent decisions and vaccine forecasts
 - [Clinical reading rules](spec/clinical-reading/index.md): proposed, partly implemented; what every reader must show or say it left out
 - [Licenses](spec/licenses/index.md): SPDX license choice and consistency rules
 - [Locales](spec/locales-for-global-sharing-with-svelte/index.md): the 127 introduction pages and how the website serves them

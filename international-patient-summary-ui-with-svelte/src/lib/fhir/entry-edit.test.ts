@@ -174,6 +174,7 @@ describe('entryFields', () => {
 			reaction: '',
 			clinicalStatus: ''
 		});
+		expect(values(docOf({ ...ALLERGY, reaction: [] }))).toMatchObject({ reaction: '' });
 		expect(values(docOf({ resourceType: 'Condition' }))).toMatchObject({ name: '' });
 		expect(values(docOf({ resourceType: 'MedicationStatement' }))).toEqual({
 			name: '',
@@ -192,6 +193,38 @@ describe('entryFields', () => {
 			values(docOf({ resourceType: 'Condition', onsetString: 'in childhood' }))
 		).not.toHaveProperty('onset');
 	});
+
+	it('uses the only named reaction substance and protects it from reaction removal', () => {
+		const doc = docOf({ ...ALLERGY, code: { text: ' ' } });
+		expect(values(doc).name).toBe('Old pollen');
+		expect(values(doc)).not.toHaveProperty('reaction');
+		expect(values(doc)).not.toHaveProperty('severity');
+		const changed = edited(doc, { criticality: 'low', reaction: '', severity: '' });
+		expect(entryOf(changed)).toMatchObject({ criticality: 'low', reaction: ALLERGY.reaction });
+		expect(exportMarkdown(changed, ctx)).toContain('Old pollen');
+		const renamed = edited(doc, { name: 'New pollen', reaction: '' });
+		expect(values(renamed).name).toBe('New pollen');
+		expect(entryOf(renamed)).toMatchObject({
+			reaction: [{ manifestation: [{ text: 'Test hives' }] }]
+		});
+		expect(JSON.stringify(entryOf(renamed))).not.toContain('Old pollen');
+	});
+
+	it.each([
+		{ reaction: { manifestation: 'Rash' } },
+		{ reaction: [{ manifestation: { text: 'Rash' } }] }
+	])(
+		'retains a malformed reaction without hiding the high-criticality allergy (%#)',
+		({ reaction }) => {
+			const doc = docOf({ ...ALLERGY, reaction, category: 'food' });
+			expect(sectionModels(doc.sections[0], doc, ctx)[0]).toMatchObject({
+				criticality: 'high',
+				title: 'Test pollen'
+			});
+			expect(values(doc)).not.toHaveProperty('reaction');
+			expect(entryOf(edited(doc, { reaction: 'Changed' }))).toMatchObject({ reaction });
+		}
+	);
 
 	it('preserves the text behind a coded manifestation on form and direct edits', () => {
 		const reaction = [

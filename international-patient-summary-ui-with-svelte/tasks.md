@@ -23,6 +23,9 @@ Rules for the executing agent:
 
 ## Reader checks, 29 December 2026
 
+- [x] F-VIEW-4, F-ENTRY-1 (RR-3). Keep unnamed allergies in the alert,
+      protect the only substance and preserve malformed reactions during edits.
+
 - [x] F-TOUR-4, §6.2. Check version precedence, ties, and numeric or padded
       target fields in the shared reference cases.
 

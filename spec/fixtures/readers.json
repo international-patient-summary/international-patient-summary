@@ -4244,6 +4244,120 @@
 			},
 			"patient": null,
 			"listed": null
+		},
+		{
+			"name": "RR-3: high criticality with no substance and with only a later reaction substance",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+										},
+										{
+											"reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"reaction": [
+								{
+									"manifestation": [
+										{
+											"text": "Rash"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"reaction": [
+								{
+									"manifestation": [
+										{
+											"text": "Itch"
+										}
+									]
+								},
+								{
+									"substance": {
+										"text": "Example resin"
+									},
+									"manifestation": [
+										{
+											"text": "Rash"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					null,
+					"Example resin"
+				],
+				"alert": [
+					null,
+					"Example resin"
+				]
+			}
 		}
 	]
 }

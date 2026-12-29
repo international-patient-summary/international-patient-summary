@@ -30,6 +30,7 @@ import {
 	ALLERGY_VERIFICATION_SYSTEM,
 	CONDITION_CLINICAL_SYSTEM,
 	CONDITION_VERIFICATION_SYSTEM,
+	allergySubstance,
 	codeOf,
 	codesOf,
 	displayOf,
@@ -302,14 +303,6 @@ function base(
 	};
 }
 
-function reactionSubstance(r: AllergyIntolerance): string | undefined {
-	for (const reaction of r.reaction ?? []) {
-		const words = displayOf(reaction.substance);
-		if (words) return words;
-	}
-	return undefined;
-}
-
 /** A supplied age or string must never become a calendar date or a PDF sort key. */
 function timingText(
 	{ locale, t }: FormatContext,
@@ -336,6 +329,9 @@ function timingText(
 	);
 }
 
+const invalidList = (items: unknown) =>
+	items != null && (!Array.isArray(items) || items.some((item) => item == null));
+
 function allergyModel(
 	entry: ResolvedEntry,
 	r: AllergyIntolerance,
@@ -344,12 +340,12 @@ function allergyModel(
 	const { t } = ctx;
 	// One severity for all the reactions is shown as the entry's severity; where
 	// they differ, each stays with its own manifestations (never the highest for all).
-	const reactions = (r.reaction ?? []).map((x) => ({
-		words: (x.manifestation ?? [])
+	const reactions = (Array.isArray(r.reaction) ? r.reaction : []).map((x) => ({
+		words: (Array.isArray(x?.manifestation) ? x.manifestation : [])
 			.map((m) => displayOf(m))
 			.filter((s): s is string => !!s)
 			.join(', '),
-		severity: pick(x.severity, ['mild', 'moderate', 'severe'] as const)
+		severity: pick(x?.severity, ['mild', 'moderate', 'severe'] as const)
 	}));
 	const mixed = new Set(reactions.map((x) => x.severity)).size > 1;
 	const severity = mixed ? undefined : reactions[0]?.severity;
@@ -361,15 +357,21 @@ function allergyModel(
 		)
 		.filter(Boolean)
 		.join(mixed ? '; ' : ', ');
+	// An unreadable detail must not displace the substance or criticality.
+	const incomplete =
+		invalidList(r.reaction) || r.reaction?.some((item) => invalidList(item.manifestation));
+	const reactionNotice = incomplete
+		? t('values.resourceUnreadable', { type: t('fields.reaction') })
+		: undefined;
 	const criticality = pick(r.criticality, ['low', 'high', 'unable-to-assess'] as const);
 	const clinical = statusCodeOf(r.clinicalStatus, ALLERGY_CLINICAL_SYSTEM);
 	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start;
 	const m: AllergyModel = {
 		// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
-		...base(entry, r, displayOf(r.code) ?? reactionSubstance(r), t, r.code),
+		...base(entry, r, allergySubstance(r), t, r.code),
 		kind: 'allergy',
-		reaction: reactionText || undefined,
+		reaction: [reactionText, reactionNotice].filter(Boolean).join('; ') || undefined,
 		severity,
 		severityLabel: severity ? t(`severity.${severity}`) : undefined,
 		criticality,
@@ -385,9 +387,9 @@ function allergyModel(
 		] as const),
 		verificationStatusLabel: statusWord(t, verification, r.verificationStatus),
 		typeLabel: r.type ? wordOr(t, `allergyType.${r.type}`, r.type) : undefined,
-		categoryLabel: r.category?.length
-			? r.category.map((c) => wordOr(t, `allergyCategory.${c}`, c)).join(', ')
-			: undefined,
+		categoryLabel: invalidList(r.category)
+			? t('values.resourceUnreadable', { type: t('fields.category') })
+			: r.category?.map((c) => wordOr(t, `allergyCategory.${c}`, c)).join(', ') || undefined,
 		onset: isoDatePart(onset),
 		onsetLabel: timingText(
 			ctx,
@@ -1224,23 +1226,17 @@ export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatConte
 	// Check malformed repeating fields before formatting. Reader and translation
 	// defects must reach the error boundary, even when they throw TypeError.
 	const resource = entry.resource;
-	const invalid = (items: unknown) =>
-		items != null && (!Array.isArray(items) || items.some((item) => item == null));
 	if (
-		(resource?.resourceType === 'AllergyIntolerance' &&
-			(invalid(resource.category) ||
-				invalid(resource.reaction) ||
-				resource.reaction?.some((reaction) => invalid(reaction.manifestation)))) ||
 		(resource?.resourceType === 'DiagnosticReport' &&
-			(invalid(resource.result) || invalid(resource.conclusionCode))) ||
+			(invalidList(resource.result) || invalidList(resource.conclusionCode))) ||
 		(resource?.resourceType === 'ImmunizationRecommendation' &&
-			(invalid(resource.recommendation) ||
-				resource.recommendation?.some((rec) => invalid(rec.vaccineCode)))) ||
+			(invalidList(resource.recommendation) ||
+				resource.recommendation?.some((rec) => invalidList(rec.vaccineCode)))) ||
 		(resource?.resourceType === 'Observation' &&
-			(invalid(resource.component) ||
-				invalid(resource.hasMember) ||
-				invalid(resource.interpretation) ||
-				invalid(resource.referenceRange)))
+			(invalidList(resource.component) ||
+				invalidList(resource.hasMember) ||
+				invalidList(resource.interpretation) ||
+				invalidList(resource.referenceRange)))
 	)
 		return unreadableModel(entry, ctx.t);
 	return withSource(kindOf(entry, doc, ctx), ctx.t);

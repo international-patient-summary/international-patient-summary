@@ -103,7 +103,7 @@
 			{
 				"name": "Entry editing",
 				"path": "src/lib/fhir/entry-edit.ts",
-				"description": "clinical edits that preserve hidden dosage details and unrelated resources (spec §6.12)"
+				"description": "clinical edits that preserve reaction-only substance names, hidden dosage details and unrelated resources (spec §6.12)"
 			}
 		],
 		"Locales": [

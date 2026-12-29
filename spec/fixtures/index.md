@@ -67,6 +67,11 @@ The `narratives` array gives their plain text in document order. The viewer
 tests both phrases in Markdown and the rendered PDF. The mobile readers
 check the same text before layout.
 
+RR-3 checks an unnamed high-criticality allergy beside one named only by
+a later reaction. A `null` in `allergies.entries` or `allergies.alert` means
+that the row must remain present without a supplied substance. The apps
+use the resource type for the alert. The viewer uses its localized fallback.
+
 RR-8 checks condition onset and abatement followed by allergy onset.
 The `timing` arrays give the values in document order, with onset before
 abatement. Mobile readers compare the bounds ignoring spacing. The viewer
@@ -96,7 +101,6 @@ These need new expected fields beside `allergies`, such as the words of a sectio
 and what the PDF box says:
 
 - An allergy beside a broken reference, and an allergies section holding only a Condition (RR-1).
-- A high-criticality allergy with no `code` and no reaction substance (RR-3; with one is in `readers.json`).
 - A `MedicationRequest` with `doNotPerform: true` (RR-4).
 - Two dosages without text; one with text after one without; one with only a day or time (RR-6).
 

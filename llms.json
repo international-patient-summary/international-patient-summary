@@ -75,7 +75,7 @@
       {
         "name": "Shared reader fixtures",
         "path": "spec/fixtures/index.md",
-        "description": "shared cases for JSON nesting, Unicode, name grouping, author and identifier labels, medication sources, versioned references and entry names, allergy alerts, results and interpretations, period bounds, consent decisions and vaccine forecasts (spec/fixtures/readers.json)"
+        "description": "shared cases for JSON nesting, Unicode, name grouping, author and identifier labels, medication sources, versioned references and entry names, named and unnamed allergy alerts, results and interpretations, period bounds, consent decisions and vaccine forecasts (spec/fixtures/readers.json)"
       },
       {
         "name": "Clinical reading rules",

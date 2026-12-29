@@ -5,6 +5,8 @@ requirements to tests.
 
 ## Reader checks, 29 December 2026
 
+- [x] M-VIEW-1/4 (RR-3). Check both high-criticality alerts when one lacks a name.
+
 - [x] M-READ-1. Check version precedence, ties, and numeric or padded
       target fields in the shared reference cases.
 

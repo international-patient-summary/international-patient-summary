@@ -78,17 +78,28 @@ describe('null items', () => {
 });
 
 describe('a shape no FHIR version has', () => {
-	const odd = { reaction: 'hives' };
+	const odd = { code: { text: 'Test pollen' }, criticality: 'high', reaction: 'hives' };
 
-	it('recognizes malformed component and reaction lists before formatting', () => {
-		for (const resource of [
-			{ resourceType: 'Observation', component: 'bad' },
-			{ resourceType: 'AllergyIntolerance', reaction: [{ manifestation: 'bad' }] }
-		]) {
-			const doc = allergiesDoc({ allergy: resource });
-			const section = doc.sections.find((s) => s.key === 'allergies')!;
-			expect(sectionModels(section, doc, context())[0].kind).toBe('generic');
-		}
+	it('keeps the readable parts of an allergy with malformed manifestations', () => {
+		const doc = allergiesDoc({
+			allergy: {
+				...odd,
+				reaction: [{ manifestation: 'bad' }, { manifestation: [{ text: 'Itch' }] }]
+			}
+		});
+		const section = doc.sections.find((s) => s.key === 'allergies')!;
+		expect(sectionModels(section, doc, context())[0]).toMatchObject({
+			kind: 'allergy',
+			criticality: 'high',
+			title: 'Test pollen',
+			reaction: expect.stringMatching(/Itch.*Reaction.*could not be shown/)
+		});
+	});
+
+	it('recognizes a malformed component list before formatting', () => {
+		const doc = allergiesDoc({ allergy: { resourceType: 'Observation', component: 'bad' } });
+		const section = doc.sections.find((s) => s.key === 'allergies')!;
+		expect(sectionModels(section, doc, context())[0].kind).toBe('generic');
 	});
 
 	it('propagates unexpected reader failures', () => {
@@ -104,13 +115,15 @@ describe('a shape no FHIR version has', () => {
 		).toThrow('formatter defect');
 	});
 
-	it('says in its place that the entry could not be shown', () => {
+	it('keeps the allergy and says which detail could not be shown', () => {
 		const doc = allergiesDoc({ allergy: odd });
-		const words = 'AllergyIntolerance record that could not be shown here';
+		const words = 'Reaction record that could not be shown here';
 		const { container } = render(Viewer, { doc });
 		expect(text(container.querySelector('[data-section="allergies"]')!)).toContain(words);
 		const danger = text(container.querySelector('.patient-danger')!);
 		expect(danger).toContain(words);
+		expect(danger).toContain('Test pollen');
+		expect(container.querySelector('.patient-danger [data-criticality="high"]')).toBeTruthy();
 		expect(danger).not.toContain('No active allergies');
 		expect(exportMarkdown(doc, context()).replace(/[\u{2066}-\u{2069}]/gu, '')).toContain(words);
 	});

@@ -28,6 +28,7 @@ import {
 	ALLERGY_VERIFICATION_SYSTEM,
 	CONDITION_CLINICAL_SYSTEM,
 	CONDITION_VERIFICATION_SYSTEM,
+	allergySubstance,
 	displayOf,
 	medicationSource,
 	nonblank,
@@ -85,12 +86,17 @@ function textOnly(concept?: CodeableConcept): boolean {
 }
 
 function canEditReaction(r: AllergyIntolerance): boolean {
-	const reactions = list(r.reaction);
-	const first = reactions[0];
+	if (r.reaction === undefined) return true;
+	if (!Array.isArray(r.reaction)) return false;
+	if (r.reaction.length === 0) return true;
+	const [first] = r.reaction;
+	// Clearing a reaction must not erase the only recorded substance.
+	if (!displayOf(r.code) && allergySubstance(r)) return false;
 	return (
-		reactions.length <= 1 &&
+		r.reaction.length === 1 &&
 		subset(first, ['manifestation', 'severity', 'substance']) &&
-		list(first?.manifestation).every(textOnly)
+		Array.isArray(first?.manifestation) &&
+		first.manifestation.every(textOnly)
 	);
 }
 
@@ -98,7 +104,7 @@ function allergyFields(r: AllergyIntolerance): EntryField[] {
 	const reactions = list(r.reaction);
 	const [reaction] = reactions;
 	return [
-		{ key: 'name', value: displayOf(r.code) ?? '' },
+		{ key: 'name', value: allergySubstance(r) ?? '' },
 		// Several reactions each keep their own severity, which one field cannot say. Nor can
 		// it say a description, which the viewer does not show.
 		...(!canEditReaction(r)
@@ -294,11 +300,12 @@ function setDates(r: AllergyIntolerance | Condition, patch: EntryPatch): void {
 }
 
 function setAllergy(r: AllergyIntolerance, patch: EntryPatch): void {
+	const editableReaction = canEditReaction(r);
 	if (patch.name) {
 		r.code = { text: patch.name };
 		for (const reaction of list(r.reaction)) delete reaction.substance;
 	}
-	if (canEditReaction(r) && (patch.reaction !== undefined || patch.severity !== undefined)) {
+	if (editableReaction && (patch.reaction !== undefined || patch.severity !== undefined)) {
 		const reaction = list(r.reaction)[0] ?? { manifestation: [] };
 		if (patch.reaction !== undefined) {
 			reaction.manifestation = patch.reaction ? [{ text: patch.reaction }] : [];

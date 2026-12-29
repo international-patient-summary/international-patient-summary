@@ -54,6 +54,8 @@ stays in memory (a password manager may keep it, if the person lets it).
   links, including links inside reports and panels. Date and time results
   keep their precision and offsets. PDF fitting keeps current medicines in every section.
   Both include narrative text from sections without entry references.
+  Allergy corrections keep a substance supplied only by a reaction unless
+  the person explicitly renames the allergy.
   The PDF names any body narrative omitted for space and always keeps
   the text of alerts and allergies without entries.
   Both formats keep type labels on identifiers even without a system.

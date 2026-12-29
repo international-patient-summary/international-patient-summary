@@ -2,10 +2,13 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
-## Second audit review, 28 December 2026
+## Reader checks, 29 December 2026
+
+- [x] F-VIEW-4, F-ENTRY-1 (RR-3). Keep unnamed allergies in the alert,
+  protect the only substance and preserve malformed reactions during edits.
 
 - [x] AU34. Check version precedence, ties, and numeric or padded
-      target fields in the shared reference cases.
+  target fields in the shared reference cases.
 
 - [x] F-TOUR-2/4. Accept either UUID case for lookup and deletion, and
   match the service's list limits for title, date, name and version id.
@@ -13,6 +16,22 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 - [x] RR-2. Check plain-text allergy and patient story narratives across all
   readers. Include the story in the viewer PDF or name its omission when
   fitting. D6 still covers clinical wording.
+
+### Verification on 29 December
+
+- All 59 service tests passed with PostgreSQL, including the binary
+  tests using a private socket. The three real-service viewer tests passed.
+- The service list, viewer and both mobile readers passed all 60 shared
+  documents. Swift passed 140 IPSKit tests, 51 app tests and the example
+  import flow on an iPhone 18 Pro Max simulator running iOS 27.2.
+  Android passed 241 unit tests, assembly and lint.
+- Viewer lint, type checks and all 93 browser tests passed. The two long
+  allergy PDF cases passed at the normal timeout in a separate run.
+  With a longer per-test timeout, 859 viewer tests passed with 100% line
+  coverage. The 48 skips are conditional checks for documents without
+  allergy expectations.
+
+## Second audit review, 28 December 2026
 
 Reviewed [the second pass](https://github.com/international-patient-summary/international-patient-summary/commit/b59ce70487c813b3f6444338ea49e2d70e82b922) against 0.2.8. The numbers below are from that pass.
 

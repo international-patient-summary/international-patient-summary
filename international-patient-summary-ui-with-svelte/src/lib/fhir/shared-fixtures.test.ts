@@ -31,7 +31,7 @@ interface Case {
 	consentEnUS?: string;
 	unresolvedResults?: number;
 	devices?: string[];
-	allergies?: { state: string; entries: string[]; alert?: string[] };
+	allergies?: { state: string; entries: (string | null)[]; alert?: (string | null)[] };
 }
 
 beforeAll(async () => {
@@ -165,7 +165,11 @@ describe.each(cases)('$name', (item) => {
 		const doc = buildDocument(bundle);
 		const section = doc.sections.find((s) => s.key === 'allergies')!;
 		expect(section.state).toBe(allergies!.state);
-		expect(sectionModels(section, doc, context()).map((m) => m.title)).toEqual(allergies!.entries);
+		const ctx = context();
+		const substance = (name: string | null) => name ?? ctx.t('values.notStated');
+		expect(sectionModels(section, doc, ctx).map((m) => m.title)).toEqual(
+			allergies!.entries.map(substance)
+		);
 		if (allergies!.alert) {
 			const { container, unmount } = render(PatientBanner, { doc });
 			const alertItems = [
@@ -173,7 +177,9 @@ describe.each(cases)('$name', (item) => {
 					'.patient-danger [data-criticality="high"] .allergy-record-list-item-substance'
 				)
 			];
-			expect(alertItems.map((el) => el.textContent?.trim())).toEqual(allergies!.alert);
+			expect(alertItems.map((el) => el.textContent?.trim())).toEqual(
+				allergies!.alert.map(substance)
+			);
 			unmount();
 		}
 	});

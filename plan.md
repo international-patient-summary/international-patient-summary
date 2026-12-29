@@ -13,6 +13,10 @@ The [release checklist](tasks.md) puts data integrity and privacy ahead of new c
 
 ## Reader checks, 29 December 2026
 
+Check that an unnamed high-criticality allergy stays in the alert beside
+one named only by a later reaction. Protect the sole substance from
+reaction removal in the viewer.
+
 Check the version before choosing between a literal URL and the same
 URL without its history suffix. Test ties and malformed target fields
 against the shared patient cases.

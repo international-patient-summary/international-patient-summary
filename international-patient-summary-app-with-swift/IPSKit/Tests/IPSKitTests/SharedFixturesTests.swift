@@ -102,8 +102,9 @@ import Testing
             guard let allergies = item["allergies"] else { continue }
             let section = try #require(document.sections.first { $0.key == .allergies })
             #expect(Self.states[section.state] == allergies["state"]?.string, name)
-            #expect(section.entries.map(\.text) == allergies["entries"]?.items.compactMap(\.string), name)
-            if let alert = allergies["alert"]?.items.compactMap(\.string) {
+            let names = section.entries.map { $0.isNamed ? $0.text : nil }
+            #expect(names == allergies["entries"]?.items.map(\.string), name)
+            if let alert = allergies["alert"]?.items.map({ $0.string ?? "AllergyIntolerance" }) {
                 #expect(document.highCriticalityAllergies == alert, name)
             }
         }

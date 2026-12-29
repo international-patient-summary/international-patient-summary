@@ -493,7 +493,11 @@ Errors block rendering; warnings and info render in a collapsible
     use the referenced Medication, then the reference display. Use the same
     choice for absence, export and editing. Show the target's strength and
     form only when the target supplies the medication details.
-  - Allergies: substance (with no code, the substance a reaction names), type, category, criticality, clinical and
+  - Allergies: use the first readable reaction substance when the code supplies
+    no name. Keep an unnamed high-criticality allergy in the banner and exports
+    with the localized "Not stated" label. Report malformed reaction,
+    manifestation and category lists beside the readable allergy details.
+    Show type, category, criticality, clinical and
     verification status, reactions (manifestation, severity), onset. Where the
     reactions' severities differ, each is written with its own manifestations
     ("Hives (Severe reaction); Itch (Mild reaction)") and no single severity stands for the entry.
@@ -927,6 +931,11 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   dosage or reaction. Dose quantities and range limits must consist of a number
   and optional unit. Preserve codings, hidden text and extensions by omitting
   incomplete fields and ignoring direct patches to them.
+  The substance field starts with the name shown under F-VIEW-4. If a
+  reaction alone supplies the name, keep its reaction and severity fields
+  out of the form and ignore patches to them. Otherwise clearing the
+  reaction could erase the substance. Apply the same protection to malformed
+  reaction and manifestation lists. An explicit rename still follows F-ENTRY-3.
   A prescription (MedicationRequest) is its prescriber's order and is not
   edited, nor is an entry with a `modifierExtension`. Entries are not added or
   deleted: one made in error is marked "Entered in error".

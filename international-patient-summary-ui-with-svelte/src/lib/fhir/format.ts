@@ -11,6 +11,7 @@ import {
 	type QuantityComparator
 } from '@lilydesignsystem/svelte-headless';
 import type {
+	AllergyIntolerance,
 	CodeableConcept,
 	Coding,
 	Dosage,
@@ -75,6 +76,17 @@ export function displayOf(concept: CodeableConcept | undefined): string | undefi
 		}
 	}
 	return nonblank(concept?.text) ?? fallback;
+}
+
+/** The entry and editor must agree even when a reaction is the only source of a name. */
+export function allergySubstance(r: AllergyIntolerance): string | undefined {
+	const name = displayOf(r.code);
+	if (name || !Array.isArray(r.reaction)) return name;
+	for (const reaction of r.reaction) {
+		const words = displayOf(reaction?.substance);
+		if (words) return words;
+	}
+	return undefined;
 }
 
 /** Use one source for the medicine's name, absence, form and strength, including in the editor. */
