@@ -17,6 +17,7 @@ import type {
 	FhirResource,
 	HumanName,
 	Identifier,
+	Medication,
 	Period,
 	Quantity,
 	Range,
@@ -52,21 +53,37 @@ const SYSTEM_LABELS: Record<string, string> = {
 /** A short name for a code system URI; the URI itself when it has none. */
 export function systemLabel(system: string | undefined): string {
 	if (!system) return '';
-	return SYSTEM_LABELS[system] ?? system;
+	return Object.hasOwn(SYSTEM_LABELS, system) ? SYSTEM_LABELS[system] : system;
 }
 
-/**
- * The words for a coded value: Coding.display, then CodeableConcept.text,
- * then system|code. Never empty when the concept carries anything at all.
- */
+/** A malformed or blank string cannot displace a readable fallback. */
+export function nonblank(value: unknown): string | undefined {
+	return typeof value === 'string' ? value.trim() || undefined : undefined;
+}
+
+/** Coding.display, then CodeableConcept.text, then system|code. */
 export function displayOf(concept: CodeableConcept | undefined): string | undefined {
-	if (!concept) return undefined;
-	const coded = concept.coding?.find((c) => c.display?.trim());
-	if (coded?.display) return coded.display.trim();
-	if (concept.text?.trim()) return concept.text.trim();
-	const any = concept.coding?.find((c) => c.code);
-	if (any?.code) return any.system ? `${systemLabel(any.system)}|${any.code}` : any.code;
-	return undefined;
+	const codings = Array.isArray(concept?.coding) ? concept.coding : [];
+	let fallback: string | undefined;
+	for (const coding of codings) {
+		const display = nonblank(coding?.display);
+		if (display) return display;
+		const code = nonblank(coding?.code);
+		if (!fallback && code) {
+			const system = nonblank(coding.system);
+			fallback = system ? `${systemLabel(system)}|${code}` : code;
+		}
+	}
+	return nonblank(concept?.text) ?? fallback;
+}
+
+/** Use one source for the medicine's name, absence, form and strength, including in the editor. */
+export function medicationSource(
+	inline: CodeableConcept | undefined,
+	target: FhirResource | undefined
+): { concept?: CodeableConcept; med?: Medication } {
+	if (displayOf(inline)) return { concept: inline };
+	return target?.resourceType === 'Medication' ? { concept: target.code, med: target } : {};
 }
 
 /** The display of the first of several concepts that has one. */
@@ -181,12 +198,13 @@ const FHIR_TIME = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|
 export function formatFhirDate(value: string | undefined, locale: string): string | undefined {
 	if (typeof value !== 'string' || !value) return undefined;
 	if (value[10] !== 'T') return formatCalendarDate(value, locale) ?? value;
-	// Validate the local date and time before applying the timestamp's offset.
+	// Keep the written day and clock time, even across a UTC midnight.
 	if (!calendarDate(value.slice(0, 10)) || !FHIR_TIME.test(value.slice(11))) return value;
 	try {
-		const date = new Date(value);
-		if (Number.isNaN(date.getTime())) return value;
-		return new Intl.DateTimeFormat(locale, {
+		const zone = value.endsWith('Z') ? 'Z' : value.slice(-6);
+		const date = new Date(value.slice(0, -zone.length) + 'Z');
+		const local = new Intl.DateTimeFormat(locale, {
+			timeZone: 'UTC',
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',
@@ -194,6 +212,7 @@ export function formatFhirDate(value: string | undefined, locale: string): strin
 			minute: '2-digit',
 			hourCycle: hourCycleFor(locale)
 		}).format(date);
+		return local + ' ' + (zone === 'Z' ? 'UTC' : zone);
 	} catch {
 		return value;
 	}
@@ -205,14 +224,25 @@ export function isoDatePart(value: string | undefined): string | undefined {
 	return /^\d{4}(-\d{2}(-\d{2})?)?/.exec(value)?.[0];
 }
 
+/** A result can distinguish instants within a second. Never round its clock through Date. */
+export function formatResultDate(value: string | undefined, locale: string): string | undefined {
+	if (typeof value !== 'string' || value[10] !== 'T') return formatFhirDate(value, locale);
+	const date = formatCalendarDate(value.slice(0, 10), locale);
+	const time = value.slice(11);
+	if (!date || !FHIR_TIME.test(time)) return value;
+	const zone = time.endsWith('Z') ? 'Z' : time.slice(-6);
+	return date + ' ' + time.slice(0, -zone.length) + ' ' + (zone === 'Z' ? 'UTC' : zone);
+}
+
 export function formatPeriod(
 	period: Period | undefined,
 	locale: string,
-	t: Translate
+	t: Translate,
+	formatDate = formatFhirDate
 ): string | undefined {
 	if (!period) return undefined;
-	const start = formatFhirDate(period.start, locale);
-	const end = formatFhirDate(period.end, locale);
+	const start = formatDate(period.start, locale);
+	const end = formatDate(period.end, locale);
 	if (start && end) return t('format.periodRange', { start, end });
 	if (start) return t('format.periodFrom', { start });
 	if (end) return t('format.periodUntil', { end });
@@ -366,16 +396,16 @@ export interface IdentifierLabel {
 
 /** "A1", or "B2 (MRN)" by its type, else its system, when it has one. */
 export function identifierText(identifier: IdentifierLabel): string {
-	return identifier.system
-		? `${identifier.value} (${identifier.type ?? identifier.system})`
-		: identifier.value;
+	const label = identifier.type ?? identifier.system;
+	return label ? `${identifier.value} (${label})` : identifier.value;
 }
 
 export function formatIdentifier(identifier: Identifier): IdentifierLabel | undefined {
-	if (!identifier.value) return undefined;
+	const value = nonblank(identifier.value);
+	if (!value) return undefined;
 	return {
-		system: systemLabel(identifier.system),
-		value: identifier.value,
+		system: systemLabel(nonblank(identifier.system)),
+		value,
 		type: displayOf(identifier.type)
 	};
 }

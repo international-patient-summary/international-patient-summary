@@ -57,9 +57,9 @@ object Format {
         val codings = concept.list("coding")
         codings.firstNotNullOfOrNull { it.text("display") }?.let { return it }
         concept.text("text")?.let { return it }
-        val any = codings.firstOrNull { it.string("code") != null } ?: return null
-        val code = any.string("code")!!
-        val system = any.string("system")
+        val any = codings.firstOrNull { it.text("code") != null } ?: return null
+        val code = any.text("code")!!
+        val system = any.text("system")
         return if (system != null) "${systemLabel(system)}|$code" else code
     }
 

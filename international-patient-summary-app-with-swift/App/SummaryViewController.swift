@@ -143,7 +143,7 @@ struct SummarySection: Equatable {
                 entries.append(.note(L10n.text("entry.unresolved")))
                 continue
             }
-            let details = entry.details.map { L10n.detail($0.kind, $0.value) }
+            let details = L10n.details(entry)
             entries.append(.fact(L10n.name(entry), details.isEmpty ? nil : details.joined(separator: "\n")))
         }
         if let narrative = section.narrative {

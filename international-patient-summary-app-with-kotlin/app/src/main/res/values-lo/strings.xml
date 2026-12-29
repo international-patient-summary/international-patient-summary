@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">ສະຖານະ</string>
+    <string name="detail_permit">ອະນຸຍາດ</string>
+    <string name="detail_deny">ປະຕິເສດ</string>
+    <string name="detail_consent">ການຍິນຍອມ</string>
+    <string name="detail_reference_range">ຄ່າອ້າງອີງ</string>
     <string name="detail_criticality">ຄວາມຮຸນແຮງ</string>
     <string name="detail_reactions">ອາການແພ້</string>
     <string name="detail_dosage">ວິທີໃຊ້ຢາ</string>
     <string name="detail_date">ວັນທີ</string>
+    <string name="detail_onset">ເລີ່ມເປັນ</string>
+    <string name="detail_abatement">ສິ້ນສຸດ</string>
     <string name="detail_value">ຄ່າ</string>
     <string name="detail_interpretation">ການແປຜົນ</string>
     <string name="code_active">ຍັງເປັນຢູ່</string>

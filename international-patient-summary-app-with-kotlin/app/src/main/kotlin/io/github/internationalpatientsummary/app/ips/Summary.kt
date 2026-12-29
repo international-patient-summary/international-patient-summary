@@ -66,17 +66,32 @@ sealed interface Entry {
         /** Set when the resource itself states an absence ("No known allergy"). */
         val absent: SectionState?,
         val inactiveOrRefuted: Boolean = false,
+        /** Missing or wrong-type report and panel links in this row. */
+        val unresolvedResults: Int = 0,
     ) : Entry
 
     /** A reference that does not resolve in this Bundle (M-READ-1). */
     data object NotFound : Entry
 }
 
-enum class DetailKind { STATUS, CRITICALITY, REACTIONS, DOSAGE, DATE, VALUE, INTERPRETATION }
+enum class DetailKind {
+    STATUS, CRITICALITY, REACTIONS, DOSAGE, DATE, ONSET, ABATEMENT, VALUE, INTERPRETATION,
+    REFERENCE_RANGE, PERMIT, DENY, CONSENT,
+}
 
 /**
- * A detail line. DATE values are FHIR dates, written by the screen in its
- * locale. STATUS and CRITICALITY values are FHIR codes, one per [codes] entry,
+ * A detail line. Calendar dates use the reader’s locale. Periods keep both
+ * written bounds. STATUS and CRITICALITY values are FHIR codes, one per [codes] entry,
  * which the screen puts in words where it knows them (M-VIEW-7).
  */
-data class Detail(val kind: DetailKind, val value: String, val codes: List<String> = listOf(value))
+data class Detail(
+    val kind: DetailKind,
+    val value: String,
+    val codes: List<String> = listOf(value),
+    /** Only a calendar date or the start of a period can order entries, never an age or free text. */
+    val sortDate: String? = if (kind == DetailKind.DATE) value else null,
+    val localizeDate: Boolean = kind == DetailKind.DATE,
+) {
+    fun displayValue(locale: java.util.Locale): String =
+        if (localizeDate) Format.date(value, locale) ?: value else value
+}

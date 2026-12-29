@@ -186,7 +186,7 @@ describe('view models', () => {
 		expect(recommendation).toMatchObject({
 			title: 'Influenza vaccine',
 			status: 'due',
-			description: 'Due',
+			statusLabel: 'Due',
 			date: '2026-10-01'
 		});
 	});

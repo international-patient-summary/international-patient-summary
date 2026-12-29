@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Tila</string>
+    <string name="detail_permit">Sallittu</string>
+    <string name="detail_deny">Evätty</string>
+    <string name="detail_consent">Suostumus</string>
+    <string name="detail_reference_range">Viitearvot</string>
     <string name="detail_criticality">Kriittisyys</string>
     <string name="detail_reactions">Reaktiot</string>
     <string name="detail_dosage">Annostus</string>
     <string name="detail_date">Päivämäärä</string>
+    <string name="detail_onset">Alkanut</string>
+    <string name="detail_abatement">Päättynyt</string>
     <string name="detail_value">Arvo</string>
     <string name="detail_interpretation">Tulkinta</string>
     <string name="code_active">Aktiivinen</string>

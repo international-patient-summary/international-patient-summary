@@ -55,9 +55,19 @@ object Narrative {
             }
         }
 
+        // Searches only move forward. Once a closing marker is absent, no later opener can find it.
+        private val missingClosers = mutableSetOf<String>()
+
+        private fun find(marker: String, from: Int): Int {
+            if (marker in missingClosers) return -1
+            val match = source.indexOf(marker, from, ignoreCase = true)
+            if (match < 0) missingClosers.add(marker)
+            return match
+        }
+
         private fun markup() {
             if (source.startsWith("<!--", at)) {
-                val end = source.indexOf("-->", at + 4)
+                val end = find("-->", at + 4)
                 at = if (end < 0) at + 4 else end + 3
                 return
             }
@@ -79,7 +89,7 @@ object Narrative {
             at = end + 1
             // What a script or style holds is not text.
             if (!closing && source[end - 1] != '/' && (name == "script" || name == "style")) {
-                val close = source.indexOf("</$name", at, ignoreCase = true)
+                val close = find("</$name", at)
                 if (close >= 0) at = close
             }
         }

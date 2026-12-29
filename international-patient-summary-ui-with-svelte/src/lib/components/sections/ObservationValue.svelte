@@ -10,7 +10,11 @@
 
 	let { model, label }: { model: ObservationModel; label?: string } = $props();
 	const showMain = $derived(
-		model.value !== '' || model.status !== 'final' || model.components.length === 0
+		model.value !== '' ||
+			model.flagLabel ||
+			model.range ||
+			model.status !== 'final' ||
+			model.components.length === 0
 	);
 	// Any status but final comes with its words; Lily requires the pair.
 	const status = $derived(

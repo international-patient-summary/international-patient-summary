@@ -90,8 +90,14 @@ fun detailLabel(kind: DetailKind): Int = when (kind) {
     DetailKind.REACTIONS -> R.string.detail_reactions
     DetailKind.DOSAGE -> R.string.detail_dosage
     DetailKind.DATE -> R.string.detail_date
+    DetailKind.ONSET -> R.string.detail_onset
+    DetailKind.ABATEMENT -> R.string.detail_abatement
     DetailKind.VALUE -> R.string.detail_value
     DetailKind.INTERPRETATION -> R.string.detail_interpretation
+    DetailKind.REFERENCE_RANGE -> R.string.detail_reference_range
+    DetailKind.PERMIT -> R.string.detail_permit
+    DetailKind.DENY -> R.string.detail_deny
+    DetailKind.CONSENT -> R.string.detail_consent
 }
 
 /** FHIR codes the app puts in words (M-VIEW-7), the same set as the iOS app's `code.*`. */

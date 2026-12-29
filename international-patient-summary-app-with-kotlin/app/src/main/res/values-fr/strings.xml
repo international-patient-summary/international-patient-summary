@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s : %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Statut</string>
+    <string name="detail_permit">Autorisé</string>
+    <string name="detail_deny">Refusé</string>
+    <string name="detail_consent">Consentement</string>
+    <string name="detail_reference_range">Valeurs de référence</string>
     <string name="detail_criticality">Criticité</string>
     <string name="detail_reactions">Réactions</string>
     <string name="detail_dosage">Posologie</string>
     <string name="detail_date">Date</string>
+    <string name="detail_onset">Début</string>
+    <string name="detail_abatement">Fin</string>
     <string name="detail_value">Valeur</string>
     <string name="detail_interpretation">Interprétation</string>
     <string name="code_active">Actif</string>

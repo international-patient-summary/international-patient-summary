@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Durum</string>
+    <string name="detail_permit">İzin verildi</string>
+    <string name="detail_deny">Reddedildi</string>
+    <string name="detail_consent">Onay</string>
+    <string name="detail_reference_range">Referans aralığı</string>
     <string name="detail_criticality">Kritiklik</string>
     <string name="detail_reactions">Reaksiyonlar</string>
     <string name="detail_dosage">Dozaj</string>
     <string name="detail_date">Tarih</string>
+    <string name="detail_onset">Başlangıç</string>
+    <string name="detail_abatement">Bitiş</string>
     <string name="detail_value">Değer</string>
     <string name="detail_interpretation">Yorum</string>
     <string name="code_active">Aktif</string>

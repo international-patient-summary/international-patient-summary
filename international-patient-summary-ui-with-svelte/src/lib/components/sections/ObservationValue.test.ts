@@ -82,6 +82,20 @@ describe('ObservationValue', () => {
 		expect(container.querySelectorAll('li')).toHaveLength(3);
 	});
 
+	it('keeps parent interpretations and ranges even when only a component has a value', () => {
+		const { container } = render(ObservationValue, {
+			model: observation({
+				value: '',
+				unit: undefined,
+				flagLabel: 'Normal; Reviewed',
+				range: 'First; Second',
+				components: [observation({ id: 'part', title: 'Part', flagLabel: 'Checked; Repeated' })]
+			})
+		});
+		for (const token of ['Normal; Reviewed', 'First; Second', 'Checked; Repeated'])
+			expect(words(container)).toContain(token);
+	});
+
 	it('leaves out an empty final main value when the panel has parts', () => {
 		const { container } = render(ObservationValue, {
 			model: observation({

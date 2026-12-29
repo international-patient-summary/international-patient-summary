@@ -198,7 +198,7 @@ class OnePage private constructor(
         /** The ISO FHIR date an entry is sorted by, most recent first; non-ISO strings sort last. */
         private fun dateOf(row: PdfRow): String {
             val value = ((row as? PdfRow.Item)?.entry as? Entry.Resolved)
-                ?.details?.firstOrNull { it.kind == DetailKind.DATE }?.value
+                ?.details?.firstNotNullOfOrNull { it.sortDate }
                 ?: return ""
             return if (ISO_DATE_START.containsMatchIn(value)) value else ""
         }

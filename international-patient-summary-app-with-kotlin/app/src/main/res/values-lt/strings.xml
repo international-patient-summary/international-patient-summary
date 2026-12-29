@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Būsena</string>
+    <string name="detail_permit">Leidžiama</string>
+    <string name="detail_deny">Atmesta</string>
+    <string name="detail_consent">Sutikimas</string>
+    <string name="detail_reference_range">Referencinės ribos</string>
     <string name="detail_criticality">Kritiškumas</string>
     <string name="detail_reactions">Reakcijos</string>
     <string name="detail_dosage">Dozavimas</string>
     <string name="detail_date">Data</string>
+    <string name="detail_onset">Pradžia</string>
+    <string name="detail_abatement">Pabaiga</string>
     <string name="detail_value">Reikšmė</string>
     <string name="detail_interpretation">Interpretacija</string>
     <string name="code_active">Aktyvus</string>

@@ -105,6 +105,20 @@ describe('reference names', () => {
 		);
 	});
 
+	it('falls back from blank author names to another name or the reference display', () => {
+		const doc = exampleDoc('bundle-minimal');
+		doc.resolve = () => ({ resourceType: 'Organization', name: '   ' });
+		expect(referenceName({ reference: 'Organization/1', display: 'Clinic' }, doc)).toBe('Clinic');
+		doc.resolve = () => ({
+			resourceType: 'Device',
+			deviceName: [
+				{ name: ' ', type: 'manufacturer-name' },
+				{ name: 'Recorder', type: 'user-friendly-name' }
+			]
+		});
+		expect(referenceName({ reference: 'Device/1', display: 'Other' }, doc)).toBe('Recorder');
+	});
+
 	it('falls back to display, then the unresolved reference', () => {
 		const doc = exampleDoc('bundle-minimal');
 		doc.resolve = () => undefined;

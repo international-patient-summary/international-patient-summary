@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
+    <string name="detail_permit">Dibenarkan</string>
+    <string name="detail_deny">Ditolak</string>
+    <string name="detail_consent">Persetujuan</string>
+    <string name="detail_reference_range">Julat rujukan</string>
     <string name="detail_criticality">Kritikaliti</string>
     <string name="detail_reactions">Reaksi</string>
     <string name="detail_dosage">Dos</string>
     <string name="detail_date">Tarikh</string>
+    <string name="detail_onset">Mula</string>
+    <string name="detail_abatement">Berakhir</string>
     <string name="detail_value">Nilai</string>
     <string name="detail_interpretation">Tafsiran</string>
     <string name="code_active">Aktif</string>

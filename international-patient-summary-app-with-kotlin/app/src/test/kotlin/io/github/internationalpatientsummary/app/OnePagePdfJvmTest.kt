@@ -143,7 +143,7 @@ class OnePagePdfJvmTest {
         val summary = withSection(
             "30954-2", """{"reference":"DiagnosticReport/r"}""",
             """
-            {"resource":{"resourceType":"DiagnosticReport","id":"r","result":[{"reference":"Observation/p"}]}},
+            {"resource":{"resourceType":"DiagnosticReport","id":"r","conclusion":"Follow up","result":[{"reference":"Observation/p"}]}},
             {"resource":{"resourceType":"Observation","id":"p","code":{"text":"Panel"},"valueQuantity":{"value":4.00},
               "component":[{"code":{"text":"Part"},"valueQuantity":{"value":6.000}}],
               "hasMember":[{"reference":"Observation/m"}]}},
@@ -152,7 +152,53 @@ class OnePagePdfJvmTest {
         )
         val (_, sink) = make("en-GB", summary)
         val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
-        for (token in listOf("Panel: 4.00", "Part: 6.000", "Member: 7.00")) assertTrue(text, token in text)
+        for (token in listOf("Follow up", "Panel: 4.00", "Part: 6.000", "Member: 7.00")) assertTrue(text, token in text)
+    }
+
+    @Test fun decisionsForecastsAndMultipleInterpretationsStayInPdf() {
+        val summary = withSection(
+            "42348-3", """{"reference":"Consent/c"},{"reference":"Consent/d"},{"reference":"Consent/e"}""",
+            """
+            {"resource":{"resourceType":"Consent","id":"c","category":[{"text":"Directive"}],
+              "provision":{"type":"deny","code":[{"text":"Disclosure"}]}}},
+            {"resource":{"resourceType":"Consent","id":"d","scope":{"text":"Records"},"provision":{"type":"permit"}}},
+            {"resource":{"resourceType":"Consent","id":"e","scope":{"text":"Scope"},"provision":{"action":[{"text":"Access"}]}}}
+            """,
+        )
+        val (_, decisions) = make("en-GB", summary)
+        val text = decisions.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        for (token in listOf("Denied: Disclosure", "Permitted", "Consent: Access")) assertTrue(text, token in text)
+
+        val forecast = withSection(
+            "18776-5", """{"reference":"ImmunizationRecommendation/v"}""",
+            """{"resource":{"resourceType":"ImmunizationRecommendation","id":"v","recommendation":[
+              {"vaccineCode":[{"text":"Vaccine A"}],"forecastStatus":{"text":"Contraindicated"}}]}}""",
+        )
+        assertTrue("Vaccine A — Contraindicated" in make("en-GB", forecast).second.words.toString())
+        val result = withSection(
+            "30954-2", """{"reference":"Observation/o"}""",
+            """{"resource":{"resourceType":"Observation","id":"o","code":{"text":"Test"},
+              "valueQuantity":{"value":4.00},"interpretation":[{"text":"First"},{"text":"Second"}],
+              "referenceRange":[{"text":"One"},{"text":"Two"}]}}""",
+        )
+        val words = make("en-GB", result).second.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        for (token in listOf("4.00", "Interpretation: First; Second", "Reference range: One", "Reference range: Two")) {
+            assertTrue(words, token in words)
+        }
+    }
+
+    @Test fun labelsBothConditionAgesInPdf() {
+        val (_, sink) = make("en-GB", SummaryReader.open(Fixtures.conditionAges(), 1))
+        val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        for (token in listOf("Onset: 2.00 years", "Ended: ≥ 5.50 years")) assertTrue(text, token in text)
+    }
+
+    @Test fun incompletePanelKeepsTimeAndOneNoticeInPdf() {
+        val summary = SummaryReader.open(Fixtures.incompletePanel(), 1)
+        val (_, sink) = make("en-GB", summary)
+        val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
+        assertEquals(1, Regex("Entry not found in this document").findAll(text).count())
+        for (token in listOf("08:09:10.0400", "2027-03-07", "2026-02 – 2026-03", "… – 2025-12")) assertTrue(text, token in text)
     }
 
     @Test fun anAllergyWrittenOnlyAsTextIsOnThePage() {

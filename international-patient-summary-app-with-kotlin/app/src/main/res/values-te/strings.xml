@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">స్థితి</string>
+    <string name="detail_permit">అనుమతించబడింది</string>
+    <string name="detail_deny">తిరస్కరించబడింది</string>
+    <string name="detail_consent">సమ్మతి</string>
+    <string name="detail_reference_range">సూచన పరిధి</string>
     <string name="detail_criticality">తీవ్రత</string>
     <string name="detail_reactions">ప్రతిచర్యలు</string>
     <string name="detail_dosage">మోతాదు విధానం</string>
     <string name="detail_date">తేదీ</string>
+    <string name="detail_onset">ప్రారంభం</string>
+    <string name="detail_abatement">ముగిసింది</string>
     <string name="detail_value">విలువ</string>
     <string name="detail_interpretation">వివరణ</string>
     <string name="code_active">యాక్టివ్</string>

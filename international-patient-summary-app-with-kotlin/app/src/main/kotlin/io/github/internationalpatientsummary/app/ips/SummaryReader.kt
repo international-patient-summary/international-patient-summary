@@ -14,6 +14,9 @@ object SummaryReader {
      */
     fun open(bytes: ByteArray, id: Long): Summary = read(IpsCheck.parse(bytes), bytes, id)
 
+    /** Preserve the original bytes of authenticated summaries imported under the earlier limits. */
+    internal fun restore(id: Long, bytes: ByteArray): Summary = read(IpsCheck.parseSaved(bytes), bytes, id)
+
     /** Read a Bundle that has passed [IpsCheck.check]. */
     fun read(bundle: JsonObject, bytes: ByteArray, id: Long): Summary {
         val index = BundleIndex(bundle)
@@ -61,8 +64,8 @@ object SummaryReader {
         gender = patient.text("gender"),
         identifiers = patient.list("identifier").mapNotNull { identifier ->
             val value = identifier.text("value") ?: return@mapNotNull null
-            val system = identifier.string("system")
-            IdentifierLabel(Format.systemLabel(system), value, Format.displayOf(identifier.field("type")), identifier.text("system"))
+            val system = identifier.text("system")
+            IdentifierLabel(Format.systemLabel(system), value, Format.displayOf(identifier.field("type")), system)
         },
         deceased = patient.boolean("deceasedBoolean") == true || patient.text("deceasedDateTime") != null,
     )

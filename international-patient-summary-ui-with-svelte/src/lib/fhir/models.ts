@@ -33,6 +33,8 @@ import {
 	codeOf,
 	codesOf,
 	displayOf,
+	medicationSource,
+	nonblank,
 	displayOfAny,
 	formatFhirDate,
 	formatHumanName,
@@ -41,6 +43,7 @@ import {
 	formatQuantityValue,
 	formatRange,
 	formatRatio,
+	formatResultDate,
 	isoDatePart,
 	patientAsserted,
 	statusCodeOf,
@@ -307,12 +310,38 @@ function reactionSubstance(r: AllergyIntolerance): string | undefined {
 	return undefined;
 }
 
+/** A supplied age or string must never become a calendar date or a PDF sort key. */
+function timingText(
+	{ locale, t }: FormatContext,
+	date: string | undefined,
+	period: Condition['onsetPeriod'],
+	age: Condition['onsetAge'],
+	range: Condition['onsetRange'],
+	words: string | undefined
+): string | undefined {
+	return (
+		formatResultDate(date, locale) ??
+		formatPeriod(period, locale, t, formatResultDate) ??
+		(typeof age?.value === 'number' ? formatQuantityValue(age, locale, true) : undefined) ??
+		formatRange(
+			{
+				low: typeof range?.low?.value === 'number' ? range.low : undefined,
+				high: typeof range?.high?.value === 'number' ? range.high : undefined
+			},
+			locale,
+			t,
+			true
+		) ??
+		words
+	);
+}
+
 function allergyModel(
 	entry: ResolvedEntry,
 	r: AllergyIntolerance,
 	ctx: FormatContext
 ): AllergyModel {
-	const { t, locale } = ctx;
+	const { t } = ctx;
 	// One severity for all the reactions is shown as the entry's severity; where
 	// they differ, each stays with its own manifestations (never the highest for all).
 	const reactions = (r.reaction ?? []).map((x) => ({
@@ -335,7 +364,7 @@ function allergyModel(
 	const criticality = pick(r.criticality, ['low', 'high', 'unable-to-assess'] as const);
 	const clinical = statusCodeOf(r.clinicalStatus, ALLERGY_CLINICAL_SYSTEM);
 	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
-	const onset = r.onsetDateTime ?? r.onsetPeriod?.start ?? r.onsetString;
+	const onset = r.onsetDateTime ?? r.onsetPeriod?.start;
 	const m: AllergyModel = {
 		// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
 		...base(entry, r, displayOf(r.code) ?? reactionSubstance(r), t, r.code),
@@ -360,7 +389,14 @@ function allergyModel(
 			? r.category.map((c) => wordOr(t, `allergyCategory.${c}`, c)).join(', ')
 			: undefined,
 		onset: isoDatePart(onset),
-		onsetLabel: r.onsetString ?? formatFhirDate(onset, locale),
+		onsetLabel: timingText(
+			ctx,
+			r.onsetDateTime,
+			r.onsetPeriod,
+			r.onsetAge,
+			r.onsetRange,
+			r.onsetString
+		),
 		fields: []
 	};
 	m.enteredInError = verification === 'entered-in-error';
@@ -388,9 +424,8 @@ function medicationModel(
 	const medication = r.medicationReference
 		? doc.resolve(r.medicationReference.reference, entry.fullUrl, r)
 		: undefined;
-	const med = medication?.resourceType === 'Medication' ? medication : undefined;
-	const concept = r.medicationCodeableConcept ?? med?.code;
-	const name = displayOf(concept) ?? r.medicationReference?.display;
+	const { concept, med } = medicationSource(r.medicationCodeableConcept, medication);
+	const name = displayOf(concept) ?? nonblank(r.medicationReference?.display);
 	const dosage = summariseDosage(
 		r.resourceType === 'MedicationStatement' ? r.dosage : r.dosageInstruction,
 		locale,
@@ -463,11 +498,27 @@ function medicationModel(
 }
 
 function problemModel(entry: ResolvedEntry, r: Condition, ctx: FormatContext): ProblemModel {
-	const { t, locale } = ctx;
+	const { t } = ctx;
 	const clinical = statusCodeOf(r.clinicalStatus, CONDITION_CLINICAL_SYSTEM);
 	const verification = statusCodeOf(r.verificationStatus, CONDITION_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start;
 	const abatement = r.abatementDateTime ?? r.abatementPeriod?.end ?? r.abatementPeriod?.start;
+	const onsetText = timingText(
+		ctx,
+		r.onsetDateTime,
+		r.onsetPeriod,
+		r.onsetAge,
+		r.onsetRange,
+		r.onsetString
+	);
+	const endText = timingText(
+		ctx,
+		r.abatementDateTime,
+		r.abatementPeriod,
+		r.abatementAge,
+		r.abatementRange,
+		r.abatementString
+	);
 	const m: ProblemModel = {
 		...base(entry, r, displayOf(r.code), t, r.code),
 		kind: 'problem',
@@ -492,15 +543,17 @@ function problemModel(entry: ResolvedEntry, r: Condition, ctx: FormatContext): P
 		severityLabel: displayOf(r.severity),
 		onset: isoDatePart(onset),
 		onsetLabel:
-			r.onsetString ??
-			(onset ? t('format.onset', { date: formatFhirDate(onset, locale) ?? onset }) : undefined),
+			onsetText &&
+			(r.onsetDateTime
+				? t('format.onset', { date: onsetText })
+				: t('fields.onset') + ': ' + onsetText),
 		abatement: isoDatePart(abatement),
 		abatementLabel:
-			r.abatementString ??
-			(abatement
-				? t('format.abatement', { date: formatFhirDate(abatement, locale) ?? abatement })
-				: undefined),
-		active: ['active', 'recurrence', 'relapse'].includes(clinical ?? 'active'),
+			endText &&
+			(r.abatementDateTime
+				? t('format.abatement', { date: endText })
+				: t('fields.abatement') + ': ' + endText),
+		active: clinical ? ['active', 'recurrence', 'relapse'].includes(clinical) : !endText,
 		fields: []
 	};
 	m.enteredInError = verification === 'entered-in-error';
@@ -509,8 +562,8 @@ function problemModel(entry: ResolvedEntry, r: Condition, ctx: FormatContext): P
 		...field(t, 'clinicalStatus', m.clinicalStatusLabel),
 		...field(t, 'verificationStatus', m.verificationStatusLabel),
 		...field(t, 'severity', m.severityLabel),
-		...field(t, 'onset', formatFhirDate(onset, locale) ?? r.onsetString),
-		...field(t, 'abatement', formatFhirDate(abatement, locale) ?? r.abatementString)
+		...field(t, 'onset', onsetText),
+		...field(t, 'abatement', endText)
 	];
 	return m;
 }
@@ -678,6 +731,8 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	if (o.valueQuantity) {
 		const number = formatQuantityNumber(o.valueQuantity, locale);
 		if (number) return { value: number, unit: o.valueQuantity.unit ?? o.valueQuantity.code };
+		const reason = absentReasonOf(o.valueQuantity, 'value');
+		if (reason) return { value: '', absent: reason };
 		if (!o.dataAbsentReason)
 			return { value: formatQuantityValue(o.valueQuantity, locale, true) ?? '' };
 	}
@@ -695,8 +750,10 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	}
 	if (o.valueRange) return { value: formatRange(o.valueRange, locale, t, true) ?? '' };
 	if (o.valueRatio) return { value: formatRatio(o.valueRatio, locale, true) ?? '' };
-	if (o.valuePeriod) return { value: formatPeriod(o.valuePeriod, locale, t) ?? '' };
-	if (o.valueDateTime) return { value: formatFhirDate(o.valueDateTime, locale) ?? o.valueDateTime };
+	if (o.valuePeriod)
+		return { value: formatPeriod(o.valuePeriod, locale, t, formatResultDate) ?? '' };
+	if (o.valueDateTime)
+		return { value: formatResultDate(o.valueDateTime, locale) ?? o.valueDateTime };
 	if (o.valueTime) return { value: o.valueTime };
 	const absent = statusCodeOf(o.dataAbsentReason, DATA_ABSENT_REASON_SYSTEM);
 	return { value: '', absent: absent ?? (o.dataAbsentReason ? 'unknown' : undefined) };
@@ -706,14 +763,23 @@ function interpretationOf(
 	o: Observation | ObservationComponent,
 	t: Translate
 ): { code?: string; label?: string } {
-	const concept = o.interpretation?.[0];
-	if (!concept) return {};
-	const code =
-		codeOf(concept, 'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation') ??
-		codeOf(concept);
+	const labels: string[] = [];
+	let singleCode: string | undefined;
+	for (const concept of Array.isArray(o.interpretation) ? o.interpretation : []) {
+		const code = statusCodeOf(
+			concept,
+			'http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation'
+		);
+		const words = displayOf(concept);
+		const label = code ? wordOr(t, 'interpretation.' + code, words) : words;
+		if (!label) continue;
+		labels.push(label);
+		singleCode = code;
+	}
+	// A single CSS flag must not stand for several different interpretations.
 	return {
-		code,
-		label: code ? wordOr(t, `interpretation.${code}`, displayOf(concept)) : displayOf(concept)
+		code: labels.length === 1 ? singleCode : undefined,
+		label: labels.join('; ') || undefined
 	};
 }
 
@@ -723,8 +789,9 @@ function interpretationOf(
  * past a one-sided one), and always holds the value.
  */
 export function meterOf(o: Observation | ObservationComponent): ObservationMeter | undefined {
+	if (o.referenceRange?.length !== 1) return undefined;
 	const value = o.valueQuantity?.value;
-	const range = o.referenceRange?.[0];
+	const range = o.referenceRange[0];
 	if (typeof value !== 'number' || !Number.isFinite(value) || !range) return undefined;
 	const number = (q: { value?: number; unit?: string; code?: string } | undefined) =>
 		typeof q?.value === 'number' && Number.isFinite(q.value) ? q.value : undefined;
@@ -757,15 +824,20 @@ function referenceRangeOf(
 	o: Observation | ObservationComponent,
 	ctx: FormatContext
 ): string | undefined {
-	const range = o.referenceRange?.[0];
-	if (!range) return undefined;
-	if (range.text) return range.text;
-	const low = formatQuantityValue(range.low, ctx.locale, true);
-	const high = formatQuantityValue(range.high, ctx.locale, true);
-	if (low && high) return ctx.t('format.rangeBetween', { low, high });
-	if (low) return ctx.t('format.rangeAtLeast', { low });
-	if (high) return ctx.t('format.rangeAtMost', { high });
-	return undefined;
+	const ranges = (Array.isArray(o.referenceRange) ? o.referenceRange : []).map((range) => {
+		if (!range) return undefined;
+		const bounds = formatRange(range, ctx.locale, ctx.t, true);
+		const qualifiers = [
+			displayOf(range.type),
+			...(Array.isArray(range.appliesTo) ? range.appliesTo : []).map(displayOf),
+			formatRange(range.age, ctx.locale, ctx.t, true)
+		]
+			.filter(Boolean)
+			.join(', ');
+		const value = [range.text?.trim(), bounds].filter(Boolean).join(' ');
+		return value && qualifiers ? qualifiers + ': ' + value : value;
+	});
+	return ranges.filter(Boolean).join('; ') || undefined;
 }
 
 function observationStatus(
@@ -828,7 +900,7 @@ function observationModel(
 			value: cp.value,
 			unit: cp.unit,
 			interpretation: ci.code,
-			flagLabel: ci.code && ci.code !== 'N' ? ci.label : undefined,
+			flagLabel: ci.label,
 			range: referenceRangeOf(c, ctx),
 			meter: meterOf(c),
 			status: cs.status,
@@ -865,8 +937,7 @@ function observationModel(
 		value,
 		unit: parts.unit,
 		interpretation: interpretation.code,
-		flagLabel:
-			interpretation.code && interpretation.code !== 'N' ? interpretation.label : undefined,
+		flagLabel: interpretation.label,
 		range: referenceRangeOf(o, ctx),
 		meter: meterOf(o),
 		status: panelNormal ? 'final' : status,
@@ -892,7 +963,11 @@ function observationModel(
 
 /** An observation's value, unit, flag and status as one line of text. */
 export function observationText(m: ObservationModel, t?: Translate): string {
-	if (['cancelled', 'masked', 'not-recorded', 'unavailable'].includes(m.status) && !m.value)
+	if (
+		['cancelled', 'masked', 'not-recorded', 'unavailable'].includes(m.status) &&
+		!m.value &&
+		!m.components.length
+	)
 		return m.statusLabel ?? '';
 	const main = [
 		m.value && m.unit ? `${m.value}\u00a0${m.unit}` : m.value,
@@ -938,7 +1013,8 @@ function reportModel(
 		effective: isoDatePart(effective),
 		effectiveLabel: formatFhirDate(effective, locale),
 		results,
-		conclusion: r.conclusion ?? displayOfAny(r.conclusionCode),
+		conclusion:
+			(typeof r.conclusion === 'string' && r.conclusion.trim()) || displayOfAny(r.conclusionCode),
 		fields: []
 	};
 	m.enteredInError = r.status === 'entered-in-error';
@@ -973,6 +1049,31 @@ function alertModel(entry: ResolvedEntry, r: Flag, ctx: FormatContext): AlertMod
 	return m;
 }
 
+/** Retain the parent/child numbering of exceptions without inferring a decision. */
+function consentDescription(root: Consent['provision'], t: Translate): string | undefined {
+	if (!root) return undefined;
+	const pending = [
+		{ node: root, path: Array.isArray(root.provision) && root.provision.length ? '1' : '' }
+	];
+	const lines: string[] = [];
+	while (pending.length) {
+		const { node, path } = pending.pop()!;
+		const type = node.type ? wordOr(t, 'consentProvision.' + node.type, node.type) : undefined;
+		const scope = [node.action, node.code]
+			.flatMap((items) => (Array.isArray(items) ? items : []))
+			.map(displayOf)
+			.filter(Boolean);
+		if (node.period?.start || node.period?.end)
+			scope.push((node.period.start || '…') + ' – ' + (node.period.end || '…'));
+		const line = [type, scope.join(', ')].filter(Boolean).join(': ');
+		if (line) lines.push(path ? path + ' ' + line : line);
+		const children = Array.isArray(node.provision) ? node.provision : [];
+		for (let i = children.length - 1; i >= 0; i--)
+			if (children[i]) pending.push({ node: children[i], path: path + '.' + (i + 1) });
+	}
+	return lines.join('; ') || undefined;
+}
+
 function genericModel(
 	entry: ResolvedEntry,
 	r: FhirResource,
@@ -986,6 +1087,7 @@ function genericModel(
 	let date: string | undefined;
 	let dateLabel: string | undefined;
 	let description: string | undefined;
+	let forecastLabel: string | undefined;
 	const extra: Field[] = [];
 	switch (r.resourceType) {
 		case 'Consent': {
@@ -994,14 +1096,7 @@ function genericModel(
 			title = displayOfAny(c.category) ?? displayOf(c.scope);
 			status = c.status;
 			date = c.dateTime;
-			const provision = c.provision?.code
-				?.map((x) => displayOf(x))
-				.filter(Boolean)
-				.join(', ');
-			const type = c.provision?.type
-				? wordOr(t, `consentProvision.${c.provision.type}`, c.provision.type)
-				: undefined;
-			description = [type, provision].filter(Boolean).join(': ') || undefined;
+			description = consentDescription(c.provision, t);
 			const source = c.sourceReference
 				? doc.resolve(c.sourceReference.reference, entry.fullUrl, c)
 				: undefined;
@@ -1054,12 +1149,29 @@ function genericModel(
 		}
 		case 'ImmunizationRecommendation': {
 			const ir = r as ImmunizationRecommendation;
-			const rec = ir.recommendation?.[0];
-			concept = rec?.vaccineCode?.[0] ?? rec?.targetDisease;
-			title = displayOfAny(rec?.vaccineCode) ?? displayOf(rec?.targetDisease);
-			status = codeOf(rec?.forecastStatus);
-			description = displayOf(rec?.forecastStatus);
-			date = rec?.dateCriterion?.[0]?.value ?? ir.date;
+			const forecasts = (ir.recommendation ?? []).map((rec) => {
+				const vaccine =
+					(rec.vaccineCode ?? []).map(displayOf).filter(Boolean).join(', ') ||
+					displayOf(rec.targetDisease);
+				const forecast = displayOf(rec.forecastStatus);
+				return { vaccine, forecast };
+			});
+			if (forecasts.length > 1) {
+				title =
+					forecasts
+						.map(({ vaccine, forecast }) => [vaccine, forecast].filter(Boolean).join(' — '))
+						.filter(Boolean)
+						.join('; ') || undefined;
+				date = ir.date;
+			} else {
+				const rec = ir.recommendation?.[0];
+				concept = rec?.vaccineCode?.[0] ?? rec?.targetDisease;
+				title = forecasts[0]?.vaccine;
+				status = codeOf(rec?.forecastStatus);
+				if (status) forecastLabel = forecasts[0]?.forecast;
+				else description = forecasts[0]?.forecast;
+				date = rec?.dateCriterion?.[0]?.value ?? ir.date;
+			}
 			break;
 		}
 		default: {
@@ -1081,7 +1193,7 @@ function genericModel(
 		...base(entry, r, title ?? t('values.resourceOfType', { type: r.resourceType }), t, concept),
 		kind: 'generic',
 		status,
-		statusLabel: statusWord(t, status),
+		statusLabel: forecastLabel ?? statusWord(t, status),
 		date: isoDatePart(date),
 		dateLabel: dateLabel ?? formatFhirDate(date, locale),
 		description,
@@ -1121,8 +1233,14 @@ export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatConte
 				resource.reaction?.some((reaction) => invalid(reaction.manifestation)))) ||
 		(resource?.resourceType === 'DiagnosticReport' &&
 			(invalid(resource.result) || invalid(resource.conclusionCode))) ||
+		(resource?.resourceType === 'ImmunizationRecommendation' &&
+			(invalid(resource.recommendation) ||
+				resource.recommendation?.some((rec) => invalid(rec.vaccineCode)))) ||
 		(resource?.resourceType === 'Observation' &&
-			(invalid(resource.component) || invalid(resource.hasMember)))
+			(invalid(resource.component) ||
+				invalid(resource.hasMember) ||
+				invalid(resource.interpretation) ||
+				invalid(resource.referenceRange)))
 	)
 		return unreadableModel(entry, ctx.t);
 	return withSource(kindOf(entry, doc, ctx), ctx.t);

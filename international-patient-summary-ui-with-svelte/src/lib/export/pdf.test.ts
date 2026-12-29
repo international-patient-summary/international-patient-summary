@@ -10,6 +10,7 @@ import {
 	repeatedSectionsDoc,
 	scopedSafetyDoc
 } from '../test-helpers.ts';
+import { exportMarkdown } from './markdown.ts';
 import { buildDocument } from '../fhir/composition.ts';
 import { PATIENT_ASSERTED } from '../fhir/format.ts';
 import { recordDecimals } from '../fhir/decimals.ts';
@@ -74,6 +75,151 @@ describe('one-page PDF', () => {
 		expect(text).toContain('Not a medical device');
 		expect(text).toContain('Page 1 of 1');
 		expect(result.cjk).toBe(false);
+	});
+
+	it('exports document status and missing entries beside medicines and linked results', async () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resourceType: 'Composition',
+					status: 'entered-in-error',
+					subject: { reference: 'Patient/p' },
+					section: [
+						{
+							code: { coding: [{ code: '10160-0' }] },
+							entry: [
+								{ reference: 'MedicationStatement/m' },
+								{ reference: 'MedicationStatement/gone' }
+							]
+						},
+						{
+							code: { coding: [{ code: '30954-2' }] },
+							entry: [{ reference: 'DiagnosticReport/r' }]
+						}
+					]
+				},
+				{ resourceType: 'Patient', id: 'p' },
+				{
+					resourceType: 'MedicationStatement',
+					id: 'm',
+					status: 'active',
+					medicationCodeableConcept: { text: 'Test\rmedicine' }
+				},
+				{
+					resourceType: 'DiagnosticReport',
+					id: 'r',
+					result: [{ reference: 'Observation/a' }, { reference: 'Observation/missing' }]
+				},
+				{
+					resourceType: 'Observation',
+					id: 'a',
+					status: 'final',
+					valueDateTime: '2026-12-31T23:59:59.9900-05:00',
+					component: [{ code: { text: 'Time' }, valueTime: '08:09:10.0400' }],
+					hasMember: [{ reference: 'Observation/a' }, { reference: 'Patient/p' }]
+				}
+			].map((resource) => ({ resource }))
+		});
+		expect(doc.checks.filter((c) => c.key === 'unresolvedReference')).toHaveLength(3);
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const markdown = exportMarkdown(doc, context());
+		expect(markdown).toContain('Test medicine');
+		for (const text of [markdown, (await pdfText(result.bytes)).text]) {
+			expect(text).toContain('Entered in error');
+			expect(text).toContain('1 entry in this section could not be found');
+			expect(text).toContain('2 entries in this section could not be found');
+			expect(squash(text)).toContain('23:59:59.9900-05:00');
+			expect(text).toContain('08:09:10.0400');
+		}
+	});
+
+	it('prints consent, forecasts and all result interpretations and bounds in each export', async () => {
+		const raw =
+			'{"resourceType":"Observation","id":"o","status":"final","code":{"text":"Panel"},"valueQuantity":{"value":4.00},"interpretation":[{"text":"First"},{"text":"Second"}],"referenceRange":[{"low":{"value":1.00}},{"high":{"value":5.000}}],"component":[{"code":{"text":"Part"},"interpretation":[{"text":"Third"},{"text":"Fourth"}]}]}';
+		const result = JSON.parse(raw);
+		recordDecimals(result, raw);
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resourceType: 'Composition',
+					subject: { reference: 'Patient/p' },
+					section: [
+						{ code: { coding: [{ code: '42348-3' }] }, entry: [{ reference: 'Consent/c' }] },
+						{
+							code: { coding: [{ code: '18776-5' }] },
+							entry: [{ reference: 'ImmunizationRecommendation/v' }]
+						},
+						{ code: { coding: [{ code: '30954-2' }] }, entry: [{ reference: 'Observation/o' }] }
+					]
+				},
+				{ resourceType: 'Patient', id: 'p' },
+				{
+					resourceType: 'Consent',
+					id: 'c',
+					category: [{ text: 'Directive' }],
+					provision: { type: 'deny', action: [{ text: 'Disclosure' }] }
+				},
+				{
+					resourceType: 'ImmunizationRecommendation',
+					id: 'v',
+					recommendation: [
+						{ vaccineCode: [{ text: 'Vaccine A' }], forecastStatus: { text: 'Contraindicated' } }
+					]
+				},
+				result
+			].map((resource) => ({ resource }))
+		});
+		const pdf = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		for (const text of [(await pdfText(pdf.bytes)).text, exportMarkdown(doc, context())]) {
+			for (const token of [
+				'Deny:Disclosure',
+				'Contraindicated',
+				'4.00',
+				'First;Second',
+				'Third;Fourth',
+				'1.00',
+				'5.000'
+			])
+				expect(squash(text)).toContain(token);
+		}
+	});
+
+	it('labels age at onset separately from age at resolution in PDF and Markdown', async () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resourceType: 'Composition',
+					subject: { reference: 'Patient/p' },
+					section: [
+						{
+							code: { coding: [{ code: '11450-4' }] },
+							entry: [{ reference: 'Condition/c' }]
+						}
+					]
+				},
+				{ resourceType: 'Patient', id: 'p' },
+				{
+					resourceType: 'Condition',
+					id: 'c',
+					code: { text: 'Example condition' },
+					onsetAge: { value: 3, unit: 'years' },
+					abatementRange: { low: { value: 5, unit: 'years' }, high: { value: 7, unit: 'years' } }
+				}
+			].map((resource) => ({ resource }))
+		});
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const pdf = squash((await pdfText(result.bytes)).text);
+		expect(pdf).toContain('Onset:3years');
+		expect(pdf).toContain('Resolved:5yearsto7years');
+		const markdown = squash(exportMarkdown(doc, context()));
+		for (const part of ['Onset', 'Resolved', '3years', '5yearsto7years'])
+			expect(markdown).toContain(part);
 	});
 
 	it('prints the readable patient name when the first official name is empty', async () => {
@@ -190,12 +336,17 @@ describe('one-page PDF', () => {
 	});
 
 	it('keeps repeated safety sections and current medicines when another medication section is omitted', async () => {
+		const dependencies = await deps();
+		const layouts = vi.spyOn(dependencies.pdfMake, 'createPdf');
 		const result = await exportPdf(
 			repeatedSectionsDoc(80),
 			context(),
 			{ title: 'x.pdf', now: NOW },
-			await deps()
+			dependencies
 		);
+		// Full page, mandatory content alone, then the final output.
+		expect(layouts).toHaveBeenCalledTimes(3);
+		layouts.mockRestore();
 		const { pages, text } = await pdfText(result.bytes);
 		expect(result.overflow).toBe(true);
 		expect(pages).toBeGreaterThan(1);

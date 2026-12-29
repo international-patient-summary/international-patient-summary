@@ -16,6 +16,11 @@ class AgeTextTest {
 
     private fun age(birth: String, locale: Locale = Locale.US) = Format.ageText(birth, today, locale)
 
+    @Test fun shorterMonthsDoNotAdvanceTheBirthday() {
+        assertEquals("17 years 11 months", Format.ageText("2008-02-29", LocalDate.of(2026, 2, 28), Locale.US))
+        assertEquals("22 months 29 days", Format.ageText("2022-03-31", LocalDate.of(2024, 2, 29), Locale.US))
+    }
+
     @Test fun daysUnderTwentyEight() {
         assertEquals("0 days", age("2026-11-23"))
         assertEquals("1 day", age("2026-11-22"))

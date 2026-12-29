@@ -73,6 +73,21 @@ class OnePageTest {
         for (status in listOf("completed", "stopped", "not-taken", "entered-in-error")) assertFalse(OnePage.isCurrentMedication(medication("x", status, "2020")))
     }
 
+    @Test fun onlyCalendarOnsetsDetermineConditionOrder() {
+        val data = Fixtures.bundle(
+            """{"code":{"coding":[{"code":"11450-4"}]},"entry":[{"reference":"Condition/a"},
+              {"reference":"Condition/b"},{"reference":"Condition/c"}]}""",
+            """{"resource":{"resourceType":"Condition","id":"a","code":{"text":"Words"},
+              "onsetString":"2099","abatementDateTime":"2099"}}""",
+            """{"resource":{"resourceType":"Condition","id":"b","code":{"text":"Period"},
+              "onsetPeriod":{"start":"2014","end":"2020"}}}""",
+            """{"resource":{"resourceType":"Condition","id":"c","code":{"text":"Date"},
+              "onsetDateTime":"2016"}}""",
+        )
+        val rows = OnePage.of(SummaryReader.open(data, 1)).sections.first { it.section.key == SectionKey.PROBLEMS }.others
+        assertEquals(listOf("Date", "Period", "Words"), rows.map { ((it as PdfRow.Item).entry as Entry.Resolved).text })
+    }
+
     @Test fun plansAreTriedInTheWebViewersOrder() {
         val most = { n: Int -> Cap.Most(n) }
         // Indexes: 0 medications, 1 problems, 2 results, 3 patient story.

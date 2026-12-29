@@ -97,10 +97,16 @@
     <!-- Two items in a list, such as a clinical and a verification status. -->
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
+    <string name="detail_permit">Permitted</string>
+    <string name="detail_deny">Denied</string>
+    <string name="detail_consent">Consent</string>
+    <string name="detail_reference_range">Reference range</string>
     <string name="detail_criticality">Criticality</string>
     <string name="detail_reactions">Reactions</string>
     <string name="detail_dosage">Dosage</string>
     <string name="detail_date">Date</string>
+    <string name="detail_onset">Onset</string>
+    <string name="detail_abatement">Ended</string>
     <string name="detail_value">Value</string>
     <string name="detail_interpretation">Interpretation</string>
     <!-- FHIR status, verification, type and criticality codes in words (M-VIEW-7);

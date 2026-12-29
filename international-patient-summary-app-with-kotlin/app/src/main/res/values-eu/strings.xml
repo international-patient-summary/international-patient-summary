@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Egoera</string>
+    <string name="detail_permit">Baimenduta</string>
+    <string name="detail_deny">Ukatuta</string>
+    <string name="detail_consent">Baimena</string>
+    <string name="detail_reference_range">Erreferentzia-tartea</string>
     <string name="detail_criticality">Kritikotasuna</string>
     <string name="detail_reactions">Erreakzioak</string>
     <string name="detail_dosage">Dosifikazioa</string>
     <string name="detail_date">Data</string>
+    <string name="detail_onset">Hasiera</string>
+    <string name="detail_abatement">Amaiera</string>
     <string name="detail_value">Balioa</string>
     <string name="detail_interpretation">Interpretazioa</string>
     <string name="code_active">Aktiboa</string>

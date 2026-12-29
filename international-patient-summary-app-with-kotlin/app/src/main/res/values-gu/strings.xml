@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">સ્થિતિ</string>
+    <string name="detail_permit">મંજૂર</string>
+    <string name="detail_deny">નામંજૂર</string>
+    <string name="detail_consent">સંમતિ</string>
+    <string name="detail_reference_range">સંદર્ભ શ્રેણી</string>
     <string name="detail_criticality">ગંભીરતા</string>
     <string name="detail_reactions">પ્રતિક્રિયાઓ</string>
     <string name="detail_dosage">ડોઝ</string>
     <string name="detail_date">તારીખ</string>
+    <string name="detail_onset">શરૂઆત</string>
+    <string name="detail_abatement">સમાપ્ત</string>
     <string name="detail_value">મૂલ્ય</string>
     <string name="detail_interpretation">અર્થઘટન</string>
     <string name="code_active">સક્રિય</string>

@@ -7,6 +7,7 @@ import {
 	formatFhirDate,
 	formatHumanName,
 	formatIdentifier,
+	nonblank,
 	type IdentifierLabel
 } from './format.ts';
 import { wordOr } from './models.ts';
@@ -95,9 +96,12 @@ function nameOfResource(
 		case 'RelatedPerson':
 			return formatHumanName(resource.name);
 		case 'Organization':
-			return resource.name;
+			return nonblank(resource.name);
 		case 'Device':
-			return resource.deviceName?.[0]?.name ?? displayOf(resource.type);
+			return (
+				resource.deviceName?.map((item) => nonblank(item?.name)).find(Boolean) ??
+				displayOf(resource.type)
+			);
 		case 'PractitionerRole': {
 			const who = nameOfResource(
 				doc.resolve(resource.practitioner?.reference, undefined, resource),
@@ -131,7 +135,7 @@ export function referenceName(
 ): string | undefined {
 	if (!ref) return undefined;
 	const target = doc.resolve(ref.reference, undefined, from);
-	return nameOfResource(target, doc) ?? ref.display ?? ref.reference;
+	return nameOfResource(target, doc) ?? nonblank(ref.display) ?? nonblank(ref.reference);
 }
 
 export interface DocumentSummary {

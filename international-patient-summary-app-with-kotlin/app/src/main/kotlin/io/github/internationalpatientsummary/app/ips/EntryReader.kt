@@ -11,6 +11,7 @@ object EntryReader {
     fun read(resource: JsonObject, index: BundleIndex, absent: SectionState?, fullUrl: String? = null): Entry.Resolved {
         val type = resource.string("resourceType") ?: ""
         val (statusCodes, inactiveOrRefuted) = status(resource, type)
+        val results = readResults(resource, index, fullUrl)
         val details = buildList {
             statusCodes.takeIf { it.isNotEmpty() }?.let { add(Detail(DetailKind.STATUS, it.joinToString(", "), it)) }
             if (type == "AllergyIntolerance") {
@@ -24,12 +25,20 @@ object EntryReader {
                 if (reactions.isNotEmpty()) add(Detail(DetailKind.REACTIONS, reactions.distinct().joinToString("; ")))
             }
             dosage(resource, type)?.let { add(Detail(DetailKind.DOSAGE, it)) }
-            date(resource)?.let { add(Detail(DetailKind.DATE, it)) }
-            resultText(resource, index, fullUrl)?.let { add(Detail(DetailKind.VALUE, it)) }
-            val interpretation = resource.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }
-            interpretation?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
+            (timing(resource, "onset", DetailKind.ONSET) ?: date(resource))?.let { add(it) }
+            if (type == "Condition") timing(resource, "abatement", DetailKind.ABATEMENT)?.let { add(it) }
+            results.text?.let { add(Detail(DetailKind.VALUE, it)) }
+            interpretations(resource)?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
+            for (range in resource.list("referenceRange")) {
+                val value = range.text("text") ?: formatRange(range) ?: continue
+                add(Detail(DetailKind.REFERENCE_RANGE, value))
+            }
+            if (type == "Consent") addAll(provisions(resource.obj("provision")))
         }
-        return Entry.Resolved(type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted)
+        return Entry.Resolved(
+            type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted,
+            unresolvedResults = results.unresolved,
+        )
     }
 
     /** The entry's concept in words (M-VIEW-4, M-VIEW-7). */
@@ -41,15 +50,20 @@ object EntryReader {
                     ?.let { Format.displayOf(it.field("code")) }
                 ?: resource.obj("medicationReference").text("display")
         "Immunization" -> Format.displayOf(resource.field("vaccineCode"))
-        "ImmunizationRecommendation" ->
-            resource.list("recommendation").firstNotNullOfOrNull { rec ->
-                rec.list("vaccineCode").firstNotNullOfOrNull { Format.displayOf(it) }
-            }
+        "Consent" -> resource.list("category").firstNotNullOfOrNull { Format.displayOf(it) }
+            ?: Format.displayOf(resource.field("scope"))
+        "ImmunizationRecommendation" -> resource.list("recommendation").mapNotNull { rec ->
+            val names = rec.list("vaccineCode").mapNotNull { Format.displayOf(it) }.joinToString(", ")
+                .ifEmpty { Format.displayOf(rec.field("targetDisease")) }
+            listOfNotNull(names, Format.displayOf(rec.field("forecastStatus"))).joinToString(" — ").ifEmpty { null }
+        }.joinToString("; ").ifEmpty { null }
         "DeviceUseStatement" ->
             index.resolve(resource.field("device"), fullUrl, resource)
                 ?.takeIf { it.string("resourceType") == "Device" }
                 ?.let { Format.displayOf(it.field("type")) }
                 ?: resource.obj("device").text("display")
+        "CarePlan" -> resource.text("title") ?: resource.text("description")
+            ?: resource.list("category").firstNotNullOfOrNull { Format.displayOf(it) }
         "Device" -> Format.displayOf(resource.field("type"))
         // With no code, the substance a reaction names.
         "AllergyIntolerance" -> Format.displayOf(resource.field("code"))
@@ -90,32 +104,88 @@ object EntryReader {
         return resource.list(field).mapNotNull { it.text("text") }.joinToString("; ").ifEmpty { null }
     }
 
-    private fun date(resource: JsonElement): String? =
-        listOf("onsetDateTime", "effectiveDateTime", "occurrenceDateTime", "performedDateTime")
-            .firstNotNullOfOrNull { resource.text(it) }
-            ?: listOf("onsetPeriod", "effectivePeriod", "performedPeriod", "timingPeriod")
-                .firstNotNullOfOrNull { resource.obj(it).text("start") }
-            ?: listOf("onsetString", "occurrenceString", "performedString", "date", "recordedDate")
-                .firstNotNullOfOrNull { resource.text(it) }
+    /** Number nested exceptions in source order. Never inherit a parent's decision. */
+    private fun provisions(root: JsonObject?): List<Detail> = buildList {
+        if (root == null) return@buildList
+        val pending = ArrayDeque<Pair<JsonElement, String>>()
+        pending.addLast(root to if (root.list("provision").isEmpty()) "" else "1")
+        while (pending.isNotEmpty()) {
+            val (node, path) = pending.removeLast()
+            val decision = node.text("type")
+            val kind = when (decision) {
+                "permit" -> DetailKind.PERMIT
+                "deny" -> DetailKind.DENY
+                else -> DetailKind.CONSENT
+            }
+            val scope = mutableListOf<String>()
+            if (kind == DetailKind.CONSENT && decision != null) scope.add(decision)
+            (node.list("action") + node.list("code")).mapNotNullTo(scope) { Format.displayOf(it) }
+            periodText(node.obj("period"))?.let { scope.add(it) }
+            if (decision != null || scope.isNotEmpty()) add(Detail(kind, "$path ${scope.joinToString(", ")}".trim()))
+            val children = node.list("provision")
+            for (i in children.indices.reversed()) pending.addLast(children[i] to "$path.${i + 1}")
+        }
+    }
+
+    private fun interpretations(node: JsonElement): String? =
+        node.list("interpretation").mapNotNull { Format.displayOf(it) }.joinToString("; ").ifEmpty { null }
+
+    private fun timing(resource: JsonObject, key: String, kind: DetailKind): Detail? {
+        resource.text(key + "DateTime")?.let {
+            return Detail(kind, it, sortDate = it.takeIf { kind == DetailKind.ONSET }, localizeDate = 'T' !in it)
+        }
+        val period = resource.obj(key + "Period")
+        periodText(period)?.let {
+            return Detail(kind, it, sortDate = period.text("start").takeIf { kind == DetailKind.ONSET })
+        }
+        val words = Format.quantity(resource.field(key + "Age"))
+            ?: formatRange(resource.field(key + "Range"))
+            ?: resource.text(key + "String")
+            ?: return null
+        return Detail(kind, words)
+    }
+
+    private fun date(resource: JsonObject): Detail? {
+        for (key in listOf("effective", "occurrence", "performed", "timing")) {
+            resource.text(key + "DateTime")?.let { return Detail(DetailKind.DATE, it) }
+            val period = resource.obj(key + "Period")
+            periodText(period)?.let {
+                return Detail(DetailKind.DATE, it, sortDate = period.text("start"), localizeDate = false)
+            }
+        }
+        (resource.text("occurrenceString") ?: resource.text("performedString"))?.let {
+            return Detail(DetailKind.DATE, it, sortDate = null, localizeDate = false)
+        }
+        return (resource.text("date") ?: resource.text("recordedDate"))?.let { Detail(DetailKind.DATE, it) }
+    }
+
+    private data class Results(val text: String?, val unresolved: Int)
 
     /** Expand observations in reference order. Aliases resolve to the same JSON object. */
-    private fun resultText(root: JsonObject, index: BundleIndex, fullUrl: String?): String? {
+    private fun readResults(root: JsonObject, index: BundleIndex, fullUrl: String?): Results {
+        var unresolved = 0
         val pending = ArrayDeque<BundleIndex.IndexedEntry>()
         pending.addLast(BundleIndex.IndexedEntry(root, fullUrl))
         val visited = Collections.newSetFromMap(IdentityHashMap<JsonObject, Boolean>())
         val parts = mutableListOf<String>()
+        if (root.string("resourceType") == "DiagnosticReport") {
+            val conclusion = root.text("conclusion")
+                ?: root.list("conclusionCode").firstNotNullOfOrNull { Format.displayOf(it) }
+            if (conclusion != null) parts.add(conclusion)
+        }
         while (pending.isNotEmpty()) {
             val (node, url) = pending.removeLast()
             if (!visited.add(node)) continue
             val values = mutableListOf<String>()
-            directValue(node)?.let { values.add(it) }
+            val own = listOfNotNull(directValue(node), if (node !== root) interpretations(node) else null)
+            if (own.isNotEmpty()) values.add(own.joinToString(" "))
             for (component in node.list("component")) {
-                val measured = directValue(component) ?: continue
+                val measured = listOfNotNull(directValue(component), interpretations(component)).joinToString(" ")
+                if (measured.isEmpty()) continue
                 val label = Format.displayOf(component.field("code"))
                 values.add(if (label != null) "$label: $measured" else measured)
             }
             if (node !== root) {
-                node.list("interpretation").firstNotNullOfOrNull { Format.displayOf(it) }?.let { values.add(it) }
                 node.text("status")?.takeUnless { it == "final" }?.let { values.add(it) }
             }
             if (values.isNotEmpty()) {
@@ -129,11 +199,15 @@ object EntryReader {
                 else -> continue
             }
             for (ref in node.list(field).asReversed()) {
-                val hit = index.resolveEntry(ref.text("reference"), url, node) ?: continue
-                if (hit.resource.string("resourceType") == "Observation") pending.addLast(hit)
+                val hit = index.resolveEntry(ref.string("reference"), url, node)
+                if (hit != null && hit.resource.string("resourceType") == "Observation") {
+                    pending.addLast(hit)
+                } else {
+                    unresolved++
+                }
             }
         }
-        return parts.joinToString("; ").ifEmpty { null }
+        return Results(parts.joinToString("; ").ifEmpty { null }, unresolved)
     }
 
     private fun directValue(node: JsonElement): String? =
@@ -144,7 +218,17 @@ object EntryReader {
             ?: node.boolean("valueBoolean")?.toString()
             ?: formatRange(node.field("valueRange"))
             ?: formatRatio(node.field("valueRatio"))
+            ?: node.text("valueDateTime")
+            ?: node.text("valueTime")
+            ?: periodText(node.obj("valuePeriod"))
             ?: Format.displayOf(node.field("dataAbsentReason"))
+
+    private fun periodText(period: JsonObject?): String? {
+        val start = period.text("start")
+        val end = period.text("end")
+        if (start == null && end == null) return null
+        return "${start ?: "…"} – ${end ?: "…"}"
+    }
 
     private fun formatRange(range: JsonElement?): String? {
         val obj = range as? JsonObject ?: return null

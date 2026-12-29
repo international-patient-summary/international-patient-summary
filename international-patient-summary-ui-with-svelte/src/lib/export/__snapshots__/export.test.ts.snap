@@ -12,10 +12,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 ## Ynglŷn â'r ddogfen hon
 
-- **Dyddiad:** 11 Rhag 2017, 13:30
+- **Dyddiad:** 11 Rhag 2017, 14:30 +01:00
+- **Statws:** Terfynol
 - **Awduron:** Beetje van Hulp
 - **Ceidwad:** Anorg Aniza Tion BV / The best custodian ever
-- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2017, 13:30; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2017, 13:30
+- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2017, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2017, 14:30 +01:00
 - **Cyfrinachedd:** Normal
 - **Iaith:** Saesneg Prydain (en-GB)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
@@ -78,8 +79,8 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 10 Hyd 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Tach 2017, 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Rhag 2017, 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Tach 2017, 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Rhag 2017, 08:20 +01:00 | LOINC 42803-7 |
 
 **Naratif:**
 
@@ -97,7 +98,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 ---
 
 - Crëwyd 15 Tach 2026, 12:00
-- Dogfen ffynhonnell 3f69e0a5-2177-4540-baab-7a5d0877428f, dyddiedig 11 Rhag 2017, 13:30
+- Dogfen ffynhonnell 3f69e0a5-2177-4540-baab-7a5d0877428f, dyddiedig 11 Rhag 2017, 14:30 +01:00
 - Fersiwn IPS: IPS (fersiwn heb ei nodi)
 - **Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.**
 "
@@ -115,10 +116,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 ## Ynglŷn â'r ddogfen hon
 
-- **Dyddiad:** 11 Rhag 2017, 13:30
+- **Dyddiad:** 11 Rhag 2017, 14:30 +01:00
+- **Statws:** Terfynol
 - **Awduron:** Beetje van Hulp
 - **Ceidwad:** Anorg Aniza Tion BV / The best custodian ever
-- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2017, 13:30; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2017, 13:30
+- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2017, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2017, 14:30 +01:00
 - **Cyfrinachedd:** Normal
 - **Iaith:** Saesneg Prydain (en-GB)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
@@ -181,8 +183,8 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 10 Hyd 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Tach 2017, 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Rhag 2017, 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Tach 2017, 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Rhag 2017, 08:20 +01:00 | LOINC 42803-7 |
 
 **Naratif:**
 
@@ -201,7 +203,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 
 | Brechlyn | Dyddiad | Dos | Statws | Rhif swp | Codau |
 | --- | --- | --- | --- | --- | --- |
-| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 3 Meh 1998, 22:00 | Dos 1 | Wedi'i gwblhau | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
+| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 4 Meh 1998, 00:00 +02:00 | Dos 1 | Wedi'i gwblhau | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
 
 **Naratif:**
 
@@ -212,7 +214,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 ---
 
 - Crëwyd 15 Tach 2026, 12:00
-- Dogfen ffynhonnell 3f69e0a5-2177-4540-baab-7a5d0877428f, dyddiedig 11 Rhag 2017, 13:30
+- Dogfen ffynhonnell 3f69e0a5-2177-4540-baab-7a5d0877428f, dyddiedig 11 Rhag 2017, 14:30 +01:00
 - Fersiwn IPS: IPS (fersiwn heb ei nodi)
 - **Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.**
 "
@@ -231,6 +233,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 ## Ynglŷn â'r ddogfen hon
 
 - **Dyddiad:** 13 Medi 2024
+- **Statws:** Terfynol
 - **Awduron:** NorthCare Pukete Road-Thomas Road
 - **Ceidwad:** NorthCare Pukete Road-Thomas Road
 - **Ardystiwyd gan:** HASHIRA COORAY COORAY (Doctor) (proffesiynol) 13 Medi 2024
@@ -306,12 +309,12 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 
 | Prawf neu arsylwad | Canlyniad | Ystod gyfeirio | Dyddiad | Codau |
 | --- | --- | --- | --- | --- |
-| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 31 Hyd 2023, 15:06 | LOINC 32309-7 |
-| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 31 Hyd 2023, 15:06 | LOINC 49062-3 |
-| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 31 Hyd 2023, 15:06 | LOINC 39469-2 |
-| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 31 Hyd 2023, 15:06 | LOINC 14927-8 |
-| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 31 Hyd 2023, 15:06 | LOINC 14647-2 |
-| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 31 Hyd 2023, 15:06 | LOINC 14646-4 |
+| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 32309-7 |
+| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 49062-3 |
+| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 39469-2 |
+| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 14927-8 |
+| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 14647-2 |
+| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 31 Hyd 2023, 15:06 +00:00 | LOINC 14646-4 |
 
 **Naratif:**
 
@@ -349,9 +352,9 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
-| Body weight | 91.5 kg | 10 Ebr 2024, 09:58 | LOINC 29463-7 |
-| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 10 Ebr 2024, 09:58 | LOINC 39156-5 |
-| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 30 Awst 2024, 08:32 | LOINC 85354-9 |
+| Body weight | 91.5 kg | 10 Ebr 2024, 09:58 +00:00 | LOINC 29463-7 |
+| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 10 Ebr 2024, 09:58 +00:00 | LOINC 39156-5 |
+| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 30 Awst 2024, 08:32 +00:00 | LOINC 85354-9 |
 
 **Naratif:**
 
@@ -470,10 +473,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 
 ## Ynglŷn â'r ddogfen hon
 
-- **Dyddiad:** 11 Rhag 2020, 13:30
+- **Dyddiad:** 11 Rhag 2020, 14:30 +01:00
+- **Statws:** Terfynol
 - **Awduron:** Beetje van Hulp
 - **Ceidwad:** Anorg Aniza Tion BV / The best custodian ever
-- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2020, 13:30; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2020, 13:30
+- **Ardystiwyd gan:** Beetje van Hulp (cyfreithiol) 11 Rhag 2020, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (cyfreithiol) 11 Rhag 2020, 14:30 +01:00
 - **Cyfrinachedd:** Normal
 - **Iaith:** Saesneg America (en-US)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
@@ -518,7 +522,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 ---
 
 - Crëwyd 15 Tach 2026, 12:00
-- Dogfen ffynhonnell 28b95815-76ce-457b-b7ae-a972e527db40, dyddiedig 11 Rhag 2020, 13:30
+- Dogfen ffynhonnell 28b95815-76ce-457b-b7ae-a972e527db40, dyddiedig 11 Rhag 2020, 14:30 +01:00
 - Fersiwn IPS: IPS (fersiwn heb ei nodi)
 - **Nid yw'n ddyfais feddygol. Gwiriwch benderfyniadau clinigol yn erbyn y cofnod gwreiddiol.**
 "
@@ -537,6 +541,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 ## Ynglŷn â'r ddogfen hon
 
 - **Dyddiad:** 3 Mai 2021
+- **Statws:** Terfynol
 - **Awduron:** Northcare, Thomas Road
 - **Ceidwad:** NorthCare Pukete Road
 - **Ardystiwyd gan:** Dr Richard Kildare Kildare (Doctor) (proffesiynol) 3 Mai 2021
@@ -602,10 +607,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 ## About this document
 
-- **Date:** 11 Dec 2017, 13:30
+- **Date:** 11 Dec 2017, 14:30 +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) 11 Dec 2017, 13:30; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2017, 13:30
+- **Attested by:** Beetje van Hulp (legal) 11 Dec 2017, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2017, 14:30 +01:00
 - **Confidentiality:** Normal
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
@@ -668,8 +674,8 @@ No structured entries. See the narrative from the document.
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 10 Oct 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Nov 2017, 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Dec 2017, 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Nov 2017, 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Dec 2017, 08:20 +01:00 | LOINC 42803-7 |
 
 **Narrative:**
 
@@ -687,7 +693,7 @@ No structured entries. See the narrative from the document.
 ---
 
 - Generated 15 Nov 2026, 12:00
-- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated 11 Dec 2017, 13:30
+- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated 11 Dec 2017, 14:30 +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -705,10 +711,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 ## About this document
 
-- **Date:** 11 Dec 2017, 13:30
+- **Date:** 11 Dec 2017, 14:30 +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) 11 Dec 2017, 13:30; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2017, 13:30
+- **Attested by:** Beetje van Hulp (legal) 11 Dec 2017, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2017, 14:30 +01:00
 - **Confidentiality:** Normal
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
@@ -771,8 +778,8 @@ No structured entries. See the narrative from the document.
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 10 Oct 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Nov 2017, 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Dec 2017, 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 10 Nov 2017, 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 10 Dec 2017, 08:20 +01:00 | LOINC 42803-7 |
 
 **Narrative:**
 
@@ -791,7 +798,7 @@ No structured entries. See the narrative from the document.
 
 | Vaccine | Date | Dose | Status | Lot number | Codes |
 | --- | --- | --- | --- | --- | --- |
-| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 3 Jun 1998, 22:00 | Dose 1 | Completed | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
+| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 4 Jun 1998, 00:00 +02:00 | Dose 1 | Completed | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
 
 **Narrative:**
 
@@ -802,7 +809,7 @@ No structured entries. See the narrative from the document.
 ---
 
 - Generated 15 Nov 2026, 12:00
-- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated 11 Dec 2017, 13:30
+- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated 11 Dec 2017, 14:30 +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -821,6 +828,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 ## About this document
 
 - **Date:** 13 Sept 2024
+- **Status:** Final
 - **Authors:** NorthCare Pukete Road-Thomas Road
 - **Custodian:** NorthCare Pukete Road-Thomas Road
 - **Attested by:** HASHIRA COORAY COORAY (Doctor) (professional) 13 Sept 2024
@@ -896,12 +904,12 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 
 | Test or observation | Result | Reference range | Date | Codes |
 | --- | --- | --- | --- | --- |
-| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 31 Oct 2023, 15:06 | LOINC 32309-7 |
-| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 31 Oct 2023, 15:06 | LOINC 49062-3 |
-| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 31 Oct 2023, 15:06 | LOINC 39469-2 |
-| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 31 Oct 2023, 15:06 | LOINC 14927-8 |
-| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 31 Oct 2023, 15:06 | LOINC 14647-2 |
-| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 31 Oct 2023, 15:06 | LOINC 14646-4 |
+| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 32309-7 |
+| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 49062-3 |
+| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 39469-2 |
+| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 14927-8 |
+| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 14647-2 |
+| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 31 Oct 2023, 15:06 +00:00 | LOINC 14646-4 |
 
 **Narrative:**
 
@@ -939,9 +947,9 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
-| Body weight | 91.5 kg | 10 Apr 2024, 09:58 | LOINC 29463-7 |
-| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 10 Apr 2024, 09:58 | LOINC 39156-5 |
-| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 30 Aug 2024, 08:32 | LOINC 85354-9 |
+| Body weight | 91.5 kg | 10 Apr 2024, 09:58 +00:00 | LOINC 29463-7 |
+| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 10 Apr 2024, 09:58 +00:00 | LOINC 39156-5 |
+| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 30 Aug 2024, 08:32 +00:00 | LOINC 85354-9 |
 
 **Narrative:**
 
@@ -1060,10 +1068,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 
 ## About this document
 
-- **Date:** 11 Dec 2020, 13:30
+- **Date:** 11 Dec 2020, 14:30 +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) 11 Dec 2020, 13:30; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2020, 13:30
+- **Attested by:** Beetje van Hulp (legal) 11 Dec 2020, 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) 11 Dec 2020, 14:30 +01:00
 - **Confidentiality:** Normal
 - **Language:** American English (en-US)
 - **IPS version:** IPS (version not stated)
@@ -1108,7 +1117,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 ---
 
 - Generated 15 Nov 2026, 12:00
-- Source document 28b95815-76ce-457b-b7ae-a972e527db40, dated 11 Dec 2020, 13:30
+- Source document 28b95815-76ce-457b-b7ae-a972e527db40, dated 11 Dec 2020, 14:30 +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -1127,6 +1136,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 ## About this document
 
 - **Date:** 3 May 2021
+- **Status:** Final
 - **Authors:** Northcare, Thomas Road
 - **Custodian:** NorthCare Pukete Road
 - **Attested by:** Dr Richard Kildare Kildare (Doctor) (professional) 3 May 2021
@@ -1192,10 +1202,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 ## About this document
 
-- **Date:** Dec 11, 2017, 01:30 PM
+- **Date:** Dec 11, 2017, 02:30 PM +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) Dec 11, 2017, 01:30 PM; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2017, 01:30 PM
+- **Attested by:** Beetje van Hulp (legal) Dec 11, 2017, 02:30 PM +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2017, 02:30 PM +01:00
 - **Confidentiality:** Normal
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
@@ -1258,8 +1269,8 @@ No structured entries. See the narrative from the document.
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | Oct 10, 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | Nov 10, 2017, 07:20 AM | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | Dec 10, 2017, 07:20 AM | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | Nov 10, 2017, 08:20 AM +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | Dec 10, 2017, 08:20 AM +01:00 | LOINC 42803-7 |
 
 **Narrative:**
 
@@ -1277,7 +1288,7 @@ No structured entries. See the narrative from the document.
 ---
 
 - Generated Nov 15, 2026, 12:00 PM
-- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated Dec 11, 2017, 01:30 PM
+- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated Dec 11, 2017, 02:30 PM +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -1295,10 +1306,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 ## About this document
 
-- **Date:** Dec 11, 2017, 01:30 PM
+- **Date:** Dec 11, 2017, 02:30 PM +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) Dec 11, 2017, 01:30 PM; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2017, 01:30 PM
+- **Attested by:** Beetje van Hulp (legal) Dec 11, 2017, 02:30 PM +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2017, 02:30 PM +01:00
 - **Confidentiality:** Normal
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
@@ -1361,8 +1373,8 @@ No structured entries. See the narrative from the document.
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | Oct 10, 2015 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | Nov 10, 2017, 07:20 AM | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | Dec 10, 2017, 07:20 AM | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | Nov 10, 2017, 08:20 AM +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | Dec 10, 2017, 08:20 AM +01:00 | LOINC 42803-7 |
 
 **Narrative:**
 
@@ -1381,7 +1393,7 @@ No structured entries. See the narrative from the document.
 
 | Vaccine | Date | Dose | Status | Lot number | Codes |
 | --- | --- | --- | --- | --- | --- |
-| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | Jun 3, 1998, 10:00 PM | Dose 1 | Completed | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
+| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | Jun 4, 1998, 12:00 AM +02:00 | Dose 1 | Completed | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
 
 **Narrative:**
 
@@ -1392,7 +1404,7 @@ No structured entries. See the narrative from the document.
 ---
 
 - Generated Nov 15, 2026, 12:00 PM
-- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated Dec 11, 2017, 01:30 PM
+- Source document 3f69e0a5-2177-4540-baab-7a5d0877428f, dated Dec 11, 2017, 02:30 PM +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -1411,6 +1423,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 ## About this document
 
 - **Date:** Sep 13, 2024
+- **Status:** Final
 - **Authors:** NorthCare Pukete Road-Thomas Road
 - **Custodian:** NorthCare Pukete Road-Thomas Road
 - **Attested by:** HASHIRA COORAY COORAY (Doctor) (professional) Sep 13, 2024
@@ -1486,12 +1499,12 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 
 | Test or observation | Result | Reference range | Date | Codes |
 | --- | --- | --- | --- | --- |
-| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | Oct 31, 2023, 03:06 PM | LOINC 32309-7 |
-| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | Oct 31, 2023, 03:06 PM | LOINC 49062-3 |
-| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | Oct 31, 2023, 03:06 PM | LOINC 39469-2 |
-| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | Oct 31, 2023, 03:06 PM | LOINC 14927-8 |
-| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | Oct 31, 2023, 03:06 PM | LOINC 14647-2 |
-| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | Oct 31, 2023, 03:06 PM | LOINC 14646-4 |
+| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 32309-7 |
+| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 49062-3 |
+| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 39469-2 |
+| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 14927-8 |
+| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 14647-2 |
+| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | Oct 31, 2023, 03:06 PM +00:00 | LOINC 14646-4 |
 
 **Narrative:**
 
@@ -1529,9 +1542,9 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 
 | Test or observation | Result | Date | Codes |
 | --- | --- | --- | --- |
-| Body weight | 91.5 kg | Apr 10, 2024, 09:58 AM | LOINC 29463-7 |
-| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | Apr 10, 2024, 09:58 AM | LOINC 39156-5 |
-| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | Aug 30, 2024, 08:32 AM | LOINC 85354-9 |
+| Body weight | 91.5 kg | Apr 10, 2024, 09:58 AM +00:00 | LOINC 29463-7 |
+| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | Apr 10, 2024, 09:58 AM +00:00 | LOINC 39156-5 |
+| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | Aug 30, 2024, 08:32 AM +00:00 | LOINC 85354-9 |
 
 **Narrative:**
 
@@ -1650,10 +1663,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 
 ## About this document
 
-- **Date:** Dec 11, 2020, 01:30 PM
+- **Date:** Dec 11, 2020, 02:30 PM +01:00
+- **Status:** Final
 - **Authors:** Beetje van Hulp
 - **Custodian:** Anorg Aniza Tion BV / The best custodian ever
-- **Attested by:** Beetje van Hulp (legal) Dec 11, 2020, 01:30 PM; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2020, 01:30 PM
+- **Attested by:** Beetje van Hulp (legal) Dec 11, 2020, 02:30 PM +01:00; Anorg Aniza Tion BV / The best custodian ever (legal) Dec 11, 2020, 02:30 PM +01:00
 - **Confidentiality:** Normal
 - **Language:** American English (en-US)
 - **IPS version:** IPS (version not stated)
@@ -1698,7 +1712,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 ---
 
 - Generated Nov 15, 2026, 12:00 PM
-- Source document 28b95815-76ce-457b-b7ae-a972e527db40, dated Dec 11, 2020, 01:30 PM
+- Source document 28b95815-76ce-457b-b7ae-a972e527db40, dated Dec 11, 2020, 02:30 PM +01:00
 - IPS version: IPS (version not stated)
 - **Not a medical device. Check clinical decisions against the source record.**
 "
@@ -1717,6 +1731,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 ## About this document
 
 - **Date:** May 3, 2021
+- **Status:** Final
 - **Authors:** Northcare, Thomas Road
 - **Custodian:** NorthCare Pukete Road
 - **Attested by:** Dr Richard Kildare Kildare (Doctor) (professional) May 3, 2021
@@ -1782,10 +1797,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 ## 关于本文档
 
-- **日期:** 2017年12月11日 13:30
+- **日期:** 2017年12月11日 14:30 +01:00
+- **状态:** 最终
 - **作者:** Beetje van Hulp
 - **保管机构:** Anorg Aniza Tion BV / The best custodian ever
-- **证明人:** Beetje van Hulp (法定) 2017年12月11日 13:30; Anorg Aniza Tion BV / The best custodian ever (法定) 2017年12月11日 13:30
+- **证明人:** Beetje van Hulp (法定) 2017年12月11日 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (法定) 2017年12月11日 14:30 +01:00
 - **保密级别:** 一般
 - **语言:** 英国英语 (en-GB)
 - **IPS 版本:** IPS（未注明版本）
@@ -1848,8 +1864,8 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 2015年10月10日 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 2017年11月10日 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 2017年12月10日 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 2017年11月10日 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 2017年12月10日 08:20 +01:00 | LOINC 42803-7 |
 
 **叙述文本:**
 
@@ -1867,7 +1883,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 ---
 
 - 生成于 2026年11月15日 12:00
-- 源文档 3f69e0a5-2177-4540-baab-7a5d0877428f，日期 2017年12月11日 13:30
+- 源文档 3f69e0a5-2177-4540-baab-7a5d0877428f，日期 2017年12月11日 14:30 +01:00
 - IPS 版本: IPS（未注明版本）
 - **不属于医疗器械。临床决策请以原始记录为准。**
 "
@@ -1885,10 +1901,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 ## 关于本文档
 
-- **日期:** 2017年12月11日 13:30
+- **日期:** 2017年12月11日 14:30 +01:00
+- **状态:** 最终
 - **作者:** Beetje van Hulp
 - **保管机构:** Anorg Aniza Tion BV / The best custodian ever
-- **证明人:** Beetje van Hulp (法定) 2017年12月11日 13:30; Anorg Aniza Tion BV / The best custodian ever (法定) 2017年12月11日 13:30
+- **证明人:** Beetje van Hulp (法定) 2017年12月11日 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (法定) 2017年12月11日 14:30 +01:00
 - **保密级别:** 一般
 - **语言:** 英国英语 (en-GB)
 - **IPS 版本:** IPS（未注明版本）
@@ -1951,8 +1968,8 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
 | Blood typing | ABO and Rh group \\[Type\\] in Blood: Blood group A Rh(D) positive; C Ab \\[Presence\\] in Serum or Plasma: Positive; E Ab \\[Presence\\] in Serum or Plasma: Positive; little c Ab \\[Presence\\] in Serum or Plasma: Negative | 2015年10月10日 | |
-| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 2017年11月10日 07:20 | LOINC 17856-6 |
-| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 2017年12月10日 07:20 | LOINC 42803-7 |
+| Hemoglobin A1c/Hemoglobin.total in Blood by HPLC | 7.5 % | 2017年11月10日 08:20 +01:00 | LOINC 17856-6 |
+| Bacteria identified in Isolate | Methicillin resistant Staphylococcus aureus | 2017年12月10日 08:20 +01:00 | LOINC 42803-7 |
 
 **叙述文本:**
 
@@ -1971,7 +1988,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 | 疫苗 | 日期 | 剂次 | 状态 | 批号 | 代码 |
 | --- | --- | --- | --- | --- | --- |
-| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 1998年6月3日 22:00 | 剂量 1 | 已完成 | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
+| Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae and Human poliovirus antigens only vaccine product | 1998年6月4日 00:00 +02:00 | 剂量 1 | 已完成 | AXK23RWERS | SNOMED CT 871878002 · ATC J07CA02 |
 
 **叙述文本:**
 
@@ -1982,7 +1999,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 ---
 
 - 生成于 2026年11月15日 12:00
-- 源文档 3f69e0a5-2177-4540-baab-7a5d0877428f，日期 2017年12月11日 13:30
+- 源文档 3f69e0a5-2177-4540-baab-7a5d0877428f，日期 2017年12月11日 14:30 +01:00
 - IPS 版本: IPS（未注明版本）
 - **不属于医疗器械。临床决策请以原始记录为准。**
 "
@@ -2001,6 +2018,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 ## 关于本文档
 
 - **日期:** 2024年9月13日
+- **状态:** 最终
 - **作者:** NorthCare Pukete Road-Thomas Road
 - **保管机构:** NorthCare Pukete Road-Thomas Road
 - **证明人:** HASHIRA COORAY COORAY (Doctor) (专业) 2024年9月13日
@@ -2076,12 +2094,12 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 | 检验或观察项目 | 结果 | 参考范围 | 日期 | 代码 |
 | --- | --- | --- | --- | --- |
-| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 2023年10月31日 15:06 | LOINC 32309-7 |
-| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 2023年10月31日 15:06 | LOINC 49062-3 |
-| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 2023年10月31日 15:06 | LOINC 39469-2 |
-| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 2023年10月31日 15:06 | LOINC 14927-8 |
-| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 2023年10月31日 15:06 | LOINC 14647-2 |
-| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 2023年10月31日 15:06 | LOINC 14646-4 |
+| Cholesterol.total/Cholesterol in HDL \\[Molar ratio\\] in Serum or Plasma | 4.1 mmol/L | NA | 2023年10月31日 15:06 +00:00 | LOINC 32309-7 |
+| Lipid risk factors \\[Finding\\] | A combined CVD risk of which lipids is one component should be estimated to guide CVD risk management decisions. If lipid modifying medication is considered suggest checking first for treatable secondary causes of dyslipidaemia. | NA | 2023年10月31日 15:06 +00:00 | LOINC 49062-3 |
+| Cholesterol in LDL \\[Moles/volume\\] in Serum or Plasma by calculation | 3.6 mmol/L | NA | 2023年10月31日 15:06 +00:00 | LOINC 39469-2 |
+| Triglyceride \\[Moles/volume\\] in Serum or Plasma | 1.7 mmol/L | NA | 2023年10月31日 15:06 +00:00 | LOINC 14927-8 |
+| Cholesterol \\[Moles/volume\\] in Serum or Plasma | 5.7 mmol/L | NA | 2023年10月31日 15:06 +00:00 | LOINC 14647-2 |
+| Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma | 1.39 mmol/L | NA | 2023年10月31日 15:06 +00:00 | LOINC 14646-4 |
 
 **叙述文本:**
 
@@ -2119,9 +2137,9 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
-| Body weight | 91.5 kg | 2024年4月10日 09:58 | LOINC 29463-7 |
-| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 2024年4月10日 09:58 | LOINC 39156-5 |
-| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 2024年8月30日 08:32 | LOINC 85354-9 |
+| Body weight | 91.5 kg | 2024年4月10日 09:58 +00:00 | LOINC 29463-7 |
+| Body mass index (BMI) \\[Ratio\\] | 24.56 kg/m2 | 2024年4月10日 09:58 +00:00 | LOINC 39156-5 |
+| Blood pressure panel with all children optional | Systolic blood pressure: 140 mmHg; Diastolic blood pressure: 80 mmHg | 2024年8月30日 08:32 +00:00 | LOINC 85354-9 |
 
 **叙述文本:**
 
@@ -2240,10 +2258,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 ## 关于本文档
 
-- **日期:** 2020年12月11日 13:30
+- **日期:** 2020年12月11日 14:30 +01:00
+- **状态:** 最终
 - **作者:** Beetje van Hulp
 - **保管机构:** Anorg Aniza Tion BV / The best custodian ever
-- **证明人:** Beetje van Hulp (法定) 2020年12月11日 13:30; Anorg Aniza Tion BV / The best custodian ever (法定) 2020年12月11日 13:30
+- **证明人:** Beetje van Hulp (法定) 2020年12月11日 14:30 +01:00; Anorg Aniza Tion BV / The best custodian ever (法定) 2020年12月11日 14:30 +01:00
 - **保密级别:** 一般
 - **语言:** 美国英语 (en-US)
 - **IPS 版本:** IPS（未注明版本）
@@ -2288,7 +2307,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 ---
 
 - 生成于 2026年11月15日 12:00
-- 源文档 28b95815-76ce-457b-b7ae-a972e527db40，日期 2020年12月11日 13:30
+- 源文档 28b95815-76ce-457b-b7ae-a972e527db40，日期 2020年12月11日 14:30 +01:00
 - IPS 版本: IPS（未注明版本）
 - **不属于医疗器械。临床决策请以原始记录为准。**
 "
@@ -2307,6 +2326,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 ## 关于本文档
 
 - **日期:** 2021年5月3日
+- **状态:** 最终
 - **作者:** Northcare, Thomas Road
 - **保管机构:** NorthCare Pukete Road
 - **证明人:** Dr Richard Kildare Kildare (Doctor) (专业) 2021年5月3日

@@ -13,7 +13,11 @@ public enum JSON: Sendable, Equatable {
 
     /// Parse UTF-8 JSON text.
     public static func parse(_ data: Data) throws -> JSON {
-        var parser = Parser(data)
+        try parse(data, restoring: false)
+    }
+
+    static func parse(_ data: Data, restoring: Bool) throws -> JSON {
+        var parser = Parser(data, restoring: restoring)
         return try parser.parse()
     }
 
@@ -58,11 +62,15 @@ public enum JSON: Sendable, Equatable {
 /// A small RFC 8259 parser that keeps number lexemes. Foundation's numeric
 /// decoders turn them into Double and lose trailing zeroes and precision.
 private struct Parser {
-    private static let maxDepth = 128
+    private let maxDepth: Int
     private let bytes: [UInt8]
     private var at = 0
 
-    init(_ data: Data) { bytes = Array(data) }
+    init(_ data: Data, restoring: Bool) {
+        bytes = Array(data)
+        // Imports match the service. Never discard a previously saved 128-level document.
+        maxDepth = restoring ? 128 : 127
+    }
 
     mutating func parse() throws -> JSON {
         space()
@@ -73,7 +81,7 @@ private struct Parser {
     }
 
     private mutating func value(depth: Int) throws -> JSON {
-        guard depth <= Self.maxDepth else { throw error() }
+        guard depth <= maxDepth else { throw error() }
         guard let byte = peek else { throw error() }
         switch byte {
         case 0x6E: try word("null"); return .null
@@ -87,7 +95,7 @@ private struct Parser {
     }
 
     private mutating func array(depth: Int) throws -> JSON {
-        guard depth <= Self.maxDepth else { throw error() }
+        guard depth <= maxDepth else { throw error() }
         at += 1
         space()
         var values: [JSON] = []
@@ -102,7 +110,7 @@ private struct Parser {
     }
 
     private mutating func object(depth: Int) throws -> JSON {
-        guard depth <= Self.maxDepth else { throw error() }
+        guard depth <= maxDepth else { throw error() }
         at += 1
         space()
         var values: [String: JSON] = [:]

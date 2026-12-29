@@ -181,9 +181,9 @@ fixtures (§9).
 
 | Package                                     | Version (pinned) | Use                                                      |
 | ------------------------------------------- | ---------------- | -------------------------------------------------------- |
-| `@lilydesignsystem/svelte-headless`         | 0.23.0           | All page components, incl. the medical components (§4.2) |
+| `@lilydesignsystem/svelte-headless`         | 0.24.0           | All page components, incl. the medical components (§4.2) |
 | `@lilydesignsystem/svelte-picker-bar`       | 0.13.0           | Header row: pages, theme, locale, text size, share       |
-| `@lilydesignsystem/svelte-record-editor`    | 0.3.0            | Edit patient details and entries (§6.11, §6.12)          |
+| `@lilydesignsystem/svelte-record-editor`    | 0.4.0            | Edit patient details and entries (§6.11, §6.12)          |
 | `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
 | `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
 | `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed: a birth date is typed, and may be partial    |
@@ -208,8 +208,8 @@ following the pattern of `lily-design-system-svelte-sveltekit-examples`.
 ### 4.2 Lily component mapping
 
 All names below are verified exports of `@lilydesignsystem/svelte-headless`
-0.23.0 (plus `RecordEditor` from `@lilydesignsystem/svelte-record-editor`
-0.3.0). Version 0.9.0 added medical components built for the IPS (its
+0.24.0 (plus `RecordEditor` from `@lilydesignsystem/svelte-record-editor`
+0.4.0). Version 0.9.0 added medical components built for the IPS (its
 healthcare pattern maps every IPS section and absent code to them); the
 viewer uses them for every section. `src/lib/fhir/models.ts` maps FHIR to
 their props, and every status code they receive comes with words.
@@ -431,8 +431,11 @@ resource's own base, then a `Type/id` anywhere; `#id` resolves within the
 referring resource's `contained` entries. An `id` is letters, digits, `-` and
 `.`, at most 64, and a `fullUrl` that does not end in `Type/id` has no base. A `/_history/{version}` must equal
 `meta.versionId`, and an absolute reference only matches exactly.
-Ignore surrounding whitespace when matching references. A URI with any
-scheme or a reference starting with `//` requires an exact URL match. When the
+Trim Unicode White_Space as in §6.8. Only `Type/id` and `/Type/id`, optionally
+versioned, may match by base or ID. Other paths require an exact URL match.
+Contained resources resolve sibling `#id` references in their container and
+inherit its base. Include missing or wrong-type report results and panel
+members in the section's unresolved count. Visit each panel once when counting. When the
 first of these steps that matches (or `#id`) finds more than one match, the
 reference is **unresolved**, so that entry order never chooses a patient.
 
@@ -452,7 +455,9 @@ Errors block rendering; warnings and info render in a collapsible
 ### 6.3 Rendering
 
 - **F-VIEW-1 Patient banner.** Name, birth date and age, administrative
-  gender, identifiers (with system shown), and any contact; rendered
+  gender, identifiers and any contact. Label identifiers by readable type,
+  then short system name or URI. Keep a type even if the system is absent.
+  Omit blank values. Apply the same order in Markdown and PDF. Render
   with `MedicalBanner`. Allergies with high criticality and active
   Alerts (Flag) surface in a danger box in the banner. Include every
   allergy and alert section. When a known section has only historical or
@@ -471,25 +476,50 @@ Errors block rendering; warnings and info render in a collapsible
   complete birth date for a living patient whose birth date has passed or is today.
 - **F-VIEW-2 Document metadata.** Composition title, date, author(s),
   custodian, attester(s), confidentiality, language, IPS version inferred
-  from `meta.profile`.
+  from `meta.profile`. Prefer a resolved author's name to the display on
+  the reference. Fall back to the display if that name is unavailable.
 - **F-VIEW-3 Section order.** Sections render in Composition order; the
   table of contents mirrors it. Required sections render even if absent,
   labelled "Section missing from document".
 - **F-VIEW-4 Per-section renderers.** At minimum:
   - Medications: medication (code/text or referenced Medication), status,
-    dosage text/timing/route, effective period.
+    dosage text/timing/route, effective period. A nonblank inline display,
+    text or code takes precedence over a competing reference. Otherwise
+    use the referenced Medication, then the reference display. Use the same
+    choice for absence, export and editing. Show the target's strength and
+    form only when the target supplies the medication details.
   - Allergies: substance (with no code, the substance a reaction names), type, category, criticality, clinical and
     verification status, reactions (manifestation, severity), onset. Where the
     reactions' severities differ, each is written with its own manifestations
     ("Hives (Severe reaction); Itch (Mild reaction)") and no single severity stands for the entry.
   - Problems / Past illness: condition, clinical and verification status,
-    severity, onset, abatement.
+    severity, onset, abatement. For condition and allergy onset and condition
+    abatement, keep the supplied date, both period bounds when present, age,
+    range or text. Preserve the precision and offset of timestamps and every
+    digit and unit of ages and range bounds. Indicate open bounds. Label
+    onset and abatement separately on screen, in Markdown and in PDF.
+    Never turn an age or free text into a calendar date. With no clinical
+    status, a supplied end prevents the active default. Keep explicit statuses.
   - Immunizations: vaccine, date, dose number, status, lot, performer.
   - Results: observation name, value + unit, reference range,
-    interpretation, effective date; DiagnosticReports group their results,
+    interpretations and effective date. Show all readable interpretations in
+    order beside their observation or component, including text without a
+    code, normal results and panels without a top-level value. Keep the
+    existing protection for withheld and withdrawn values. Only the standard
+    interpretation system or a bare code selects a translated flag. Use
+    a flag attribute only for a single interpretation. Show each reference
+    range with its type, groups and age bounds when supplied. Draw a meter
+    only for one eligible range. DiagnosticReports show the conclusion
+    (or the first readable conclusionCode when absent or blank) with their results,
     and nested `hasMember` observation panels render at every depth.
   - Procedures, Devices, Vital signs, Social history, Pregnancy, Plan of
     care, Functional status, Advance directives, Alerts, Patient story.
+  - For each consent provision show the explicit decision, actions, codes
+    and period. Number nested exceptions in document order and leave absent
+    decisions unspecified. The record status never implies permission.
+    Pair each immunization forecast status with its own vaccine names or
+    target disease. A criterion date from one forecast cannot date the others.
+    Preserve these details and the results above in Markdown and PDF.
   - Unknown section: generic renderer.
 - **F-VIEW-5 Narrative.** Each section offers the author's narrative in a
   `Details` disclosure, sanitised; when a section has narrative but no
@@ -506,6 +536,14 @@ Errors block rendering; warnings and info render in a collapsible
   beside the member and include both in Markdown and PDF with exact digits.
   Report malformed input at the entry. Unexpected reader errors propagate
   to the viewer error boundary.
+  Display timestamps on the day and at the clock time supplied, with the
+  numeric offset or UTC. For valueDateTime and valuePeriod results,
+  localize the calendar date and keep the complete written clock time
+  and offset, including fractional seconds. Keep valueTime as written.
+  Show each supplied period bound and distinguish an end alone from a
+  start alone. A missing quantity number with a primitive
+  `data-absent-reason` shows that reason instead of the unit alone. Its
+  components remain visible in both human-readable exports.
 - **F-VIEW-8 Laboratory result precision.** Always keep laboratory result
   precision and always display the full precision. An Observation's value,
   integer, range, ratio, components and reference range show every digit the
@@ -622,6 +660,11 @@ What the on-screen view, Markdown and PDF write is F-VIEW-8.
 UI labels (headings, column names, absent-state wording) use the active
 UI locale; clinical content is as supplied.
 
+Markdown and PDF include the Composition status when present, even when
+entered in error. Markdown flattens CR, LF and CRLF in table cells. PDF
+prints the unresolved count under each affected heading, even when fitting
+has removed other rows.
+
 **F-EXP-3 One-page PDF.** A single-page clinical summary for handing
 over or printing:
 
@@ -643,7 +686,9 @@ over or printing:
   "Section present — not shown on this one-page summary". Every trimmed
   or omitted section is listed in a "Not shown on this page" line.
   Apply each limit to the individual Composition section, including when
-  several sections have the same code.
+  several sections have the same code. After the first layout overflows,
+  measure mandatory content alone at 8 pt. When that exceeds a page, skip
+  intermediate layouts and render the final plan with all omission notices.
 - **Must-show content is never trimmed**: patient identity, alerts,
   allergies and intolerances, and current medications with their dosage
   across all sections, including Plan of Care. MedicationStatement and
@@ -864,7 +909,10 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   an onset that is not a date, a reaction with a description, or a dosage with
   anything the viewer does not show. This includes text or instructions
   beside a structured amount, incomplete repeat intervals and event timing
-  alongside frequency. Ignore edits to such a dosage even if supplied directly.
+  alongside frequency. Only plain text concepts can be replaced inside a
+  dosage or reaction. Dose quantities and range limits must consist of a number
+  and optional unit. Preserve codings, hidden text and extensions by omitting
+  incomplete fields and ignoring direct patches to them.
   A prescription (MedicationRequest) is its prescriber's order and is not
   edited, nor is an entry with a `modifierExtension`. Entries are not added or
   deleted: one made in error is marked "Entered in error".

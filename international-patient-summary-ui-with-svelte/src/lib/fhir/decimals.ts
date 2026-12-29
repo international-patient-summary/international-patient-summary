@@ -46,6 +46,21 @@ export function writtenNumber(holder: object, key = 'value'): string | undefined
 	return spelled !== undefined && Number(spelled) === value ? spelled : undefined;
 }
 
+// Cache only locale rules. No formatted result or input number survives the call.
+function numberStyle(locale: string) {
+	const plain = new Intl.NumberFormat(locale, { useGrouping: false });
+	const grouped = new Intl.NumberFormat(locale, { useGrouping: true });
+	const signs = grouped.formatToParts(-1.5);
+	return {
+		locale,
+		grouped,
+		digits: Array.from({ length: 10 }, (_, n) => plain.format(n)),
+		minusSign: signs.find((p) => p.type === 'minusSign')?.value ?? '-',
+		decimal: signs.find((p) => p.type === 'decimal')?.value ?? '.'
+	};
+}
+let style: ReturnType<typeof numberStyle> | undefined;
+
 /**
  * A written number in the locale's grouping, decimal sign and digits, with every
  * digit it has. A number written with an exponent is shown as written.
@@ -54,15 +69,12 @@ export function formatWritten(spelled: string, locale: string): string {
 	const parts = /^(-?)(\d+)(?:\.(\d+))?$/.exec(spelled);
 	if (!parts) return spelled;
 	const [, minus, whole, fraction] = parts;
-	const plain = new Intl.NumberFormat(locale, { useGrouping: false });
-	const digit = (d: string) => plain.format(Number(d));
-	const sign = (value: number, type: Intl.NumberFormatPartTypes) =>
-		new Intl.NumberFormat(locale).formatToParts(value).find((p) => p.type === type)?.value;
-	const integer = new Intl.NumberFormat(locale, { useGrouping: true }).format(BigInt(whole));
+	if (style?.locale !== locale) style = numberStyle(locale);
+	const { grouped, digits, minusSign, decimal } = style;
 	return [
-		minus ? (sign(-1, 'minusSign') ?? '-') : '',
-		integer,
-		fraction === undefined ? '' : (sign(1.5, 'decimal') ?? '.') + [...fraction].map(digit).join('')
+		minus ? minusSign : '',
+		grouped.format(BigInt(whole)),
+		fraction === undefined ? '' : decimal + fraction.replace(/\d/g, (d) => digits[Number(d)])
 	].join('');
 }
 

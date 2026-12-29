@@ -30,7 +30,6 @@ export interface BundleIndex {
 }
 
 const TYPE_ID = /(?:^|\/)([A-Z][A-Za-z]+)\/([A-Za-z0-9\-.]{1,64})(?:\/_history\/([^/]+))?$/;
-const ABSOLUTE_REF = /^(?:[A-Za-z][A-Za-z0-9+.-]*:|\/\/)/;
 
 /** "Type/id" from a reference or fullUrl, or undefined when it has none. */
 export function typeIdOf(reference: string): string | undefined {
@@ -68,7 +67,8 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 	const byTypeId = new Map<string, IndexedEntry>();
 	const byTypeIdList = new Map<string, IndexedEntry[]>();
 	// Each entry's resource and its fullUrl, the base its own references resolve under.
-	const fullUrlOf = new WeakMap<FhirResource, string>();
+	const fullUrlOf = new WeakMap<object, string>();
+	const containers = new WeakMap<object, FhirResource>();
 
 	function addTypeId(key: string, entry: IndexedEntry) {
 		if (!byTypeId.has(key)) byTypeId.set(key, entry);
@@ -81,6 +81,13 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 		const resource = entry?.resource as FhirResource | undefined;
 		if (!resource || typeof resource !== 'object') continue;
 		const fullUrl = typeof entry.fullUrl === 'string' ? entry.fullUrl : undefined;
+		if ('contained' in resource && Array.isArray(resource.contained)) {
+			for (const child of resource.contained) {
+				if (!child || typeof child !== 'object') continue;
+				containers.set(child, resource);
+				if (fullUrl) fullUrlOf.set(child, fullUrl);
+			}
+		}
 		if (fullUrl) {
 			fullUrlOf.set(resource, fullUrl);
 			const record = { resource, fullUrl };
@@ -112,7 +119,8 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 		reference = trimReference(reference);
 		if (reference.startsWith('#') && reference.length > 1) {
 			const targetId = reference.slice(1);
-			const contained = (fromResource as { contained?: FhirResource[] } | undefined)?.contained;
+			const owner = fromResource && (containers.get(fromResource) ?? fromResource);
+			const contained = (owner as { contained?: FhirResource[] } | undefined)?.contained;
 			if (Array.isArray(contained)) {
 				const hits = contained.filter(
 					(item) => item && typeof item === 'object' && !Array.isArray(item) && item.id === targetId
@@ -131,11 +139,9 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 			versionId
 		);
 		if (exact.length > 0) return exact.length === 1 ? exact[0] : undefined;
-		// Never fall back from a missing absolute URL or URN to a different server's Type/id.
-		if (ABSOLUTE_REF.test(reference)) return undefined;
-
+		// A suffix alone cannot turn a path or a malformed URL into a local reference.
 		const key = typeIdOf(reference);
-		if (!key) return undefined;
+		if (!key || (unversioned !== key && unversioned !== '/' + key)) return undefined;
 
 		// Relative reference: try the referring entry's server base first (FHIR R4 §2.36.4.1).
 		const from = fromFullUrl ?? (fromResource ? fullUrlOf.get(fromResource) : undefined);

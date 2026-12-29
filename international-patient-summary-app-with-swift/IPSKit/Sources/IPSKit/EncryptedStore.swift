@@ -117,12 +117,12 @@ public final class EncryptedStore {
                 return unavailable()
             }
             guard let bytes = try? open(sealed, key: key, role: "summary:\(entry.id.uuidString)"),
-                case .success(let document) = Document.open(bytes, id: entry.id)
+                case .success(let bundle) = check(bytes, restoring: true)
             else {
                 damaged.append(url)
                 continue
             }
-            documents.append(document)
+            documents.append(Document(id: entry.id, data: bytes, bundle: bundle))
             if let raw = entry.relationship, let relationship = Relationship(rawValue: raw), relationship != .none {
                 relationships[entry.id] = relationship
             }

@@ -19,6 +19,28 @@ def unit(value, state="translated"):
     return {"stringUnit": {"state": state, "value": value}}
 
 
+class DistinctLabels(unittest.TestCase):
+    def test_permission_and_denial_must_be_distinct_even_in_pending_languages(self):
+        draft = {"ios": {"detail.permit": "Yes", "detail.deny": " YES "},
+                 "android": {"strings": {"detail_permit": "Yes", "detail_deny": "Yes"}}}
+        self.assertEqual([pending for pending, _ in translations.label_collisions("ja", draft)], [False, False])
+
+    def test_collisions_on_both_platforms_fail_even_with_case_or_spacing_changes(self):
+        strings = {"ios": {"state.noneKnown": "None", "state.unavailable": " NONE "},
+                   "android": {"strings": {"code_stopped": "Stopped", "code_cancelled": "Stopped"},
+                               "plurals": {}}}
+        found = translations.problems(strings, "cy", strings)
+        self.assertEqual(len(found), 2)
+        self.assertIn("state.noneKnown", found[0])
+        self.assertIn("code_cancelled", found[1])
+
+    def test_known_draft_does_not_exempt_another_pair_or_language(self):
+        draft = {"ios": {"state.noneKnown": "Không có thông tin", "state.unavailable": "Không có thông tin",
+                         "state.omitted": "Không có thông tin"}}
+        self.assertEqual([p for p, _ in translations.label_collisions("vi", draft)], [True, False])
+        self.assertEqual([p for p, _ in translations.label_collisions("cy", draft)], [False, False])
+
+
 class ChangedEnglish(unittest.TestCase):
     def test_source_marks_the_old_translations_for_review(self):
         with tempfile.TemporaryDirectory() as folder:

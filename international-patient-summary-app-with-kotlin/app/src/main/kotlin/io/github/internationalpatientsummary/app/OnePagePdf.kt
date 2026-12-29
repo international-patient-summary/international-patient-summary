@@ -25,6 +25,7 @@ import android.view.View
 import androidx.core.graphics.withTranslation
 import androidx.core.text.layoutDirection
 import io.github.internationalpatientsummary.app.ips.Detail
+import io.github.internationalpatientsummary.app.ui.detailLabel
 import io.github.internationalpatientsummary.app.ips.DetailKind
 import io.github.internationalpatientsummary.app.ips.Entry
 import io.github.internationalpatientsummary.app.ips.Format
@@ -132,9 +133,13 @@ class OnePagePdf(
     private fun list(items: List<String>): String = items.reduce { first, second -> string(R.string.list_pair, first, second) }
 
     private fun detailWords(detail: Detail): String = when (detail.kind) {
-        DetailKind.DATE -> isolate(Format.date(detail.value, locale) ?: detail.value)
+        DetailKind.ONSET, DetailKind.ABATEMENT, DetailKind.PERMIT, DetailKind.DENY, DetailKind.CONSENT,
+        DetailKind.REFERENCE_RANGE, DetailKind.INTERPRETATION -> {
+            val label = string(detailLabel(detail.kind))
+            if (detail.value.isEmpty()) label else string(R.string.detail_line, label, isolate(detail.displayValue(locale)))
+        }
         DetailKind.STATUS, DetailKind.CRITICALITY -> list(detail.codes.map { code -> CODE_WORDS[code]?.let { string(it) } ?: isolate(code) })
-        else -> isolate(detail.value)
+        else -> isolate(detail.displayValue(locale))
     }
 
     private fun rowText(row: PdfRow): CharSequence = when (row) {
@@ -143,6 +148,7 @@ class OnePagePdf(
             Entry.NotFound -> bold(string(R.string.entry_not_found))
             is Entry.Resolved -> {
                 val text = SpannableStringBuilder(bold(entry.text?.let(::isolate) ?: string(R.string.entry_no_concept, entry.resourceType)))
+                if (entry.unresolvedResults > 0) text.append("  ").append(bold(string(R.string.entry_not_found)))
                 val details = entry.details.map(::detailWords).filter { it.isNotBlank() }
                 if (details.isNotEmpty()) text.append("  ").append(details.joinToString(" · "))
                 text

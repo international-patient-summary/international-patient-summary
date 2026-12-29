@@ -33,8 +33,15 @@ enum L10n {
         entry.isNamed ? entry.text : text("entry.noConcept", entry.text)
     }
 
+    static func details(_ entry: Entry) -> [String] {
+        var lines = entry.details.map { detail($0.kind, $0.value) }
+        if entry.unresolvedResults > 0 { lines.insert(text("entry.unresolved"), at: 0) }
+        return lines
+    }
+
     static func detail(_ kind: DetailKind, _ value: String) -> String {
-        text("detail.format", text("detail.\(kind.rawValue)"), kind.isCode ? code(value) : value)
+        let label = text("detail.\(kind.rawValue)")
+        return value.isEmpty ? label : text("detail.format", label, kind.isCode ? code(value) : value)
     }
 
     /// A FHIR code in words when the catalog has it ("active" → "Active"); else the code.

@@ -76,7 +76,7 @@ summary is open, they are under **+**.
 It opens as if imported, with the same checks.
 
 On iPad you can also drag a JSON file, or copied text, from another app
-onto the list. See [iPad](#ipad).
+onto the list. See [iPad](#ipad-and-iphone-duo).
 
 Every document is checked before it opens (see
 [When a document is refused](#when-a-document-is-refused)). The newest

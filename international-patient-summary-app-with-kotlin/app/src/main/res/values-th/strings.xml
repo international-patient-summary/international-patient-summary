@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">สถานะ</string>
+    <string name="detail_permit">อนุญาต</string>
+    <string name="detail_deny">ปฏิเสธ</string>
+    <string name="detail_consent">ความยินยอม</string>
+    <string name="detail_reference_range">ค่าอ้างอิง</string>
     <string name="detail_criticality">ความรุนแรง</string>
     <string name="detail_reactions">อาการแพ้</string>
     <string name="detail_dosage">วิธีใช้ยา</string>
     <string name="detail_date">วันที่</string>
+    <string name="detail_onset">เริ่มเป็น</string>
+    <string name="detail_abatement">สิ้นสุด</string>
     <string name="detail_value">ค่า</string>
     <string name="detail_interpretation">การแปลผล</string>
     <string name="code_active">ยังเป็นอยู่</string>

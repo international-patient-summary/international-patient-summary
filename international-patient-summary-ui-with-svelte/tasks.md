@@ -21,6 +21,40 @@ Rules for the executing agent:
 - One task per commit, task ID in the message. Update the spec in the
   same commit when a task changes something it claims.
 
+## Reader checks, 29 December 2026
+
+- [x] F-VIEW-1/2/4. Verify author and identifier precedence in the shared
+      fixtures and retain type labels in exports without a system.
+- [x] F-ENTRY-1. Use the same medicine for the editor, rendered row and export.
+      Check a named medicine against a conflicting absence, form and strength.
+
+- [x] F-LOAD-5–7. Exercise the shared JSON cases, YAML limits and automatic detection.
+- [x] F-HTTP-2, F-TOUR-2. Check full responses, written JSON, NUL and the
+      UTF-8 size after adding the tour id.
+- [x] F-HTTP-1/3. Document the shared UUID format and the service's list
+      field limits alongside the full document read contract.
+- [x] F-TOUR-6. Discard late seed failures and open results after sign-out.
+      A replacement session keeps its own busy state.
+
+## Second audit review, 28 December 2026
+
+- [x] F-VIEW-4/7 (AU17, AU35). Show each interpretation and reference range,
+      nested consent decisions and multiple vaccine forecasts in exports and on screen.
+- [x] F-VIEW-4 (AU16). Preserve all forms of condition and allergy timing
+      and label onset and abatement separately in exports.
+- [x] F-VIEW-4/8 (AU11). Preserve the full clock and offset in result
+      timestamps and period bounds. Check missing links in the shared cases.
+- [x] F-VIEW-4 (AU9). Keep report conclusions beside results. Use the first
+      readable conclusion code when the free text is blank.
+- [x] F-LOAD-7. Keep invalid YAML mapping keys out of console warnings.
+- [x] §6.2 and F-TOUR-4. Resolve sibling references and restrict local subject lookup.
+- [x] F-VIEW-7/8 and F-EXP-2/3. Preserve offsets, masked quantities, components,
+      missing link counts and Composition status. Keep carriage returns out of Markdown cells.
+- [x] F-EXP-3. Skip intermediate layouts when mandatory content alone overflows at 8 pt.
+- [x] F-ENTRY-1. Keep hidden dose and reaction details through direct and form edits.
+- [x] F-HTTP-2. Warn and refresh once after a 504, including when the refresh fails.
+- [ ] Review the new Welsh and Chinese timeout message with P9-T9.
+
 ## Audit follow-up, 26 December
 
 - [x] F-VIEW-8, F-EXP-1. Verify nested ranges and patient attribution on screen and in both human-readable exports. Preserve source arrays and decimal tokens.

@@ -47,7 +47,14 @@ stays in memory (a password manager may keep it, if the person lets it).
 
 - Downloads (JSON, YAML, Markdown, PDF) and printing, when asked. The files are then
   outside the viewer's control. Markdown and PDF include nested result ranges
-  and patient attribution. PDF fitting keeps current medicines in every section.
+  and patient attribution. They include interpretations and ranges,
+  consent decisions and exceptions, and vaccine forecast statuses.
+  Both label condition onset and end and allergy onset,
+  including ages, ranges, periods and text. Both exports show document status and missing
+  links, including links inside reports and panels. Date and time results
+  keep their precision and offsets. PDF fitting keeps current medicines in every section.
+  Both formats keep type labels on identifiers even without a system.
+  A named inline medicine never picks up a competing reference's form or strength.
 - To the person's own service, on their own computer, only once its access key is
   given, and only to store, list, open or delete. A write timeout prompts
   one list refresh to check the outcome. The viewer never repeats the write automatically.
@@ -85,17 +92,32 @@ backups. Nothing expires by itself.
 ## iOS and Android apps
 
 **In:** a file, a document opened or shared from another app, the clipboard when the
-person taps Paste, or a fictional example.
+person taps Paste, or a fictional example. New imports follow the same
+JSON nesting and surrogate rules as the viewer. Authenticated summaries
+from earlier versions can reopen under the former parser limits. Their
+original bytes stay intact, so a shared copy may fail a new import.
 
 **Kept:** summaries and relationships, encrypted with a key that never leaves the
 device, excluded from backups and device transfer. No account and no network access.
 The window is covered when the app leaves the foreground.
+Grouping compares identifier system and value as separate fields, independent
+of display labels. Name matching with a full birth date folds sharp s and
+Greek final sigma consistently. This can change the group shown for a
+relationship or confirmed group deletion. It never rewrites a document.
 
 **Out:** only what the person shares: the original file or a one-page PDF, to the app
 they choose, through a temporary copy that is deleted afterwards. The PDF keeps
-current medicines and their dose in every section. Included result rows carry the
-same direct, inline and linked values as the screen. What the recipient does with
-the file is beyond the app.
+current medicines and their dose in every section. Identifiers use the
+same type or system label as on screen. Included result rows carry
+the same report conclusions, complete date and time values, and missing-link
+notices as the screen, including inline and linked results. Included conditions
+and allergies keep their labelled onset and, for conditions, end, including
+ages, ranges, periods and text. The mobile PDFs also keep both supplied
+bounds of effective, occurrence, procedure and device use periods. They
+include displayed interpretations, direct reference ranges, explicit
+consent decisions and forecast statuses. Reading a consent never causes
+a transfer or changes who can receive a file.
+What the recipient does with the file is beyond the app.
 
 **Removed:** Delete, Forget this person and Clear all remove the files at once.
 Clear all also invalidates earlier storage retries so they cannot restore deleted files.

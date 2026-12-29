@@ -101,8 +101,45 @@ def load(code):
         return json.load(f)
 
 
+# Pending native clinical review (root tasks.md, second audit finding 11).
+# Only these exact existing collisions may pass, with a warning.
+PENDING_REVIEW = {
+    ("vi", "absence", "Không có thông tin"),
+    ("ja", "status", "中止"),
+}
+
+
+def label_collisions(code, t):
+    for platform, strings, states, statuses, decisions in (
+        ("ios", t.get("ios", {}),
+         ("state.noneKnown", "state.notRecorded", "state.unavailable", "state.omitted"),
+         ("code.stopped", "code.cancelled"), ("detail.permit", "detail.deny")),
+        ("android", t.get("android", {}).get("strings", {}),
+         ("state_none_known", "state_not_recorded", "state_unavailable", "state_missing"),
+         ("code_stopped", "code_cancelled"), ("detail_permit", "detail_deny")),
+    ):
+        for kind, keys in (("absence", states), ("status", statuses), ("decision", decisions)):
+            seen = {}
+            for key in keys:
+                value = strings.get(key)
+                if not isinstance(value, str) or not value.strip():
+                    continue
+                normalized = value.strip().casefold()
+                if normalized in seen:
+                    pair = (seen[normalized], key)
+                    known_pair = pair == (states[0], states[2]) or pair == statuses
+                    pending = known_pair and (code, kind, value) in PENDING_REVIEW
+                    yield pending, f"{code} {platform} {pair[0]} and {key} use the same words"
+                seen[normalized] = key
+
+
 def problems(src, code, t):
     out = []
+    for pending, message in label_collisions(code, t):
+        if pending:
+            print(f"Clinical review pending: {message}", file=sys.stderr)
+        else:
+            out.append(message)
 
     def compare(path, en, tr):
         if not isinstance(tr, str) or not tr.strip():

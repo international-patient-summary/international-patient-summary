@@ -3,6 +3,37 @@
 The checklist for [plans.md](plans.md). IDs are stable; spec §9 maps
 requirements to tests.
 
+## Reader checks, 29 December 2026
+
+- [x] M-VIEW-1/2/4. Check author and identifier precedence, empty inline
+  medicines and a competing reference with an absence code.
+- [x] M-PEOPLE-1. Test sharp s, final sigma and distinct identifier pairs
+  containing separators. Keep the full date requirement.
+
+- [x] M-CHECK-1, M-STORE-3. Run the shared Unicode and nesting cases and
+  reopen a previously accepted 128-level summary from the encrypted store.
+- [x] M-VIEW-6. Preserve text after 10,000 groups of unclosed markers and
+  skip later complete blocks of other kinds.
+
+## Second audit review, 28 December 2026
+
+- [x] M-READ-1 and M-VIEW-4/5. Resolve contained siblings within their entry,
+  stop cycles and reject suffix-only patient matches. Compare Flag and CarePlan cases.
+- [x] M-VIEW-4 (AU17). Pair forecasts and vaccines, distinguish consent
+      decisions and retain every interpretation in panels and PDFs.
+- [x] M-VIEW-4 (AU17, periods). Keep period ends even without a start.
+- [x] M-VIEW-4 (AU16). Label condition onset and end and allergy onset
+      on screen and in the PDF for dates, periods, ages, ranges and text.
+- [x] M-VIEW-4 (AU11). Show time, date and period values at full precision.
+  Show one missing-entry notice beside the remaining results in the row on
+  screen and in the PDF, even when several member links fail.
+- [x] M-VIEW-4 (AU9). Show report conclusions beside measurements on screen
+  and in the PDF. Fall back to the first readable conclusion code.
+- [x] M-VIEW-1. Check both month-end age cases against Lily.
+- [x] M-CHECK-1. Reject raw controls in quoted JSON keys and values.
+- [ ] M-I18N-2. Replace the two known label collisions after clinical review.
+  The catalog check reports them and fails on new collisions.
+
 ## Release readiness
 
 See the [shared release checklist](../tasks.md) for cross-platform work.

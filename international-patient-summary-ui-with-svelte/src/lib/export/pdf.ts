@@ -99,7 +99,7 @@ function dateOf(m: EntryModel): string {
 function itemLine(m: EntryModel, base: number): Content {
 	const rest = m.fields
 		.slice(1)
-		.map((f) => f.value)
+		.map((f) => (f.key === 'onset' || f.key === 'abatement' ? f.label + ': ' + f.value : f.value))
 		.filter(Boolean);
 	// One item never splits across a page break.
 	return {
@@ -173,6 +173,9 @@ function definition(
 									patient.identifiers[0] ? identifierText(patient.identifiers[0]) : notStated
 								]
 							},
+							...(meta.statusLabel
+								? [{ text: t('document.status') + ': ' + meta.statusLabel, bold: true }]
+								: []),
 							...(patient.deceasedLabel ? [{ text: patient.deceasedLabel, bold: true }] : []),
 							...(doc.edited ? [{ text: t('summary.edited') }] : [])
 						],
@@ -231,6 +234,11 @@ function definition(
 	for (const p of prepared) {
 		const cap = plan.caps.get(p.section);
 		body.push({ text: p.title, bold: true, fontSize: base + 1, margin: [0, base * 0.4, 0, 1] });
+		if (p.section.unresolved.length)
+			body.push({
+				text: t('viewer.unresolvedInline', { count: p.section.unresolved.length }),
+				bold: true
+			});
 		if (p.models.length === 0) {
 			body.push({ text: stateLabel(p.section, t), italics: true });
 			continue;
@@ -385,6 +393,11 @@ function withFonts(node: Content, fonts: Draws[], used: Used): Content {
 	return walk(node);
 }
 
+// Even the final plan keeps every current medicine in its original section.
+function finalCap(p: PreparedSection): 0 | 'omit' {
+	return p.mustShow.length ? 0 : 'omit';
+}
+
 /** The order in which plans are tried: shrink, then trim, then omit. */
 export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	for (const fontSize of FONT_SIZES) yield { fontSize, caps: new Map() };
@@ -402,10 +415,7 @@ export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 		}
 	}
 	for (const p of trimmable) {
-		// Current medicines are must-show, so keep any section that contains one.
-		if (p.mustShow.length > 0) {
-			caps.set(p.section, 0);
-		} else caps.set(p.section, 'omit');
+		caps.set(p.section, finalCap(p));
 		yield { fontSize: floor, caps: new Map(caps) };
 	}
 }
@@ -435,8 +445,8 @@ export async function exportPdf(
 	const prepared = prepare(doc, ctx);
 	const measured = { pageCount: 0, continued: false };
 
-	const define = (plan: Plan) =>
-		printableContent(definition(doc, ctx, prepared, plan, options, measured)) as DocDefinition;
+	const define = (plan: Plan, sections = prepared) =>
+		printableContent(definition(doc, ctx, sections, plan, options, measured)) as DocDefinition;
 
 	// Noto Sans always; Noto Sans SC only when Noto Sans lacks a character.
 	const vfs: Record<string, string> = {};
@@ -454,8 +464,8 @@ export async function exportPdf(
 	deps.pdfMake.fonts = fonts.length > 1 ? { ...FONT_FILES } : { [FONTS[0]]: FONT_FILES.NotoSans };
 
 	let used: Used = new Set();
-	const build = (plan: Plan): DocDefinition => {
-		const def = define(plan);
+	const build = (plan: Plan, sections = prepared): DocDefinition => {
+		const def = define(plan, sections);
 		used = new Set();
 		withFonts(def.content, fonts, used);
 		// Said on the page too: whoever is handed it never saw the warning before the download.
@@ -478,6 +488,23 @@ export async function exportPdf(
 		if ((await measure(deps, def, measured)) <= 1) {
 			chosen = plan;
 			break;
+		}
+		if (plan.fontSize === FONT_SIZES[0]) {
+			// A lower bound, without optional rows or omission notices. If even
+			// this overflows, no intermediate plan can fit on one page.
+			const required = prepared
+				.filter((p) => p.mustShow.length)
+				.map((p) => ({
+					...p,
+					models: p.mustShow,
+					others: []
+				}));
+			const floor: Plan = { fontSize: FONT_SIZES[FONT_SIZES.length - 1], caps: new Map() };
+			if ((await measure(deps, build(floor, required), measured)) > 1) {
+				for (const p of prepared) if (p.others.length) floor.caps.set(p.section, finalCap(p));
+				last = floor;
+				break;
+			}
 		}
 	}
 	let overflow = false;

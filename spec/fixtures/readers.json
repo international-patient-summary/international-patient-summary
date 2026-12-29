@@ -21,7 +21,312 @@
 		{ "reference": "\u001c", "accepted": true },
 		{ "reference": "\u0085Patient/7\u0085", "accepted": true }
 	],
+	"nameChecks": [
+		{"left": "Straße", "right": "STRASSE", "same": true},
+		{"left": "STRAẞE", "right": "strasse", "same": true},
+		{"left": "ΟΣ", "right": "οσ", "same": true},
+		{"left": "I", "right": "ı", "same": false},
+		{"left": "かき", "right": "かぎ", "same": false}
+	],
 	"cases": [
+		{
+			"name": "resolved author names and identifier labels",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"id": "c",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/p"
+							},
+							"section": [],
+							"author": [
+								{
+									"reference": "Practitioner/a",
+									"display": "Stale display"
+								},
+								{
+									"reference": "Organization/b",
+									"display": "From display"
+								},
+								{
+									"reference": "Practitioner/missing",
+									"display": "Missing practitioner"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": "p",
+							"name": [
+								{
+									"family": "Example"
+								}
+							],
+							"identifier": [
+								{
+									"system": "urn:clinic",
+									"type": {
+										"text": "Record number"
+									},
+									"value": "A1"
+								},
+								{
+									"type": {
+										"text": "Passport"
+									},
+									"value": "B2"
+								},
+								{
+									"system": "https://fhir.nhs.uk/Id/nhs-number",
+									"value": "C3"
+								},
+								{
+									"system": "urn:local",
+									"value": "D4"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Practitioner",
+							"id": "a",
+							"name": [
+								{
+									"family": "Resolved"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Organization",
+							"id": "b"
+						}
+					}
+				]
+			},
+			"patient": "Example",
+			"listed": "Example",
+			"authors": [
+				"Resolved",
+				"From display",
+				"Missing practitioner"
+			],
+			"identifierLabels": [
+				"Record number",
+				"Passport",
+				"NHS number",
+				"urn:local"
+			]
+		},
+		{
+			"name": "an empty medication concept cannot mask the reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"id": "c",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/p"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "MedicationStatement/s"
+										},
+										{
+											"reference": "MedicationRequest/r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": "p",
+							"name": [
+								{
+									"family": "Example"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"id": "s",
+							"status": "active",
+							"medicationCodeableConcept": {},
+							"medicationReference": {
+								"reference": "Medication/m",
+								"display": "Stale display"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationRequest",
+							"id": "r",
+							"status": "active",
+							"intent": "order",
+							"medicationCodeableConcept": {
+								"text": " ",
+								"coding": [
+									{
+										"code": " "
+									}
+								]
+							},
+							"medicationReference": {
+								"reference": "Medication/m"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Medication",
+							"id": "m",
+							"code": {
+								"text": "Referenced medicine"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Example",
+			"listed": "Example",
+			"medications": [
+				"Referenced medicine",
+				"Referenced medicine"
+			]
+		},
+		{
+			"name": "a named medicine is not an absence statement from a competing reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"id": "c",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/p"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "MedicationStatement/s"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": "p",
+							"name": [
+								{
+									"family": "Example"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"id": "s",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Inline medicine"
+							},
+							"medicationReference": {
+								"reference": "Medication/m"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Medication",
+							"id": "m",
+							"code": {
+								"coding": [
+									{
+										"system": "http://hl7.org/fhir/uv/ips/CodeSystem/absent-unknown-uv-ips",
+										"code": "no-known-medications",
+										"display": "No known medicines"
+									}
+								]
+							},
+							"form": {
+								"text": "Other form"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Example",
+			"listed": "Example",
+			"medications": [
+				"Inline medicine"
+			]
+		},
 		{
 			"name": "a relative subject two entries could mean",
 			"bundle": {
@@ -2045,6 +2350,8 @@
 						"resource": {
 							"resourceType": "DiagnosticReport",
 							"id": "r",
+							"conclusion": "Repeat the panel",
+							"conclusionCode": [{ "text": "Alternate wording" }],
 							"code": {
 								"text": "Report"
 							},
@@ -2112,10 +2419,1330 @@
 			},
 			"patient": "Alpha",
 			"listed": "Alpha",
+			"unresolvedResults": 2,
 			"results": [
+				"Repeat the panel",
 				"Panel: 4.25",
 				"Part: 6.75",
 				"Member: 7.5"
+			]
+		},
+		{
+			"name": "U+FEFF before an unmatched absolute subject",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "\ufeffhttps://b.example/fhir/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "U+0085 before an unmatched absolute subject",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "\u0085https://b.example/fhir/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "U+200B before an unmatched absolute subject",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "\u200bhttps://b.example/fhir/Patient/7"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a schemeless path is not a relative subject",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "other.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "Unicode whitespace around a relative subject",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "\u0085Patient/7\u0085"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha"
+		},
+		{
+			"name": "contained panel and sibling member form a cycle",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DiagnosticReport/report"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"id": "report",
+							"conclusion": " ",
+							"conclusionCode": [{}, { "coding": [{ "display": "Review requested" }] }],
+							"status": "final",
+							"result": [
+								{
+									"reference": "#p"
+								}
+							],
+							"contained": [
+								{
+									"resourceType": "Observation",
+									"id": "p",
+									"code": {
+										"text": "Panel"
+									},
+									"status": "final",
+									"valueString": "Serum",
+									"hasMember": [
+										{
+											"reference": "#k"
+										}
+									]
+								},
+								{
+									"resourceType": "Observation",
+									"id": "k",
+									"code": {
+										"text": "Potassium"
+									},
+									"status": "final",
+									"valueQuantity": {
+										"value": 7.1
+									},
+									"hasMember": [
+										{
+											"reference": "#p"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"results": [
+				"Review requested",
+				"Panel: Serum",
+				"Potassium: 7.1"
+			]
+		},
+		{
+			"name": "a negation code on an active Flag does not empty Alerts",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "104605-1"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "Flag/f"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Flag",
+							"id": "f",
+							"status": "active",
+							"code": {
+								"coding": [
+									{
+										"system": "http://snomed.info/sct",
+										"code": "716186003",
+										"display": "Test flag"
+									}
+								]
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"alerts": [
+				"Test flag"
+			]
+		},
+		{
+			"name": "care plan titles then descriptions then categories",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "18776-5"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "CarePlan/0"
+										},
+										{
+											"reference": "CarePlan/1"
+										},
+										{
+											"reference": "CarePlan/2"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "CarePlan",
+							"id": "0",
+							"category": [
+								{
+									"text": "Assessment and plan"
+								}
+							],
+							"title": "Asthma plan",
+							"description": "Details"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "CarePlan",
+							"id": "1",
+							"category": [
+								{
+									"text": "Assessment and plan"
+								}
+							],
+							"description": "Review next week"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "CarePlan",
+							"id": "2",
+							"category": [
+								{
+									"text": "Assessment and plan"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"planOfCare": [
+				"Asthma plan",
+				"Review next week",
+				"Assessment and plan"
+			]
+		},
+		{
+			"name": "a report keeps temporal results and flags a missing panel member",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DiagnosticReport/r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"id": "r",
+							"code": {
+								"text": "Report"
+							},
+							"result": [
+								{
+									"reference": "Observation/p"
+								}
+							],
+							"status": "final"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "p",
+							"code": {
+								"text": "Estimated date"
+							},
+							"component": [
+								{
+									"code": {
+										"text": "Sample time"
+									},
+									"valueTime": "08:09:10.0400"
+								},
+								{
+									"code": {
+										"text": "Interval"
+									},
+									"valuePeriod": {
+										"start": "2026-12-31T23:59:59.9900-05:00",
+										"end": "2027-01-01T00:00:00.0100-05:00"
+									}
+								},
+								{
+									"code": {
+										"text": "Start only"
+									},
+									"valuePeriod": {
+										"start": "2026-02"
+									}
+								},
+								{
+									"code": {
+										"text": "End only"
+									},
+									"valuePeriod": {
+										"end": "2026-03"
+									}
+								}
+							],
+							"hasMember": [
+								{
+									"reference": "Observation/m"
+								},
+								{
+									"reference": "Observation/missing"
+								}
+							],
+							"status": "final",
+							"valueDateTime": "2027-03-07"
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "m",
+							"code": {
+								"text": "Recorded instant"
+							},
+							"hasMember": [
+								{
+									"reference": "Observation/p"
+								}
+							],
+							"status": "final",
+							"valueDateTime": "2026-12-31T23:59:59.0000001230Z"
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"unresolvedResults": 1,
+			"results": [
+				"Estimated date: 2027-03-07",
+				"Sample time: 08:09:10.0400",
+				"Interval: 2026-12-31T23:59:59.9900-05:00 – 2027-01-01T00:00:00.0100-05:00",
+				"Start only: 2026-02 – …",
+				"End only: … – 2026-03",
+				"Recorded instant: 2026-12-31T23:59:59.0000001230Z"
+			],
+			"resultsEnUS": [
+				"Estimated date: Mar 7, 2027",
+				"Sample time: 08:09:10.0400",
+				"Interval: Dec 31, 2026 23:59:59.9900 -05:00 to Jan 1, 2027 00:00:00.0100 -05:00",
+				"Start only: From Feb 2026",
+				"End only: Until Mar 2026",
+				"Recorded instant: Dec 31, 2026 23:59:59.0000001230 UTC"
+			]
+		},
+		{
+			"name": "condition onset and end and allergy onset keep the supplied bounds",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "11450-4"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "Condition/2"
+										},
+										{
+											"reference": "Condition/3"
+										},
+										{
+											"reference": "Condition/4"
+										},
+										{
+											"reference": "Condition/5"
+										},
+										{
+											"reference": "Condition/6"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "AllergyIntolerance/7"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "2",
+							"code": {
+								"text": "Age"
+							},
+							"onsetAge": {
+								"value": 3,
+								"unit": "years"
+							},
+							"abatementAge": {
+								"value": 6,
+								"unit": "years"
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "3",
+							"code": {
+								"text": "Range"
+							},
+							"onsetRange": {
+								"low": {
+									"value": 7,
+									"unit": "years"
+								},
+								"high": {
+									"value": 9,
+									"unit": "years"
+								}
+							},
+							"abatementRange": {
+								"high": {
+									"value": 12,
+									"unit": "years"
+								}
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "4",
+							"code": {
+								"text": "Period"
+							},
+							"onsetPeriod": {
+								"start": "2011",
+								"end": "2013"
+							},
+							"abatementPeriod": {
+								"end": "2016"
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "5",
+							"code": {
+								"text": "Text"
+							},
+							"onsetString": "childhood",
+							"abatementString": "teens",
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Condition",
+							"id": "6",
+							"code": {
+								"text": "Date"
+							},
+							"onsetDateTime": "2018",
+							"abatementDateTime": "2020",
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"id": "7",
+							"code": {
+								"text": "Allergen"
+							},
+							"onsetRange": {
+								"low": {
+									"value": 2,
+									"unit": "years"
+								}
+							},
+							"patient": {
+								"reference": "Patient/7"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"timing": [
+				[
+					"3 years",
+					"6 years"
+				],
+				[
+					"7 years–9 years",
+					"≤12 years"
+				],
+				[
+					"2011–2013",
+					"…–2016"
+				],
+				[
+					"childhood",
+					"teens"
+				],
+				[
+					"2018",
+					"2020"
+				],
+				[
+					"≥2 years"
+				]
+			],
+			"timingEnUS": [
+				[
+					"3 years",
+					"6 years"
+				],
+				[
+					"7 years to 9 years",
+					"At most 12 years"
+				],
+				[
+					"2011 to 2013",
+					"Until 2016"
+				],
+				[
+					"childhood",
+					"teens"
+				],
+				[
+					"2018",
+					"2020"
+				],
+				[
+					"At least 2 years"
+				]
+			],
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Allergen"
+				]
+			}
+		},
+		{
+			"name": "medication, procedure and device periods retain both bounds",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "MedicationStatement/x"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "47519-4"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "Procedure/x"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "46264-8"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DeviceUseStatement/x"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"id": "x",
+							"status": "completed",
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"medicationCodeableConcept": {
+								"text": "Example medication"
+							},
+							"effectivePeriod": {
+								"start": "2014",
+								"end": "2016"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Procedure",
+							"id": "x",
+							"status": "completed",
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"code": {
+								"text": "Example procedure"
+							},
+							"performedPeriod": {
+								"end": "2018"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DeviceUseStatement",
+							"id": "x",
+							"status": "completed",
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"device": {
+								"display": "Example device"
+							},
+							"timingPeriod": {
+								"start": "2020"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"periods": [
+				"2014 – 2016",
+				"… – 2018",
+				"2020 – …"
+			],
+			"periodsEnUS": [
+				"2014 to 2016",
+				"Until 2018",
+				"From 2020"
+			]
+		},
+		{
+			"name": "consent exceptions, vaccine forecasts and panel interpretations retain their own context",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "42348-3"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "Consent/c"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "18776-5"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "ImmunizationRecommendation/v"
+										}
+									]
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "DiagnosticReport/r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Consent",
+							"id": "c",
+							"status": "active",
+							"category": [
+								{
+									"text": "Example directive"
+								}
+							],
+							"scope": {
+								"text": "Treatment"
+							},
+							"provision": {
+								"type": "permit",
+								"action": [
+									{
+										"text": "Access"
+									}
+								],
+								"code": [
+									{
+										"text": "Report"
+									}
+								],
+								"period": {
+									"end": "2025"
+								},
+								"provision": [
+									{
+										"type": "deny",
+										"code": [
+											{
+												"text": "Notes"
+											}
+										]
+									},
+									{
+										"type": "permit",
+										"code": [
+											{
+												"text": "Results"
+											}
+										]
+									}
+								]
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "ImmunizationRecommendation",
+							"id": "v",
+							"patient": {
+								"reference": "Patient/7"
+							},
+							"date": "2025-04-01",
+							"recommendation": [
+								{
+									"vaccineCode": [
+										{
+											"text": "Vaccine A"
+										},
+										{
+											"text": "Vaccine B"
+										}
+									],
+									"forecastStatus": {
+										"text": "Due"
+									}
+								},
+								{
+									"targetDisease": {
+										"text": "Target C"
+									},
+									"forecastStatus": {
+										"coding": [
+											{
+												"display": "Contraindicated"
+											}
+										]
+									}
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"id": "r",
+							"status": "final",
+							"code": {
+								"text": "Report"
+							},
+							"result": [
+								{
+									"reference": "Observation/o"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "o",
+							"status": "final",
+							"code": {
+								"text": "Panel"
+							},
+							"valueInteger": 7,
+							"interpretation": [
+								{
+									"text": "First"
+								},
+								{
+									"text": "Second"
+								}
+							],
+							"component": [
+								{
+									"code": {
+										"text": "Part"
+									},
+									"valueInteger": 3,
+									"interpretation": [
+										{
+											"text": "Third"
+										},
+										{
+											"text": "Fourth"
+										}
+									]
+								},
+								{
+									"code": {
+										"text": "Without value"
+									},
+									"interpretation": [
+										{
+											"text": "Fifth"
+										},
+										{
+											"text": "Sixth"
+										}
+									]
+								}
+							],
+							"hasMember": [
+								{
+									"reference": "Observation/m"
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Observation",
+							"id": "m",
+							"status": "final",
+							"code": {
+								"text": "Member"
+							},
+							"valueInteger": 4,
+							"interpretation": [
+								{
+									"text": "Seventh"
+								},
+								{
+									"text": "Eighth"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"planOfCare": [
+				"Vaccine A, Vaccine B — Due; Target C — Contraindicated"
+			],
+			"consent": [
+				"permit 1 Access, Report, … – 2025",
+				"deny 1.1 Notes",
+				"permit 1.2 Results"
+			],
+			"consentEnUS": "1 Permit: Access, Report, … – 2025; 1.1 Deny: Notes; 1.2 Permit: Results",
+			"results": [
+				"Panel: 7 First; Second",
+				"Part: 3 Third; Fourth",
+				"Without value: Fifth; Sixth",
+				"Member: 4 Seventh; Eighth"
 			]
 		}
 	]

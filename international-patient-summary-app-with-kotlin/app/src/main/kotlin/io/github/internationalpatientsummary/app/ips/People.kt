@@ -3,6 +3,7 @@
 package io.github.internationalpatientsummary.app.ips
 
 import java.text.Normalizer
+import java.time.LocalDate
 import java.util.Locale
 
 object People {
@@ -30,7 +31,7 @@ object People {
             // The earlier one stays the root, so the order is kept.
             if (ra != rb) parent[maxOf(ra, rb)] = minOf(ra, rb)
         }
-        val firstWithKey = HashMap<String, Int>()
+        val firstWithKey = HashMap<Key, Int>()
         summaries.forEachIndexed { index, summary ->
             keys(summary.patient).forEach { key ->
                 val earlier = firstWithKey.putIfAbsent(key, index)
@@ -45,7 +46,7 @@ object People {
     /**
      * A name compared ignoring case, accents, width and spacing: compatibility
      * decomposed (NFKD), accents dropped, runs of white space made one space,
-     * lower case.
+     * case folded including sharp s and final sigma as on iOS.
      */
     fun nameKey(name: String): String =
         Normalizer.normalize(name, Normalizer.Form.NFKD)
@@ -53,6 +54,8 @@ object People {
             .replace(SPACES, " ")
             .trim()
             .lowercase(Locale.ROOT)
+            .replace("ß", "ss")
+            .replace('ς', 'σ')
 
     /**
      * [decomposed] without the marks that follow a Latin, Greek or Cyrillic letter. In
@@ -71,20 +74,26 @@ object People {
         else -> false
     }
 
+    // Escaped control characters in either field cannot move the boundary between them.
+    private sealed interface Key {
+        data class Identifier(val system: String, val value: String) : Key
+        data class NameAndBirthDate(val name: String, val birthDate: LocalDate) : Key
+    }
+
     /** What links a patient to others; none for a summary whose patient does not resolve. */
-    private fun keys(patient: PatientInfo?): Set<String> {
+    private fun keys(patient: PatientInfo?): Set<Key> {
         if (patient == null) return emptySet()
-        val keys = HashSet<String>()
+        val keys = HashSet<Key>()
         patient.identifiers.forEach { identifier ->
             // An identifier without a system names nothing in particular.
             val system = identifier.systemUri ?: return@forEach
-            keys.add("id\u0000$system\u0000${identifier.value.trim()}")
+            keys.add(Key.Identifier(system, identifier.value.trim()))
         }
         val name = patient.name?.let(::nameKey)?.takeIf { it.isNotEmpty() }
         // Require a full date that exists, so neither a partial one nor a mistyped one
         // merges distinct patients.
         val born = Format.calendarDay(patient.birthDate?.trim())
-        if (name != null && born != null) keys.add("nb\u0000$name\u0000$born")
+        if (name != null && born != null) keys.add(Key.NameAndBirthDate(name, born))
         return keys
     }
 

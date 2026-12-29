@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Hali</string>
+    <string name="detail_permit">Imeruhusiwa</string>
+    <string name="detail_deny">Imekataliwa</string>
+    <string name="detail_consent">Idhini</string>
+    <string name="detail_reference_range">Kiwango cha kawaida</string>
     <string name="detail_criticality">Kiwango cha hatari</string>
     <string name="detail_reactions">Mimenyuko</string>
     <string name="detail_dosage">Kipimo</string>
     <string name="detail_date">Tarehe</string>
+    <string name="detail_onset">Ilianza</string>
+    <string name="detail_abatement">Iliisha</string>
     <string name="detail_value">Thamani</string>
     <string name="detail_interpretation">Tafsiri</string>
     <string name="code_active">Hai</string>

@@ -53,6 +53,22 @@ final class MemoryKeys: StoreKeys {
         (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
     }
 
+    @Test func previouslySavedDepthSurvivesRestart() throws {
+        let original = CheckTests.data(CheckTests.minimal())
+        let nested = String(repeating: "[", count: 127) + "4.00" + String(repeating: "]", count: 127)
+        let bytes = Data("{\"extra\":\(nested),".utf8) + original.dropFirst()
+        guard case .failure(.notJSON) = Document.open(bytes) else {
+            Issue.record("A fresh import must respect the service depth limit")
+            return
+        }
+        let bundle = try check(bytes, restoring: true).get()
+        let saved = Document(data: bytes, bundle: bundle)
+        try store().save([saved], relationships: [saved.id: .parent])
+        let restored = store().load()
+        #expect(restored.documents.map(\.data) == [bytes])
+        #expect(restored.relationships[saved.id] == .parent)
+    }
+
     @Test func whatIsSavedComesBackAfterARestart() throws {
         let documents = try examples()
         try store().save(documents, relationships: [documents[0].id: .parent, documents[3].id: .me])

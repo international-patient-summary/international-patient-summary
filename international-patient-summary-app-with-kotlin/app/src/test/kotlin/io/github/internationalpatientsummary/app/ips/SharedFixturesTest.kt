@@ -8,6 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
 
@@ -16,6 +17,30 @@ class SharedFixturesTest {
     private val fixtures = Json.parseToJsonElement(File("../../spec/fixtures/readers.json").readText())
         .jsonObject
     private val cases = fixtures.getValue("cases") as JsonArray
+
+    @Test fun jsonBoundariesAgreeBeforeTheBundleCheck() {
+        for (probe in fixtures.getValue("jsonChecks") as JsonArray) {
+            val text = probe.jsonObject.getValue("text").jsonPrimitive.content
+            val accepted = probe.jsonObject.getValue("accepted").jsonPrimitive.content.toBoolean()
+            val refusal = assertThrows(RefusedException::class.java) { IpsCheck.parse(text.toByteArray()) }.refusal
+            assertEquals(probe.jsonObject.getValue("name").jsonPrimitive.content,
+                if (accepted) Refusal.NOT_A_BUNDLE else Refusal.NOT_JSON, refusal)
+        }
+    }
+
+    @Test fun namesGroupWithTheSameFullBirthDate() {
+        for (pair in fixtures.getValue("nameChecks") as JsonArray) {
+            val left = pair.jsonObject.getValue("left").jsonPrimitive.content
+            val right = pair.jsonObject.getValue("right").jsonPrimitive.content
+            val same = pair.jsonObject.getValue("same").jsonPrimitive.content.toBooleanStrict()
+            val patients = listOf(left, right, right).mapIndexed { index, name ->
+                val date = if (index == 2) "2000-01-02" else "2000-01-01"
+                Summary(index.toLong(), byteArrayOf(), PatientInfo(name, date, null, emptyList()),
+                    DocumentInfo(null, null, emptyList()), emptyList(), AllergyAlert(false, emptyList()))
+            }
+            assertEquals(left, if (same) 2 else 3, People.group(patients).size)
+        }
+    }
 
     @Test fun subjectUsesUnicodeWhitespace() {
         for (check in fixtures.getValue("subjectChecks") as JsonArray) {
@@ -51,7 +76,14 @@ class SharedFixturesTest {
             val summary = SummaryReader.open(case.getValue("bundle").toString().toByteArray(), 1)
             val patient = case.getValue("patient").takeUnless { it == JsonNull }?.jsonPrimitive?.content
             assertEquals(name, patient, summary.patient?.name)
-            for (key in listOf(SectionKey.MEDICATIONS, SectionKey.DEVICES)) {
+            (case["authors"] as? JsonArray)?.let { expected ->
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, summary.document.authors)
+            }
+            (case["identifierLabels"] as? JsonArray)?.let { expected ->
+                val labels = summary.patient?.identifiers?.map { it.type ?: it.system }
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, labels)
+            }
+            for (key in listOf(SectionKey.MEDICATIONS, SectionKey.DEVICES, SectionKey.ALERTS, SectionKey.PLAN_OF_CARE)) {
                 val expected = case[key.key] as? JsonArray ?: continue
                 val section = summary.sections.first { it.key == key }
                 assertEquals(name, SectionState.KNOWN, section.state)
@@ -60,7 +92,30 @@ class SharedFixturesTest {
             (case["results"] as? JsonArray)?.let { expected ->
                 val results = summary.sections.first { it.key == SectionKey.RESULTS }
                 val row = results.entries.single() as Entry.Resolved
+                assertEquals(name, case["unresolvedResults"]?.jsonPrimitive?.content?.toInt() ?: 0, row.unresolvedResults)
                 assertEquals(name, expected.joinToString("; ") { it.jsonPrimitive.content }, row.details.single { it.kind == DetailKind.VALUE }.value)
+            }
+            (case["consent"] as? JsonArray)?.let { expected ->
+                val row = summary.sections.first { it.key == SectionKey.ADVANCE_DIRECTIVES }.entries.single() as Entry.Resolved
+                val decisions = row.details.filter { it.kind in setOf(DetailKind.PERMIT, DetailKind.DENY, DetailKind.CONSENT) }
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, decisions.map { it.kind.name.lowercase() + " " + it.value })
+            }
+            (case["periods"] as? JsonArray)?.let { expected ->
+                val rows = summary.sections.flatMap { it.entries }.filterIsInstance<Entry.Resolved>()
+                val dates = rows.map { row -> row.details.single { it.kind == DetailKind.DATE } }
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, dates.map { it.displayValue(java.util.Locale.US) })
+                assertEquals(name, listOf("2014", null, "2020"), dates.map { it.sortDate })
+            }
+            (case["timing"] as? JsonArray)?.let { expected ->
+                val rows = summary.sections.filter { it.key == SectionKey.PROBLEMS || it.key == SectionKey.ALLERGIES }
+                    .flatMap { it.entries }
+                val actual = rows.map { row ->
+                    (row as Entry.Resolved).details.filter { it.kind == DetailKind.ONSET || it.kind == DetailKind.ABATEMENT }
+                        .map { it.value.filterNot(Char::isWhitespace) }
+                }
+                assertEquals(name, expected.map { pair ->
+                    (pair as JsonArray).map { it.jsonPrimitive.content.filterNot(Char::isWhitespace) }
+                }, actual)
             }
             val allergies = case["allergies"] as? JsonObject ?: continue
             val section = summary.sections.first { it.key == SectionKey.ALLERGIES }

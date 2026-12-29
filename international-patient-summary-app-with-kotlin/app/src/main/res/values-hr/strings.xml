@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
+    <string name="detail_permit">Dopušteno</string>
+    <string name="detail_deny">Odbijeno</string>
+    <string name="detail_consent">Pristanak</string>
+    <string name="detail_reference_range">Referentni raspon</string>
     <string name="detail_criticality">Kritičnost</string>
     <string name="detail_reactions">Reakcije</string>
     <string name="detail_dosage">Doziranje</string>
     <string name="detail_date">Datum</string>
+    <string name="detail_onset">Početak</string>
+    <string name="detail_abatement">Završetak</string>
     <string name="detail_value">Vrijednost</string>
     <string name="detail_interpretation">Tumačenje</string>
     <string name="code_active">Aktivan</string>

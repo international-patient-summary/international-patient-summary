@@ -6,9 +6,23 @@ drift apart unseen. They cover the identity and safety rules: ambiguous, version
 contained references, and what an `emptyReason` may claim (viewer spec §6.2 and §6.4,
 mobile spec M-READ-1 and M-VIEW-5, service spec S-API-7).
 
+The top-level `jsonChecks` array supplies source text so that no test
+harness normalizes escapes, duplicate keys or numeric tokens. Each accepted
+case is valid JSON but fails the first IPS check (`not_a_bundle`). Rejected
+cases fail during JSON input. Test keys and values for paired surrogates
+and count at most 127 open containers, including empty arrays and objects.
+
+Both mobile apps read `nameChecks` with equal and different full birth dates.
+Compare sharp s and final sigma across case variants while keeping dotless i
+and Japanese voicing distinct. Grouping never changes the source names.
+
 The top-level `subjectChecks` array supplies reference strings and expected
 acceptance to all four structural checks. Blank means Unicode White_Space
 only, including U+0085 and excluding U+FEFF and U+001C.
+
+For a medicine with competing inputs, the same readable concept supplies
+both the entry name and its absence status. An empty inline concept leaves
+the referenced medicine visible.
 
 Each case has:
 
@@ -17,8 +31,12 @@ Each case has:
 | `bundle`    | The document                                                               |
 | `patient`   | The family name of the patient an opened document shows, or `null` for none |
 | `listed`    | The family name a list names (viewer and service), or `null` for none       |
-| `medications`, `devices` | When given, the ordered entry names in a known section |
-| `results` | Ordered labelled values in a report, including a direct value, an inline component and a linked member with a cycle |
+| `authors` | Ordered names, with resolved names preferred to reference displays |
+| `identifierLabels` | Identifier types, then system labels or URIs in source order |
+| `medications`, `devices`, `alerts`, `planOfCare` | When given, the ordered entry names in a known section |
+| `results` | Report conclusion (text or coded fallback) followed by ordered values, including a direct value, an inline component and a linked member with a cycle |
+| `resultsEnUS` | Optional localized viewer wording for the same results. Mobile result values keep the written dates, times and offsets. |
+| `unresolvedResults` | Number of broken or wrong-type links in the report and panels, zero by default. Count the links of each visited panel once. |
 | `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while
@@ -33,8 +51,30 @@ shown on opening but is not named in a list.
 | Service | `tests/main/api.rs` `a_list_agrees_with_the_shared_reader_fixtures`    |
 
 The reference cases include surrounding whitespace, unfamiliar schemes and
-network paths. A wrong-type target cannot name a medicine or device, and a
+network paths. A single leading slash is accepted on Type/id. A path prefix
+or an invisible non-whitespace prefix cannot match by suffix. Contained
+panels resolve siblings in the same report and stop on cycles. RR-7 covers
+an estimated date, a fractional time, an instant, both kinds of open period
+and a closed period spanning midnight. A missing member leaves those results visible. A Flag cannot
+empty Alerts, and CarePlan names prefer title, description, then category. A wrong-type target cannot name a medicine or device, and a
 report referring to an allergy cannot suppress it in the banner.
+
+RR-8 checks condition onset and abatement followed by allergy onset.
+The `timing` arrays give the values in document order, with onset before
+abatement. Mobile readers compare the bounds ignoring spacing. The viewer
+uses the US English wording in `timingEnUS`. Cases cover dates, open and closed
+periods, ages, one-sided and two-sided ranges, and free text.
+
+RR-9 checks closed, end-only and start-only periods for a medication,
+procedure and device in document order. The mobile apps use an ellipsis
+for an open bound. The viewer uses the localized wording in `periodsEnUS`.
+
+The second RR-9 document pairs a permission with nested exceptions,
+including a denial. Mobile tests compare each decision and its context in
+`consent`. The viewer checks the formatted `consentEnUS`. Plan of Care
+includes several forecasts with different statuses. A report checks repeated
+interpretations on a panel, components with and without a value, and a
+linked member.
 
 Add a case here when a reading rule is added or a disagreement is found.
 
@@ -51,10 +91,7 @@ and what the PDF box says:
 - An allergies section with a narrative and no entries (RR-2).
 - A high-criticality allergy with no `code` and no reaction substance (RR-3; with one is in `readers.json`).
 - A `MedicationRequest` with `doNotPerform: true` (RR-4).
-- A report with a result and a conclusion; a panel with members; a value beside components (RR-5).
 - Two dosages without text; one with text after one without; one with only a day or time (RR-6).
-- An estimated delivery date as `valueDateTime` (RR-7); an `onsetAge` with an `abatementAge` (RR-8).
-- A consent that refuses; a vaccine forecast of "Contraindicated"; two interpretations (RR-9).
 
 Text that is not JSON (`4d`, `NaN`, `0x1p3`, an unquoted word) cannot be held in a JSON file as a
 `bundle`, so each reader tests it as a string (AU13).

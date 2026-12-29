@@ -4,7 +4,9 @@
 
 The [mobile parity workflow](../../.github/workflows/mobile-parity.yml) compares
 §1–§7 byte for byte and regenerates both apps' language resources from the shared
-source. The generated files must match the checkout.
+source. The generated files must match the checkout. Changes to
+`tools/check_coverage.py` trigger both mobile checks on pull requests and
+pushes to `main`.
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
@@ -21,15 +23,18 @@ can report a successful build after the APK installer reports that the
 device is still booting.
 
 JVM tests are in `app/src/test/kotlin/io/github/internationalpatientsummary/app/`.
-The instrumented test, `SmokeTest` in `app/src/androidTest/kotlin/io/github/internationalpatientsummary/app/`,
-drives the real app with Compose UI Test: from an empty store (it deletes
-the store's files before the activity starts), Load examples, three person
-headings and five summaries, open Martha DeLarosa's newest, the banner and the
-high-criticality alert, Share → Share as PDF through the "Share the summary
-of" question (the PDF is written to `cacheDir/share/`, the share sheet
-opens, and when Back closes it the file is gone), then About, Clear all and
-the empty state. It is manual check 1 and part of 7, 10 and 14, without a
-person. `OnePagePdfTest`, beside it, makes the PDF of every example in US
+The Compose test `SmokeTest` in `app/src/androidTest/kotlin/io/github/internationalpatientsummary/app/`
+deletes the app's stored summaries before launching it. Use a disposable
+emulator. The test waits for window focus, loads the examples, scrolls to
+each of the three person headings and checks the five summaries by person.
+It opens Martha DeLarosa's newest summary and verifies her name and the
+high-criticality alert. It confirms Share as PDF and checks for the PDF in
+its own directory under `cacheDir/share/`. After closing the share sheet
+with Back, it checks that both the file and its directory are gone. Once the
+app has focus again, the test opens About, confirms Clear all and verifies
+the empty state. This covers manual check 1 and parts of 7, 10 and 14.
+
+`OnePagePdfTest`, beside it, makes the PDF of every example in US
 English, British English and Arabic with the platform's tools, and two
 crafted summaries (one trimmed to a page, one whose current medicines run
 on to three pages, each marked CONTINUED); with
@@ -47,23 +52,23 @@ on to three pages, each marked CONTINUED); with
 | M-LOAD-1, M-TAB-3     | `DocumentFilesTest` (reported size, exact limit and bounded stream read) |
 | M-LOAD-3              | `ips.SummaryReaderTest.everyExampleIsAcceptedWithItsPatient`; `ManifestTest.theExamplesShipInTheApp`; `SmokeTest.loadOpenAndClearAll` (the button loads all five) |
 | M-LIST-1              | `SummaryStoreTest.newestFirstAndClearAll`; `SmokeTest.loadOpenAndClearAll` (five rows) |
-| M-VIEW-1              | `ips.FormatTest.firstReadableNameInThePreferredCategory`, `datesNeverInventMissingParts`, `agesAreWholeYearsAndNeverGuessed`; `ips.SummaryReaderTest.readsPatientAndDocumentDetails`, `theBannerAlertListsHighCriticalityAllergies`, `aHighCriticalityAllergyWithNoNameStillRaisesTheAlert`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `SmokeTest.loadOpenAndClearAll` (banner name and alert on screen) |
-| M-VIEW-2              | `ips.SummaryReaderTest.readsPatientAndDocumentDetails`                   |
+| M-VIEW-1              | `ips.SharedFixturesTest.everyCaseReadsAsTheOtherReadersReadIt`, `ips.FormatTest.firstReadableNameInThePreferredCategory`, `datesNeverInventMissingParts`, `agesAreWholeYearsAndNeverGuessed`; `ips.SummaryReaderTest.readsPatientAndDocumentDetails`, `theBannerAlertListsHighCriticalityAllergies`, `aHighCriticalityAllergyWithNoNameStillRaisesTheAlert`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `SmokeTest.loadOpenAndClearAll` (banner name and alert on screen) |
+| M-VIEW-2              | `ips.SharedFixturesTest.everyCaseReadsAsTheOtherReadersReadIt`, `ips.SummaryReaderTest.readsPatientAndDocumentDetails`                   |
 | M-VIEW-3              | `ips.SummaryReaderTest.sectionsFollowCompositionOrder`, `missingRequiredSectionsComeLast` |
-| M-VIEW-4              | `ips.SharedFixturesTest.bloodTypingIncludesAllFourMembers`, `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays` |
+| M-VIEW-4              | `ips.SharedFixturesTest.bloodTypingIncludesAllFourMembers`, `ips.SummaryReaderTest.entriesCarryTheirDetails`, `bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `ips.FormatTest.quantitiesAreWrittenAsGiven`; `ips.SummaryReaderTest.eachReactionKeepsItsSeverityAndAScopedNoKnownStays`, `ips.SharedFixturesTest.everyCaseReadsAsTheOtherReadersReadIt`, `AppScreensTest.incompletePanelKeepsTimeAndOneNoticeOnScreen` |
 | M-VIEW-5              | `ips.SummaryReaderTest.noInfoSectionsAreUnavailable`, `emptyReasonsAndAbsentCodesMapToTheirStates`; `ips.IdentitySafetyTest` |
 | M-VIEW-6              | `ips.FormatTest.narrativeBecomesPlainText`, `narrativeIsReadAsTheOtherAppReadsIt`; `ips.SummaryReaderTest.narrativeWithoutEntriesIsKept`; `ips.OnePageTest.aNarrativeWithNoEntriesIsPrintedAfterTheStateInTheBoxAndTheBody`; `OnePagePdfJvmTest.anAllergyWrittenOnlyAsTextIsOnThePage` |
 | M-VIEW-7              | `ips.FormatTest.displayPrefersCodingDisplayThenTextThenSystemAndCode`, `statusIsAWordNotAUri`, `systemLabels` |
 | M-VIEW-8              | `ContentsTest.choosingAnEntryMovesToItsSection`, `anEntryNamesTheItemAfterTheBannerAndTheContents` |
 | M-TAB-4               | `AppViewModelTest.theOpenSummaryOutlivesARecreatedActivity` (summaries, relationships and the open summary are `AppViewModel` state); manual (fold) |
-| M-PEOPLE-1            | `ips.PeopleTest` (`theThreeMarthaDeLarosaExamplesAreOnePerson`, `nameAndBirthDateMatchIgnoringCaseAccentsAndSpacing`, `marksThatAreNotAccentsKeepNamesApart`, `theLinkIsTransitive`, `anIdentifierNeedsTheSameSystemAndValue`, `withoutAnIdentifierANameAndABirthDateAreBothNeeded`, `aSummaryWithoutAPatientIsAPersonOfItsOwn`, `groupsKeepTheOrderGiven`); `ips.PeopleDateTest` |
+| M-PEOPLE-1            | `ips.SharedFixturesTest.namesGroupWithTheSameFullBirthDate`, `ips.PeopleTest` (`theThreeMarthaDeLarosaExamplesAreOnePerson`, `nameAndBirthDateMatchIgnoringCaseAccentsAndSpacing`, `marksThatAreNotAccentsKeepNamesApart`, `theLinkIsTransitive`, `anIdentifierNeedsTheSameSystemAndValue`, `withoutAnIdentifierANameAndABirthDateAreBothNeeded`, `aSummaryWithoutAPatientIsAPersonOfItsOwn`, `groupsKeepTheOrderGiven`); `ips.PeopleDateTest` |
 | M-PEOPLE-2            | `SummaryStoreTest.peopleAreInTheOrderOfTheirNewestSummary`; `SmokeTest.loadOpenAndClearAll` (three headings, Martha's three rows); manual (TalkBack) |
 | M-PEOPLE-3            | `SummaryStoreTest.aRelationshipIsKeptWhenASummaryJoinsAndGoesWithTheLast`, `onlyOnePersonIsMe`; manual (menu, banner) |
 | M-PEOPLE-4            | `SummaryStoreTest.forgetAPersonForgetsTheirSummariesAndRelationshipOnly`; `AppScreensTest.relationshipsAndForgettingAPerson` (the count) |
 | M-SHARE-1             | `ips.SummaryReaderTest.keepsTheExactBytes`; `MainActivityTest.aShareThatCannotBeWrittenSaysSo`; `SmokeTest.loadOpenAndClearAll` (the menu offers the file and the PDF); manual |
 | M-SHARE-2             | `SmokeTest.loadOpenAndClearAll` (asked first with three people); manual (`AppViewModel.shareAsksFirst` is more than one person) |
 | M-PDF-1               | `ips.OnePageTest` (`sectionsAreInPdfPriorityOrderOutsideTheBox`, `priorityIsTheWebViewers`, `theBoxHasTheAlertsSectionThenAllergiesThenTheMissingNotice`, `everyFixtureHasAPage`, `paperIsLetterOnlyForUsEnglish`, `fileNameHasTheDocumentDateOnly`, `titleIsAddedAsAnIncrementalUpdate`); `ips.SummaryReaderTest.bannerScreenAndPdfKeepSourceDatesAndClinicalDecimals`; `OnePagePdfTest.everyExampleIsOnePageWithItsTitle`; manual 14 |
-| M-PDF-2               | `OnePagePdfJvmTest.planOfCareKeepsTheEntireCurrentDoseWhenTrimmed`, `reportPrintsDirectInlineAndLinkedResultsWithPrecision`, `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage`; `OnePagePdfJvmTest.anAllergyTextLongerThanAPageRunsOnAndLosesNothing` |
+| M-PDF-2               | `OnePagePdfJvmTest.planOfCareKeepsTheEntireCurrentDoseWhenTrimmed`, `reportPrintsDirectInlineAndLinkedResultsWithPrecision`, `ips.OnePageTest` (`plansAreTriedInTheWebViewersOrder`, `currentMedicationsAreMustShowAndTheRestMostRecentFirst`, `currentMedicationsAreNeverTrimmedAndTheSectionNeverReplaced`, `trimmedAndReplacedSectionsAreNamedOnTheNotShownLine`, `fitTakesTheFirstPlanOnOnePage`, `whatNeverTrimsRunsToASecondPageMarkedContinued`, `absentSectionsAreNotTrimmable`); `OnePagePdfTest.aLongSummaryIsTrimmedToOnePage`, `tooManyCurrentMedicinesRunToASecondPage`; `OnePagePdfJvmTest.anAllergyTextLongerThanAPageRunsOnAndLosesNothing`, `OnePagePdfJvmTest.incompletePanelKeepsTimeAndOneNoticeInPdf` |
 | M-PDF-3               | `ShareFilesTest` (isolated PDF/JSON lifetimes and cleanup); `SmokeTest.loadOpenAndClearAll`; manual 14 |
 | M-PRIV-1              | `ManifestTest` (source and merged manifest: no network permission, no backup; `theBackupRulesExcludeEveryDomain`; `theTestApkAsksForNoNetworkEither`); `ShareFilesTest` (same name for two patients, cancellation, delayed recipient, relaunch cleanup); `ShareLifetimeTest`; `MainActivityTest.aLeftoverShareIsRemovedAtEveryLaunchButNotWhileItsShareIsOpen`; summaries and relationships are written only by `EncryptedStore` |
 | M-PRIV-3              | `SummaryStoreTest.newestFirstAndClearAll`, `clearAllForgetsEveryRelationship`; `SmokeTest.loadOpenAndClearAll` (About, confirm, empty state); manual |

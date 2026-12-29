@@ -143,6 +143,31 @@ function readableBundle(source: Bundle): Bundle {
 	return copy;
 }
 
+/** Check report and panel links once per resource, including cyclic panels. */
+function missingResults(entries: ResolvedEntry[], resolve: IpsDocument['resolve']): string[] {
+	const pending = entries.flatMap((entry) => (entry.resource ? [entry.resource] : []));
+	const seen = new Set<FhirResource>();
+	const missing: string[] = [];
+	while (pending.length) {
+		const node = pending.pop()!;
+		if (seen.has(node)) continue;
+		seen.add(node);
+		const refs =
+			node.resourceType === 'DiagnosticReport'
+				? node.result
+				: node.resourceType === 'Observation'
+					? node.hasMember
+					: undefined;
+		if (!Array.isArray(refs)) continue;
+		for (const ref of refs) {
+			const target = resolve(ref?.reference, undefined, node);
+			if (target?.resourceType === 'Observation') pending.push(target);
+			else missing.push(ref?.reference ?? ref?.display ?? '');
+		}
+	}
+	return missing;
+}
+
 /**
  * Turn parsed JSON or YAML into an IpsDocument. Throws DocumentError when the
  * input is not something the viewer can render (not a document Bundle, no
@@ -256,6 +281,7 @@ export function buildDocument(data: unknown): IpsDocument {
 				absentKinds.add(kind);
 			} else resolved.push(entry);
 		}
+		for (const missing of missingResults(resolved, resolve)) unresolved.push(missing);
 		for (const reference of unresolved)
 			checks.push({
 				severity: 'warning',

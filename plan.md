@@ -11,6 +11,36 @@ Ship the offline viewer first. The current apps can import, display, group and s
 
 The [release checklist](tasks.md) puts data integrity and privacy ahead of new capabilities.
 
+## Reader checks, 29 December 2026
+
+Check author names, identifier labels and competing medication fields
+against the same documents on iOS, Android and the web. Verify that
+case variants agree on both phones under the existing M-PEOPLE-1 rule.
+The broader decision about grouping people by name and birth date remains
+with the owner (D2). Localize the introduction's two reference headings
+and retain bookmarks on all pages that used the English headings.
+
+Use the service's existing limit of 127 open containers for all imports.
+Check the original JSON text for unpaired surrogate escapes, including
+values overwritten by a repeated key. Preserve earlier mobile imports
+when reopening the encrypted store. Confirm that long, broken narratives
+remain readable without repeated searches for missing closing markers.
+Check service list field sizes in bytes, keep full reads intact and enforce
+the viewer's UUID format. Test tour sign-out and reset with requests still
+pending. Check Arabic result direction, Latin accents and the explicit
+home filename in website search.
+
+## Release follow-up, 28 December 2026
+
+The [second audit review](tasks.md#second-audit-review-28-december-2026)
+covers the remaining work from the 25 December branch. Verify the readers
+against the same condition and allergy timing, report conclusions,
+temporal results, open and closed periods, broken links, contained panels,
+malformed subject paths and month-end dates.
+Verify nested consent decisions, repeated interpretations and vaccine
+forecast statuses in all three readers and human-readable exports.
+Clinical wording, language review and device checks still gate release.
+
 ## Audit work, from 2026-12-22
 
 The audit of 22 December covered every project, not only the apps. Its tasks, AU1 to AU40, are in [tasks.md](tasks.md), with the evidence for each that is open. The release goals above depend on them: a reader cannot yet trust the displayed record (goal 1) while a mobile screen can leave out a dose or a result without saying so.

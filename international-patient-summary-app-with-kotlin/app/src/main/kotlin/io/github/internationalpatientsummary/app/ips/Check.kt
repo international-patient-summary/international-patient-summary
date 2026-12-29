@@ -65,12 +65,18 @@ object IpsCheck {
      *
      * @throws RefusedException with the first refusal that applies.
      */
-    fun parse(bytes: ByteArray): JsonObject {
+    fun parse(bytes: ByteArray): JsonObject = parse(bytes, restoring = false)
+
+    /** Only for documents authenticated by the store, including imports from earlier releases. */
+    internal fun parseSaved(bytes: ByteArray): JsonObject = parse(bytes, restoring = true)
+
+    private fun parse(bytes: ByteArray, restoring: Boolean): JsonObject {
         if (bytes.size > MAX_BYTES) throw RefusedException(Refusal.TOO_LARGE)
         val element = try {
             val start = if (bytes.size >= 3 && bytes.copyOfRange(0, 3).contentEquals(UTF8_BOM)) 3 else 0
             // A decoder of its own reports invalid UTF-8; String() would replace it.
             val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes, start, bytes.size - start)).toString()
+            if (!restoring && !validInput(text)) throw RefusedException(Refusal.NOT_JSON)
             Json.parseToJsonElement(text).also { if (!isStrict(it)) throw RefusedException(Refusal.NOT_JSON) }
         } catch (_: CharacterCodingException) {
             throw RefusedException(Refusal.NOT_JSON)
@@ -81,6 +87,40 @@ object IpsCheck {
         check(element)?.let { throw RefusedException(it) }
         return element as JsonObject
     }
+
+    // Check the source before decoding collapses duplicate keys or materializes a deep tree.
+    // UTF-8 decoding already validated literal characters. Only escapes can be lone surrogates.
+    private fun validInput(text: String): Boolean {
+        var quoted = false
+        var depth = 0
+        var i = 0
+        while (i < text.length) {
+            val c = text[i++]
+            if (c < ' ' && (quoted || c != '\t' && c != '\n' && c != '\r')) return false
+            when {
+                c == '"' -> quoted = !quoted
+                quoted && c == '\\' -> {
+                    val escape = text.getOrNull(i++) ?: return false
+                    if (escape < ' ') return false
+                    if (escape != 'u') continue
+                    val unit = hexUnit(text, i) ?: return false
+                    i += 4
+                    if (unit.isLowSurrogate()) return false
+                    if (unit.isHighSurrogate()) {
+                        if (!text.startsWith("\\u", i) || hexUnit(text, i + 2)?.isLowSurrogate() != true) return false
+                        i += 6
+                    }
+                }
+                !quoted && (c == '{' || c == '[') -> if (++depth > 127) return false
+                !quoted && (c == '}' || c == ']') -> depth--
+            }
+        }
+        // The JSON parser still checks the grammar, closing delimiters and other escapes.
+        return true
+    }
+
+    private fun hexUnit(text: String, start: Int): Char? =
+        if (start + 4 > text.length) null else text.substring(start, start + 4).toIntOrNull(16)?.toChar()
 
     private val BARE_TOKEN = Regex("""true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?""")
 

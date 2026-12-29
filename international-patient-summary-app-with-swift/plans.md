@@ -4,6 +4,30 @@ How the specification (spec/index.md) gets built. [tasks.md](tasks.md) is the
 checklist. Each phase ships on its own; later phases come from spec §1.1,
 the MyIPS ideas this version leaves for later. Each is a spec change first.
 
+## Reader checks, 29 December 2026
+
+Prefer the resolved author and the identifier type in all three readers.
+Use the same medicine for naming and absence. Ignore empty inline concepts
+and keep a competing reference from hiding a named medicine.
+Compare both parts of a patient identifier independently. Exercise name
+matching on the same date and on different dates with both mobile apps.
+
+Use the service's 127-level JSON limit for imports. Preserve the previous
+128-level limit for authenticated summaries so an update cannot discard them.
+Remember missing comment, script and style closers within one narrative.
+
+## Second audit review, 28 December 2026
+
+Use the same fixtures for report conclusions, contained panels, exact subject matching, Alerts
+and Plan of Care. Keep the original decimal tokens when reading fixtures.
+Exercise consent exceptions, vaccine forecasts and repeated interpretations
+in shared cases and verify the words on screen and in the PDF.
+Use shared cases for period bounds and for condition and allergy timing.
+Check labelled ages and ranges on screen and in the PDF.
+Keep temporal values and a missing-link notice on the same row as the
+report or panel, on screen and in PDFs.
+Check age at the end of February and flag duplicate translations for review.
+
 ## Release readiness
 
 Exercise the same linked and mixed result cases on screen and in PDF

@@ -174,15 +174,107 @@ import UIKit
             allergies: #""entry":[]"#,
             more: #",{"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"DiagnosticReport/r"}]}"#,
             """
-            ,{"resource":{"resourceType":"DiagnosticReport","id":"r","result":[{"reference":"Observation/p"}]}},
+            ,{"resource":{"resourceType":"DiagnosticReport","id":"r","conclusion":"Follow up","result":[{"reference":"Observation/p"}]}},
              {"resource":{"resourceType":"Observation","id":"p","code":{"text":"Panel"},"valueQuantity":{"value":4.00},
               "component":[{"code":{"text":"Part"},"valueQuantity":{"value":6.000}}],
               "hasMember":[{"reference":"Observation/m"}]}},
              {"resource":{"resourceType":"Observation","id":"m","code":{"text":"Member"},"valueQuantity":{"value":7.00}}}
             """)
         let text = seen(document).replacing(/\s+/, with: " ")
-        for token in ["Panel: 4.00", "Part: 6.000", "Member: 7.00"] {
+        for token in ["Follow up", "Panel: 4.00", "Part: 6.000", "Member: 7.00"] {
             #expect(text.contains(token))
+        }
+    }
+
+    @Test func decisionsForecastsAndMultipleInterpretationsStayOnScreenAndInPDF() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"42348-3"}]},"entry":[{"reference":"Consent/c"},{"reference":"Consent/d"}]},
+                  {"code":{"coding":[{"code":"18776-5"}]},"entry":[{"reference":"ImmunizationRecommendation/v"}]},
+                  {"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"Observation/o"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"Consent","id":"c","status":"active","scope":{"text":"Records"},
+                "provision":{"type":"deny","code":[{"text":"Disclosure"}]}}},
+              {"resource":{"resourceType":"Consent","id":"d","scope":{"text":"Scope"},"provision":{"type":"permit"}}},
+              {"resource":{"resourceType":"ImmunizationRecommendation","id":"v","recommendation":[
+                {"vaccineCode":[{"text":"Vaccine A"}],"forecastStatus":{"text":"Contraindicated"}}]}},
+              {"resource":{"resourceType":"Observation","id":"o","code":{"text":"Test"},
+                "valueQuantity":{"value":4.00},"interpretation":[{"text":"First"},{"text":"Second"}],
+                "referenceRange":[{"text":"One"},{"text":"Two"}]}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let screen = model.sections.flatMap(\.entries).compactMap { item -> String? in
+            guard case .fact(let title, let detail) = item else { return nil }
+            return title + " " + (detail ?? "")
+        }.joined(separator: " ")
+        let pdf = try #require(PDFDocument(data: SummaryPDF.make(document).data))
+        for words in [screen, seen(pdf)] {
+            let text = words.replacing(/\s+/, with: " ")
+            for token in ["Records", L10n.detail(.deny, "Disclosure"), L10n.text("detail.permit"),
+                "Vaccine A — Contraindicated", "4.00", "First; Second", "One", "Two"] {
+                #expect(text.contains(token))
+            }
+        }
+    }
+
+    @Test func labelsBothConditionAgesOnScreenAndInPDF() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"11450-4"}]},"entry":[{"reference":"Condition/c"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"Condition","id":"c","code":{"text":"Example condition"},
+                "onsetAge":{"value":2.00,"unit":"years"},"abatementRange":{"low":{"value":5.50,"unit":"years"}}}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let item = try #require(model.sections.first?.entries.first)
+        guard case .fact(_, let detail) = item else {
+            Issue.record("Expected a condition row")
+            return
+        }
+        let pdf = try #require(PDFDocument(data: SummaryPDF.make(document).data))
+        for words in [detail ?? "", seen(pdf)] {
+            let text = words.filter { !$0.isWhitespace }
+            for line in [L10n.detail(.onset, "2.00 years"), L10n.detail(.abatement, "≥5.50 years")] {
+                #expect(text.contains(line.filter { !$0.isWhitespace }))
+            }
+        }
+    }
+
+    @Test func incompletePanelKeepsTimeAndOneNoticeOnScreenAndInPDF() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"Observation/o"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"Observation","id":"o","code":{"text":"Sample"},"effectivePeriod":{"end":"2025-12"},
+                "valueTime":"08:09:10.0400","component":[{"code":{"text":"Date"},"valueDateTime":"2027-03-07"},
+                {"code":{"text":"Window"},"valuePeriod":{"start":"2026-02","end":"2026-03"}}],
+                "hasMember":[{"reference":"Observation/gone"},{"reference":"Patient/p"}]}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let item = try #require(model.sections.first?.entries.first)
+        guard case .fact(_, let detail) = item else {
+            Issue.record("Expected a result row")
+            return
+        }
+        let pdf = try #require(PDFDocument(data: SummaryPDF.make(document).data))
+        for words in [detail ?? "", seen(pdf)] {
+            let text = words.replacing(/\s+/, with: " ")
+            #expect(text.components(separatedBy: L10n.text("entry.unresolved")).count == 2)
+            for token in ["08:09:10.0400", "2027-03-07", "2026-02 – 2026-03", "… – 2025-12"] {
+                #expect(text.contains(token))
+            }
         }
     }
 

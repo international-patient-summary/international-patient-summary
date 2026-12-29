@@ -5,8 +5,8 @@
 	"language": "TypeScript",
 	"stack": [
 		"Svelte 5.63",
-		"SvelteKit 3.6",
-		"Lily Design System (svelte-headless 0.23.0, svelte-picker-bar 0.13.0, svelte-record-editor 0.3.0, themes 0.16.0)",
+		"SvelteKit 3.7",
+		"Lily Design System (svelte-headless 0.24.0, svelte-picker-bar 0.13.0, svelte-record-editor 0.4.0, themes 0.16.0)",
 		"Sveltia I18n (MF2)",
 		"pdfmake 0.3",
 		"vitest 5",
@@ -58,7 +58,7 @@
 			{
 				"name": "FHIR core",
 				"path": "src/lib/fhir/",
-				"description": "JSON and YAML number preservation, contextual references, sections, absent states and formatting"
+				"description": "author names, identifier labels, medication sources, JSON and YAML nesting, Unicode and number preservation, precise temporal results, condition and allergy timing, consent exceptions, vaccine forecasts, repeated interpretations and ranges, contextual and contained sibling references, sections, absent states and formatting"
 			},
 			{
 				"name": "Export",

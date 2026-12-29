@@ -56,6 +56,14 @@ import Testing
         #expect(formatFHIRDate("2017-12-11", locale: Locale(identifier: "en_US")) == "December 11, 2017")
     }
 
+    @Test func shorterMonthsDoNotAdvanceTheBirthday() {
+        let locale = Locale(identifier: "en_GB")
+        let first = ISO8601DateFormatter().date(from: "2026-02-28T12:00:00Z")!
+        let second = ISO8601DateFormatter().date(from: "2024-02-29T12:00:00Z")!
+        #expect(ageText(birthDate: "2008-02-29", today: first, locale: locale) == "17 years 11 months")
+        #expect(ageText(birthDate: "2022-03-31", today: second, locale: locale) == "22 months 29 days")
+    }
+
     @Test func ages() {
         let today = ISO8601DateFormatter().date(from: "2026-11-16T12:00:00Z")!
         let locale = Locale(identifier: "en_GB")
@@ -136,6 +144,13 @@ import Testing
         // Broken markup costs no more than its length.
         let broken = String(repeating: "<b '", count: 100_000)
         #expect(plainText(fromXHTML: broken)?.hasPrefix("<b '") == true)
+    }
+
+    @Test func unclosedNarrativeMarkersPreserveFollowingText() {
+        let broken = String(repeating: "<script><STYLE><!--", count: 10_000)
+        #expect(plainText(fromXHTML: broken + "<p>4.00</p>") == "4.00")
+        let mixed = "<script>A<style>hidden</STYLE>B<!--hidden-->C<style>hidden</style>D"
+        #expect(plainText(fromXHTML: mixed) == "ABCD")
     }
 
     @Test func narrativeBecomesPlainText() {

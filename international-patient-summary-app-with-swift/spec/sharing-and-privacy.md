@@ -106,7 +106,13 @@ saved on the device, encrypted.
   Backup exclusion must apply before writing any file, including the
   first import after Clear all.
 - **M-STORE-3 Checked again when read.** At launch each saved summary is
-  decrypted and checked again (M-CHECK-1, M-CHECK-2). One that cannot be
+  decrypted and checked again (M-CHECK-1, M-CHECK-2). For authenticated
+  records only, retain the earlier parser limits so an upgrade does not
+  delete a previously accepted summary. iOS permits 128 levels on restore.
+  Android omits the new checks on nesting, raw controls and surrogate
+  escapes on restore and retry. Both still check byte size, UTF-8, JSON
+  parsing and IPS structure. Sharing preserves the original bytes. Importing
+  any copy applies the current rules. One that cannot be
   decrypted or no longer passes is left out and deleted; the others open as
   before. Confirmed damage — the key is gone or replaced (for example, after
   a restore to another device), or the index cannot be authenticated or

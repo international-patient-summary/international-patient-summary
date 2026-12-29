@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">סטטוס</string>
+    <string name="detail_permit">מותר</string>
+    <string name="detail_deny">נדחה</string>
+    <string name="detail_consent">הסכמה</string>
+    <string name="detail_reference_range">טווח תקין</string>
     <string name="detail_criticality">חומרה</string>
     <string name="detail_reactions">תגובות</string>
     <string name="detail_dosage">מינון</string>
     <string name="detail_date">תאריך</string>
+    <string name="detail_onset">הופעה</string>
+    <string name="detail_abatement">סיום</string>
     <string name="detail_value">ערך</string>
     <string name="detail_interpretation">פרשנות</string>
     <string name="code_active">פעיל</string>

@@ -30,6 +30,12 @@ class PeopleTest {
         )
     }
 
+    @Test fun identifierPartsCannotBeConfusedByEmbeddedSeparators() {
+        val a = summary(null, null, "urn:a\u0000b" to "c")
+        val b = summary(null, null, "urn:a" to "b\u0000c")
+        assertEquals(2, People.group(listOf(a, b)).size)
+    }
+
     @Test fun yearZeroDoesNotLinkTwoPeople() {
         val patients = List(2) { summary("Pat Example", "0000-01-01") }
         assertEquals(2, People.group(patients).size)

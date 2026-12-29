@@ -17,8 +17,12 @@ the web viewer's `src/lib/service/service.ts` do:
 | `not_a_patient_summary` | The Composition's `type.coding` has `http://loinc.org` `60591-5` | `#/entry/0/resource/type`              |
 | `no_subject`            | The Composition has a non-blank `subject.reference`             | `#/entry/0/resource/subject/reference` |
 
-Text that is not JSON is refused as `not_json` (pointer `#`). The refusal
-names the problem in words and shows the code; it never quotes the document.
+Text that is not JSON is refused as `not_json` (pointer `#`). This includes
+raw control characters and unpaired UTF-16 surrogate escapes in quoted keys
+and values, even when a later key replaces a value. Escaped controls and
+properly paired surrogates are valid. At most 127 arrays and objects may be
+open at once, counting the root and empty containers. Scalars add no level.
+The refusal names the problem and shows the code without quoting the document.
 
 For M-CHECK-1, blank means empty or entirely Unicode White_Space (including
 U+0085, excluding U+FEFF). An accepted reference can still be unresolved.
@@ -34,8 +38,12 @@ service's and viewer's limit) is refused as `too_large` before it is parsed.
 `id` is letters, digits, `-` and `.`, at most 64, and a `fullUrl` that does not
 end in `ResourceType/id` has no base. A
 `/_history/{version}` must equal `meta.versionId`, and an absolute reference
-only matches exactly. Ignore surrounding whitespace on references. Every URI
-scheme and every reference starting with `//` requires an exact match.
+only matches exactly. Trim Unicode White_Space as in M-CHECK-1. Only
+`Type/id` or `/Type/id`, optionally versioned, may match by base or ID.
+Other paths require an exact match. A contained resource resolves `#id`
+among its siblings in the same container, using that container's base.
+A result cycle visits each resource once per root, distinguishing equal
+contained IDs in different containers.
 When the first step that matches (or `#id`) finds more than one match, the
 reference does not resolve, so entry order never chooses a patient. An
 entry whose reference does not resolve is shown as "Entry not found in

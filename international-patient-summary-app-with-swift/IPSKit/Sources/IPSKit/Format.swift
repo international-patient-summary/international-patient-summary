@@ -1,4 +1,5 @@
 import Foundation
+import LilyCore
 
 // Writing FHIR datatypes for people (spec M-VIEW-7). These decide how a value
 // is written, never what it is: no unit conversion, rounding or terminology.
@@ -181,44 +182,24 @@ public func ageText(
     birthDate: String?, today: Date = Date(), locale: Locale = .current,
     timeZone: TimeZone = TimeZone(identifier: "UTC")!
 ) -> String? {
-    guard let birthDate, birthDate.count == 10,
-        let birth = FHIRDate(birthDate), let month = birth.month, let day = birth.day
-    else { return nil }
+    guard let birthDate, birthDate.count == 10, FHIRDate(birthDate) != nil else { return nil }
     var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = TimeZone(identifier: "UTC")!
+    calendar.timeZone = timeZone
     calendar.locale = locale
-    var todayCalendar = Calendar(identifier: .gregorian)
-    todayCalendar.timeZone = timeZone
-    let todayParts = todayCalendar.dateComponents([.year, .month, .day], from: today)
-    guard let born = calendar.date(from: DateComponents(year: birth.year, month: month, day: day)),
-        let now = calendar.date(from: DateComponents(year: todayParts.year, month: todayParts.month, day: todayParts.day))
-    else { return nil }
-    guard now >= born else { return nil }
-    let span = calendar.dateComponents([.year, .month, .day], from: born, to: now)
-    guard let years = span.year, let months = span.month, let days = span.day else { return nil }
-    let totalDays = calendar.dateComponents([.day], from: born, to: now).day ?? 0
-    // The units, largest first; each is worded alone, so the system cannot rebalance days into weeks.
-    var parts: [(NSCalendar.Unit, Int)]
-    if totalDays < 28 {
-        parts = [(.day, totalDays)]
-    } else if years < 1 {
-        parts = [(.weekOfMonth, totalDays / 7), (.day, totalDays % 7)]
-    } else if years < 2 {
-        parts = [(.month, years * 12 + months), (.day, days)]
-    } else if years < 18 {
-        parts = [(.year, years), (.month, months)]
-    } else {
-        parts = [(.year, years)]
-    }
-    // A zero second part is left out ("3 years", not "3 years 0 months").
-    parts = parts.enumerated().filter { $0.offset == 0 || $0.element.1 != 0 }.map(\.element)
-    let words = parts.compactMap { unit, value -> String? in
+    let date = calendar.dateComponents([.year, .month, .day], from: today)
+    guard let year = date.year, let month = date.month, let day = date.day else { return nil }
+    let at = String(format: "%04d-%02d-%02d", year, month, day)
+    guard let parts = try? ageParts(birth: birthDate, at: at) else { return nil }
+    let shown = parts.enumerated().filter { $0.offset == 0 || $0.element.value != 0 }
+    let words = shown.compactMap { _, part -> String? in
         var components = DateComponents()
-        switch unit {
-        case .year: components.year = value
-        case .month: components.month = value
-        case .weekOfMonth: components.weekOfMonth = value
-        default: components.day = value
+        let unit: NSCalendar.Unit
+        switch part.unit {
+        case .years: unit = .year; components.year = part.value
+        case .months: unit = .month; components.month = part.value
+        case .weeks: unit = .weekOfMonth; components.weekOfMonth = part.value
+        case .days: unit = .day; components.day = part.value
+        case .minutes, .hours: return nil
         }
         let formatter = DateComponentsFormatter()
         formatter.calendar = calendar
@@ -227,7 +208,7 @@ public func ageText(
         formatter.zeroFormattingBehavior = .pad
         return formatter.string(from: components)
     }
-    guard words.count == parts.count else { return nil }
+    guard words.count == shown.count else { return nil }
     return words.joined(separator: " ")
 }
 

@@ -61,6 +61,38 @@ describe('indexBundle', () => {
 		expect(index.resolve('Patient/7/_history/99')).toBeUndefined();
 	});
 
+	it('keeps siblings and relative references under their own container', () => {
+		const role = { resourceType: 'PractitionerRole', id: 'role' } as const;
+		const own = { resourceType: 'Practitioner', id: 'p' };
+		const unrelated = { resourceType: 'Practitioner', id: 'p' };
+		const index = indexBundle({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					fullUrl: 'https://one.example/Composition/a',
+					resource: { resourceType: 'Composition', contained: [null, role, own] }
+				},
+				{
+					fullUrl: 'https://two.example/Composition/b',
+					resource: { resourceType: 'Composition', contained: [unrelated] }
+				},
+				{
+					fullUrl: 'https://one.example/Organization/o',
+					resource: { resourceType: 'Organization', id: 'o', name: 'Local' }
+				},
+				{
+					fullUrl: 'https://two.example/Organization/o',
+					resource: { resourceType: 'Organization', id: 'o', name: 'Different' }
+				}
+			]
+		} as unknown as Bundle);
+		expect(index.resolve('#p', undefined, role)?.resource).toBe(own);
+		expect(index.resolve('Organization/o', undefined, role)?.resource).toMatchObject({
+			name: 'Local'
+		});
+	});
+
 	it('resolves contained #id references against the referring resource', () => {
 		const index = indexBundle(bundle);
 		const parent = {

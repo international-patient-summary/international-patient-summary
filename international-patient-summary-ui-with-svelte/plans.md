@@ -14,6 +14,30 @@ YAML, Markdown, or a one-page PDF.
 
 Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.6 and Lily headless 0.23.0 / record-editor 0.3.0; initial plan 2026-09-30).
 
+## Reader checks, 29 December 2026
+
+Prefer the resolved author and the identifier type in all three readers.
+Use the same medicine for naming and absence. Ignore empty inline concepts
+and keep a competing reference from hiding a named medicine.
+Apply the same source selection to the editor, form and strength fields.
+
+Apply the service's JSON Unicode and nesting rules to input, expanded YAML
+and full service responses. The tour checks the written document before
+storing it and measures it again after assigning an id. Associate pending
+work with its tour service so it cannot outlive sign-out or reset.
+
+## Second audit review, 28 December 2026
+
+Share report conclusions, temporal values and missing link cases with both apps.
+Keep decisions with their consent provisions, forecast statuses with their
+vaccines, and each interpretation and range with its observation or component.
+Test all five forms of onset and abatement and keep their labels through export.
+Use container identity and the referring base for nested results. Share
+the unresolved counts across the screen and exports. Protect edits at
+both the form and patch boundaries. Measure mandatory PDF rows at the
+font floor to skip layouts that cannot fit. Refresh after a timed-out write
+without repeating it. Cache only number formatting rules for the active locale.
+
 ## Goal
 
 A clinician opens the app, loads an IPS, and within seconds sees who the

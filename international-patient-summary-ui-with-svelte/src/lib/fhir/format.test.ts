@@ -32,6 +32,12 @@ describe('formatters', () => {
 		expect(displayOf(undefined)).toBeUndefined();
 	});
 
+	it('keeps the written day, time and offset across midnight', () => {
+		expect(formatFhirDate('2026-03-01T23:30:00-05:00', 'en-GB')).toBe('1 Mar 2026, 23:30 -05:00');
+		expect(formatFhirDate('2026-03-01T00:30:00+12:00', 'en-GB')).toBe('1 Mar 2026, 00:30 +12:00');
+		expect(formatFhirDate('2026-03-01T00:30:00Z', 'en-GB')).toBe('1 Mar 2026, 00:30 UTC');
+	});
+
 	it('writes the month as text and keeps partial dates partial', () => {
 		expect(formatFhirDate('2017-01-12', 'en-US')).toBe('Jan 12, 2017');
 		expect(formatFhirDate('2017-01-12', 'en-GB')).toBe('12 Jan 2017');

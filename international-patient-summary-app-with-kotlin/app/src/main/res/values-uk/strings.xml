@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Статус</string>
+    <string name="detail_permit">Дозволено</string>
+    <string name="detail_deny">Відмовлено</string>
+    <string name="detail_consent">Згода</string>
+    <string name="detail_reference_range">Референтний діапазон</string>
     <string name="detail_criticality">Критичність</string>
     <string name="detail_reactions">Реакції</string>
     <string name="detail_dosage">Дозування</string>
     <string name="detail_date">Дата</string>
+    <string name="detail_onset">Початок</string>
+    <string name="detail_abatement">Завершення</string>
     <string name="detail_value">Значення</string>
     <string name="detail_interpretation">Інтерпретація</string>
     <string name="code_active">Активний</string>

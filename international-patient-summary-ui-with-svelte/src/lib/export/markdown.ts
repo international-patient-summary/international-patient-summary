@@ -26,7 +26,7 @@ export interface MarkdownOptions {
 export function escapeMarkdown(text: string): string {
 	return (
 		text
-			.replace(/\r?\n/g, ' ')
+			.replace(/\r\n?|\n/g, ' ')
 			.replace(/&/g, '&amp;')
 			.replace(/</g, '&lt;')
 			.replace(/[\\`*_{}[\]#|~>]/g, (c) => `\\${c}`)
@@ -129,6 +129,7 @@ export function exportMarkdown(
 	out.push(`## ${escapeMarkdown(t('document.heading'))}`, '');
 	const metaRows: [string, string | undefined][] = [
 		[t('document.date'), meta.dateLabel],
+		[t('document.status'), meta.statusLabel],
 		[t('document.authors'), meta.authors.join('; ') || undefined],
 		[t('document.custodian'), meta.custodian],
 		[t('document.attesters'), meta.attesters.join('; ') || undefined],

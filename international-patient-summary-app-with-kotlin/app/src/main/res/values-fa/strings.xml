@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s، %2$s</string>
     <string name="detail_status">وضعیت</string>
+    <string name="detail_permit">مجاز</string>
+    <string name="detail_deny">رد شده</string>
+    <string name="detail_consent">رضایت</string>
+    <string name="detail_reference_range">محدودهٔ مرجع</string>
     <string name="detail_criticality">میزان خطر</string>
     <string name="detail_reactions">واکنش‌ها</string>
     <string name="detail_dosage">دستور مصرف</string>
     <string name="detail_date">تاریخ</string>
+    <string name="detail_onset">شروع</string>
+    <string name="detail_abatement">پایان</string>
     <string name="detail_value">مقدار</string>
     <string name="detail_interpretation">تفسیر</string>
     <string name="code_active">فعال</string>

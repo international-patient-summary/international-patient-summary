@@ -57,6 +57,12 @@ import Testing
         #expect(people([a, b]).count == 1)
     }
 
+    @Test func identifierPartsCannotBeConfusedByEmbeddedSeparators() throws {
+        let a = try Self.summary(identifiers: [("urn:a\u{1F}b", "c")])
+        let b = try Self.summary(identifiers: [("urn:a", "b\u{1F}c")])
+        #expect(people([a, b]).count == 2)
+    }
+
     @Test func theSameValueInAnotherSystemIsNot() throws {
         let a = try Self.summary(identifiers: [(Self.nhi, "X1")])
         let b = try Self.summary(identifiers: [("urn:oid:2.16.840.1.113883.2.4.6.3", "X1")])

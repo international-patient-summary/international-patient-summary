@@ -92,7 +92,7 @@ class AppViewModel internal constructor(
             val result = try {
                 withContext(writer.asCoroutineDispatcher()) {
                     // Each saved summary is checked again as it is read (M-STORE-3).
-                    disk.load { id, bytes -> SummaryReader.open(bytes, id) }
+                    disk.load(SummaryReader::restore)
                 }
             } catch (_: StoreUnavailable) {
                 saving = Saving.UNAVAILABLE
@@ -162,7 +162,7 @@ class AppViewModel internal constructor(
             busy = true
             val result = try {
                 withContext(writer.asCoroutineDispatcher()) {
-                    disk.load { id, bytes -> SummaryReader.open(bytes, id) }
+                    disk.load(SummaryReader::restore)
                 }
             } catch (_: StoreUnavailable) {
                 null

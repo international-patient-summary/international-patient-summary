@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Stádas</string>
+    <string name="detail_permit">Ceadaithe</string>
+    <string name="detail_deny">Diúltaithe</string>
+    <string name="detail_consent">Toiliú</string>
+    <string name="detail_reference_range">Raon tagartha</string>
     <string name="detail_criticality">Criticiúlacht</string>
     <string name="detail_reactions">Frithghníomhartha</string>
     <string name="detail_dosage">Dáileog</string>
     <string name="detail_date">Dáta</string>
+    <string name="detail_onset">Tosú</string>
+    <string name="detail_abatement">Deireadh</string>
     <string name="detail_value">Luach</string>
     <string name="detail_interpretation">Léirmhíniú</string>
     <string name="code_active">Gníomhach</string>

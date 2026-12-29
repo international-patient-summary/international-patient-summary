@@ -19,7 +19,7 @@
       {
         "name": "Website",
         "path": "international-patient-summary.github.io/README.md",
-        "description": "SvelteKit 3 + Lily Design System site on GitHub Pages; per-locale search indexes, Schema.org JSON-LD, builds its own llms.txt"
+        "description": "SvelteKit 3 + Lily Design System site on GitHub Pages; localized reference headings, per-locale search with Latin accent matching and bidirectional results, Schema.org JSON-LD, builds its own llms.txt"
       },
       {
         "name": "Viewer (frontend)",
@@ -75,7 +75,7 @@
       {
         "name": "Shared reader fixtures",
         "path": "spec/fixtures/index.md",
-        "description": "shared cases for reference resolution, entry names and allergy alerts (spec/fixtures/readers.json)"
+        "description": "shared cases for JSON nesting, Unicode, name grouping, author and identifier labels, medication sources, references and entry names, allergy alerts, results and interpretations, period bounds, consent decisions and vaccine forecasts (spec/fixtures/readers.json)"
       },
       {
         "name": "Clinical reading rules",

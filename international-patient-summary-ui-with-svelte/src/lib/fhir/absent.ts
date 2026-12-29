@@ -14,6 +14,7 @@ import {
 	ALLERGY_VERIFICATION_SYSTEM,
 	CONDITION_CLINICAL_SYSTEM,
 	CONDITION_VERIFICATION_SYSTEM,
+	medicationSource,
 	statusCodeOf
 } from './format.ts';
 import type { SectionState } from './types.ts';
@@ -86,9 +87,6 @@ function primaryConcept(resource: FhirResource): CodeableConcept | undefined {
 		case 'Condition':
 		case 'Procedure':
 			return resource.code;
-		case 'MedicationStatement':
-		case 'MedicationRequest':
-			return resource.medicationCodeableConcept;
 		case 'Immunization':
 			return resource.vaccineCode;
 		case 'DeviceUseStatement':
@@ -135,13 +133,14 @@ export function absentKindOfResource(
 		return undefined;
 	}
 	if (
-		(resource.resourceType === 'MedicationStatement' ||
-			resource.resourceType === 'MedicationRequest') &&
-		resolve &&
-		resource.medicationReference
+		resource.resourceType === 'MedicationStatement' ||
+		resource.resourceType === 'MedicationRequest'
 	) {
-		const medication = resolve(resource.medicationReference.reference);
-		if (medication?.resourceType === 'Medication') return absentKindOfConcept(medication.code);
+		const target =
+			resource.medicationReference && resolve?.(resource.medicationReference.reference);
+		return absentKindOfConcept(
+			medicationSource(resource.medicationCodeableConcept, target).concept
+		);
 	}
 	return absentKindOfConcept(primaryConcept(resource));
 }

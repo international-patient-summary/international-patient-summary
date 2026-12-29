@@ -67,10 +67,17 @@ private struct NarrativeScanner {
         }
     }
 
-    private func find(_ text: String, from index: Int) -> Int? {
+    // Searches only move forward. Once a closing marker is absent, no later opener can find it.
+    private var missingClosers: Set<String> = []
+
+    private mutating func find(_ text: String, from index: Int) -> Int? {
+        guard !missingClosers.contains(text) else { return nil }
         let wanted = Array(text.unicodeScalars)
-        guard index < source.count else { return nil }
-        return (index..<source.count).first { has(wanted, at: $0) }
+        if let match = (index..<source.count).first(where: { has(wanted, at: $0) }) {
+            return match
+        }
+        missingClosers.insert(text)
+        return nil
     }
 
     private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {

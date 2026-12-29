@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	codesText,
+	displayOf,
 	formatAge,
 	formatCalendarDate,
 	formatHumanName,
@@ -19,6 +20,16 @@ import { translator } from '../test-helpers.ts';
 const t = translator('en-US');
 
 describe('codes and systems', () => {
+	it('skips malformed and blank codes, display text and identifier values', () => {
+		expect(
+			displayOf(JSON.parse('{"coding":[{"code":12,"display":{}},{"code":"  "},{"code":" X " }]}'))
+		).toBe('X');
+		expect(displayOf(JSON.parse('{"coding":true,"text":" Other "}'))).toBe('Other');
+		expect(formatIdentifier(JSON.parse('{"value":12}'))).toBeUndefined();
+		expect(formatIdentifier({ value: '  ' })).toBeUndefined();
+		expect(systemLabel('constructor')).toBe('constructor');
+	});
+
 	it('labels a known system, keeps an unknown one, and has nothing for none', () => {
 		expect(systemLabel('http://hl7.org/fhir/sid/ndc')).toBe('NDC');
 		expect(systemLabel('urn:local')).toBe('urn:local');
@@ -75,6 +86,7 @@ describe('names and identifiers', () => {
 
 	it('writes an identifier by its type, else its system, else its value alone', () => {
 		expect(identifierText({ system: '', value: 'A1' })).toBe('A1');
+		expect(identifierText({ system: '', value: 'A1', type: 'Passport' })).toBe('A1 (Passport)');
 		expect(identifierText({ system: 'urn:x', value: 'B2', type: 'MRN' })).toBe('B2 (MRN)');
 		expect(identifierText({ system: 'NHS number', value: 'C3' })).toBe('C3 (NHS number)');
 	});

@@ -176,6 +176,41 @@ class AppScreensTest {
         }
     }
 
+    @Test fun directiveShowsTheRefusalAndItsScope() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", String(Fixtures.directive(), Charsets.UTF_8)))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText(text(R.string.detail_line, text(R.string.detail_deny), "Disclosure"), substring = true), 1)
+            compose.onNodeWithText("Records").assertExists()
+        }
+    }
+
+    @Test fun labelsBothConditionAgesOnScreen() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", String(Fixtures.conditionAges(), Charsets.UTF_8)))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText("Example condition"), 1)
+            for ((label, age) in listOf(R.string.detail_onset to "2.00", R.string.detail_abatement to "≥ 5.50")) {
+                val line = context.getString(R.string.detail_line, text(label), "$age\u00a0years")
+                compose.onNodeWithText(line, substring = true).assertExists()
+            }
+        }
+    }
+
+    @Test fun incompletePanelKeepsTimeAndOneNoticeOnScreen() {
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", String(Fixtures.incompletePanel(), Charsets.UTF_8)))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText(text(R.string.entry_not_found)), 1)
+            for (token in listOf("08:09:10.0400", "2027-03-07", "2026-02 – 2026-03", "… – 2025-12")) {
+                compose.onNodeWithText(token, substring = true).assertExists()
+            }
+        }
+    }
+
     @Test fun aSummaryWithNoPatientAndANarrativeOnlySectionSaysSo() {
         ActivityScenario.launch(MainActivity::class.java).use {
             val bundle = Fixtures.bundle(

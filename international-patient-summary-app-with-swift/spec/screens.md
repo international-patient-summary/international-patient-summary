@@ -16,9 +16,10 @@
 ## 4.2 Summary
 
 - **M-VIEW-1 Banner.** Patient name, birth date and age (in years for an adult, in months, weeks or days for a child), gender,
-  and identifiers with their system's short name (SNOMED CT, LOINC, NHS
-  number, and so on, as the web viewer's `systemLabel`). Above everything
-  else, an alert box lists active, unrefuted allergies with criticality
+  and identifiers labelled by their readable type, otherwise the short
+  system name or URI (as the web viewer's `systemLabel`). A type can
+  label a value even when the system is missing. Omit blank values.
+  Above everything else, an alert box lists active, unrefuted allergies with criticality
   `high`, and says so when the allergies section is missing. An allergy with
   no name is listed there too, under a general word. Words, not colour alone.
   For patient and author names, prefer a readable official name, then
@@ -30,6 +31,8 @@
   A valid partial birth date stays partial. If a birth date cannot be
   parsed (including year zero), show its source text. Show an age only for
   a valid, full birth date that is not in the future.
+  A month ends for age purposes only once the birth day number is reached.
+  Someone born on 29 February 2008 is 17 years 11 months on 28 February 2026.
   The age is written in the units a clinician reads for that age (the NHS
   Common User Interface bands, as Lily Design System's `ageParts`), counted
   in whole calendar units from the birth date to today, in the reader's
@@ -42,7 +45,9 @@
   banner and the PDF header (M-PDF-1) say the age the same way. The banner's
   sentence puts the age beside the birth date as before; only the age's
   words are longer for a child.
-- **M-VIEW-2 Document.** Title, date, and authors' names.
+- **M-VIEW-2 Document.** Title, date, and authors' names. Prefer a
+  resolved author's readable name to the reference display. Use the
+  display when the target is missing or has no readable name.
 - **M-VIEW-3 Sections.** In Composition order, then any required section
   the Composition lacks, labelled "Section missing from document".
   Allergies are never collapsed. A known section is headed with the app's
@@ -53,17 +58,54 @@
   `code`, `vaccineCode`, the referenced Device's `type`; for an allergy with
   no `code`, the first `substance` its reactions name); an entry nothing
   names shows its resource type and says it has no description.
+  Name a CarePlan by title, then description, then category. Interpret
+  absence codes only for allergies, conditions, procedures, medicines,
+  immunizations, devices and device use. An active Flag remains an entry.
   Only a Medication or Device supplies the corresponding referenced concept
   or absence code. For a missing or mistyped target use the reference display.
+  For both medication statements and requests use a readable inline
+  concept first. If it has no nonblank display, text or code, try the
+  referenced Medication. Use the same concept for the name and absence
+  check so a competing reference cannot hide an inline medicine.
   Detail lines, when present: status (clinical, verification, or `status`); criticality and
   reactions (allergies); dosage text (medications); onset or effective or
   occurrence date, else `date` or `recordedDate`; value with unit, or value text, and interpretation
-  (observations). Show the direct value together with labelled inline
-  components. Follow DiagnosticReport.result and Observation.hasMember
+  (observations). Label allergy and condition onset and condition abatement
+  separately, including in the PDF. Keep dates at the supplied precision,
+  timestamps with their offsets, and both written period bounds (use “…” for a
+  missing bound). Show an age or range with its units, digits and any
+  comparator. Keep a one-sided range one-sided. Preserve free text. Never
+  derive a date from an age or use age, free text or abatement to order entries.
+  For effective, occurrence, performed and device timing periods, keep both
+  written bounds on screen and in the PDF. Show “…” at the open end. Only
+  a supplied start can order a period. Keep an occurrence or procedure
+  described in words as text.
+  Pair every vaccine forecast status with its vaccine names or target
+  disease. Keep the words in the document. For Consent, show the category
+  or scope and keep the record status separate from each decision. Label
+  explicit permit and deny decisions in the reader's language. Keep each
+  provision's actions, codes and period. Number nested exceptions in order.
+  Leave absent decisions unspecified. Reading a consent never authorizes
+  sharing.
+  Show the direct value together with labelled inline
+  components. Start a report's result detail with its DiagnosticReport.conclusion
+  or, if absent or blank, the first readable conclusionCode. Keep it even
+  without linked measurements. Follow DiagnosticReport.result and Observation.hasMember
   to Observations with the M-READ-1 resolver at each step. Include each
   resolved observation once per row in reference order, with its name,
-  interpretation and any non-final status. Skip cycles, unresolved links
-  and targets of other types. A JSON numeric clinical value is written with its exact
+  interpretations and any non-final status. Keep all readable
+  interpretations in order on their own observation or component, even
+  without a measured value. Show each direct reference range as text or
+  as the supplied bounds. The PDF carries the same details.
+  Cycles and repeated references
+  add no warning. If a result or member cannot be resolved to an Observation,
+  show the existing missing-entry notice once on the affected row, including
+  in the PDF when the row is printed. Keep its other values.
+  Show `valueDateTime` and `valueTime` as written, including seconds, fractional
+  digits and any offset. For `valuePeriod` join the written bounds with an en
+  dash and mark a missing bound with “…” on that side. An empty period supplies
+  no value. These rules apply to direct, component and linked results.
+  A JSON numeric clinical value is written with its exact
   source token, including trailing zeroes, precision and exponent, without
   rounding or normalisation. The detail shown on screen and in the PDF is
   the same value. Always keep laboratory result precision and always display
@@ -84,7 +126,10 @@
   loads. Each block is a line of its own, a list item starts with "•", and
   a row's cells are joined by " | ". Comments, scripts and styles are left
   out, HTML's entities are decoded, and text that only looks like markup
-  ("<5 mmol/L") stays. A section with narrative but no entries shows the narrative, and
+  ("<5 mmol/L") stays. If a comment, script or style has no closing marker,
+  keep reading the following text. Search the remaining narrative for each
+  missing marker only once, even with many unclosed tags.
+  A section with narrative but no entries shows the narrative, and
   where its state would read "Not recorded" (M-VIEW-5) it says instead that
   there are no structured entries and the document's text follows.
 - **M-VIEW-7 Codes.** Display prefers `coding.display`, then
@@ -141,7 +186,10 @@ an adult for their parents, a carer for the people they look after.
   identifier without a `system` links nothing), or
   when both have the same name and valid full birth date (year 0001–9999).
   Compare the name as the banner writes it, ignoring case, accents and
-  spacing. Vowel signs, tone marks and voicing marks, as in Hindi, Thai
+  spacing. For case comparisons treat ß and ẞ as ss, and final ς as σ.
+  Compare the original identifier system and value as separate fields,
+  even when they contain control characters. Labels never identify a person.
+  Vowel signs, tone marks and voicing marks, as in Hindi, Thai
   and Japanese, are part of the name. The link is transitive. A summary
   whose patient has no identifier and lacks a name or a birth date is a
   person of its own. Linking is for display only: no document is merged or

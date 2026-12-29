@@ -120,6 +120,28 @@ const MEDICINE = {
 const MEDICATION = { resourceType: 'Medication', id: 'm', code: { text: 'Test medicine' } };
 
 describe('entryFields', () => {
+	it('uses the referenced medicine in the editor and export when the inline concept is empty', () => {
+		const doc = docOf({ ...MEDICINE, medicationCodeableConcept: {} }, [MEDICATION]);
+		expect(values(doc).name).toBe('Test medicine');
+		expect(exportMarkdown(doc, ctx)).toContain('Test medicine');
+	});
+
+	it('keeps the referenced form and strength off a different inline medicine', () => {
+		const doc = docOf({ ...MEDICINE, medicationCodeableConcept: { text: 'Inline' } }, [
+			{
+				...MEDICATION,
+				form: { text: 'Other form' },
+				ingredient: [{ strength: { numerator: { value: 5, unit: 'mg' } } }]
+			}
+		]);
+		expect(values(doc).name).toBe('Inline');
+		expect(sectionModels(doc.sections[0], doc, ctx)[0]).toMatchObject({
+			title: 'Inline',
+			form: undefined,
+			strength: undefined
+		});
+	});
+
 	it('offers what each kind of entry shows', () => {
 		expect(values(docOf(ALLERGY))).toEqual({
 			name: 'Test pollen',
@@ -171,6 +193,18 @@ describe('entryFields', () => {
 		).not.toHaveProperty('onset');
 	});
 
+	it('preserves the text behind a coded manifestation on form and direct edits', () => {
+		const reaction = [
+			{ manifestation: [{ coding: [{ display: 'Rash' }], text: 'Face only' }], severity: 'mild' }
+		];
+		const doc = docOf({ ...ALLERGY, reaction });
+		expect(values(doc)).not.toHaveProperty('reaction');
+		expect(entryOf(edited(doc, { reaction: 'Changed', severity: 'severe' }))).toMatchObject({
+			reaction
+		});
+		expect(entryOf(edited(doc, { criticality: 'low' }))).toMatchObject({ reaction });
+	});
+
 	it('does not offer a reaction whose description the viewer does not show', () => {
 		const described = {
 			...ALLERGY,
@@ -211,6 +245,26 @@ describe('entryFields', () => {
 	});
 
 	it.each([
+		[
+			'a route with hidden text',
+			[{ route: { coding: [{ display: 'Ophthalmic route' }], text: 'Left eye only' } }]
+		],
+		[
+			'a coded schedule',
+			[{ timing: { code: { coding: [{ code: 'BID' }], text: 'Morning and evening' } } }]
+		],
+		[
+			'a coded reason',
+			[{ asNeededCodeableConcept: { coding: [{ display: 'Pain' }], text: 'Severe pain' } }]
+		],
+		[
+			'a quantity extension',
+			[{ doseAndRate: [{ doseQuantity: { value: 2, extension: [{ url: 'urn:test' }] } }] }]
+		],
+		[
+			'a coded range limit',
+			[{ doseAndRate: [{ doseRange: { low: { value: 2, unit: 'tablet', code: 'TAB' } } }] }]
+		],
 		['two steps', [{ text: 'a' }, { text: 'b' }]],
 		['a maximum', [{ text: 'a', maxDosePerPeriod: {} }]],
 		['a second text', [{ text: 'a', patientInstruction: 'b' }]],

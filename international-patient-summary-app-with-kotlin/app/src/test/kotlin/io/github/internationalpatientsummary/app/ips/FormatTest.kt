@@ -145,6 +145,13 @@ class FormatTest {
         assertEquals(true, broken?.startsWith("<b '"))
     }
 
+    @Test fun unclosedNarrativeMarkersPreserveFollowingText() {
+        val broken = "<script><STYLE><!--".repeat(10_000)
+        assertEquals("4.00", Narrative.plainText(broken + "<p>4.00</p>"))
+        val mixed = "<script>A<style>hidden</STYLE>B<!--hidden-->C<style>hidden</style>D"
+        assertEquals("ABCD", Narrative.plainText(mixed))
+    }
+
     @Test fun narrativeBecomesPlainText() {
         val text = Narrative.plainText(
             """<div xmlns="http://www.w3.org/1999/xhtml"><script>alert(1)</script><p>Penicillin &amp; <b>amoxicillin</b></p><table><tr><td>A</td><td>B</td></tr></table><img src="http://x/y.png"/>&#233;</div>""",

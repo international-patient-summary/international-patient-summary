@@ -1,5 +1,6 @@
 // Branch coverage for the view models: each kind of observation value, the
 // generic resource types, and medications described in less usual ways.
+import { recordDecimals } from './decimals.ts';
 import { describe, expect, it } from 'vitest';
 import type { FhirResource } from 'fhir/r4';
 import { modelOf, observationText, stateLabel, type EntryModel } from './models.ts';
@@ -34,6 +35,7 @@ describe('observation values of every type', () => {
 		['an integer', { valueInteger: 1234 }, '1,234'],
 		['a time', { valueTime: '10:30:00' }, '10:30:00'],
 		['a date and time', { valueDateTime: '2024-03-05' }, 'Mar'],
+		['an invalid timestamp', { valueDateTime: '2026-02-30T22:00:00Z' }, '2026-02-30T22:00:00Z'],
 		['a period', { valuePeriod: { start: '2024-01-01', end: '2024-02-01' } }, '2024'],
 		['a range', { valueRange: { low: { value: 1 }, high: { value: 3 } } }, '1'],
 		['a ratio', { valueRatio: { numerator: { value: 1 }, denominator: { value: 160 } } }, '1']
@@ -42,6 +44,27 @@ describe('observation values of every type', () => {
 		expect(m.kind).toBe('observation');
 		if (m.kind !== 'observation') return;
 		expect(clean(observationText(m))).toContain(expected);
+	});
+
+	it('keeps a masked quantity and its visible components together', () => {
+		const m = model(
+			observation({
+				valueQuantity: {
+					unit: 'mg',
+					_value: {
+						extension: [
+							{
+								url: 'http://hl7.org/fhir/StructureDefinition/data-absent-reason',
+								valueCode: 'masked'
+							}
+						]
+					}
+				},
+				component: [{ code: { text: 'Part' }, valueString: 'Visible' }]
+			})
+		);
+		expect(m).toMatchObject({ status: 'masked', value: '' });
+		if (m.kind === 'observation') expect(observationText(m)).toBe('Masked; Part: Visible');
 	});
 
 	it('shows the reason for a missing number even when the unit is given', () => {
@@ -369,7 +392,7 @@ describe('sparse and unusual resources', () => {
 		expect(clean(period.effectiveLabel)).toContain('2020');
 	});
 
-	it('keeps a condition’s own words for onset and abatement, and defaults to active', () => {
+	it('keeps a condition’s own words for onset and abatement, without assuming it is current', () => {
 		const said = as(
 			model({
 				resourceType: 'Condition',
@@ -380,9 +403,9 @@ describe('sparse and unusual resources', () => {
 			} as FhirResource),
 			'problem'
 		);
-		expect(said.onsetLabel).toBe('childhood');
-		expect(said.abatementLabel).toBe('teens');
-		expect(said.active).toBe(true);
+		expect(said.onsetLabel).toBe('Onset: childhood');
+		expect(said.abatementLabel).toBe('Resolved: teens');
+		expect(said.active).toBe(false);
 		const dated = as(
 			model({
 				resourceType: 'Condition',
@@ -397,6 +420,25 @@ describe('sparse and unusual resources', () => {
 		expect(dated.active).toBe(false);
 		expect(clean(dated.onsetLabel)).toContain('2019');
 		expect(dated.abatement).toBe('2019-04-05');
+	});
+
+	it('keeps exact ages, does not treat words as dates and honours a supplied status', () => {
+		const raw =
+			'{"resourceType":"Condition","onsetAge":{"value":2.00,"unit":"years"},"abatementRange":{"low":{"value":5.50,"unit":"years"}},"clinicalStatus":{"coding":[{"code":"active"}]}}';
+		const condition = JSON.parse(raw);
+		recordDecimals(condition, raw);
+		const age = as(model(condition), 'problem');
+		expect(clean(age.onsetLabel)).toBe('Onset: 2.00\xa0years');
+		expect(clean(age.abatementLabel)).toBe('Resolved: At least 5.50\xa0years');
+		expect(age.active).toBe(true);
+		expect(age.onset).toBeUndefined();
+		expect(age.abatement).toBeUndefined();
+		const allergy = as(
+			model({ resourceType: 'AllergyIntolerance', patient: {}, onsetString: '2020' }),
+			'allergy'
+		);
+		expect(allergy.onset).toBeUndefined();
+		expect(allergy.onsetLabel).toBe('2020');
 	});
 
 	it('words an immunization dose with and without its series', () => {
@@ -550,7 +592,7 @@ describe('sparse and unusual resources', () => {
 		);
 		const [systolic, diastolic, untitled, member] = m.components;
 		expect(clean(systolic.flagLabel)).toBeTruthy();
-		expect(diastolic.flagLabel).toBeUndefined();
+		expect(diastolic.flagLabel).toBe('Normal');
 		expect(clean(untitled.title)).toBe('Not stated');
 		expect(clean(member.title)).toBe('Member');
 		expect(m.components).toHaveLength(4);
@@ -562,7 +604,58 @@ describe('sparse and unusual resources', () => {
 			'observation'
 		);
 		expect(m.interpretation).toBeUndefined();
-		expect(m.flagLabel).toBeUndefined();
+		expect(m.flagLabel).toBe('Odd');
+	});
+
+	it('keeps all interpretations and reference ranges with their qualifiers', () => {
+		const m = as(
+			model(
+				observation({
+					valueQuantity: { value: 4 },
+					interpretation: [
+						{},
+						{ coding: [{ code: 'N' }] },
+						{ coding: [{ system: 'https://example.org', code: 'H', display: 'Local H' }] },
+						{ text: 'Repeated' }
+					],
+					referenceRange: [
+						{
+							text: 'Expected',
+							low: { value: 1 },
+							high: { value: 5 },
+							type: { text: 'Measured' },
+							appliesTo: [{ text: 'Group A' }]
+						},
+						{ text: 'Second', age: { low: { value: 2, unit: 'years' } } }
+					]
+				})
+			),
+			'observation'
+		);
+		expect(m.interpretation).toBeUndefined();
+		expect(m.flagLabel).toBe('Normal; Local H; Repeated');
+		expect(clean(m.range)).toBe('Measured, Group A: Expected 1 to 5; At least 2\xa0years: Second');
+		expect(m.meter).toBeUndefined();
+	});
+
+	it('keeps decisions without a code and exceptions without an explicit decision', () => {
+		const consent = (provision: object) =>
+			as(
+				model({
+					resourceType: 'Consent',
+					status: 'active',
+					scope: {},
+					category: [],
+					provision
+				} as FhirResource),
+				'generic'
+			);
+		expect(consent({ type: 'deny' }).description).toBe('Deny');
+		expect(
+			consent({ provision: [{ code: [{ text: 'Records' }], period: { start: '2022' } }, {}] })
+				.description
+		).toBe('1.1 Records, 2022 – …');
+		expect(consent({}).description).toBeUndefined();
 	});
 
 	it('lists a report’s resolved results and says when it is not final', () => {

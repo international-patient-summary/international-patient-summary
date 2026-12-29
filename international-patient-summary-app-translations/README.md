@@ -45,6 +45,13 @@ keeps its state while its value is unchanged, so set it to `translated` in
 Xcode once a clinician who reads the language has checked it. Clinical text
 from a document is never translated, and never appears here.
 
+`check` rejects identical labels for different absence states, for Stopped
+and Cancelled, or for Permitted and Denied. It warns about two existing machine drafts in both apps.
+Vietnamese uses the same label for None known and Information unavailable.
+Japanese uses the same label for Stopped and Cancelled. A fluent clinical
+reviewer must supply distinct words before release. Remove the corresponding
+`PENDING_REVIEW` entry when replacing each draft.
+
 Known questions for reviewers: words for remission, relapse, recurrence and
 differential (several languages barely distinguish them); "advance
 directives"; "Sex" for FHIR's administrative gender in fr, es, it and pt;

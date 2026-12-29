@@ -123,6 +123,27 @@ class AppViewModelFlowTest {
         }
     }
 
+    @Test fun olderSavedDocumentsSurviveLaunchAndRetryWithTheirOriginalBytes() {
+        val nested = "[".repeat(128) + "4.00" + "]".repeat(128)
+        for (value in listOf(nested, "\"\\ud800\"", "\"raw\ttab\"")) {
+            val bytes = Fixtures.bundle("").toString(Charsets.UTF_8).replaceFirst("{", "{\"extra\":$value,").toByteArray()
+            val (first, disk) = model()
+            first.openFixture("bundle-minimal")
+            val id = disk.files.keys.single()
+            disk.files[id] = bytes
+            val (second, _) = model(disk)
+            assertTrue(second.summaries.single().bytes.contentEquals(bytes))
+            disk.loadFails = 1
+            val (retry, _) = model(disk)
+            retry.retryStorage()
+            waitFor("restored") { retry.summaries.size == 1 }
+            assertTrue(retry.summaries.single().bytes.contentEquals(bytes))
+            retry.open { bytes }
+            waitFor("new import refused") { retry.problem == Problem.Refused(Refusal.NOT_JSON) }
+            assertEquals(1, retry.summaries.size)
+        }
+    }
+
     @Test fun openingSavesAndTheNextLaunchLoadsIt() {
         val (first, disk) = model()
         first.openFixture("bundle-minimal")

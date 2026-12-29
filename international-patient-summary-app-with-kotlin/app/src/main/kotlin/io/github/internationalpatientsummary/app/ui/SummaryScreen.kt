@@ -363,9 +363,13 @@ private fun EntryRow(entry: Entry) {
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                 )
+                if (entry.unresolvedResults > 0) {
+                    Text(stringResource(R.string.entry_not_found), fontWeight = FontWeight.Medium)
+                }
                 entry.details.forEach { detail ->
+                    val label = stringResource(detailLabel(detail.kind))
                     Text(
-                        stringResource(R.string.detail_line, stringResource(detailLabel(detail.kind)), detailValue(detail, locale)),
+                        if (detail.value.isEmpty()) label else stringResource(R.string.detail_line, label, detailValue(detail, locale)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -377,8 +381,7 @@ private fun EntryRow(entry: Entry) {
 
 @Composable
 private fun detailValue(detail: Detail, locale: java.util.Locale): String = when (detail.kind) {
-    DetailKind.DATE -> Format.date(detail.value, locale) ?: detail.value
     DetailKind.STATUS, DetailKind.CRITICALITY ->
         detail.codes.map { codeText(it) }.reduce { first, second -> stringResource(R.string.list_pair, first, second) }
-    else -> detail.value
+    else -> detail.displayValue(locale)
 }

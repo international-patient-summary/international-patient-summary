@@ -4,7 +4,10 @@ import { locale, waitLocale } from '@sveltia/i18n';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import EntryList from '../components/sections/EntryList.svelte';
 import PatientBanner from '../components/PatientBanner.svelte';
+import { documentSummary, patientSummary } from './summary.ts';
+import { parseText } from './parse.ts';
 import { buildDocument, DocumentError } from './composition.ts';
 import { observationText, sectionModels } from './models.ts';
 import { setupI18n } from '../i18n.ts';
@@ -16,8 +19,17 @@ interface Case {
 	bundle: Record<string, unknown>;
 	patient: string | null;
 	listed: string | null;
+	alerts?: string[];
+	planOfCare?: string[];
+	authors?: string[];
+	identifierLabels?: string[];
 	medications?: string[];
 	results?: string[];
+	resultsEnUS?: string[];
+	timingEnUS?: string[][];
+	periodsEnUS?: string[];
+	consentEnUS?: string;
+	unresolvedResults?: number;
 	devices?: string[];
 	allergies?: { state: string; entries: string[]; alert?: string[] };
 }
@@ -29,10 +41,21 @@ beforeAll(async () => {
 });
 
 const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
-const { cases, subjectChecks } = JSON.parse(readFileSync(FILE, 'utf8')) as {
+const { cases, subjectChecks, jsonChecks } = JSON.parse(readFileSync(FILE, 'utf8')) as {
 	cases: Case[];
+	jsonChecks: { name: string; text: string; accepted: boolean }[];
 	subjectChecks: { reference: string; accepted: boolean }[];
 };
+
+it.each(jsonChecks)('checks JSON input boundaries for $name', ({ text, accepted }) => {
+	for (const hint of [{}, { filename: 'summary.json' }]) {
+		if (accepted) expect(parseText(text, hint).rawJson).toBe(text);
+		else
+			expect(() => parseText(text, hint)).toThrowError(
+				expect.objectContaining({ key: 'invalidJson' })
+			);
+	}
+});
 
 it.each(subjectChecks)('checks Unicode whitespace in $reference', ({ reference, accepted }) => {
 	const composition = {
@@ -56,7 +79,18 @@ describe.each(cases)('$name', (item) => {
 		expect(listingOf('id', bundle).patient).toBe(listed ?? undefined);
 	});
 
-	for (const key of ['medications', 'devices'] as const) {
+	if (item.authors)
+		it('uses the resolved author before falling back to the display', () => {
+			expect(documentSummary(buildDocument(bundle), context()).authors).toEqual(item.authors);
+		});
+
+	if (item.identifierLabels)
+		it('labels identifiers by type and then system', () => {
+			const { identifiers } = patientSummary(buildDocument(bundle), context());
+			expect(identifiers.map((id) => id.type ?? id.system)).toEqual(item.identifierLabels);
+		});
+
+	for (const key of ['medications', 'devices', 'alerts', 'planOfCare'] as const) {
 		if (item[key])
 			it('reads the ' + key + ' section', () => {
 				const doc = buildDocument(bundle);
@@ -66,16 +100,65 @@ describe.each(cases)('$name', (item) => {
 			});
 	}
 
+	if (item.consentEnUS)
+		it('retains the consent decision and each nested exception in order', () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'advanceDirectives')!;
+			const [row] = sectionModels(section, doc, context());
+			expect(row.fields.find((f) => f.key === 'description')?.value).toBe(item.consentEnUS);
+		});
+
+	if (item.periodsEnUS)
+		it('keeps the supplied medication, procedure and device period bounds', () => {
+			const doc = buildDocument(bundle);
+			const rows = doc.sections.flatMap((s) => sectionModels(s, doc, context()));
+			expect(
+				rows.flatMap((row) =>
+					row.fields
+						.filter((f) => ['effective', 'performed', 'timing'].includes(f.key))
+						.map((f) => f.value.replace(/[⁦-⁩]/g, ''))
+				)
+			).toEqual(item.periodsEnUS);
+		});
+
+	if (item.timingEnUS)
+		it('keeps the onset and end of each condition and the onset of each allergy', () => {
+			const doc = buildDocument(bundle);
+			const rows = doc.sections
+				.filter((s) => s.key === 'problems' || s.key === 'allergies')
+				.flatMap((s) => sectionModels(s, doc, context()));
+			expect(
+				rows.map((row) =>
+					row.fields
+						.filter((f) => f.key === 'onset' || f.key === 'abatement')
+						.map((f) => f.value.replace(/[⁦-⁩]/g, '').replaceAll('\xa0', ' '))
+				)
+			).toEqual(item.timingEnUS);
+			for (const section of doc.sections.filter(
+				(s) => s.key === 'problems' || s.key === 'allergies'
+			)) {
+				const { container } = render(EntryList, { section, doc, title: section.key! });
+				const words = container.textContent?.replace(/[⁦-⁩]/g, '').replaceAll('\xa0', ' ');
+				if (section.key === 'problems') {
+					expect(words).toContain('Onset: 3 years');
+					expect(words).toContain('Resolved: 6 years');
+				} else {
+					expect(words).toContain('Onset: At least 2 years');
+				}
+			}
+		});
+
 	if (item.results)
-		it('keeps direct, inline and linked results once each', () => {
+		it('keeps the conclusion and direct, inline and linked results once each', () => {
 			const doc = buildDocument(bundle);
 			const section = doc.sections.find((s) => s.key === 'results')!;
-			const results = sectionModels(section, doc, context()).flatMap((m) =>
-				m.kind === 'report' ? m.results : []
-			);
-			expect(results.map((r) => r.title + ': ' + observationText(r)).join('; ')).toEqual(
-				item.results?.join('; ')
-			);
+			const reports = sectionModels(section, doc, context()).filter((m) => m.kind === 'report');
+			expect(reports).toHaveLength(1);
+			const [report] = reports;
+			const values = report.results.map((r) => r.title + ': ' + observationText(r));
+			if (report.conclusion) values.unshift(report.conclusion);
+			expect(values.join('; ')).toEqual((item.resultsEnUS ?? item.results)?.join('; '));
+			expect(section.unresolved).toHaveLength(item.unresolvedResults ?? 0);
 		});
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {

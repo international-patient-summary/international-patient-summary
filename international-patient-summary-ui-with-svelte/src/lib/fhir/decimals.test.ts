@@ -10,6 +10,13 @@ import { formatWritten, recordDecimals, stringifyWritten, writtenNumber } from '
 import { sectionModels } from './models.ts';
 import { parseText } from './parse.ts';
 
+it('switches digit and sign rules with the locale without reusing a result', () => {
+	expect(formatWritten('-4.00', 'en-GB')).toBe('-4.00');
+	expect(formatWritten('3.10', 'de-DE')).toBe('3,10');
+	expect(formatWritten('3.20', 'de-DE')).toBe('3,20');
+	expect(formatWritten('3.20', 'en-GB')).toBe('3.20');
+});
+
 const quantity = (value: string) => `{"value":${value},"unit":"mmol/L"}`;
 const BUNDLE = `{"resourceType":"Bundle","type":"document","entry":[
  {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",

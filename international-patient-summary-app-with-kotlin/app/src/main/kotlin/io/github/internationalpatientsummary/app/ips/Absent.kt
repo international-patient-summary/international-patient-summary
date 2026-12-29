@@ -89,11 +89,14 @@ object Absent {
                 if (device?.string("resourceType") == "Device") kindOfConcept(device.field("type")) else null
             }
             "MedicationStatement", "MedicationRequest" -> {
+                // The same concept supplies the name and any absence code.
+                val direct = resource.field("medicationCodeableConcept")
+                if (Format.displayOf(direct) != null) return kindOfConcept(direct)
                 val medication = resource.field("medicationReference")?.let { index.resolve(it, fullUrl, owner) }
                 if (medication?.string("resourceType") == "Medication") {
                     kindOfConcept(medication.field("code"))
                 } else {
-                    kindOfConcept(resource.field("medicationCodeableConcept"))
+                    null
                 }
             }
             "AllergyIntolerance", "Condition", "Procedure" -> kindOfConcept(resource.field("code"))

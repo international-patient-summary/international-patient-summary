@@ -36,6 +36,16 @@ class CheckTest {
         assertRefused(Refusal.NOT_JSON, "")
     }
 
+    @Test fun unicodeEscapesAndNestingAreCheckedBeforeOpening() {
+        for (bad in listOf("\\u", "\\uxxxx", "\\u123", "\\uD800\\u0041", "\\\n", "\\")) {
+            assertRefused(Refusal.NOT_JSON, "{\"x\":\"$bad")
+        }
+        val deep = "[".repeat(20_000) + "]".repeat(20_000)
+        assertRefused(Refusal.NOT_JSON, deep)
+        val text = minimal().replace("urn:uuid:2", "\\uD83D\\uDE00")
+        assertNull(refusalOf(text))
+    }
+
     @Test fun refusesWordsAndNumbersThatAreNotJson() {
         fun withValue(value: String) = minimal().replaceFirst("{", "{\"language\":$value,")
         for (bad in listOf("4d", "NaN", "Infinity", "0x1p3", "word", "TRUE", "01", "1.", ".5", "+1", "-", "[1,[4f]]", "{\"a\":4d}")) {
@@ -44,6 +54,15 @@ class CheckTest {
         for (good in listOf("4", "-0.50", "1e-7", "1E+3", "true", "false", "null", "\"4d\"", "[1,[2]]")) {
             assertNull(good, refusalOf(withValue(good)))
         }
+    }
+
+    @Test fun distinguishesRawAndEscapedControlCharacters() {
+        for (n in 0..31) {
+            assertRefused(Refusal.NOT_JSON, minimal().replace("uuid", "u" + n.toChar() + "uid"))
+            assertRefused(Refusal.NOT_JSON, minimal().replace("subject", "sub" + n.toChar() + "ject"))
+            assertNull(refusalOf(minimal().replace("uuid", "u\\u%04xuid".format(n))))
+        }
+        assertNull(refusalOf(minimal().replace("uuid", "u\\\"id\\\\").replace(",", ",\t\r\n")))
     }
 
     @Test fun refusesInvalidUtf8() {

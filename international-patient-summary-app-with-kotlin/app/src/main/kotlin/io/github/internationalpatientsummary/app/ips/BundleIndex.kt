@@ -4,6 +4,7 @@ package io.github.internationalpatientsummary.app.ips
 
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import java.util.IdentityHashMap
 
 class BundleIndex(bundle: JsonElement) {
     data class IndexedEntry(val resource: JsonObject, val fullUrl: String?)
@@ -11,10 +12,15 @@ class BundleIndex(bundle: JsonElement) {
     private val byFullUrl = HashMap<String, MutableList<IndexedEntry>>()
     private val byTypeId = HashMap<String, MutableList<IndexedEntry>>()
 
+    private val containers = IdentityHashMap<JsonObject, JsonObject>()
+
     init {
         for (entry in bundle.list("entry")) {
             val resource = entry.obj("resource") ?: continue
             val fullUrl = entry.text("fullUrl")
+            for (child in resource.list("contained").filterIsInstance<JsonObject>()) {
+                containers[child] = resource
+            }
             val record = IndexedEntry(resource, fullUrl)
             if (fullUrl != null) byFullUrl.getOrPut(fullUrl) { mutableListOf() }.add(record)
             val type = resource.text("resourceType")
@@ -39,7 +45,7 @@ class BundleIndex(bundle: JsonElement) {
         val ref = reference?.trimReference()?.takeIf { it.isNotEmpty() } ?: return null
         if (ref.startsWith("#") && ref.length > 1) {
             val targetId = ref.substring(1)
-            val hit = fromResource?.list("contained")?.filterIsInstance<JsonObject>()
+            val hit = (containers[fromResource] ?: fromResource)?.list("contained")?.filterIsInstance<JsonObject>()
                 ?.filter { it.text("id") == targetId }?.singleOrNull()
             return hit?.let { IndexedEntry(it, fromFullUrl) }
         }
@@ -49,9 +55,8 @@ class BundleIndex(bundle: JsonElement) {
         // the first), and none lets the next step try.
         val exact = matching(byFullUrl[ref] ?: byFullUrl[unversioned], versionId)
         if (exact.isNotEmpty()) return exact.singleOrNull()
-        // Never fall back from a missing absolute URL or URN to a different server's Type/id.
-        if (ABSOLUTE_REF.containsMatchIn(ref)) return null
         val key = typeIdOf(ref) ?: return null
+        if (unversioned != key && unversioned != "/$key") return null
         val base = baseUrlOf(fromFullUrl)
         if (base != null) {
             val contextual = matching(byFullUrl["$base/$key"], versionId)
@@ -74,7 +79,6 @@ class BundleIndex(bundle: JsonElement) {
     companion object {
         private val TYPE_ID = Regex("""(?:^|/)([A-Z][A-Za-z]+)/([A-Za-z0-9\-.]{1,64})(?:/_history/([^/]+))?$""")
         private val HISTORY_SUFFIX = Regex("""/_history/[^/]+$""")
-        private val ABSOLUTE_REF = Regex("""^(?:[A-Za-z][A-Za-z0-9+.-]*:|//)""")
 
         /** "Type/id" from a reference or fullUrl, or null when it has none. */
         fun typeIdOf(reference: String): String? =

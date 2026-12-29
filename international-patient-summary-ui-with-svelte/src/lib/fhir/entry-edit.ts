@@ -29,6 +29,8 @@ import {
 	CONDITION_CLINICAL_SYSTEM,
 	CONDITION_VERIFICATION_SYSTEM,
 	displayOf,
+	medicationSource,
+	nonblank,
 	PATIENT_ASSERTED,
 	patientAsserted,
 	statusCodeOf,
@@ -76,6 +78,22 @@ function datePart(resource: object, part: 'onset' | 'abatement'): EntryField[] {
 	return other ? [] : [{ key: part, value: words(value) }];
 }
 
+// A free-text replacement cannot preserve a coding, an extension, or a
+// second label hidden by displayOf's precedence rules.
+function textOnly(concept?: CodeableConcept): boolean {
+	return subset(concept, ['text']);
+}
+
+function canEditReaction(r: AllergyIntolerance): boolean {
+	const reactions = list(r.reaction);
+	const first = reactions[0];
+	return (
+		reactions.length <= 1 &&
+		subset(first, ['manifestation', 'severity', 'substance']) &&
+		list(first?.manifestation).every(textOnly)
+	);
+}
+
 function allergyFields(r: AllergyIntolerance): EntryField[] {
 	const reactions = list(r.reaction);
 	const [reaction] = reactions;
@@ -83,7 +101,7 @@ function allergyFields(r: AllergyIntolerance): EntryField[] {
 		{ key: 'name', value: displayOf(r.code) ?? '' },
 		// Several reactions each keep their own severity, which one field cannot say. Nor can
 		// it say a description, which the viewer does not show.
-		...(reactions.length > 1 || words(reaction?.description)
+		...(!canEditReaction(r)
 			? []
 			: ([
 					{
@@ -144,7 +162,7 @@ function problemFields(r: Condition): EntryField[] {
 	];
 }
 
-const SHOWN_DOSAGE = ['id', 'sequence', 'text', 'patientInstruction', 'timing', 'route'];
+const SHOWN_DOSAGE = ['text', 'patientInstruction', 'timing', 'route'];
 const SHOWN_REPEAT = ['frequency', 'period', 'periodUnit'];
 const subset = (value: object | undefined, keys: string[]) =>
 	Object.keys(value ?? {}).every((key) => keys.includes(key));
@@ -158,11 +176,19 @@ function dosageIsAllShown(dosage: Dosage[]): boolean {
 	const [first] = dosage;
 	const repeat = first.timing?.repeat;
 	const dose = first.doseAndRate?.[0];
+	const range = dose?.doseRange;
+	const quantities = [dose?.doseQuantity, range?.low, range?.high];
 	// The single text field uses text OR dose, and frequency OR event timing.
 	// Never replace structured details missing from that field.
 	return (
 		dosage.length === 1 &&
 		subset(first, [...SHOWN_DOSAGE, 'asNeededBoolean', 'asNeededCodeableConcept', 'doseAndRate']) &&
+		textOnly(first.route) &&
+		textOnly(first.timing?.code) &&
+		textOnly(first.asNeededCodeableConcept) &&
+		!(first.asNeededBoolean && first.asNeededCodeableConcept) &&
+		subset(range, ['low', 'high']) &&
+		quantities.every((q) => !q || (typeof q.value === 'number' && subset(q, ['value', 'unit']))) &&
 		!(first.text && first.patientInstruction) &&
 		subset(first.timing, ['code', 'repeat']) &&
 		!(first.timing?.code && first.timing.repeat) &&
@@ -185,12 +211,10 @@ function medicationFields(
 	{ locale, t }: FormatContext
 ): EntryField[] {
 	const target = doc.resolve(r.medicationReference?.reference, undefined, r);
-	const concept =
-		r.medicationCodeableConcept ??
-		(target?.resourceType === 'Medication' ? target.code : undefined);
+	const { concept } = medicationSource(r.medicationCodeableConcept, target);
 	const dosage = summariseDosage(r.dosage, locale, t);
 	return [
-		{ key: 'name', value: displayOf(concept) ?? r.medicationReference?.display ?? '' },
+		{ key: 'name', value: displayOf(concept) ?? nonblank(r.medicationReference?.display) ?? '' },
 		...(dosageIsAllShown(list(r.dosage))
 			? ([
 					{
@@ -274,7 +298,7 @@ function setAllergy(r: AllergyIntolerance, patch: EntryPatch): void {
 		r.code = { text: patch.name };
 		for (const reaction of list(r.reaction)) delete reaction.substance;
 	}
-	if (patch.reaction !== undefined || patch.severity !== undefined) {
+	if (canEditReaction(r) && (patch.reaction !== undefined || patch.severity !== undefined)) {
 		const reaction = list(r.reaction)[0] ?? { manifestation: [] };
 		if (patch.reaction !== undefined) {
 			reaction.manifestation = patch.reaction ? [{ text: patch.reaction }] : [];

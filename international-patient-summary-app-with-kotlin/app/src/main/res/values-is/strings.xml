@@ -80,10 +80,16 @@
     <string name="detail_line">%1$s: %2$s</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Staða</string>
+    <string name="detail_permit">Heimilt</string>
+    <string name="detail_deny">Hafnað</string>
+    <string name="detail_consent">Samþykki</string>
+    <string name="detail_reference_range">Viðmiðunarbil</string>
     <string name="detail_criticality">Alvarleiki</string>
     <string name="detail_reactions">Viðbrögð</string>
     <string name="detail_dosage">Skömmtun</string>
     <string name="detail_date">Dagsetning</string>
+    <string name="detail_onset">Upphaf</string>
+    <string name="detail_abatement">Lauk</string>
     <string name="detail_value">Gildi</string>
     <string name="detail_interpretation">Túlkun</string>
     <string name="code_active">Virkt</string>

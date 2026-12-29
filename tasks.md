@@ -2,13 +2,47 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Second audit review, 28 December 2026
+
+Reviewed [the second pass](https://github.com/international-patient-summary/international-patient-summary/commit/b59ce70487c813b3f6444338ea49e2d70e82b922) against 0.2.8. The numbers below are from that pass.
+
+- [x] 10, 19, 27 and part of 26 were addressed in 0.2.8. The timeout and masked quantity variants needed further work.
+- [x] 12–14. All three readers resolve panels and members in the same container. The viewer counts missing results and members, prints missing entries in every section and guards edits to incomplete doses and reactions.
+- [x] 17–18, 20. Carry Composition status and the written time offset through viewer exports. Respect the absence reason on a quantity number and keep components beside a masked value.
+- [x] 21–24. Keep an active Flag visible, name care plans consistently, restrict patient fallback and align month-end ages.
+- [x] 26. Test 408 and 504 and refresh after an uncertain write without sending it again.
+- [x] Restrict website publishing to main and run both mobile checks when the shared coverage tool changes.
+- [x] 28. Index the last reference in every locale. Also cache decimal formatting rules, skip redundant PDF layouts when required content overflows, flatten lone carriage returns in Markdown and prevent YAML warnings from logging invalid keys.
+- [ ] 11. Vietnamese None known and Information unavailable, and Japanese Stopped and Cancelled, need distinct words from clinical reviewers. The checker warns on these drafts and rejects new collisions.
+- [ ] 15–16. Agree how to present nested sections and unhandled modifier extensions with D6.
+- [x] Show a missing result notice once per affected mobile row, including in PDFs. Test a broken member, a target of the wrong type, and cycles with no missing links.
+- [x] 25. Reject raw controls in Android JSON. All four readers agree on 14 JSON input cases, including lone surrogates and the 127-level limit. Preserve earlier encrypted mobile records on reopen. Match the service's NUL and stored size checks in the tour.
+- [x] Avoid repeated searches for missing comment, script and style closing markers in both mobile narrative readers.
+- [x] Align service reads, deletes and cursors with the viewer's hyphenated v4 UUIDs. Document and test the list field limits with full retrieval.
+- [x] Stop an old tour from changing a replacement session or reopening a document after sign-out.
+- [x] Support site search on /index.html. Use the result language and reading direction, and match Latin accents while preserving spelling in highlights.
+- [x] Test resolved author names, identifier labels, blank medication concepts and competing absence codes across readers. Check the medicine in the editor and export.
+- [x] Compared both mobile grouping keys. Android now follows iOS for sharp s and final sigma under M-PEOPLE-1. Both compare identifier fields independently even with embedded separators. D2 remains open.
+- [x] Translate References and Further reading on 80 non-English pages (51 distinct texts), retain bookmarks and sync all 127 website copies. The About FAQ description and iPad README link are current.
+- [ ] Have fluent readers review the new reference headings in 48 languages. Keep the audit branch until review is complete.
+
+### Local verification
+
+- The viewer passed 824 unit tests with 100% line coverage and 93 browser tests. All 189 formatting, summary and shared-fixture tests passed again in America/New_York. The 39 skips are conditional allergy assertions for fixtures without allergy expectations.
+- All 58 service tests passed with PostgreSQL. All three viewer tests against a throwaway database passed. The list check also passed with all 49 shared documents.
+- The website passed 18 unit tests with 100% line coverage and 16 browser tests, including Arabic search from /index.html. The search build indexed all 127 locales. All vendored documents matched the source bytes. The 80 edited sources changed only the two headings and bookmark anchors.
+- All 140 IPSKit tests passed with 99.47% line coverage. The 51 iOS app tests and the example import flow passed on iPhone. On 28 December, ten UI tests passed on iPhone 18 Pro Max and two on iPad Air 13-inch (M4) with iOS 27.2. The paste test skips on this runtime (iOS P11-T4).
+- Android passed all 241 unit tests with 99.19% line coverage, debug assembly and lint with the CI revision of Lily (ce903895). On 28 December, the smoke test and three PDF tests passed on a disposable API 37 emulator after a retry. Android system dialogs blocked initial focus on the first run. The smoke test now waits for focus on launch and after sharing, scrolls through the list and checks removal of the PDF and its temporary directory.
+- The shared mobile specs match. All 12 translation tests and 16 repository tool tests passed, as did the cryptography inventory check. Android reuses the iOS labels for onset, end and reference range in all 65 translations. The new consent labels await language review.
+
 ## Release handoff, 27 December 2026
 
 - [x] Published [v0.2.8](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.8) from `6906e5a`. Verified the annotated tag on GitHub, GitLab and Codefloe. The [service archive](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.8) matches its registry checksum and contains that commit ID. All 55 service tests passed with PostgreSQL, including a repeat without the local kache test runner.
 - [x] Verified [Pages deployment e43da401](https://github.com/international-patient-summary/international-patient-summary.github.io/actions/runs/52095057424) against the release subtree. The home page, English introduction, About and sitemap returned HTTP 200. Both pnpm audits were clear. GitHub reported no open Dependabot alerts or pull requests.
-- [ ] Confirm the final [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906794) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906767) results for `6906e5a`. Their macOS jobs were queued at handoff. All other release workflows passed.
-- [ ] Recheck Axa 0.31.1, `async-trait`, `cc`, `proc-macro2` and `taiki-e/install-action` v2.91.10 once eligible under the dependency age rule. Axum 0.8.9 pins `matchit` to 0.8.4. Keep the current coroutines test version aligned with Compose. The Android and TypeScript compatibility holds are listed below.
-- [ ] Review the unique second audit in `audit-2026-12-25-follow-up` (`b59ce70`) before retiring the branch. The merged and superseded branches have been removed.
+- [x] Confirmed the final [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906794) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906767) results for `6906e5a`. iOS passed. CodeQL passed every job except Swift. GitHub cancelled [Swift](https://github.com/international-patient-summary/international-patient-summary/actions/runs/52094906767/job/161082203625) after 15 minutes without a macOS runner.
+- [ ] Obtain a completed CodeQL Swift run for the release.
+- [x] Updated eligible Axa 0.31.1, `async-trait` 0.1.95, `cc` 1.16.0, `proc-macro2` 1.0.112 and `taiki-e/install-action` v2.91.10 on 28 December. Axum 0.8.9 pins `matchit` to 0.8.4. Keep the current coroutines test version aligned with Compose. The Android and TypeScript compatibility holds are listed below.
+- [x] Reviewed the unique second audit in `audit-2026-12-25-follow-up` (`b59ce70`) before retiring the branch. The merged and superseded branches have been removed.
 - [ ] Complete the [mobile release checks](#before-release) before clinical or app-store distribution. Build 10 is a source release for evaluation with fictional records.
 
 ## Audit follow-up, 2026-12-26
@@ -107,7 +141,7 @@ override in the viewer's `pnpm-workspace.yaml`.
 **Open in the repository.**
 
 - [x] **CI, 2026-12-10.** Every workflow passed on GitHub: service, viewer, viewer and service, site and its publish, Android, mobile parity and crypto inventory on `89c23c8`/`4a89ad3`; CodeQL (all six languages) and iOS on `1948318`. CodeQL closed the three **CG1** alerts (none open). On the way, the CI Swift compiler timed out on one chained expression in `Document.swift` (split up), CodeQL refused Kotlin 2.5.0 (kept 2.4.21), and three iOS UI waits were too short for the runner (longer now).
-- [ ] From Dependabot PR #18: AGP 9.5.3 waits for `lily-design-system-kotlin`, and Kotlin 2.5 for CodeQL, which supports only Kotlin below 2.4.30 (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
+- [ ] From Dependabot PR #18: Move AGP and the CI pin for Lily together. The local Lily checkout uses AGP 9.5.3 and Kotlin 2.5.0. Verify Kotlin 2.5 support in CodeQL before updating the app (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. The ruleset on `main` stops deletion and force pushes but requires no check, so nothing waits for the job.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
@@ -178,18 +212,21 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android. No reader looks at
       `MedicationRequest.doNotPerform`, so an order not to give aspirin shows as "Aspirin, active" and counts as a
       current medicine.
-- [ ] **AU9** Show `DiagnosticReport.conclusion` in both apps (RR-5). A report can still omit the
-      conclusion "LDL critically high". P0-03 above covers `DiagnosticReport.result` and
-      `Observation.hasMember` in the structured summary and PDF.
+- [x] **AU9** Show the report conclusion or the first readable coded fallback
+      with linked results on screen and in both mobile PDFs (RR-5). The shared
+      fixtures check text precedence and blank text with a coded fallback.
 - [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6). The apps read only
       `dosage.text`, so methotrexate 7.5 mg once a week shows no dose. The viewer (`summariseDosage`) takes structured
       parts from the first dosage only: 10 mg in the morning and 5 mg in the evening shows as "10 mg, morning".
-- [ ] **AU11** Date, time and period results in both apps (RR-7): `valueDateTime`, `valuePeriod` and `valueTime`
-      are not read, so an estimated delivery date shows only "final". The viewer reads all three.
-- [ ] **AU16** Onset and end given as an age or a range (RR-8), in all three: an ended problem can look current.
-      Android shows no end at all, not even a plain date.
-- [ ] **AU17** The detail both apps drop: components beside a value, ends of periods, consent
-      provisions, forecast status, every interpretation (RR-5, RR-9).
+- [x] **AU11** All three readers show date, time and period results (RR-7),
+      including fractional seconds, offsets and either boundary on its own.
+- [x] **AU16** All three readers label condition onset and end and allergy
+      onset for dates, periods, ages, ranges and text, including in PDFs.
+- [x] **AU17** Both apps keep the ends of effective, performed and device
+      timing periods, including an end without a start (RR-9).
+- [x] **AU17** All three readers show consent decisions and exceptions,
+      each vaccine forecast status and repeated interpretations (RR-9).
+      P0-03 and AU9 cover RR-5.
 - [ ] **AU18** Both apps say when the patient has died (RR-10). They read it only to leave out the age; the banner
       and PDF say nothing.
 - [x] **AU19** iOS PDF: keep a scoped "no known" listed beside real allergies.
@@ -241,9 +278,9 @@ Measured 2026-12-22. Lines unless said.
 - [ ] iOS app, from unit tests (92.41% on 2026-12-22): `SummaryListViewController` and `SummaryViewController` are left. Testing
       `SummaryPDF` found both apps' PDFs cutting off a text taller than a page, an allergy list among them; fixed 2026-12-24.
 - [ ] Android 99.31%, but 83.72% of branches.
-- [ ] Viewer 100%, but 96.01% of branches (2026-12-24). An answer that comes after signing out is tested at every step;
+- [ ] Viewer 100% of lines and 96.28% of branches (2026-12-28). An answer that comes after signing out is tested at every step;
       most of what is left are fallbacks for odd documents.
-- [ ] Website 99.67% of five modules (2026-12-24): bring in the rest. Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
+- [x] Website 100% of all 13 library modules (2026-12-28). Browser tests (`e2e/`, 15) cover AU30 to AU32, where a
       visitor lands, the FAQ, search and axe. They found section links opening under the header, now fixed.
 - [x] `translations.py`, `bin/publish` and both scripts in `tools/` have tests (2026-12-24). The other three in `bin/` only
       run cargo, and CI or a person sees them fail.
@@ -254,7 +291,8 @@ Measured 2026-12-22. Lines unless said.
       address `localhost` is. Left: `db down` to before 7 December fails, changing nothing, once such
       a number is stored; that schema cannot hold it.
 - [ ] **AU35** Viewer (done 2026-12-23: all but these). Status words inside a Lily record list item still
-      carry the document's language, as Lily takes them as strings; a second interpretation or reference range is lost, which waits on RR-9.
+      carry the document's language, as Lily takes them as strings. The viewer now shows
+      repeated interpretations and reference ranges on screen and in exports.
 - [ ] **AU37** Mobile text (done 2026-12-23: narrative as plain text by one set of rules in both apps, an
       entry nothing names, a vaccine forecast's date). Left for the clinical reviewer: reaction severity
       stays in English, and an interpretation with only a code shows as `system|code` (M-VIEW-7).

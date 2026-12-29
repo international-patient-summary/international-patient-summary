@@ -85,12 +85,12 @@
       {
         "name": "JSON",
         "path": "IPSKit/Sources/IPSKit/JSON.swift",
-        "description": "RFC 8259 values with clinical number lexemes preserved exactly"
+        "description": "RFC 8259 values with exact clinical number lexemes and separate nesting limits for import and restore"
       },
       {
         "name": "Document",
         "path": "IPSKit/Sources/IPSKit/Document.swift",
-        "description": "contextual references, patient, sections, typed targets and linked observation results"
+        "description": "contextual and contained sibling references, resolved authors, identifier labels, medication sources, sections, typed targets and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations"
       },
       {
         "name": "Sections",
@@ -109,12 +109,12 @@
       },
       {
         "path": "IPSKit/Sources/IPSKit/Narrative.swift",
-        "description": "narrative as plain text"
+        "description": "narrative as plain text with one search per missing closing marker"
       },
       {
         "name": "People",
         "path": "IPSKit/Sources/IPSKit/People.swift",
-        "description": "M-PEOPLE-1/3: which summaries are one person; relationships, one Me"
+        "description": "M-PEOPLE-1/3: group by separate identifier fields or case-insensitive name with complete birth date; relationships, one Me"
       },
       {
         "name": "DocumentFile",
