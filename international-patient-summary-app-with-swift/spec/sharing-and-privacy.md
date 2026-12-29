@@ -50,8 +50,11 @@
     status, pregnancy, patient story, then any other section. Each entry
     is one line: its concept in bold, then its details (M-VIEW-4) joined
     with " · ". Keep "Stated by the patient" on each marked row, including
-    those in the alerts and allergies box. Keep a marked statement of
-    absence beside the section state so its source stays visible.
+    those in the alerts and allergies box, and on each individual linked
+    result marked `PATAST` without attributing its siblings or the report.
+    Keep a marked statement of absence beside the section state so its
+    source stays visible; if fitting omits that body section, omit its
+    state line with its rows.
     An entry never splits across a page. Show absent states as on screen
     (M-VIEW-5). A section with narrative but no entries
     prints its narrative as plain text (M-VIEW-6), in the box too.

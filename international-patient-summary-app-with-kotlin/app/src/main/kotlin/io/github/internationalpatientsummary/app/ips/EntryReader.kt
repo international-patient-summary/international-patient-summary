@@ -27,7 +27,7 @@ object EntryReader {
             dosage(resource, type)?.let { add(Detail(DetailKind.DOSAGE, it)) }
             (timing(resource, "onset", DetailKind.ONSET) ?: date(resource))?.let { add(it) }
             if (type == "Condition") timing(resource, "abatement", DetailKind.ABATEMENT)?.let { add(it) }
-            results.text?.let { add(Detail(DetailKind.VALUE, it)) }
+            results.text?.let { add(Detail(DetailKind.VALUE, it, resultValues = results.values)) }
             interpretations(resource)?.let { add(Detail(DetailKind.INTERPRETATION, it)) }
             for (range in resource.list("referenceRange")) {
                 val value = range.text("text") ?: formatRange(range) ?: continue
@@ -38,12 +38,15 @@ object EntryReader {
         return Entry.Resolved(
             type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted,
             unresolvedResults = results.unresolved,
-            patientAsserted = resource.obj("meta").list("security").any {
-                it.string("system") == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue" &&
-                    it.string("code") == "PATAST"
-            },
+            patientAsserted = isPatientAsserted(resource),
         )
     }
+
+    private fun isPatientAsserted(resource: JsonObject): Boolean =
+        resource.obj("meta").list("security").any {
+            it.string("system") == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue" &&
+                it.string("code") == "PATAST"
+        }
 
     /** The entry's concept in words (M-VIEW-4, M-VIEW-7). */
     fun concept(resource: JsonObject, type: String, index: BundleIndex, fullUrl: String? = null): String? = when (type) {
@@ -163,7 +166,7 @@ object EntryReader {
         return (resource.text("date") ?: resource.text("recordedDate"))?.let { Detail(DetailKind.DATE, it) }
     }
 
-    private data class Results(val text: String?, val unresolved: Int)
+    private data class Results(val text: String?, val values: List<ResultValue>, val unresolved: Int)
 
     /** Expand observations in reference order. Aliases resolve to the same JSON object. */
     private fun readResults(root: JsonObject, index: BundleIndex, fullUrl: String?): Results {
@@ -171,11 +174,11 @@ object EntryReader {
         val pending = ArrayDeque<BundleIndex.IndexedEntry>()
         pending.addLast(BundleIndex.IndexedEntry(root, fullUrl))
         val visited = Collections.newSetFromMap(IdentityHashMap<JsonObject, Boolean>())
-        val parts = mutableListOf<String>()
+        val parts = mutableListOf<ResultValue>()
         if (root.string("resourceType") == "DiagnosticReport") {
             val conclusion = root.text("conclusion")
                 ?: root.list("conclusionCode").firstNotNullOfOrNull { Format.displayOf(it) }
-            if (conclusion != null) parts.add(conclusion)
+            if (conclusion != null) parts.add(ResultValue(conclusion, patientAsserted = false))
         }
         while (pending.isNotEmpty()) {
             val (node, url) = pending.removeLast()
@@ -195,7 +198,12 @@ object EntryReader {
             if (values.isNotEmpty()) {
                 val text = values.joinToString("; ")
                 val label = if (node !== root) Format.displayOf(node.field("code")) else null
-                parts.add(if (label != null) "$label: $text" else text)
+                parts.add(
+                    ResultValue(
+                        text = if (label != null) "$label: $text" else text,
+                        patientAsserted = node !== root && isPatientAsserted(node),
+                    ),
+                )
             }
             val field = when (node.string("resourceType")) {
                 "Observation" -> "hasMember"
@@ -211,7 +219,7 @@ object EntryReader {
                 }
             }
         }
-        return Results(parts.joinToString("; ").ifEmpty { null }, unresolved)
+        return Results(parts.joinToString("; ") { it.text }.ifEmpty { null }, parts, unresolved)
     }
 
     private fun directValue(node: JsonElement): String? =

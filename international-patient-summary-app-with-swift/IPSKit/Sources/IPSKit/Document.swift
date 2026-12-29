@@ -357,6 +357,18 @@ public enum DetailKind: String, Sendable, CaseIterable {
     public var isCode: Bool { [.status, .verification, .type, .criticality].contains(self) }
 }
 
+/// One displayed result part (a report conclusion, direct observation or linked observation).
+public struct ResultValue: Sendable, Equatable {
+    public let text: String
+    /// True when this individual linked observation carries the `PATAST` security label.
+    public let patientAsserted: Bool
+
+    public init(text: String, patientAsserted: Bool = false) {
+        self.text = text
+        self.patientAsserted = patientAsserted
+    }
+}
+
 /// One section entry, read for display (M-VIEW-4).
 public struct Entry: Sendable {
     public let resourceType: String?
@@ -365,6 +377,8 @@ public struct Entry: Sendable {
     /// False when nothing names the entry, so `text` is only its resource type.
     public let isNamed: Bool
     public let details: [(kind: DetailKind, value: String)]
+    /// Individual result parts with per-observation patient attribution (M-VIEW-4).
+    public let resultValues: [ResultValue]
     /// False when the reference does not resolve within the Bundle (M-READ-1).
     public let resolved: Bool
     /// Missing or wrong-type report and panel links in this row.
@@ -384,19 +398,27 @@ public struct Entry: Sendable {
     init(
         resourceType: String?, text: String, details: [(kind: DetailKind, value: String)],
         resolved: Bool, absent: SectionState?, criticality: String?, isInactiveOrRefuted: Bool = false,
-        date: String? = nil
+        date: String? = nil, resultValues: [ResultValue] = []
     ) {
         self.date = date
         isNamed = true
         self.resourceType = resourceType
         self.text = text
         self.details = details
+        self.resultValues = resultValues
         self.resolved = resolved
         unresolvedResults = 0
         patientAsserted = false
         self.absent = absent
         self.criticality = criticality
         self.isInactiveOrRefuted = isInactiveOrRefuted
+    }
+
+    private static func isPatientAsserted(_ resource: JSON) -> Bool {
+        resource["meta"]?["security"]?.items.contains {
+            $0["system"]?.string == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
+                && $0["code"]?.string == "PATAST"
+        } == true
     }
 
     init(_ entry: Document.BundleIndex.IndexedEntry, index: Document.BundleIndex) {
@@ -407,10 +429,7 @@ public struct Entry: Sendable {
         let type = r["resourceType"]?.string
         resourceType = type
         resolved = true
-        patientAsserted = r["meta"]?["security"]?.items.contains {
-            $0["system"]?.string == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
-                && $0["code"]?.string == "PATAST"
-        } == true
+        patientAsserted = Self.isPatientAsserted(r)
         criticality = type == "AllergyIntolerance" ? r["criticality"]?.text : nil
         let dated: [JSON?] = [
             r["effectiveDateTime"], r["effectivePeriod"]?["start"], r["occurrenceDateTime"],
@@ -508,6 +527,7 @@ public struct Entry: Sendable {
         }
         let results = Self.results(entry, index: index)
         unresolvedResults = results.unresolved
+        resultValues = results.values
         add(.value, results.text)
         add(.interpretation, Self.interpretations(r))
         for range in r["referenceRange"]?.items ?? [] {
@@ -569,16 +589,16 @@ public struct Entry: Sendable {
     /// Keep the row in Composition order and expand its results in reference order.
     /// Visiting bundle positions once stops cycles even when a reference changes form.
     private static func results(_ root: Document.BundleIndex.IndexedEntry, index: Document.BundleIndex)
-        -> (text: String?, unresolved: Int)
+        -> (text: String?, values: [ResultValue], unresolved: Int)
     {
         var unresolved = 0
         var pending = [(root, false)]
         var visited = Set<Document.BundleIndex.IndexedEntry.Location>()
-        var parts: [String] = []
+        var parts: [ResultValue] = []
         if root.resource["resourceType"]?.string == "DiagnosticReport",
             let conclusion = root.resource["conclusion"]?.text ?? displayOfAny(root.resource["conclusionCode"])
         {
-            parts.append(conclusion)
+            parts.append(ResultValue(text: conclusion, patientAsserted: false))
         }
         while let (entry, linked) = pending.popLast() {
             if !visited.insert(entry.location).inserted { continue }
@@ -599,7 +619,9 @@ public struct Entry: Sendable {
             if !values.isEmpty {
                 let text = values.joined(separator: "; ")
                 let label = linked ? displayOf(node["code"]) : nil
-                parts.append(label.map { "\($0): \(text)" } ?? text)
+                parts.append(ResultValue(
+                    text: label.map { "\($0): \(text)" } ?? text,
+                    patientAsserted: linked && isPatientAsserted(node)))
             }
             let field: String
             switch node["resourceType"]?.string {
@@ -617,7 +639,7 @@ public struct Entry: Sendable {
                 }
             }
         }
-        return (parts.isEmpty ? nil : parts.joined(separator: "; "), unresolved)
+        return (parts.isEmpty ? nil : parts.map(\.text).joined(separator: "; "), parts, unresolved)
     }
 
     private static func timing(_ resource: JSON, _ key: String) -> String? {

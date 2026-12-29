@@ -201,6 +201,26 @@ class OnePagePdfJvmTest {
         assertEquals(1, Regex("Stated by the patient").findAll(text).count())
     }
 
+    @Test fun onlyTheMarkedLinkedObservationHasPatientAttributionInPdf() {
+        val summary = withSection(
+            "30954-2", """{"reference":"DiagnosticReport/r"}""",
+            """
+            {"resource":{"resourceType":"DiagnosticReport","id":"r","status":"final","code":{"text":"Glucose report"},
+              "result":[{"reference":"Observation/a"},{"reference":"Observation/b"}]}},
+            {"resource":{"resourceType":"Observation","id":"a","status":"final","code":{"text":"Home glucose"},
+              "valueQuantity":{"value":4.00,"unit":"mmol/L"},
+              "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}},
+            {"resource":{"resourceType":"Observation","id":"b","status":"final","code":{"text":"Lab glucose"},
+              "valueQuantity":{"value":5.50,"unit":"mmol/L"}}}
+            """,
+        )
+        val text = make("en-GB", summary).second.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        assertEquals(1, Regex("Stated by the patient").findAll(text).count())
+        assertTrue(text, "Home glucose: 4.00 mmol/L (Stated by the patient)" in text)
+        assertTrue(text, "Lab glucose: 5.50 mmol/L" in text)
+        assertFalse(text, "Lab glucose: 5.50 mmol/L (Stated by the patient)" in text)
+    }
+
     @Test fun aPatientReportedAbsenceKeepsItsSourceInTheBoxAndBody() {
         for ((section, type, code) in listOf(
             Triple("48765-2", "AllergyIntolerance", "429625007"),

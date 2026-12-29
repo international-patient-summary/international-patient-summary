@@ -252,6 +252,40 @@ import UIKit
         #expect(words.components(separatedBy: label.filter { !$0.isWhitespace }).count == 2)
     }
 
+    @Test func onlyTheMarkedLinkedObservationHasPatientAttributionOnScreenAndInPDF() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"DiagnosticReport/r"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"DiagnosticReport","id":"r","status":"final","code":{"text":"Glucose report"},
+                "result":[{"reference":"Observation/a"},{"reference":"Observation/b"}]}},
+              {"resource":{"resourceType":"Observation","id":"a","status":"final","code":{"text":"Home glucose"},
+                "valueQuantity":{"value":4.00,"unit":"mmol/L"},
+                "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}},
+              {"resource":{"resourceType":"Observation","id":"b","status":"final","code":{"text":"Laboratory glucose"},
+                "valueQuantity":{"value":5.50,"unit":"mmol/L"}}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let label = L10n.text("entry.patientStated")
+        let item = try #require(model.sections.first?.entries.first)
+        guard case .fact(_, let detail) = item else {
+            Issue.record("Expected a report row")
+            return
+        }
+        let pdf = try #require(PDFDocument(data: SummaryPDF.make(document).data))
+        for words in [detail ?? "", seen(pdf)] {
+            let normalized = words.replacing(/\s+/, with: " ")
+            #expect(normalized.components(separatedBy: label).count == 2)
+            #expect(normalized.contains("Home glucose: 4.00 mmol/L (\(label))"))
+            #expect(normalized.contains("Laboratory glucose: 5.50 mmol/L"))
+            #expect(!normalized.contains("Laboratory glucose: 5.50 mmol/L (\(label))"))
+        }
+    }
+
     @Test func labelsBothConditionAgesOnScreenAndInPDF() throws {
         let json = """
             {"resourceType":"Bundle","type":"document","entry":[
@@ -450,5 +484,29 @@ import UIKit
         unsafeBitCast(handler as AnyObject, to: Handler.self)(confirm)
         try await settle()
         #expect(shared().contains("international-patient-summary.json"))
+    }
+
+    @Test func anUnresolvedEntryAndAnUnbrokenLongAllergyStayVisibleOnScreenAndInPDF() throws {
+        let token = String(repeating: "A", count: 8_000)
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"48765-2"}]},
+                  "entry":[{"reference":"AllergyIntolerance/missing"},{"reference":"AllergyIntolerance/long"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"AllergyIntolerance","id":"long","code":{"text":"\(token)"}}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let entries = try #require(model.sections.first).entries
+        #expect(entries.contains { if case .note(let text) = $0 { return text == L10n.text("entry.unresolved") } else { return false } })
+        let made = SummaryPDF.make(document)
+        let pdf = try #require(PDFDocument(data: made.data))
+        #expect(pdf.pageCount >= 2)
+        let text = seen(pdf)
+        #expect(text.contains(L10n.text("entry.unresolved")))
+        #expect(text.contains("AAAA"))
     }
 }

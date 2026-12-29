@@ -81,8 +81,14 @@ function datePart(resource: object, part: 'onset' | 'abatement'): EntryField[] {
 
 // A free-text replacement cannot preserve a coding, an extension, or a
 // second label hidden by displayOf's precedence rules.
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
 function textOnly(concept?: CodeableConcept): boolean {
-	return subset(concept, ['text']);
+	if (concept === undefined) return true;
+	return (
+		subset(concept, ['text']) && (concept.text === undefined || typeof concept.text === 'string')
+	);
 }
 
 function canEditReaction(r: AllergyIntolerance): boolean {
@@ -94,9 +100,13 @@ function canEditReaction(r: AllergyIntolerance): boolean {
 	if (!displayOf(r.code) && allergySubstance(r)) return false;
 	return (
 		r.reaction.length === 1 &&
+		isPlainObject(first) &&
 		subset(first, ['manifestation', 'severity', 'substance']) &&
-		Array.isArray(first?.manifestation) &&
-		first.manifestation.every(textOnly)
+		(first.severity === undefined ||
+			(typeof first.severity === 'string' &&
+				['mild', 'moderate', 'severe'].includes(first.severity))) &&
+		Array.isArray(first.manifestation) &&
+		first.manifestation.every((m) => isPlainObject(m) && textOnly(m))
 	);
 }
 
@@ -170,8 +180,9 @@ function problemFields(r: Condition): EntryField[] {
 
 const SHOWN_DOSAGE = ['text', 'patientInstruction', 'timing', 'route'];
 const SHOWN_REPEAT = ['frequency', 'period', 'periodUnit'];
-const subset = (value: object | undefined, keys: string[]) =>
-	Object.keys(value ?? {}).every((key) => keys.includes(key));
+const subset = (value: unknown, keys: string[]) =>
+	value === undefined ||
+	(isPlainObject(value) && Object.keys(value).every((key) => keys.includes(key)));
 
 /**
  * True when the viewer's words say all of the dosage, so that replacing them
@@ -182,11 +193,10 @@ function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
 	if (!Array.isArray(dosage)) return false;
 	if (dosage.length === 0) return true;
 	const [first] = dosage;
-	if (!first || typeof first !== 'object' || Array.isArray(first)) return false;
+	if (!isPlainObject(first)) return false;
 	if (first.doseAndRate !== undefined) {
 		if (!Array.isArray(first.doseAndRate) || first.doseAndRate.length > 1) return false;
-		if (!first.doseAndRate.every((d) => d && typeof d === 'object' && !Array.isArray(d)))
-			return false;
+		if (!first.doseAndRate.every((d) => isPlainObject(d))) return false;
 	}
 	const repeat = first.timing?.repeat;
 	const dose = first.doseAndRate?.[0];
@@ -202,20 +212,32 @@ function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
 		textOnly(first.asNeededCodeableConcept) &&
 		!(first.asNeededBoolean && first.asNeededCodeableConcept) &&
 		subset(range, ['low', 'high']) &&
-		quantities.every((q) => !q || (typeof q.value === 'number' && subset(q, ['value', 'unit']))) &&
+		quantities.every(
+			(q) =>
+				q === undefined ||
+				(isPlainObject(q) &&
+					typeof q.value === 'number' &&
+					Number.isFinite(q.value) &&
+					(q.unit === undefined || typeof q.unit === 'string') &&
+					subset(q, ['value', 'unit']))
+		) &&
 		!(first.text && first.patientInstruction) &&
 		subset(first.timing, ['code', 'repeat']) &&
 		!(first.timing?.code && first.timing.repeat) &&
-		(!repeat ||
-			(repeat.when !== undefined
-				? Array.isArray(repeat.when) &&
-					repeat.when.every((event) => nonblank(event)) &&
-					subset(repeat, ['when'])
-				: !!(repeat.frequency && repeat.period && repeat.periodUnit) &&
-					subset(repeat, SHOWN_REPEAT))) &&
+		(repeat === undefined ||
+			(isPlainObject(repeat) &&
+				(repeat.when !== undefined
+					? Array.isArray(repeat.when) &&
+						repeat.when.every((event) => nonblank(event)) &&
+						subset(repeat, ['when'])
+					: typeof repeat.frequency === 'number' &&
+						typeof repeat.period === 'number' &&
+						!!nonblank(repeat.periodUnit) &&
+						!!(repeat.frequency && repeat.period) &&
+						subset(repeat, SHOWN_REPEAT)))) &&
 		!(dose && (first.text || first.patientInstruction)) &&
 		!(dose?.doseQuantity && dose.doseRange) &&
-		first.asNeededBoolean !== false &&
+		(first.asNeededBoolean === undefined || first.asNeededBoolean === true) &&
 		[first.text, first.patientInstruction].every((s) => s === undefined || typeof s === 'string') &&
 		subset(dose, ['doseQuantity', 'doseRange'])
 	);

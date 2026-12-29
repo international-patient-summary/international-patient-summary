@@ -97,6 +97,14 @@ class SharedFixturesTest {
                 val row = results.entries.single() as Entry.Resolved
                 assertEquals(name, case["unresolvedResults"]?.jsonPrimitive?.content?.toInt() ?: 0, row.unresolvedResults)
                 assertEquals(name, expected.joinToString("; ") { it.jsonPrimitive.content }, row.details.single { it.kind == DetailKind.VALUE }.value)
+                (case["resultsPatientAsserted"] as? JsonArray)?.let { flags ->
+                    assertEquals(name, false, row.patientAsserted)
+                    assertEquals(
+                        name,
+                        flags.map { it.jsonPrimitive.content.toBooleanStrict() },
+                        row.resultValues.map { it.patientAsserted },
+                    )
+                }
             }
             (case["consent"] as? JsonArray)?.let { expected ->
                 val row = summary.sections.first { it.key == SectionKey.ADVANCE_DIRECTIVES }.entries.single() as Entry.Resolved

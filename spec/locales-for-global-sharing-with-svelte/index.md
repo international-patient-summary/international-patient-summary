@@ -56,7 +56,8 @@ their own interfaces separately; see [Other projects](#other-projects).
 7. Search indexes the entire introduction in every locale, including its last reference.
    Both `/` and `/index.html` accept queries and keep the English search page.
    Match Latin letters with or without accents. Highlight the original spelling
-   in escaped text. Use each result's own language and direction for the title
+   in escaped text without splitting NFC-expanded characters or surrogate pairs.
+   Use each result's own language and direction for the title
    and snippet, and show its URL from left to right.
 
 `scripts/test-site.mjs` tests points 4 to 7. The browser tests in

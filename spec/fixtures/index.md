@@ -36,6 +36,7 @@ Each case has:
 | `medications`, `devices`, `alerts`, `planOfCare` | When given, the ordered entry names in a known section |
 | `results` | Report conclusion (text or coded fallback) followed by ordered values, including a direct value, an inline component and a linked member with a cycle |
 | `resultsEnUS` | Optional localized viewer wording for the same results. Mobile result values keep the written dates, times and offsets. |
+| `resultsPatientAsserted` | Optional per-result `PATAST` attribution flags in `results` order (report conclusion, linked results, nested members). |
 | `unresolvedResults` | Number of broken or wrong-type links in the report and panels, zero by default. Count the links of each visited panel once. |
 | `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
 
@@ -72,6 +73,13 @@ The `allergies.patientAsserted` flags follow both the entry order and the
 alert order in this case. Only the first has the `PATAST` code and the
 v3-ObservationValue system in one `meta.security` coding. The second has
 them in separate codings and a matching pair only in `meta.tag`.
+
+The linked-observation `PATAST` case pairs a `DiagnosticReport` with two
+linked `Observation`s (one marked `PATAST`, one with a nested `hasMember`
+marked `PATAST` beside an unmarked sibling) using trailing-zero decimals
+(`4.00`, `5.50`, `0.20`, `0.10`). `resultsPatientAsserted` checks that
+only the marked observations are attributed to the patient and never the
+report or unmarked siblings.
 
 RR-3 checks an unnamed high-criticality allergy beside one named only by
 a later reaction. A `null` in `allergies.entries` or `allergies.alert` means

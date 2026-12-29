@@ -91,16 +91,24 @@ function fold(text) {
 		.normalize('NFC');
 }
 
-// A decomposed accent takes an extra code unit. Map folded positions back to
-// the original graphemes before slicing or escaping any part of the snippet.
-function sourceOffsets(text, folded) {
-	if (text.length === folded.length) return (index) => index;
-	const offsets = [];
+// Map folded positions back to the original text so NFC expansions,
+// decomposed accents and surrogate pairs stay intact.
+function sourceOffsets(text) {
+	const starts = [];
+	const ends = [];
 	for (const { segment, index } of new Intl.Segmenter().segment(text)) {
 		const length = fold(segment).length;
-		for (let i = 0; i < length; i++) offsets.push(index + Math.min(i, segment.length - 1));
+		const end = index + segment.length;
+		const oneToOne = length === segment.length && !/[\uD800-\uDFFF]/.test(segment);
+		for (let i = 0; i < length; i++) {
+			starts.push(oneToOne ? index + i : index);
+			ends.push(oneToOne ? index + i + 1 : end);
+		}
 	}
-	return (index) => offsets[index] ?? text.length;
+	return {
+		start: (index) => starts[index] ?? text.length,
+		end: (index) => (index > 0 ? (ends[index - 1] ?? text.length) : 0)
+	};
 }
 
 function snippet(text, lower, words) {
@@ -110,7 +118,7 @@ function snippet(text, lower, words) {
 		if (i !== -1 && (at === -1 || i < at)) at = i;
 	}
 	if (at === -1) return escapeHtml(text.slice(0, 160));
-	const original = sourceOffsets(text, lower);
+	const original = sourceOffsets(text);
 	const start = Math.max(0, at - 70);
 	const slice = lower.slice(start, at + 130);
 	// Match all query words in a single pass on plain text before HTML-escaping,
@@ -121,15 +129,15 @@ function snippet(text, lower, words) {
 		.join('|');
 	const re = new RegExp(pattern, 'gu');
 	let out = '';
-	let last = original(start);
+	let last = original.start(start);
 	for (const m of slice.matchAll(re)) {
-		const from = original(start + m.index);
-		const to = original(start + m.index + m[0].length);
+		const from = Math.max(last, original.start(start + m.index));
+		const to = Math.max(from, original.end(start + m.index + m[0].length));
 		out += escapeHtml(text.slice(last, from));
 		out += '<mark>' + escapeHtml(text.slice(from, to)) + '</mark>';
 		last = to;
 	}
-	out += escapeHtml(text.slice(last, original(start + slice.length)));
+	out += escapeHtml(text.slice(last, Math.max(last, original.end(start + slice.length))));
 	return (start > 0 ? '… ' : '') + out + ' …';
 }
 

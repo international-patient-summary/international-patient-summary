@@ -47,7 +47,7 @@ stays in memory (a password manager may keep it, if the person lets it).
 
 - Downloads (JSON, YAML, Markdown, PDF) and printing, when asked. The files are then
   outside the viewer's control. Markdown and PDF include nested result ranges
-  and patient attribution. They include interpretations and ranges,
+  and patient attribution, including marked statements of absence. They include interpretations and ranges,
   consent decisions and exceptions, and vaccine forecast statuses.
   Both label condition onset and end and allergy onset,
   including ages, ranges, periods and text. Both exports show document status and missing
@@ -117,7 +117,9 @@ relationship or confirmed group deletion. It never rewrites a document.
 they choose, through a temporary copy that is deleted afterwards. The PDF keeps
 current medicines and their dose in every section. Identifiers use the
 same type or system label as on screen. Included entries marked `PATAST`
-in their security labels keep the screen's "Stated by the patient" wording.
+in their security labels keep the screen's "Stated by the patient" wording,
+and linked observations marked `PATAST` keep that wording on the individual
+result without attributing their siblings or the parent report.
 Included result rows carry
 the same report conclusions, complete date and time values, and missing-link
 notices as the screen, including inline and linked results. Included conditions

@@ -62,8 +62,12 @@
   section entry resource's `meta.security` has both the exact system
   `http://terminology.hl7.org/CodeSystem/v3-ObservationValue` and code
   `PATAST` (F-ENTRY-4 in the viewer). Repeat the label on that entry's
-  high-criticality alert (M-VIEW-1). A display string, a tag or the label
-  on another resource cannot supply the attribution.
+  high-criticality alert (M-VIEW-1). When a linked Observation reached
+  through `DiagnosticReport.result` or `Observation.hasMember` carries
+  that security label, keep "Stated by the patient" on that individual
+  result on screen and in the PDF without attributing sibling observations
+  or the containing report or panel to the patient. A display string, a
+  tag or the label on another resource cannot supply the attribution.
   Name a CarePlan by title, then description, then category. Interpret
   absence codes only for allergies, conditions, procedures, medicines,
   immunizations, devices and device use. An active Flag remains an entry.

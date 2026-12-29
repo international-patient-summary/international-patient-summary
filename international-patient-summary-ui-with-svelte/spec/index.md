@@ -933,8 +933,9 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   dosage or reaction. Dose quantities and range limits must consist of a number
   and optional unit. Preserve codings, hidden text and extensions by omitting
   incomplete fields and ignoring direct patches to them. Keep a dosage
-  out of the editor when a dosage or dose-and-rate list is malformed,
-  or when instructions or event codes have the wrong type.
+  or reaction out of the editor when its list, sub-object, unit, severity
+  or PRN flag is malformed, or when instructions or event codes have the
+  wrong type.
   The substance field starts with the name shown under F-VIEW-4. If a
   reaction alone supplies the name, keep its reaction and severity fields
   out of the form and ignore patches to them. Otherwise clearing the
@@ -961,7 +962,8 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   this; its `recorder` stays.
 - **F-ENTRY-4 Marked for good.** The entry gets the security label `PATAST`
   ("patient asserted", v3-ObservationValue). The viewer (its banner, lists, results and
-  timeline), Markdown and PDF say "Stated by the patient" of any entry with it, in any document, so the mark
+  timeline), Markdown and PDF say "Stated by the patient" of any entry with it, in any
+  document, including whole-section and scoped statements of absence, so the mark
   outlives an export. A carer's edit on the patient's behalf carries it too.
 - **F-ENTRY-5 Noted in the section.** A dated note first in the section's text
   says what changed, from what and to what, in the language of the screen; the

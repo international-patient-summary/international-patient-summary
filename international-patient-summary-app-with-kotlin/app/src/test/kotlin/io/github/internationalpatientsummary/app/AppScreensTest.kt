@@ -211,6 +211,62 @@ class AppScreensTest {
         }
     }
 
+    @Test fun onlyTheMarkedLinkedObservationHasPatientAttributionOnScreen() {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"DiagnosticReport/r"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"DiagnosticReport","id":"r","status":"final","code":{"text":"Glucose report"},
+                "result":[{"reference":"Observation/a"},{"reference":"Observation/b"}]}},
+              {"resource":{"resourceType":"Observation","id":"a","status":"final","code":{"text":"Home glucose"},
+                "valueQuantity":{"value":4.00,"unit":"mmol/L"},
+                "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}},
+              {"resource":{"resourceType":"Observation","id":"b","status":"final","code":{"text":"Lab glucose"},
+                "valueQuantity":{"value":5.50,"unit":"mmol/L"}}}
+            ]}
+        """.trimIndent()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", json))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            val label = text(R.string.entry_patient_stated)
+            waitFor(hasText("Home glucose: 4.00\u00a0mmol/L ($label)", substring = true), 1)
+            compose.onNodeWithText("Lab glucose: 5.50\u00a0mmol/L", substring = true).assertExists()
+            assertEquals(0, compose.count(hasText("Lab glucose: 5.50\u00a0mmol/L ($label)", substring = true)))
+        }
+    }
+
+    @Test fun anUnavailableSectionBareConsentDecisionAndRecordedDateRenderOnScreen() {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"48765-2"}]},
+                   "emptyReason":{"coding":[{"system":"http://terminology.hl7.org/CodeSystem/list-empty-reason","code":"withheld"}]}},
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"11450-4"}]},
+                   "entry":[{"reference":"Condition/c"}]},
+                  {"code":{"coding":[{"system":"http://loinc.org","code":"42348-3"}]},
+                   "entry":[{"reference":"Consent/k"}]}
+                ]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"Condition","id":"c","code":{"text":"Asthma"},"recordedDate":"2026-01-15"}},
+              {"resource":{"resourceType":"Consent","id":"k","status":"active","provision":{"type":"permit"}}}
+            ]}
+        """.trimIndent()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            val clipboard = context.getSystemService(android.content.ClipboardManager::class.java)
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("summary", json))
+            compose.onNodeWithText(text(R.string.action_paste)).performClick()
+            waitFor(hasText("Asthma"), 1)
+            compose.onNodeWithText(text(R.string.state_unavailable), substring = true).assertExists()
+            compose.onNodeWithText(text(R.string.detail_permit), substring = true).assertExists()
+            compose.onNodeWithText("2026", substring = true).assertExists()
+        }
+    }
+
     @Test fun aSummaryWithNoPatientAndANarrativeOnlySectionSaysSo() {
         ActivityScenario.launch(MainActivity::class.java).use {
             val bundle = Fixtures.bundle(

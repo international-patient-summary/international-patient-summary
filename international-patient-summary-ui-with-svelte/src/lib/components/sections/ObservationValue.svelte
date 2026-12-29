@@ -5,7 +5,7 @@
 	// are listed under it.
 	import { ObservationView } from '@lilydesignsystem/svelte-headless';
 	import type { ObservationModel } from '#lib/fhir/models.ts';
-	import { t } from '#lib/i18n.ts';
+	import { currentLocale, t } from '#lib/i18n.ts';
 	import ObservationValue from './ObservationValue.svelte';
 
 	let { model, label }: { model: ObservationModel; label?: string } = $props();
@@ -45,7 +45,7 @@
 		{#each model.components as part, i (`${part.id}#${i}`)}
 			<li>
 				<span class="observation-component-name">{part.title}</span>
-				{#if part.sourceLabel}<span>{part.sourceLabel}</span>{/if}
+				{#if part.sourceLabel}<span lang={currentLocale()}>{part.sourceLabel}</span>{/if}
 				<ObservationValue model={part} />
 			</li>
 		{/each}

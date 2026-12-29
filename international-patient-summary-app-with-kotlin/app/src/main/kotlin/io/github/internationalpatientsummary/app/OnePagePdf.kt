@@ -139,6 +139,15 @@ class OnePagePdf(
             if (detail.value.isEmpty()) label else string(R.string.detail_line, label, isolate(detail.displayValue(locale)))
         }
         DetailKind.STATUS, DetailKind.CRITICALITY -> list(detail.codes.map { code -> CODE_WORDS[code]?.let { string(it) } ?: isolate(code) })
+        DetailKind.VALUE ->
+            if (detail.resultValues.isEmpty()) {
+                isolate(detail.displayValue(locale))
+            } else {
+                val stated = string(R.string.entry_patient_stated)
+                detail.resultValues.joinToString("; ") { part ->
+                    if (part.patientAsserted) "${isolate(part.text)} ($stated)" else isolate(part.text)
+                }
+            }
         else -> isolate(detail.displayValue(locale))
     }
 

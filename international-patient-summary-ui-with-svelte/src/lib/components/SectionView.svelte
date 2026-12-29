@@ -10,6 +10,7 @@
 	import EntryList from './sections/EntryList.svelte';
 	import Timeline from './sections/Timeline.svelte';
 	import Narrative from './Narrative.svelte';
+	import SourceLabel from './SourceLabel.svelte';
 	import { scopedAbsentModels } from '#lib/fhir/models.ts';
 	import type { IpsDocument, IpsSection } from '#lib/fhir/types.ts';
 	import { formatContext, t } from '#lib/i18n.ts';
@@ -78,7 +79,7 @@
 	{#if scopedAbsent.length > 0}
 		<ul class="ips-section-absent-notes" lang={doc.language}>
 			{#each scopedAbsent as item, i (`${item.id}#${i}`)}
-				<li class="hint" dir="auto">{item.title}</li>
+				<li class="hint" dir="auto">{item.title} <SourceLabel model={item} /></li>
 			{/each}
 		</ul>
 	{/if}

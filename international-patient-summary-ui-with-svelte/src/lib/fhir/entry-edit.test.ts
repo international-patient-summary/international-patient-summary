@@ -212,7 +212,11 @@ describe('entryFields', () => {
 
 	it.each([
 		{ reaction: { manifestation: 'Rash' } },
-		{ reaction: [{ manifestation: { text: 'Rash' } }] }
+		{ reaction: [{ manifestation: { text: 'Rash' } }] },
+		{ reaction: [42] },
+		{ reaction: [{ manifestation: [42] }] },
+		{ reaction: [{ manifestation: [{ text: 42 }] }] },
+		{ reaction: [{ manifestation: [{ text: 'Rash' }], severity: 'fatal' }] }
 	])(
 		'retains a malformed reaction without hiding the high-criticality allergy (%#)',
 		({ reaction }) => {
@@ -282,6 +286,16 @@ describe('entryFields', () => {
 		['an array as an item', [[]]],
 		['a non-object item', [42]],
 		['a non-text instruction', [{ patientInstruction: { text: 'Keep instructions' } }]],
+		['a non-object route', [{ route: 42 }]],
+		['a non-text route', [{ route: { text: 42 } }]],
+		['a non-object timing', [{ timing: 42 }]],
+		['a non-object range', [{ doseAndRate: [{ doseRange: [] }] }]],
+		['a non-text quantity unit', [{ doseAndRate: [{ doseQuantity: { value: 2, unit: 42 } }] }]],
+		['a non-boolean PRN flag', [{ asNeededBoolean: 0 }]],
+		[
+			'a non-text period unit',
+			[{ timing: { repeat: { frequency: 1, period: 1, periodUnit: 42 } } }]
+		],
 		['a non-list dose', [{ doseAndRate: { doseQuantity: { value: 2 } } }]],
 		['an array as a dose', [{ doseAndRate: [[]] }]],
 		['a non-list event', [{ timing: { repeat: { when: 'MORN' } } }]],

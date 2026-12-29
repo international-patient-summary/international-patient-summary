@@ -34,9 +34,18 @@ enum L10n {
     }
 
     static func details(_ entry: Entry) -> [String] {
-        var lines = entry.details.map { detail($0.kind, $0.value) }
+        let stated = text("entry.patientStated")
+        var lines = entry.details.map { kind, value in
+            if kind == .value, !entry.resultValues.isEmpty {
+                let formatted = entry.resultValues.map { part in
+                    part.patientAsserted ? "\(part.text) (\(stated))" : part.text
+                }.joined(separator: "; ")
+                return detail(kind, formatted)
+            }
+            return detail(kind, value)
+        }
         if entry.unresolvedResults > 0 { lines.insert(text("entry.unresolved"), at: 0) }
-        if entry.patientAsserted { lines.insert(text("entry.patientStated"), at: 0) }
+        if entry.patientAsserted { lines.insert(stated, at: 0) }
         return lines
     }
 

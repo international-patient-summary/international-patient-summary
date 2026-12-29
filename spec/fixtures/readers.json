@@ -4484,6 +4484,220 @@
 					false
 				]
 			}
+		},
+		{
+			"name": "patient attribution stays on individual linked observations with exact decimals",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+							},
+							"section": [
+								{
+									"title": "Results",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"status": "final",
+							"code": {
+								"text": "Glucose report"
+							},
+							"conclusion": "Compare with laboratory result",
+							"meta": {
+								"security": [
+									{
+										"system": "https://example.org/codes",
+										"code": "PATAST"
+									}
+								],
+								"tag": [
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							},
+							"result": [
+								{
+									"reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+								},
+								{
+									"reference": "urn:uuid:00000000-0000-4000-8000-000000000005"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Home glucose"
+							},
+							"valueQuantity": {
+								"value": 4.00,
+								"unit": "mmol/L"
+							},
+							"meta": {
+								"security": [
+									{
+										"system": "https://example.org/codes",
+										"code": "PATAST"
+									},
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000005",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Laboratory panel"
+							},
+							"valueQuantity": {
+								"value": 5.50,
+								"unit": "mmol/L"
+							},
+							"meta": {
+								"security": [
+									{
+										"system": "https://example.org/codes",
+										"code": "PATAST"
+									},
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "OTHER"
+									}
+								],
+								"tag": [
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							},
+							"hasMember": [
+								{
+									"reference": "urn:uuid:00000000-0000-4000-8000-000000000006"
+								},
+								{
+									"reference": "urn:uuid:00000000-0000-4000-8000-000000000007"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000006",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Self-test ketones"
+							},
+							"valueQuantity": {
+								"value": 0.20,
+								"unit": "mmol/L"
+							},
+							"meta": {
+								"security": [
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000007",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Laboratory ketones"
+							},
+							"valueQuantity": {
+								"value": 0.10,
+								"unit": "mmol/L"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"results": [
+				"Compare with laboratory result",
+				"Home glucose: 4.00\u00a0mmol/L",
+				"Laboratory panel: 5.50\u00a0mmol/L",
+				"Self-test ketones: 0.20\u00a0mmol/L",
+				"Laboratory ketones: 0.10\u00a0mmol/L"
+			],
+			"resultsEnUS": [
+				"Compare with laboratory result",
+				"Home glucose: 4.00\u00a0mmol/L",
+				"Laboratory panel: 5.50\u00a0mmol/L",
+				"Self-test ketones: 0.20\u00a0mmol/L · Stated by the patient",
+				"Laboratory ketones: 0.10\u00a0mmol/L"
+			],
+			"resultsPatientAsserted": [
+				false,
+				true,
+				false,
+				true,
+				false
+			]
 		}
 	]
 }

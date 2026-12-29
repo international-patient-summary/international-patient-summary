@@ -387,5 +387,14 @@ private fun EntryRow(entry: Entry) {
 private fun detailValue(detail: Detail, locale: java.util.Locale): String = when (detail.kind) {
     DetailKind.STATUS, DetailKind.CRITICALITY ->
         detail.codes.map { codeText(it) }.reduce { first, second -> stringResource(R.string.list_pair, first, second) }
+    DetailKind.VALUE ->
+        if (detail.resultValues.isEmpty()) {
+            detail.displayValue(locale)
+        } else {
+            val stated = stringResource(R.string.entry_patient_stated)
+            detail.resultValues.joinToString("; ") { part ->
+                if (part.patientAsserted) "${part.text} ($stated)" else part.text
+            }
+        }
     else -> detail.displayValue(locale)
 }

@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import EntryList from '../components/sections/EntryList.svelte';
 import PatientBanner from '../components/PatientBanner.svelte';
 import { documentSummary, patientSummary } from './summary.ts';
+import { recordDecimals } from './decimals.ts';
 import { parseText } from './parse.ts';
 import { buildDocument, DocumentError } from './composition.ts';
 import { observationText, sectionModels } from './models.ts';
@@ -26,6 +27,7 @@ interface Case {
 	medications?: string[];
 	results?: string[];
 	resultsEnUS?: string[];
+	resultsPatientAsserted?: boolean[];
 	timingEnUS?: string[][];
 	periodsEnUS?: string[];
 	consentEnUS?: string;
@@ -46,11 +48,14 @@ beforeAll(async () => {
 });
 
 const FILE = join(import.meta.dirname, '../../../../spec/fixtures/readers.json');
-const { cases, subjectChecks, jsonChecks } = JSON.parse(readFileSync(FILE, 'utf8')) as {
+const RAW = readFileSync(FILE, 'utf8');
+const PARSED = JSON.parse(RAW) as {
 	cases: Case[];
 	jsonChecks: { name: string; text: string; accepted: boolean }[];
 	subjectChecks: { reference: string; accepted: boolean }[];
 };
+recordDecimals(PARSED, RAW);
+const { cases, subjectChecks, jsonChecks } = PARSED;
 
 it.each(jsonChecks)('checks JSON input boundaries for $name', ({ text, accepted }) => {
 	for (const hint of [{}, { filename: 'summary.json' }]) {
@@ -156,14 +161,27 @@ describe.each(cases)('$name', (item) => {
 	if (item.results)
 		it('keeps the conclusion and direct, inline and linked results once each', () => {
 			const doc = buildDocument(bundle);
+			const ctx = context();
 			const section = doc.sections.find((s) => s.key === 'results')!;
-			const reports = sectionModels(section, doc, context()).filter((m) => m.kind === 'report');
+			const reports = sectionModels(section, doc, ctx).filter((m) => m.kind === 'report');
 			expect(reports).toHaveLength(1);
 			const [report] = reports;
 			const values = report.results.map((r) => r.title + ': ' + observationText(r));
 			if (report.conclusion) values.unshift(report.conclusion);
 			expect(values.join('; ')).toEqual((item.resultsEnUS ?? item.results)?.join('; '));
 			expect(section.unresolved).toHaveLength(item.unresolvedResults ?? 0);
+			if (item.resultsPatientAsserted) {
+				const stated = ctx.t('values.patientStated');
+				const flags: boolean[] = [];
+				if (report.conclusion) flags.push(report.sourceLabel === stated);
+				const collect = (obs: (typeof report.results)[number]) => {
+					flags.push(obs.sourceLabel === stated);
+					for (const child of obs.components) if (child.resource !== obs.resource) collect(child);
+				};
+				for (const r of report.results) collect(r);
+				expect(report.sourceLabel).toBeUndefined();
+				expect(flags).toEqual(item.resultsPatientAsserted);
+			}
 		});
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {

@@ -81,6 +81,10 @@ import Testing
                 let row = try #require(section.entries.first)
                 #expect(row.detail(.value) == expected.joined(separator: "; "), name)
                 #expect(row.unresolvedResults == (item["unresolvedResults"]?.number.flatMap(Int.init) ?? 0), name)
+                if let flags = item["resultsPatientAsserted"]?.items.compactMap(\.bool) {
+                    #expect(!row.patientAsserted, name)
+                    #expect(row.resultValues.map(\.patientAsserted) == flags, name)
+                }
             }
             if let expected = item["consent"]?.items.compactMap(\.string) {
                 let section = try #require(document.sections.first { $0.key == .advanceDirectives })

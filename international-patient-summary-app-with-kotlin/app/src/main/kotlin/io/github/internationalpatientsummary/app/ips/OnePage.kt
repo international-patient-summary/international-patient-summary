@@ -105,11 +105,14 @@ class OnePage private constructor(
     fun bodyBlocks(plan: PdfPlan): List<PdfBlock> = buildList {
         sections.forEachIndexed { index, section ->
             add(PdfBlock.Heading(section.section))
-            if (section.saysState) add(PdfBlock.State(section.section))
-            if (!section.hasRows) return@forEachIndexed
+            if (!section.hasRows) {
+                if (section.saysState) add(PdfBlock.State(section.section))
+                return@forEachIndexed
+            }
             when (val cap = plan.caps[index]) {
                 Cap.Omit -> add(PdfBlock.SectionNotShown)
                 else -> {
+                    if (section.saysState) add(PdfBlock.State(section.section))
                     val shown = if (cap is Cap.Most) section.others.take(cap.count) else section.others
                     (section.mustShow + shown).forEach { add(PdfBlock.Row(it)) }
                     val hidden = section.others.size - shown.size

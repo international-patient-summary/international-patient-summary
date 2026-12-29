@@ -161,7 +161,15 @@ export function exportMarkdown(
 		}
 		// "No known food allergy" beside other entries, in the document's words.
 		const scoped = scopedAbsentModels(section, doc, ctx);
-		if (scoped.length > 0) out.push(...scoped.map((m) => `- ${escapeMarkdown(m.title)}`), '');
+		if (scoped.length > 0)
+			out.push(
+				...scoped.map((m) =>
+					m.sourceLabel
+						? `- ${escapeMarkdown(m.title)} (${escapeMarkdown(m.sourceLabel)})`
+						: `- ${escapeMarkdown(m.title)}`
+				),
+				''
+			);
 		if (section.unresolved.length > 0)
 			out.push(
 				`> ${escapeMarkdown(t('viewer.unresolvedInline', { count: section.unresolved.length }))}`,

@@ -1366,10 +1366,17 @@ export function stateLabel(section: IpsSection, t: Translate): string {
 	if (section.state === 'known') return t('state.known');
 	if (section.absentEntries.length > 0) {
 		// "No known allergies" as the document coded it, in the document's words.
+		const stated = t('values.patientStated');
 		const words = section.absentEntries
-			.map((e) => (e.resource ? displayOf(primaryConceptOf(e.resource)) : undefined))
+			.map((e) => {
+				if (!e.resource) return undefined;
+				const label = displayOf(primaryConceptOf(e.resource));
+				return label && (patientAsserted(e.resource) ? `${label} (${stated})` : label);
+			})
 			.filter((s): s is string => !!s);
 		if (words.length) return `${t(`state.${section.state}`)}: ${[...new Set(words)].join(', ')}`;
+		if (section.absentEntries.some((e) => e.resource && patientAsserted(e.resource)))
+			return `${t(`state.${section.state}`)} (${stated})`;
 	}
 	const reason = section.emptyReason;
 	if (reason) {

@@ -223,6 +223,16 @@ final class IPSAppUITests: XCTestCase {
         let app = Self.app()
         app.launch()
         XCTAssertTrue(app.buttons["list.paste"].waitForExistence(timeout: 10))
+        // T3: handle the system paste permission alert without idle waits when XCTest catches it.
+        let pasteMonitor = addUIInterruptionMonitor(withDescription: "Allow Paste") { alert in
+            let allow = alert.buttons["Allow Paste"]
+            if allow.exists {
+                allow.tap()
+                return true
+            }
+            return false
+        }
+        defer { removeUIInterruptionMonitor(pasteMonitor) }
 
         UIPasteboard.general.string = "resourceType: Bundle"
         app.buttons["list.paste"].tap()
@@ -245,7 +255,7 @@ final class IPSAppUITests: XCTestCase {
         app.buttons["share"].tap()
         tapVisible(app, "Share the file (FHIR JSON)")
         let sheet = app.otherElements["ActivityListView"].firstMatch
-        XCTAssertTrue(sheet.waitForExistence(timeout: 5) || app.sheets.firstMatch.waitForExistence(timeout: 2))
+        XCTAssertTrue(sheet.waitForExistence(timeout: 30) || app.sheets.firstMatch.waitForExistence(timeout: 5))
         // The sheet's caption names the file, never the patient, and types it JSON.
         let caption = app.otherElements["LP.CaptionBar.TopCaption"]
         XCTAssertTrue(caption.waitForExistence(timeout: 60), "the share sheet names the file (slow to draw on CI)")

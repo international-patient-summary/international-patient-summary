@@ -139,6 +139,10 @@ test('search ranks preferred languages and escapes HTML in snippets', () => {
 	assert.deepEqual(search([{ ...index[0], x: 'का' }], 'कि'), []);
 	const [mixed] = search([{ ...index[0], x: decomposed + ' की' }], 'क');
 	assert.ok(mixed.snippet.includes('<mark>क</mark>ी'));
+	const [balanced] = search([{ ...index[0], x: '\u0958 e\u0301cole' }], 'ecole');
+	assert.ok(balanced.snippet.includes('<mark>e\u0301cole</mark>'));
+	const [expanded] = search([{ ...index[0], x: '\u0958 test' }], 'क');
+	assert.ok(expanded.snippet.includes('<mark>\u0958</mark> test'));
 	assert.equal(frHits.length, 1);
 	assert.ok(!frHits[0].snippet.includes('<script>'));
 	assert.ok(frHits[0].snippet.includes('&lt;script&gt;'));

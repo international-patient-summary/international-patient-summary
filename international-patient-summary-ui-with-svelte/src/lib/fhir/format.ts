@@ -315,7 +315,7 @@ export function formatQuantityValue(
 	exact = false
 ): string | undefined {
 	if (!quantity) return undefined;
-	const unit = quantity.unit ?? quantity.code ?? '';
+	const unit = nonblank(quantity.unit) ?? nonblank(quantity.code) ?? '';
 	const written = exact && exactQuantity(quantity, unit, locale);
 	if (written) return written;
 	if (typeof quantity.value !== 'number' || !Number.isFinite(quantity.value))
@@ -470,7 +470,9 @@ export function summariseDosage(
 	const first = dosage.find((d) => d && typeof d === 'object' && !Array.isArray(d));
 	if (!first) return {};
 	const route = displayOf(first.route);
-	const dose = first.doseAndRate?.[0];
+	const dose = Array.isArray(first.doseAndRate)
+		? first.doseAndRate.find((d) => d && typeof d === 'object' && !Array.isArray(d))
+		: undefined;
 	const doseText = dose?.doseQuantity
 		? formatQuantityValue(dose.doseQuantity, locale)
 		: dose?.doseRange
@@ -479,10 +481,17 @@ export function summariseDosage(
 	let frequency: string | undefined;
 	const repeat = first.timing?.repeat;
 	if (first.timing?.code) frequency = displayOf(first.timing.code);
-	else if (repeat?.frequency && repeat.period && repeat.periodUnit) {
-		const periodLabel = TIME_UNITS.has(repeat.periodUnit)
-			? t(`format.timeUnit.${repeat.periodUnit}`, { count: repeat.period })
-			: `${repeat.period} ${repeat.periodUnit}`;
+	else if (
+		typeof repeat?.frequency === 'number' &&
+		typeof repeat.period === 'number' &&
+		repeat.frequency &&
+		repeat.period &&
+		nonblank(repeat.periodUnit)
+	) {
+		const periodUnit = nonblank(repeat.periodUnit)!;
+		const periodLabel = TIME_UNITS.has(periodUnit)
+			? t(`format.timeUnit.${periodUnit}`, { count: repeat.period })
+			: `${repeat.period} ${periodUnit}`;
 		frequency = t('format.frequency', { frequency: repeat.frequency, periodLabel });
 	} else if (Array.isArray(repeat?.when)) {
 		frequency = repeat.when.map(nonblank).filter(Boolean).join(', ') || undefined;

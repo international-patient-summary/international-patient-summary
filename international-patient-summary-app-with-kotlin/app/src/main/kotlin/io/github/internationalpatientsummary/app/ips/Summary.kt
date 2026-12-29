@@ -72,6 +72,10 @@ sealed interface Entry {
     ) : Entry {
         /** An allergy without a name still raises the alert. */
         val alertName: String get() = text ?: resourceType
+
+        /** Individual result parts with per-observation patient attribution (M-VIEW-4). */
+        val resultValues: List<ResultValue>
+            get() = details.firstOrNull { it.kind == DetailKind.VALUE }?.resultValues.orEmpty()
     }
 
     /** A reference that does not resolve in this Bundle (M-READ-1). */
@@ -82,6 +86,9 @@ enum class DetailKind {
     STATUS, CRITICALITY, REACTIONS, DOSAGE, DATE, ONSET, ABATEMENT, VALUE, INTERPRETATION,
     REFERENCE_RANGE, PERMIT, DENY, CONSENT,
 }
+
+/** One displayed result part (a report conclusion, direct observation or linked observation). */
+data class ResultValue(val text: String, val patientAsserted: Boolean = false)
 
 /**
  * A detail line. Calendar dates use the reader’s locale. Periods keep both
@@ -95,6 +102,7 @@ data class Detail(
     /** Only a calendar date or the start of a period can order entries, never an age or free text. */
     val sortDate: String? = if (kind == DetailKind.DATE) value else null,
     val localizeDate: Boolean = kind == DetailKind.DATE,
+    val resultValues: List<ResultValue> = emptyList(),
 ) {
     fun displayValue(locale: java.util.Locale): String =
         if (localizeDate) Format.date(value, locale) ?: value else value

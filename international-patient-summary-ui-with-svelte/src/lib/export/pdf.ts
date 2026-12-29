@@ -214,7 +214,8 @@ function definition(
 			// An allergy written only as text is still an allergy: print the text.
 			if (section.narrative && hasNoEntries(section))
 				danger.push({ text: narrativeToText(section.narrative) });
-			for (const m of scopedAbsentModels(section, doc, ctx)) danger.push({ text: m.title });
+			for (const m of scopedAbsentModels(section, doc, ctx))
+				danger.push({ text: m.sourceLabel ? `${m.title} (${m.sourceLabel})` : m.title });
 		}
 	}
 	const dangerBox: Content = {
@@ -248,7 +249,8 @@ function definition(
 			if (p.narrative) body.push({ text: p.narrative });
 			continue;
 		}
-		for (const m of scopedAbsentModels(p.section, doc, ctx)) body.push({ text: m.title });
+		for (const m of scopedAbsentModels(p.section, doc, ctx))
+			body.push({ text: m.sourceLabel ? `${m.title} (${m.sourceLabel})` : m.title });
 		const shown = cap === undefined ? p.others : p.others.slice(0, cap);
 		for (const m of [...p.mustShow, ...shown]) body.push(itemLine(m, base));
 		const hidden = p.others.length - shown.length;

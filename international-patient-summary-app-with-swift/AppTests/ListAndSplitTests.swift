@@ -309,4 +309,81 @@ import UIKit
         app.list.openIncoming(traversal)
         #expect(FileManager.default.fileExists(atPath: outside.path(percentEncoded: false)))
     }
+
+    @Test func thePersonMenuSetsRelationshipAndConfirmsForget() async throws {
+        let app = try launched()
+        defer { withExtendedLifetime(app.window) {} }
+        app.list.loadExamples()
+        try await settle()
+        let table: UITableView = app.list.tableView
+        let header = try #require(app.list.tableView(table, viewForHeaderInSection: 0))
+        func findButton(in view: UIView) -> UIButton? {
+            if let button = view as? UIButton, button.menu != nil { return button }
+            for child in view.subviews { if let found = findButton(in: child) { return found } }
+            return nil
+        }
+        let button = try #require(findButton(in: header))
+        let menu = try #require(button.menu)
+        let submenus = menu.children.compactMap { $0 as? UIMenu }
+        let relationshipAction = try #require(
+            submenus.first?.children.compactMap { $0 as? UIAction }
+                .first { $0.title == L10n.relationship(.parent) })
+        let person = try #require(app.store.people.first)
+        relationshipAction.performWithSender(nil, target: nil)
+        try await settle()
+        #expect(app.store.relationship(of: person) == .parent)
+
+        let forgetAction = try #require(submenus.last?.children.first as? UIAction)
+        forgetAction.performWithSender(nil, target: nil)
+        let confirm = try #require(try await alert(in: app))
+        let destructive = try #require(confirm.actions.first { $0.style == .destructive })
+        let handler = unsafeBitCast(
+            destructive.value(forKey: "handler") as AnyObject,
+            to: (@convention(block) (UIAlertAction) -> Void).self)
+        let before = app.store.documents.count
+        handler(destructive)
+        try await settle()
+        #expect(app.store.documents.count == before - person.documents.count)
+    }
+
+    @Test func toolbarMenuAboutButtonAndPlainNavigationPushWork() async throws {
+        let app = try launched()
+        defer { withExtendedLifetime(app.window) {} }
+        let openMenu = try #require(app.list.navigationItem.rightBarButtonItem?.menu)
+        let examplesAction = try #require(
+            openMenu.children.compactMap { $0 as? UIAction }
+                .first { $0.title == L10n.text("list.examples") })
+        examplesAction.performWithSender(nil, target: nil)
+        try await settle()
+        #expect(app.store.documents.count == 5)
+
+        let aboutAction = try #require(app.list.navigationItem.leftBarButtonItem?.primaryAction)
+        aboutAction.performWithSender(nil, target: nil)
+        try await settle()
+        #expect(app.list.navigationController?.topViewController is AboutViewController)
+
+        // Outside a SplitViewController, opening a document pushes SummaryViewController on the stack.
+        let standaloneStore = SummaryStore(saving: nil)
+        let standaloneList = SummaryListViewController(store: standaloneStore)
+        let nav = UINavigationController(rootViewController: standaloneList)
+        let scene = try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = nav
+        window.makeKeyAndVisible()
+        defer { withExtendedLifetime(window) {} }
+        standaloneList.loadViewIfNeeded()
+        UIPasteboard.general.items = []
+        standaloneList.paste()
+        try await wait { nav.presentedViewController is UIAlertController }
+        #expect((nav.presentedViewController as? UIAlertController)?.title == L10n.text("paste.empty"))
+        nav.dismiss(animated: false)
+        try await wait { nav.presentedViewController == nil }
+
+        let file = FileManager.default.temporaryDirectory.appending(path: "standalone-\(UUID().uuidString).json")
+        try #require(Examples.data().first).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        standaloneList.openIncoming(file)
+        try await settle()
+        #expect(nav.topViewController is SummaryViewController)
+    }
 }

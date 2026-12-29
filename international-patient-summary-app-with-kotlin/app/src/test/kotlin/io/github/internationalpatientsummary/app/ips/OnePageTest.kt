@@ -201,7 +201,16 @@ class OnePageTest {
         // In the body it can give way, and is then named as not shown; the box never does.
         val last = written.bodyBlocks(written.plans().last())
         assertTrue(PdfBlock.SectionNotShown in last)
+        assertFalse(PdfBlock.State(problems) in last)
         assertEquals(PdfBlock.NotShown(listOf(problems)), last.last())
+    }
+
+    @Test fun omittingAPatientAssertedAbsenceSectionOmitsItsStateToo() {
+        val statedAbsence = Entry.Resolved("Condition", "No current problems", emptyList(), SectionState.NONE_KNOWN, patientAsserted = true)
+        val problems = section(SectionKey.PROBLEMS, listOf(statedAbsence), SectionState.NONE_KNOWN)
+        val page = OnePage.of(summary(problems))
+        val omitted = page.bodyBlocks(page.plans().last())
+        assertEquals(listOf(PdfBlock.Heading(problems), PdfBlock.SectionNotShown, PdfBlock.NotShown(listOf(problems))), omitted)
     }
 
     @Test fun everyFixtureHasAPage() {

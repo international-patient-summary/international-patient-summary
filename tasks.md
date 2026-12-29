@@ -14,15 +14,47 @@ The audit checklist covers all projects. The mobile release tasks below track wo
   survive export. Final viewer checks passed lint, type checking, 871 tests
   with 100% line coverage and 93 browser tests. The 48 skips are conditional
   fixture checks. The runs used 120-second unit and 90-second browser timeouts.
-- [ ] **Next reader check.** Test a report with two linked Observations,
-  only one marked `PATAST`. Mobile readers currently combine linked results
-  into one value string. Keep the label on the individual result in the
-  screen and PDF without attributing its siblings or the whole report to
-  the patient. Start with a shared fixture and compare the viewer's nested
-  result handling (P1-04). Keep the written decimal precision.
+- [x] **Next reader check.** Test a report with two linked Observations,
+  only one marked `PATAST` (plus nested `hasMember`). Added the 62nd shared
+  fixture (`spec/fixtures/readers.json`) and updated both mobile readers,
+  screens and one-page PDFs to keep `"Stated by the patient"` on the
+  individual marked result without attributing its siblings or the report,
+  preserving written decimal precision. Also fixed four issues found in the
+  recent commits: viewer patient attribution on scoped absence statements
+  (screen, Markdown, PDF) and `lang` on nested result source labels;
+  malformed sub-object/primitive guards in viewer `entry-edit.ts` and
+  `format.ts`; Android `OnePage.kt` leaking `"None known"` when an entire
+  patient-asserted absence section is omitted; and website `search.js`
+  `sourceOffsets` under NFC-expanding singletons (e.g. `क़`) paired with
+  decomposed accents.
 - [ ] **Review still needed.** D4 covers the 65 new mobile label translations.
   The checker still flags existing Japanese stopped/cancelled and Vietnamese
   none-known/unavailable wording. Viewer P10-T4 and D6 need clinical review.
+
+### Verification, 29 December 2026 (linked Observation `PATAST`, review fixes, T3, Rust MSRV)
+
+- Cross-project: `check_crypto_inventory.py`, `translations.py check` (65
+  languages, expected D4 warnings only), 16 `tools/` tests, 12 translation
+  tests, and byte-for-byte parity across all 7 shared mobile spec files.
+- Viewer: Prettier clean, 886 unit tests passed (49 conditional skips) with
+  100% line coverage across all 49 test files, and 93 browser tests passed.
+  (`eslint` and `svelte-check` are currently blocked by a pre-existing
+  uncommitted `typescript@^7.1.2` edit in `package.json`.)
+- Website: Prettier, ESLint, `svelte-check`, build (127 locales), 18 unit
+  tests with 100% line coverage across all 13 modules, and 16 browser tests
+  passed.
+- Service & Rust MSRV: Rust 1.101.0 is current stable (1.102.0 is scheduled
+  for 2027-02-04), so `rust-version = "1.99"` is already N-2. `cargo fmt
+  --check`, `cargo clippy --all-targets -- -D warnings`, and 40 non-DB tests
+  (22 unit + 18 integration; 19 DB-gated ignored without `AXA_TEST_DB_URL`)
+  passed on 1.101.0, and `bin/make-ci-minimum-supported-rust-version`
+  verified N-2 (1.99) and N-1 (1.100).
+- iOS: 140 IPSKit tests, 57 `IPSAppTests` (95.01% of 1,944 app lines),
+  and 10 `IPSAppUITests` (3 skipped: 2 iPad-only, 1 paste test on iOS 27.2)
+  passed on iPhone 18 Pro Max.
+- Android: 247 unit tests passed with 99.13% line coverage (minimum 98%),
+  plus `:app:assembleDebug` and `:app:lintDebug` against the CI Lily pin
+  (`ce903895`).
 
 ## Reader checks, 29 December 2026
 
@@ -211,7 +243,7 @@ override in the viewer's `pnpm-workspace.yaml`.
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. The ruleset on `main` stops deletion and force pushes but requires no check, so nothing waits for the job.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.
-      3. **T3** iOS: register an interruption handler before tapping Paste in `testPasteRefusalAndShare` (about 2 minutes of idle waits), keeping the real permission coverage, and lengthen the `ActivityListView` wait at `IPSAppUITests.swift:248` (5 s + 2 s timed out on CI run 51943928490 on 2026-12-26 before reaching line 251's 60 s share-sheet caption wait).
+      3. **T3** Adopted 2026-12-29: registered an interruption monitor before tapping Paste in `testPasteRefusalAndShare` (keeping the real permission coverage) and lengthened the `ActivityListView` wait at `IPSAppUITests.swift` (30 s / 5 s before the 60 s share-sheet caption wait).
       4. **T4** CodeQL Swift: trial a single simulator architecture; compare extracted files and results.
          (Swift job, 2026-12-10 to 12-14: the build step alone takes 12 to 31 minutes, the analysis about 2.)
       5. **T5** A Cargo cache in CI keyed on compiler, OS, architecture, profile and lockfile, with stable and MSRV apart.
@@ -341,7 +373,8 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 Measured 2026-12-22. Lines unless said.
 
 - [ ] Service 98.63% (2026-12-24): mostly database error paths in `store.rs`, and `crypto.rs`.
-- [ ] iOS app, from unit tests (92.41% on 2026-12-22): `SummaryListViewController` and `SummaryViewController` are left. Testing
+- [ ] iOS app, from unit tests (95.01% on 2026-12-29, up from 92.41%):
+      remaining uncovered lines are mostly SwiftUI fallback paths in `SummaryViewController` and `SummaryListViewController`. Testing
       `SummaryPDF` found both apps' PDFs cutting off a text taller than a page, an allergy list among them; fixed 2026-12-24.
 - [ ] Android 99.31%, but 83.72% of branches.
 - [ ] Viewer 100% of lines and 96.28% of branches (2026-12-28). An answer that comes after signing out is tested at every step;

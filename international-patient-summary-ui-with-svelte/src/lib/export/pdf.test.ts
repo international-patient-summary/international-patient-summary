@@ -292,6 +292,76 @@ describe('one-page PDF', () => {
 		expect(text).not.toContain('Inactive Shellfish Allergy');
 	});
 
+	it('keeps patient attribution on scoped absence statements in Markdown and PDF', async () => {
+		const doc = buildDocument({
+			resourceType: 'Bundle',
+			type: 'document',
+			entry: [
+				{
+					resource: {
+						resourceType: 'Composition',
+						subject: { reference: 'Patient/p' },
+						section: [
+							{
+								code: { coding: [{ system: 'http://loinc.org', code: '48765-2' }] },
+								entry: [
+									{ reference: 'AllergyIntolerance/a' },
+									{ reference: 'AllergyIntolerance/n' }
+								]
+							},
+							{
+								code: { coding: [{ system: 'http://loinc.org', code: '11450-4' }] },
+								entry: [{ reference: 'Condition/c' }, { reference: 'Condition/n' }]
+							}
+						]
+					}
+				},
+				{ resource: { resourceType: 'Patient', id: 'p', name: [{ family: 'Alpha' }] } },
+				{ resource: { resourceType: 'AllergyIntolerance', id: 'a', code: { text: 'Pollen' } } },
+				{
+					resource: {
+						resourceType: 'AllergyIntolerance',
+						id: 'n',
+						code: {
+							coding: [
+								{
+									system: 'http://snomed.info/sct',
+									code: '429625007',
+									display: 'No known food allergy'
+								}
+							]
+						},
+						meta: { security: [PATIENT_ASSERTED] }
+					}
+				},
+				{ resource: { resourceType: 'Condition', id: 'c', code: { text: 'Asthma' } } },
+				{
+					resource: {
+						resourceType: 'Condition',
+						id: 'n',
+						code: {
+							coding: [
+								{
+									system: 'http://snomed.info/sct',
+									code: '160245001',
+									display: 'No current problems'
+								}
+							]
+						},
+						meta: { security: [PATIENT_ASSERTED] }
+					}
+				}
+			]
+		});
+		const md = exportMarkdown(doc, context());
+		expect(md).toContain('No known food allergy (Stated by the patient)');
+		expect(md).toContain('No current problems (Stated by the patient)');
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { text } = await pdfText(result.bytes);
+		expect(text).toContain('No known food allergy (Stated by the patient)');
+		expect(text).toContain('No current problems (Stated by the patient)');
+	});
+
 	it('keeps the entire active dose in Plan of Care even when dropping a stopped medicine', async () => {
 		const doc = buildDocument({
 			resourceType: 'Bundle',

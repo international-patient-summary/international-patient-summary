@@ -227,6 +227,56 @@ describe('view models', () => {
 			]
 		};
 		expect(stateLabel(absent, ctx.t)).toBe('None known: No known medicines');
+		const statedAbsent = {
+			...base,
+			state: 'none-known' as const,
+			absentEntries: [
+				{
+					reference: 'AllergyIntolerance/none',
+					resource: {
+						resourceType: 'AllergyIntolerance',
+						code: { text: 'No known food allergy' },
+						patient: { reference: 'Patient/p' },
+						meta: {
+							security: [
+								{
+									system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationValue',
+									code: 'PATAST'
+								}
+							]
+						}
+					} as FhirResource
+				}
+			]
+		};
+		expect(stateLabel(statedAbsent, ctx.t)).toBe(
+			'None known: No known food allergy (Stated by the patient)'
+		);
+		expect(
+			stateLabel(
+				{
+					...statedAbsent,
+					absentEntries: [
+						{
+							reference: 'AllergyIntolerance/unnamed',
+							resource: {
+								resourceType: 'AllergyIntolerance',
+								patient: { reference: 'Patient/p' },
+								meta: {
+									security: [
+										{
+											system: 'http://terminology.hl7.org/CodeSystem/v3-ObservationValue',
+											code: 'PATAST'
+										}
+									]
+								}
+							} as FhirResource
+						}
+					]
+				},
+				ctx.t
+			)
+		).toBe('None known (Stated by the patient)');
 		expect(
 			stateLabel({ ...base, state: 'unavailable', absentEntries: [], unresolved: ['x'] }, ctx.t)
 		).toBe('The entries could not be found in the document.');
