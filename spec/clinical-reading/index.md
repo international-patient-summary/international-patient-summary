@@ -20,7 +20,7 @@ every export.
 | Rule | Every reader must | Audit | Status |
 | --- | --- | --- | --- |
 | **RR-1 Unresolved safety entries** | Say in the banner and the PDF box when an entry in Alerts or Allergies could not be found, or is not an alert or allergy. Never write "no active allergies" while one is unresolved † | AU3 | In the viewer; wording not reviewed |
-| **RR-2 Narrative-only sections** | Show or print the narrative of a section with no entries. Never call such a section "Not recorded" without it † | AU7 | In every PDF's box; wording not reviewed |
+| **RR-2 Narrative-only sections** | Show or print the narrative of a section with no entries. Never call such a section "Not recorded" without it † | AU7 | All readers and PDFs, subject to explicit fitting notices. Wording awaits review |
 | **RR-3 Unnamed allergies** | Keep a high-criticality allergy in the alert when it has no name, using the reaction's substance if given, otherwise a general word | AU8 | In every reader (viewer F-VIEW-4, mobile M-VIEW-1 and M-VIEW-4) |
 | **RR-4 Do not give** | Read `doNotPerform: true` as an instruction not to give the medicine, in words, and never count it as a current medicine † | AU6 | Proposed |
 | **RR-5 Reports and panels** | Show a report's results and conclusion, a panel's members, and an observation's components even when it also has a value of its own | AU9, AU17 | In every reader (viewer F-VIEW-4 and F-VIEW-8, mobile M-VIEW-4) |
@@ -41,7 +41,7 @@ handled.
 | Rule | Viewer | iOS | Android |
 | --- | --- | --- | --- |
 | RR-1 | Yes | Section and PDF, not the alert | Section and PDF, not the alert |
-| RR-2 | Screen and PDF box, not the PDF body | Yes | Yes |
+| RR-2 | Screen, Markdown and PDF | Yes | Yes |
 | RR-3 | Yes | Yes | Yes |
 | RR-4 | No | No | No |
 | RR-5 | Yes | Yes | Yes |

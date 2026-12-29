@@ -8,6 +8,8 @@ too where it touches §1–§7.
 
 ## Reader checks, 29 December 2026
 
+Compare the plain text of the shared allergy and patient story before PDF layout.
+
 Prefer the resolved author and the identifier type in all three readers.
 Use the same medicine for naming and absence. Ignore empty inline concepts
 and keep a competing reference from hiding a named medicine.

@@ -76,6 +76,9 @@ class SharedFixturesTest {
             val summary = SummaryReader.open(case.getValue("bundle").toString().toByteArray(), 1)
             val patient = case.getValue("patient").takeUnless { it == JsonNull }?.jsonPrimitive?.content
             assertEquals(name, patient, summary.patient?.name)
+            (case["narratives"] as? JsonArray)?.let { expected ->
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, summary.sections.mapNotNull { it.narrative })
+            }
             (case["authors"] as? JsonArray)?.let { expected ->
                 assertEquals(name, expected.map { it.jsonPrimitive.content }, summary.document.authors)
             }

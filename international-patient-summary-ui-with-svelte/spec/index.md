@@ -646,10 +646,10 @@ What the on-screen view, Markdown and PDF write is F-VIEW-8.
 - an `##` heading per section in Composition order, entries as tables
   (or lists for single-column data), absent states in words (§6.4);
 - the three required sections always present;
-- options: include section narrative (default off, except where a section has
-  no entries and its text is all it says; narrative XHTML is
-  converted to plain text, never embedded as HTML); include codes
-  (default off; `system|code` after each display);
+- include narrative as plain text for sections without entry references,
+  even alongside an `emptyReason`. For other sections, include narrative
+  only when requested. Never embed narrative HTML.
+- optionally include codes after each display as `system|code` (default off);
 - clinical text escaped so `|`, `*`, `_`, `#`, `<`, and backticks cannot
   break the table or inject HTML, and no URL in it becomes a link;
 - passes markdownlint's default rules except line length (checked in
@@ -678,6 +678,10 @@ over or printing:
   recent results, procedures, devices, advance directives, then the
   rest. Footer: generated-at, source document date, IPS version,
   "not a medical device", and "page 1 of 1".
+- Print the plain text of every section with no entry references, including
+  Patient Story and sections with an `emptyReason`. Keep alert and allergy
+  narratives in the danger box. A body narrative can only be omitted in
+  full, with the section notice and the name in the omissions list.
 - **Fitting to one page.** Lay out, measure page count (via pdfmake's
   `footer(currentPage, pageCount)` callback), and repeat, in order:
   reduce font size down to a floor of 8 pt; then trim the lowest-

@@ -63,7 +63,7 @@
 			{
 				"name": "Export",
 				"path": "src/lib/export/",
-				"description": "JSON, YAML, Markdown, one-page PDF with current medicines protected in every section"
+				"description": "JSON, YAML, Markdown, one-page PDF with protected current medicines and explicit notices for omitted section narratives"
 			},
 			{
 				"name": "Service contract",

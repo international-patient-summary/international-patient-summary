@@ -33,7 +33,7 @@
 ## Modules
 
 - [FHIR core](src/lib/fhir/): author names, identifier labels, medication sources, JSON and YAML nesting, Unicode and number preservation, precise temporal results, condition and allergy timing, consent exceptions, vaccine forecasts, repeated interpretations and ranges, contextual and contained sibling references, sections, absent states and formatting
-- [Export](src/lib/export/): JSON, YAML, Markdown, one-page PDF with current medicines protected in every section
+- [Export](src/lib/export/): JSON, YAML, Markdown, one-page PDF with protected current medicines and explicit notices for omitted section narratives
 - [Service contract](src/lib/service/service.ts): the backend API as IpsService; its IPS check and refusal codes
 - [Tour service](src/lib/service/tour-service.ts): in-memory IpsService for the tour
 - [Service session](src/lib/remote.svelte.ts): the tab's backend session, partial and stale lists and document-specific save feedback

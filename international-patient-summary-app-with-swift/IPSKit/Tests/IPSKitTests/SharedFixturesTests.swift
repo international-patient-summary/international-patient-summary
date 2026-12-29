@@ -59,6 +59,9 @@ import Testing
             #expect(checkIPS(bundle) == nil, name)
             let document = Document(data: Data(), bundle: bundle)
             #expect(document.patientName == item["patient"]?.string, name)
+            if let expected = item["narratives"]?.items.compactMap(\.string) {
+                #expect(document.sections.compactMap(\.narrative) == expected, name)
+            }
             if let expected = item["authors"]?.items.compactMap(\.string) {
                 #expect(document.authors == expected, name)
             }

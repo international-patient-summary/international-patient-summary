@@ -113,6 +113,11 @@ describe('Markdown export', () => {
 		composition.section!.push(
 			{ title: 'Own section', code: { text: 'Own' }, text: { status: 'generated', div } },
 			{
+				title: 'Another section',
+				emptyReason: { text: 'No structured data supplied' },
+				text: { status: 'additional', div: '<div>Additional details</div>' }
+			},
+			{
 				title: 'Procedures',
 				code: { coding: [{ system: 'http://loinc.org', code: '47519-4' }] },
 				text: { status: 'generated', div }
@@ -121,6 +126,8 @@ describe('Markdown export', () => {
 		const ctx = context('en-US');
 		const md = exportMarkdown(buildDocument(bundle), ctx, { now: NOW });
 		expect(md.split('Only these words')).toHaveLength(3);
+		expect(md).toContain('No structured data supplied');
+		expect(md).toContain('> Additional details');
 		expect(md.split(ctx.t('state.narrativeOnly'))).toHaveLength(3);
 	});
 

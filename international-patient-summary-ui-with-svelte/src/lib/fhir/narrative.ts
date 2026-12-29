@@ -5,6 +5,7 @@
 // Headings inside a narrative are rewritten as paragraphs so the page keeps
 // one h1 and sections as h2 (spec §7 accessibility).
 import DOMPurify from 'dompurify';
+import type { IpsSection } from './types.ts';
 
 const ALLOWED_TAGS = [
 	'a',
@@ -226,4 +227,9 @@ export function narrativeToText(div: string | undefined): string {
 		.map((l) => l.replace(/\s+/g, ' ').trim())
 		.filter(Boolean)
 		.join('\n');
+}
+
+/** With no entry references, the text is the section's only account, even beside an emptyReason. */
+export function hasNoEntries(section: IpsSection): boolean {
+	return section.entries.length + section.absentEntries.length + section.unresolved.length === 0;
 }

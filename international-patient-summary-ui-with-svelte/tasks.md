@@ -23,6 +23,9 @@ Rules for the executing agent:
 
 ## Reader checks, 29 December 2026
 
+- [x] F-EXP-2/3 (RR-2). Check narrative-only sections in the rendered PDF
+      and Markdown, including an omitted story and text beside an empty reason.
+
 - [x] F-VIEW-1/2/4. Verify author and identifier precedence in the shared
       fixtures and retain type labels in exports without a system.
 - [x] F-ENTRY-1. Use the same medicine for the editor, rendered row and export.

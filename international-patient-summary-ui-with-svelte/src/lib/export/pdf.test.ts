@@ -539,6 +539,37 @@ describe('one-page PDF', () => {
 		}
 	);
 
+	const fixtures = JSON.parse(
+		readFileSync(join(import.meta.dirname, '../../../../spec/fixtures/readers.json'), 'utf8')
+	) as { cases: { bundle: Record<string, unknown>; narratives?: string[] }[] };
+	const story = fixtures.cases.find((item) => item.narratives)!;
+
+	it('prints each RR-2 narrative once in the PDF and default Markdown', async () => {
+		const doc = buildDocument(story.bundle);
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { text } = await pdfText(result.bytes);
+		const markdown = exportMarkdown(doc, context(), { now: NOW });
+		for (const phrase of story.narratives!) {
+			expect(text.split(phrase)).toHaveLength(2);
+			expect(markdown.split(phrase.replaceAll('&', '&amp;'))).toHaveLength(2);
+		}
+		expect(result.notShown).toEqual([]);
+	});
+
+	it('names a narrative omitted to fit, keeping the allergy text', async () => {
+		const doc = buildDocument(story.bundle);
+		doc.sections.find((s) => s.key === 'patientStory')!.narrative =
+			'<div>' + 'LongStory '.repeat(1600) + '</div>';
+		const result = await exportPdf(doc, context(), { title: 'x.pdf', now: NOW }, await deps());
+		const { pages, text } = await pdfText(result.bytes);
+		expect(pages).toBe(1);
+		expect(result.notShown).toEqual(['patientStory']);
+		expect(text).toContain('Example pollen & resin');
+		expect(text).not.toContain('LongStory');
+		expect(text).toContain('Section present');
+		expect(text).toContain('Not shown on this page: Patient story');
+	});
+
 	it('lists exactly the trimmed sections on the "Not shown" line', async () => {
 		const doc = fixtureDoc('eighty-allergies.json');
 		const result = await exportPdf(

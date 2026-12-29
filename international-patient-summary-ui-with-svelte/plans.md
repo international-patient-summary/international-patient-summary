@@ -16,6 +16,9 @@ Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.6 and Lily headles
 
 ## Reader checks, 29 December 2026
 
+Treat each narrative without entry references as one block. Print the block
+or name its omission when fitting the PDF. Always keep alerts and allergies.
+
 Prefer the resolved author and the identifier type in all three readers.
 Use the same medicine for naming and absence. Ignore empty inline concepts
 and keep a competing reference from hiding a named medicine.

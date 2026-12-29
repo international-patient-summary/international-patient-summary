@@ -13,6 +13,10 @@ The [release checklist](tasks.md) puts data integrity and privacy ahead of new c
 
 ## Reader checks, 29 December 2026
 
+Compare a narrative-only allergy and patient story across the three readers.
+Read the exported text back from the PDF and verify the omission notice
+when a long story would displace the allergy.
+
 Check author names, identifier labels and competing medication fields
 against the same documents on iOS, Android and the web. Verify that
 case variants agree on both phones under the existing M-PEOPLE-1 rule.

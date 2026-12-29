@@ -3744,6 +3744,82 @@
 				"Without value: Fifth; Sixth",
 				"Member: 4 Seventh; Eighth"
 			]
+		},
+		{
+			"name": "RR-2: allergy and patient story written only as narrative",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/p"
+							},
+							"section": [
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"text": {
+										"status": "additional",
+										"div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Example <b>pollen</b> &amp; resin</p></div>"
+									}
+								},
+								{
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "81338-6"
+											}
+										]
+									},
+									"text": {
+										"status": "additional",
+										"div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p>Story in the document</p></div>"
+									}
+								}
+							]
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": "p",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "not-recorded",
+				"entries": []
+			},
+			"narratives": [
+				"Example pollen & resin",
+				"Story in the document"
+			]
 		}
 	]
 }

@@ -5,6 +5,8 @@ requirements to tests.
 
 ## Reader checks, 29 December 2026
 
+- [x] M-VIEW-6. Check both RR-2 narratives against the shared plain text.
+
 - [x] M-VIEW-1/2/4. Check author and identifier precedence, empty inline
   medicines and a competing reference with an absence code.
 - [x] M-PEOPLE-1. Test sharp s, final sigma and distinct identifier pairs

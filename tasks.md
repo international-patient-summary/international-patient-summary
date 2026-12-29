@@ -4,6 +4,10 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 
 ## Second audit review, 28 December 2026
 
+- [x] RR-2. Check plain-text allergy and patient story narratives across all
+  readers. Include the story in the viewer PDF or name its omission when
+  fitting. D6 still covers clinical wording.
+
 Reviewed [the second pass](https://github.com/international-patient-summary/international-patient-summary/commit/b59ce70487c813b3f6444338ea49e2d70e82b922) against 0.2.8. The numbers below are from that pass.
 
 - [x] 10, 19, 27 and part of 26 were addressed in 0.2.8. The timeout and masked quantity variants needed further work.

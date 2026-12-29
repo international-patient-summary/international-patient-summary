@@ -53,6 +53,9 @@ stays in memory (a password manager may keep it, if the person lets it).
   including ages, ranges, periods and text. Both exports show document status and missing
   links, including links inside reports and panels. Date and time results
   keep their precision and offsets. PDF fitting keeps current medicines in every section.
+  Both include narrative text from sections without entry references.
+  The PDF names any body narrative omitted for space and always keeps
+  the text of alerts and allergies without entries.
   Both formats keep type labels on identifiers even without a system.
   A named inline medicine never picks up a competing reference's form or strength.
 - To the person's own service, on their own computer, only once its access key is

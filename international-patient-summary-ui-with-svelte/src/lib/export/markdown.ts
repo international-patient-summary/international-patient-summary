@@ -11,7 +11,7 @@ import {
 	type EntryModel,
 	type Field
 } from '../fhir/models.ts';
-import { narrativeToText } from '../fhir/narrative.ts';
+import { hasNoEntries, narrativeToText } from '../fhir/narrative.ts';
 import { documentSummary, patientSummary } from '../fhir/summary.ts';
 import type { FormatContext, IpsDocument } from '../fhir/types.ts';
 
@@ -168,7 +168,7 @@ export function exportMarkdown(
 				''
 			);
 		// With no entries the text is all the section says, so it is never left out.
-		const onlyText = section.narrativeOnly || (section.state === 'known' && models.length === 0);
+		const onlyText = hasNoEntries(section);
 		if ((options.includeNarrative || onlyText) && section.narrative) {
 			const text = narrativeToText(section.narrative);
 			if (text) {

@@ -19,7 +19,7 @@ import {
 	type EntryModel
 } from '../fhir/models.ts';
 import { identifierText } from '../fhir/format.ts';
-import { narrativeToText } from '../fhir/narrative.ts';
+import { hasNoEntries, narrativeToText } from '../fhir/narrative.ts';
 import { documentSummary, patientSummary } from '../fhir/summary.ts';
 import { drawsOf, runsOf, type Draws } from './glyphs.ts';
 import type { FormatContext, IpsDocument, IpsSection, SectionKey } from '../fhir/types.ts';
@@ -83,6 +83,7 @@ interface PreparedSection {
 	section: IpsSection;
 	title: string;
 	models: EntryModel[];
+	narrative?: string;
 	/** Items that are never trimmed (current medicines). */
 	mustShow: EntryModel[];
 	/** Items that may be trimmed, most recent first. */
@@ -128,6 +129,7 @@ function prepare(doc: IpsDocument, ctx: FormatContext): PreparedSection[] {
 				section,
 				title: ctx.t(`sections.${section.key}.title`),
 				models: flat,
+				narrative: hasNoEntries(section) ? narrativeToText(section.narrative) : undefined,
 				mustShow,
 				others
 			};
@@ -210,10 +212,7 @@ function definition(
 					bold: true
 				});
 			// An allergy written only as text is still an allergy: print the text.
-			if (
-				section.narrative &&
-				section.entries.length + section.absentEntries.length + section.unresolved.length === 0
-			)
+			if (section.narrative && hasNoEntries(section))
 				danger.push({ text: narrativeToText(section.narrative) });
 			for (const m of scopedAbsentModels(section, doc, ctx)) danger.push({ text: m.title });
 		}
@@ -239,13 +238,14 @@ function definition(
 				text: t('viewer.unresolvedInline', { count: p.section.unresolved.length }),
 				bold: true
 			});
-		if (p.models.length === 0) {
-			body.push({ text: stateLabel(p.section, t), italics: true });
-			continue;
-		}
 		if (cap === 'omit') {
 			body.push({ text: t('summary.sectionNotShown'), italics: true });
 			notShown.push(p.title);
+			continue;
+		}
+		if (p.models.length === 0) {
+			body.push({ text: stateLabel(p.section, t), italics: true });
+			if (p.narrative) body.push({ text: p.narrative });
 			continue;
 		}
 		for (const m of scopedAbsentModels(p.section, doc, ctx)) body.push({ text: m.title });
@@ -398,6 +398,11 @@ function finalCap(p: PreparedSection): 0 | 'omit' {
 	return p.mustShow.length ? 0 : 'omit';
 }
 
+// A narrative can be omitted as a whole, never shortened to a few words.
+function canOmit(p: PreparedSection): boolean {
+	return p.others.length > 0 || !!p.narrative;
+}
+
 /** The order in which plans are tried: shrink, then trim, then omit. */
 export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	for (const fontSize of FONT_SIZES) yield { fontSize, caps: new Map() };
@@ -405,7 +410,7 @@ export function* plans(prepared: PreparedSection[]): Generator<Plan> {
 	const caps = new Map<IpsSection, number | 'omit'>();
 	// Lowest priority first; only sections that have something to trim.
 	const trimmable = [...prepared]
-		.filter((p) => p.others.length > 0)
+		.filter(canOmit)
 		.sort((a, b) => pdfPriority(b.section.key) - pdfPriority(a.section.key));
 	for (const limit of [3, 1]) {
 		for (const p of trimmable) {
@@ -501,7 +506,7 @@ export async function exportPdf(
 				}));
 			const floor: Plan = { fontSize: FONT_SIZES[FONT_SIZES.length - 1], caps: new Map() };
 			if ((await measure(deps, build(floor, required), measured)) > 1) {
-				for (const p of prepared) if (p.others.length) floor.caps.set(p.section, finalCap(p));
+				for (const p of prepared) if (canOmit(p)) floor.caps.set(p.section, finalCap(p));
 				last = floor;
 				break;
 			}
@@ -521,7 +526,7 @@ export async function exportPdf(
 	const notShown = prepared
 		.filter((p) => {
 			const cap = caps.get(p.section);
-			return p.models.length > 0 && cap !== undefined && (cap === 'omit' || p.others.length > cap);
+			return cap === 'omit' || (cap !== undefined && p.others.length > cap);
 		})
 		.map((p) => p.section.key);
 	return {

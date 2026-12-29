@@ -59,6 +59,11 @@ and a closed period spanning midnight. A missing member leaves those results vis
 empty Alerts, and CarePlan names prefer title, description, then category. A wrong-type target cannot name a medicine or device, and a
 report referring to an allergy cannot suppress it in the banner.
 
+RR-2 pairs an allergy with a patient story. Neither has structured entries.
+The `narratives` array gives their plain text in document order. The viewer
+tests both phrases in Markdown and the rendered PDF. The mobile readers
+check the same text before layout.
+
 RR-8 checks condition onset and abatement followed by allergy onset.
 The `timing` arrays give the values in document order, with onset before
 abatement. Mobile readers compare the bounds ignoring spacing. The viewer
@@ -88,7 +93,6 @@ These need new expected fields beside `allergies`, such as the words of a sectio
 and what the PDF box says:
 
 - An allergy beside a broken reference, and an allergies section holding only a Condition (RR-1).
-- An allergies section with a narrative and no entries (RR-2).
 - A high-criticality allergy with no `code` and no reaction substance (RR-3; with one is in `readers.json`).
 - A `MedicationRequest` with `doNotPerform: true` (RR-4).
 - Two dosages without text; one with text after one without; one with only a day or time (RR-6).
