@@ -9,11 +9,13 @@ on:
     paths:
       - 'international-patient-summary-app-with-kotlin/**'
       - 'spec/fixtures/**'
+      - 'tools/check_coverage.py'
       - '.github/workflows/android-check.yml'
   pull_request:
     paths:
       - 'international-patient-summary-app-with-kotlin/**'
       - 'spec/fixtures/**'
+      - 'tools/check_coverage.py'
       - '.github/workflows/android-check.yml'
   workflow_dispatch:
 

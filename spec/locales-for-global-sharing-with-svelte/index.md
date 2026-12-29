@@ -34,6 +34,7 @@ their own interfaces separately; see [Other projects](#other-projects).
 ## Website
 
 1. `pnpm run sync:content` copies each `index.md` into the website's `content/locales/`.
+   Publish the website subtree only from the checked-out `main` branch.
    The copies are not edited. `site-check` and `bin/publish` fail if they are stale.
 2. Each locale is one page at `/<code>/`. The home page and `/about/` have no locale and
    are marked as English.

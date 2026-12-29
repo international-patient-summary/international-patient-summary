@@ -10,11 +10,13 @@ on:
     paths:
       - 'international-patient-summary-app-with-swift/**'
       - 'spec/fixtures/**'
+      - 'tools/check_coverage.py'
       - '.github/workflows/ios-check.yml'
   pull_request:
     paths:
       - 'international-patient-summary-app-with-swift/**'
       - 'spec/fixtures/**'
+      - 'tools/check_coverage.py'
       - '.github/workflows/ios-check.yml'
   workflow_dispatch:
 

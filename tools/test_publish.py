@@ -26,7 +26,7 @@ class Publish(unittest.TestCase):
             **{f"GIT_{who}_{what}": "test@example.com" for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")},
         }
         self.git("init", "--quiet", "--bare", str(self.site), cwd=folder.name)
-        self.git("init", "--quiet", str(self.repo), cwd=folder.name)
+        self.git("init", "--quiet", "--initial-branch=main", str(self.repo), cwd=folder.name)
         self.write("bin/publish", SCRIPT.read_text(encoding="utf-8"))
         shutil.copymode(SCRIPT, self.repo / "bin/publish")
         self.write("private.md", "not for the site")
@@ -65,6 +65,12 @@ class Publish(unittest.TestCase):
         self.assertNotEqual(done.returncode, 0)
         self.assertIn(message, done.stderr)
         self.assertEqual(self.published(), [])
+
+    def test_a_draft_branch_and_detached_head_are_refused(self):
+        self.git("switch", "--create", "draft")
+        self.refused("publish from the main branch")
+        self.git("switch", "--detach")
+        self.refused("publish from the main branch")
 
     def test_only_the_site_folder_is_published(self):
         done = self.publish()
