@@ -743,7 +743,8 @@ viewer will work with the backend service, without needing it.
 - **F-TOUR-2 Backendless.** `TourService` implements `IpsService`, the
   backend's API (`create`, `read`, `remove`, and `list`, the backend's
   `GET /fhir/Bundle`, its S-API-7), entirely in memory. It mirrors the backend's contract:
-  server-issued hyphenated v4 UUIDs written into `Bundle.id`; the backend's structural
+  server-issued hyphenated v4 UUIDs written into `Bundle.id` in lowercase.
+  Read and delete accept either case (S-API-5). Use the backend's structural
   IPS check with its five refusal codes and JSON pointers (`not_a_bundle`,
   `not_a_document`, `no_composition`, `not_a_patient_summary`,
   `no_subject`); `404` for an unknown or malformed id; deep copies in and
@@ -762,7 +763,10 @@ viewer will work with the backend service, without needing it.
   ambiguous, §6.2). Ignore surrounding reference whitespace and require
   exact URL matches except for the local forms in §6.2. A versioned
   reference names only that `meta.versionId`, as the
-  service's list does. Show the Composition title and date, and
+  service's list does. Apply the F-HTTP-3 byte limits to the tour's list.
+  If a version is too long to appear in the list, a reference requiring it
+  cannot supply the name. An unversioned reference can still supply it.
+  Opening a document retains all fields. Show the Composition title and date, and
   Open and Delete buttons whose accessible names include the document.
   "Reset the tour" restores the five examples.
 - **F-TOUR-5 Viewing.** Open shows the ordinary viewer (§6.3–§6.7) with

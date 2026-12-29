@@ -66,6 +66,7 @@ stays in memory (a password manager may keep it, if the person lets it).
   the person clicks it.
 
 The backendless tour uses published fictional examples and sends nothing.
+Its list follows the service's field limits, with the full examples kept in memory.
 Reset and sign-out discard pending results and stop further example requests
 from the old session.
 

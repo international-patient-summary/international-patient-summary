@@ -163,6 +163,63 @@ describe('TourService', () => {
 			await expect(service.read(id)).rejects.toMatchObject({ status: 404 });
 	});
 
+	it('reads and deletes by either case of the issued UUID', async () => {
+		const id = 'a1234567-abcd-4abc-8abc-123456789abc';
+		const service = new TourService(() => id);
+		const stored = await service.create(minimal());
+		expect(await service.read(id.toUpperCase())).toEqual(stored);
+		await service.remove(id.toUpperCase());
+		await expect(service.read(id)).rejects.toMatchObject({ status: 404 });
+	});
+
+	it.each([0, 1])(
+		'checks list fields at the byte limit plus %i without changing reads',
+		async (extra) => {
+			const service = new TourService();
+			const title = 'é'.repeat(2048) + 'x'.repeat(extra);
+			const date = 'é'.repeat(32) + 'x'.repeat(extra);
+			// Include punctuation inside a quoted string and every name in the array.
+			const prefix = '[{"family": "A,:", "given": ["B", "C"]}, {"family": ""}]';
+			const padding = 'é'.repeat(4000) + 'x'.repeat(8192 - prefix.length - 8000 + extra);
+			const name = [{ family: 'A,:', given: ['B', 'C'] }, { family: padding }];
+			const doc = minimal();
+			const entries = doc.entry as { resource: Record<string, unknown>; fullUrl?: string }[];
+			Object.assign(entries[0].resource, { title, date });
+			entries.push({ fullUrl: 'urn:uuid:2', resource: { resourceType: 'Patient', name } });
+			const { id } = await service.create(doc);
+			expect(await service.list()).toEqual([
+				{
+					id,
+					title: extra ? undefined : title,
+					date: extra ? undefined : date,
+					patient: extra ? undefined : 'B C A,:'
+				}
+			]);
+			expect((await service.read(id)).bundle).toEqual({ ...doc, id });
+		}
+	);
+
+	it.each([0, 1])('checks a versioned subject at 64 bytes plus %i', async (extra) => {
+		const service = new TourService();
+		const versionId = 'v'.repeat(64 + extra);
+		const doc = minimal();
+		const entries = doc.entry as { resource: Record<string, unknown> }[];
+		entries[0].resource.subject = { reference: 'Patient/p/_history/' + versionId };
+		entries.push({
+			resource: {
+				resourceType: 'Patient',
+				id: 'p',
+				meta: { versionId },
+				name: [{ family: 'Alpha' }]
+			}
+		});
+		await service.create(doc);
+		expect((await service.list())[0].patient).toBe(extra ? undefined : 'Alpha');
+		entries[0].resource.subject = { reference: 'Patient/p' };
+		await service.create(doc);
+		expect((await service.list())[0].patient).toBe('Alpha');
+	});
+
 	it('lists newest first, with title and date', async () => {
 		const service = new TourService();
 		await service.create(example('bundle-minimal'));

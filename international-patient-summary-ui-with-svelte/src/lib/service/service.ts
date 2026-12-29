@@ -5,7 +5,7 @@
 // TourService implements it in memory, so the tour needs no backend;
 // HttpService (http-service.ts) implements it against the backend.
 import type { Bundle, HumanName } from 'fhir/r4';
-import { indexBundle, trimReference } from '../fhir/bundle.ts';
+import { indexBundle, trimReference, versionIdOf } from '../fhir/bundle.ts';
 import { formatHumanName } from '../fhir/format.ts';
 
 /** A stored document: its id, and the Bundle with `id` set to it. */
@@ -102,6 +102,25 @@ type Entry = {
 	resource?: { resourceType?: string; id?: string; name?: HumanName[] };
 };
 
+const encoder = new TextEncoder();
+
+function listField(value: unknown, limit: number): string | undefined {
+	return typeof value === 'string' && encoder.encode(value).length <= limit ? value : undefined;
+}
+
+/** S-API-7 measures the full array before choosing a name. PostgreSQL jsonb
+ * adds one space after each structural comma and colon, never inside a string.
+ */
+function nameFits(names: HumanName[]): boolean {
+	let spaces = 0;
+	const compact = JSON.stringify(names, (_, value: unknown) => {
+		if (Array.isArray(value)) spaces += Math.max(0, value.length - 1);
+		else if (isObject(value)) spaces += Math.max(0, 2 * Object.keys(value).length - 1);
+		return value;
+	});
+	return encoder.encode(compact).length + spaces <= 8192;
+}
+
 /**
  * What a list shows of `bundle`: its Composition's title and date and its
  * subject's name. A whole document and the backend's SUBSETTED list entry
@@ -114,8 +133,8 @@ export function listingOf(id: string, bundle: Record<string, unknown>): SummaryL
 		isObject(first) && isObject(first.resource) ? (first.resource as Json) : undefined;
 	return {
 		id,
-		title: typeof composition?.title === 'string' ? composition.title : undefined,
-		date: typeof composition?.date === 'string' ? composition.date : undefined,
+		title: listField(composition?.title, 4096),
+		date: listField(composition?.date, 64),
 		patient: subjectName(bundle, first, composition)
 	};
 }
@@ -128,8 +147,13 @@ function subjectName(
 ): string | undefined {
 	const subjectRef = isObject(composition?.subject) ? composition.subject.reference : undefined;
 	if (typeof subjectRef !== 'string' || !trimReference(subjectRef)) return undefined;
+	// An oversized version is omitted from the subset, so a versioned
+	// reference could no longer identify that patient on the client.
+	const version = versionIdOf(trimReference(subjectRef));
+	if (version && !listField(version, 64)) return undefined;
 	const fromFullUrl = typeof firstEntry?.fullUrl === 'string' ? firstEntry.fullUrl : undefined;
 	const hit = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl)?.resource;
 	if (!hit || hit.resourceType !== 'Patient') return undefined;
-	return formatHumanName(hit.name as HumanName[] | undefined);
+	if (!Array.isArray(hit.name) || !nameFits(hit.name)) return undefined;
+	return formatHumanName(hit.name);
 }

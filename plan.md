@@ -13,6 +13,10 @@ The [release checklist](tasks.md) puts data integrity and privacy ahead of new c
 
 ## Reader checks, 29 December 2026
 
+Check tour reads and deletes with uppercase UUIDs. Test the list field
+limits at the exact UTF-8 byte boundary and one byte above it. Compare
+the full read with the input after assigning the document id.
+
 Compare a narrative-only allergy and patient story across the three readers.
 Read the exported text back from the PDF and verify the omission notice
 when a long story would displace the allergy.

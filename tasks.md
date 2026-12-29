@@ -4,6 +4,9 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 
 ## Second audit review, 28 December 2026
 
+- [x] F-TOUR-2/4. Accept either UUID case for lookup and deletion, and
+  match the service's list limits for title, date, name and version id.
+
 - [x] RR-2. Check plain-text allergy and patient story narratives across all
   readers. Include the story in the viewer PDF or name its omission when
   fitting. D6 still covers clinical wording.

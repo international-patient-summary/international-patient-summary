@@ -37,7 +37,7 @@ export function typeIdOf(reference: string): string | undefined {
 	return match ? `${match[1]}/${match[2]}` : undefined;
 }
 
-function versionIdOf(reference: string): string | undefined {
+export function versionIdOf(reference: string): string | undefined {
 	const match = TYPE_ID.exec(reference);
 	return match?.[3];
 }

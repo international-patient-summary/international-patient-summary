@@ -73,7 +73,7 @@
 			{
 				"name": "Tour service",
 				"path": "src/lib/service/tour-service.ts",
-				"description": "in-memory IpsService for the tour"
+				"description": "in-memory IpsService with case-insensitive UUIDs and the service’s list field limits"
 			},
 			{
 				"name": "Service session",

@@ -52,7 +52,7 @@ export class TourService implements IpsService {
 			const pointer = REFUSALS.find(([code]) => code === refusal)?.[1];
 			throw new ServiceError(422, refusal, pointer);
 		}
-		const id = this.newId();
+		const id = this.newId().toLowerCase();
 		// Parsing already detached the stored value from the caller.
 		const stored = { ...(parsed as Record<string, unknown>), id };
 		let text: string | undefined;
@@ -67,13 +67,15 @@ export class TourService implements IpsService {
 	}
 
 	async read(id: string): Promise<StoredSummary> {
-		const row = isServiceId(id) ? this.#rows.get(id) : undefined;
+		const canonical = id.toLowerCase();
+		const row = isServiceId(id) ? this.#rows.get(canonical) : undefined;
 		if (!row) throw new ServiceError(404, 'not_found');
-		return { id, bundle: structuredClone(row.bundle), rawJson: row.rawJson };
+		return { id: canonical, bundle: structuredClone(row.bundle), rawJson: row.rawJson };
 	}
 
 	async remove(id: string): Promise<void> {
-		if (!isServiceId(id) || !this.#rows.delete(id)) throw new ServiceError(404, 'not_found');
+		if (!isServiceId(id) || !this.#rows.delete(id.toLowerCase()))
+			throw new ServiceError(404, 'not_found');
 	}
 
 	async list(): Promise<SummaryListing[]> {

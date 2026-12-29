@@ -23,6 +23,9 @@ Rules for the executing agent:
 
 ## Reader checks, 29 December 2026
 
+- [x] F-TOUR-2/4. Accept either UUID case for lookup and deletion, and
+      match the service's list limits for title, date, name and version id.
+
 - [x] F-EXP-2/3 (RR-2). Check narrative-only sections in the rendered PDF
       and Markdown, including an omitted story and text beside an empty reason.
 

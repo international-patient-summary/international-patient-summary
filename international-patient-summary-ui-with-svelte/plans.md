@@ -16,6 +16,10 @@ Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.6 and Lily headles
 
 ## Reader checks, 29 December 2026
 
+Check tour reads and deletes with uppercase UUIDs. Test the list field
+limits at the exact UTF-8 byte boundary and one byte above it. Compare
+the full read with the input after assigning the document id.
+
 Treat each narrative without entry references as one block. Print the block
 or name its omission when fitting the PDF. Always keep alerts and allergies.
 
