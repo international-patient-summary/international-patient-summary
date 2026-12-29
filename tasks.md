@@ -2,6 +2,28 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Handoff, 29 December 2026
+
+- [x] `40a6641` completed viewer P10-T6 for directly referenced section
+  entries. Both mobile apps keep patient attribution on entry rows,
+  high-criticality alerts and PDFs, including marked statements of absence.
+  All five Android device tests passed on the temporary API 37 Pixel after
+  a Google Play Services dialog interrupted the first run.
+- [x] `93f8733` protected malformed dosage lists, instructions and event codes
+  from replacement in the viewer form and direct edits. Readable instructions
+  survive export. Final viewer checks passed lint, type checking, 871 tests
+  with 100% line coverage and 93 browser tests. The 48 skips are conditional
+  fixture checks. The runs used 120-second unit and 90-second browser timeouts.
+- [ ] **Next reader check.** Test a report with two linked Observations,
+  only one marked `PATAST`. Mobile readers currently combine linked results
+  into one value string. Keep the label on the individual result in the
+  screen and PDF without attributing its siblings or the whole report to
+  the patient. Start with a shared fixture and compare the viewer's nested
+  result handling (P1-04). Keep the written decimal precision.
+- [ ] **Review still needed.** D4 covers the 65 new mobile label translations.
+  The checker still flags existing Japanese stopped/cancelled and Vietnamese
+  none-known/unavailable wording. Viewer P10-T4 and D6 need clinical review.
+
 ## Reader checks, 29 December 2026
 
 - [x] M-VIEW-1/4, M-PDF-1 (viewer P10-T6). Show "Stated by the patient"
