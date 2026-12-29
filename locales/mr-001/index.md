@@ -433,7 +433,9 @@ IPS हे मानक आहे, कायदा नाही. देशान
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) समवयस्क-पुनरावलोकित साहित्यासाठी.
 
 
-## References
+<a id="references"></a>
+
+## संदर्भ
 
 मजकुरातील क्रमांकित संदर्भ, जसे की [1], खालील संबंधित नोंदीशी जोडतात. लिंक्स नोव्हेंबर 2026 मध्ये तपासल्या होत्या. कायदे, स्वीकाराचे आकडे आणि आवृत्त्या बदलतात, त्यामुळे सध्याच्या स्थितीसाठी स्रोत तपासा.
 
@@ -472,7 +474,9 @@ IPS हे मानक आहे, कायदा नाही. देशान
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### पुढील वाचनासाठी
 
 हे स्रोत वर उद्धृत केलेले नाहीत, परंतु मानकासाठीचे प्राथमिक संदर्भ आहेत.
 

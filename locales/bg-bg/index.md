@@ -433,7 +433,9 @@ IPS е стандарт, а не закон. Законите определят
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) за рецензирана литература.
 
 
-## References
+<a id="references"></a>
+
+## Източници
 
 Номерираните цитати в текста, като [1], водят до съответния запис по-долу. Връзките бяха проверени през ноември 2026 г. Законите, показателите за внедряване и версиите се променят, затова проверявайте източника за актуалното състояние.
 
@@ -472,7 +474,9 @@ IPS е стандарт, а не закон. Законите определят
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Допълнителна литература
 
 Тези източници не са цитирани по-горе, но са основните препратки за самия стандарт.
 

@@ -433,7 +433,9 @@ Diese Links decken Quellen, Spezifikationen, Software, Projekte, Videos, Bücher
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) für begutachtete Fachliteratur.
 
 
-## References
+<a id="references"></a>
+
+## Quellenangaben
 
 Nummerierte Zitate im Text, etwa [1], verweisen auf den passenden Eintrag unten. Die Links wurden im November 2026 geprüft. Gesetze, Verbreitungszahlen und Versionen ändern sich, prüfen Sie daher die Quelle auf die aktuelle Lage.
 
@@ -472,7 +474,9 @@ Nummerierte Zitate im Text, etwa [1], verweisen auf den passenden Eintrag unten.
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Weiterführende Literatur
 
 Diese Quellen werden oben nicht zitiert, sind aber die Primärquellen für den Standard selbst.
 

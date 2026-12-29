@@ -433,7 +433,9 @@ IPS ແມ່ນມາດຕະຖານ ບໍ່ແມ່ນກົດໝາຍ
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) ສຳລັບວັນນະຄະດີທີ່ຜ່ານການທົບທວນໂດຍເພື່ອນຮ່ວມວິຊາຊີບ.
 
 
-## References
+<a id="references"></a>
+
+## ເອກະສານອ້າງອີງ
 
 ເລກອ້າງອີງໃນຂໍ້ຄວາມ ເຊັ່ນ [1] ເຊື່ອມໄປຫາລາຍການທີ່ກົງກັນດ້ານລຸ່ມ. ລິ້ງໄດ້ຖືກກວດສອບໃນເດືອນພະຈິກ 2026. ກົດໝາຍ, ຕົວເລກການນຳໃຊ້, ແລະ ສະບັບມີການປ່ຽນແປງ, ສະນັ້ນກວດແຫຼ່ງທີ່ມາເພື່ອສະຖານະປັດຈຸບັນ.
 
@@ -472,7 +474,9 @@ IPS ແມ່ນມາດຕະຖານ ບໍ່ແມ່ນກົດໝາຍ
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### ເອກະສານສຳລັບອ່ານເພີ່ມເຕີມ
 
 ແຫຼ່ງເຫຼົ່ານີ້ບໍ່ໄດ້ຖືກອ້າງອີງຂ້າງເທິງ, ແຕ່ເປັນເອກະສານອ້າງອີງຫຼັກສຳລັບມາດຕະຖານເອງ.
 

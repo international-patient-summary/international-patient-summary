@@ -433,7 +433,9 @@ IPS 是标准，覅是法律。法律决定一个国家是否必须交换病人�
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) 搜索经过同行评审个文献。
 
 
-## References
+<a id="references"></a>
+
+## 参考文献
 
 正文里向个编号引用，比方讲 [1]，会链接到下面对应个条目。链接勒 2026 年 11 月检查过。法律、采用数字搭版本侪会变，所以请查阅来源了解最新情况。
 
@@ -472,7 +474,9 @@ IPS 是标准，覅是法律。法律决定一个国家是否必须交换病人�
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### 延伸阅读
 
 以上来源勒正文里向朆被引用，但是是标准本身个主要参考资料。
 

@@ -82,31 +82,54 @@ export const escapeHtml = (s) =>
 		(c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
 	);
 
-function snippet(text, words) {
-	const lower = text.toLowerCase();
+// Fold Latin accents only. Other scripts rely on their combining marks.
+function fold(text) {
+	return text
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+		.normalize('NFC');
+}
+
+// A decomposed accent takes an extra code unit. Map folded positions back to
+// the original graphemes before slicing or escaping any part of the snippet.
+function sourceOffsets(text, folded) {
+	if (text.length === folded.length) return (index) => index;
+	const offsets = [];
+	for (const { segment, index } of new Intl.Segmenter().segment(text)) {
+		const length = fold(segment).length;
+		for (let i = 0; i < length; i++) offsets.push(index + Math.min(i, segment.length - 1));
+	}
+	return (index) => offsets[index] ?? text.length;
+}
+
+function snippet(text, lower, words) {
 	let at = -1;
 	for (const w of words) {
 		const i = lower.indexOf(w);
 		if (i !== -1 && (at === -1 || i < at)) at = i;
 	}
 	if (at === -1) return escapeHtml(text.slice(0, 160));
+	const original = sourceOffsets(text, lower);
 	const start = Math.max(0, at - 70);
-	const slice = text.slice(start, at + 130);
+	const slice = lower.slice(start, at + 130);
 	// Match all query words in a single pass on plain text before HTML-escaping,
 	// so words like "mark" or "amp" can never corrupt tags or HTML entities.
 	const pattern = [...new Set(words)]
 		.sort((a, b) => b.length - a.length)
 		.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
 		.join('|');
-	const re = new RegExp(pattern, 'gi');
+	const re = new RegExp(pattern, 'gu');
 	let out = '';
-	let last = 0;
+	let last = original(start);
 	for (const m of slice.matchAll(re)) {
-		out += escapeHtml(slice.slice(last, m.index));
-		out += `<mark>${escapeHtml(m[0])}</mark>`;
-		last = m.index + m[0].length;
+		const from = original(start + m.index);
+		const to = original(start + m.index + m[0].length);
+		out += escapeHtml(text.slice(last, from));
+		out += '<mark>' + escapeHtml(text.slice(from, to)) + '</mark>';
+		last = to;
 	}
-	out += escapeHtml(slice.slice(last));
+	out += escapeHtml(text.slice(last, original(start + slice.length)));
 	return (start > 0 ? '… ' : '') + out + ' …';
 }
 
@@ -123,13 +146,13 @@ export function search(index, target, limit = 50, languages = ['en']) {
 		const at = wanted.indexOf(locale ?? DEFAULT_LOCALE);
 		return at === -1 ? wanted.length : at;
 	};
-	const words = target.toLowerCase().split(/\s+/).filter(Boolean);
+	const words = fold(target).split(/\s+/).filter(Boolean);
 	if (!words.length) return [];
 	const results = [];
 	for (const e of index) {
-		const t = e.t.toLowerCase();
-		const h = e.h.toLowerCase();
-		const x = e.x.toLowerCase();
+		const t = fold(e.t);
+		const h = fold(e.h);
+		const x = fold(e.x);
 		let score = 0;
 		let ok = true;
 		for (const w of words) {
@@ -148,7 +171,7 @@ export function search(index, target, limit = 50, languages = ['en']) {
 				locale: e.l,
 				title: e.t || e.u,
 				score,
-				snippet: snippet(e.x, words)
+				snippet: snippet(e.x, x, words)
 			});
 	}
 	results.sort(

@@ -8,7 +8,6 @@ import { join, sep } from 'node:path';
 import { DEFAULT_LOCALE } from '../src/lib/locales.js';
 
 const BUILD = process.argv[2] ?? 'build';
-const MAX_TEXT = 20000;
 const LOCALE = /^[a-z]{2,3}(-[a-z0-9]{2,8})+$/i;
 
 function walk(dir, out = []) {
@@ -64,7 +63,7 @@ for (const file of walk(BUILD)) {
 	const headings = [...main.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)]
 		.map((m) => strip(m[1]))
 		.filter(Boolean);
-	pages.push({ url, locale: localeOf(url), title, headings, text: strip(main).slice(0, MAX_TEXT) });
+	pages.push({ url, locale: localeOf(url), title, headings, text: strip(main) });
 }
 
 const toEntry = (p) => ({

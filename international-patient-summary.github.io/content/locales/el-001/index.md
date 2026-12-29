@@ -433,7 +433,9 @@ Bundle (type = document)
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) για δημοσιεύσεις με κριτές.
 
 
-## References
+<a id="references"></a>
+
+## Βιβλιογραφικές αναφορές
 
 Οι αριθμημένες παραπομπές στο κείμενο, όπως η [1], οδηγούν στην αντίστοιχη καταχώριση παρακάτω. Οι σύνδεσμοι ελέγχθηκαν τον Νοέμβριο του 2026. Οι νόμοι, τα στοιχεία υιοθέτησης και οι εκδόσεις αλλάζουν, γι' αυτό ελέγχετε την πηγή για την τρέχουσα κατάσταση.
 
@@ -472,7 +474,9 @@ Bundle (type = document)
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Πρόσθετη βιβλιογραφία
 
 Αυτές οι πηγές δεν παρατίθενται παραπάνω, αλλά είναι οι πρωτογενείς αναφορές για το ίδιο το πρότυπο.
 

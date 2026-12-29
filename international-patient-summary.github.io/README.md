@@ -20,6 +20,11 @@ All three are ordinary npm dependencies. Only the theme stylesheets are vendored
 
 Search uses the same locale preferences to choose indexes and rank results. For
 example, a browser requesting `fil-PH` gets `tl-001` matches ahead of English.
+Both / and /index.html accept search queries. Latin accents are optional in
+searches. Results keep the original spelling and use the language and reading
+direction of each page. URLs read left to right.
+The final two headings are localized. Pages that previously used English
+headings keep the old references and further-reading anchors for bookmarks.
 
 ## Test coverage
 

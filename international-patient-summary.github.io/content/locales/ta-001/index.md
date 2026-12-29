@@ -433,7 +433,9 @@ IPS ஒரு தரநிலை, சட்டம் அல்ல. ஒரு ந
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) சக மதிப்பாய்வு செய்யப்பட்ட இலக்கியத்துக்கு.
 
 
-## References
+<a id="references"></a>
+
+## மேற்கோள்கள்
 
 உரையில் உள்ள எண்ணிடப்பட்ட மேற்கோள்கள், எ.கா. [1], கீழே உள்ள தொடர்புடைய பதிவுக்கு இணைக்கின்றன. இணைப்புகள் நவம்பர் 2026 இல் சரிபார்க்கப்பட்டன. சட்டங்கள், ஏற்புப் புள்ளிவிவரங்கள் மற்றும் பதிப்புகள் மாறுகின்றன, எனவே தற்போதைய நிலைக்கு மூலத்தைச் சரிபாருங்கள்.
 
@@ -472,7 +474,9 @@ IPS ஒரு தரநிலை, சட்டம் அல்ல. ஒரு ந
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### மேலும் படிக்க
 
 இந்த மூலங்கள் மேலே மேற்கோள் காட்டப்படவில்லை, ஆனால் தரநிலைக்கான முதன்மைக் குறிப்புகளாகும்.
 

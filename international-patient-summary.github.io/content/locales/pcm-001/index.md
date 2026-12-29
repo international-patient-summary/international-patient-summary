@@ -433,7 +433,9 @@ Dis links cover sources, specifications, software, projects, videos, books, and 
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) for peer-reviewed literature.
 
 
-## References
+<a id="references"></a>
+
+## Where di information come from
 
 Numbers wey dey inside di text, like [1], dey link go di matching entry for under. Dem check di links for November 2026. Laws, adoption figures, and versions dey change, so check di source for di current position.
 
@@ -472,7 +474,9 @@ Numbers wey dey inside di text, like [1], dey link go di matching entry for unde
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Wetin you fit read join
 
 Dem no cite dis sources for up, but na dem be di main references for di standard itself.
 

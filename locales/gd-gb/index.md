@@ -433,7 +433,9 @@ Tha na ceanglaichean seo a' còmhdach stòran, mion-chlàran, bathar-bog, pròis
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) airson litreachas air a sgrùdadh le co-aoisean.
 
 
-## References
+<a id="references"></a>
+
+## Iomraidhean
 
 Tha na luaidhean àireamhaichte sa teacsa, leithid [1], a' ceangal ris an inntrigeadh co-fhreagarrach gu h-ìosal. Chaidh na ceanglaichean a sgrùdadh san t-Samhain 2026. Bidh laghan, figearan gabhail ris agus tionndaidhean ag atharrachadh, mar sin thoir sùil air an stòr airson an suidheachadh làithreach.
 
@@ -472,7 +474,9 @@ Tha na luaidhean àireamhaichte sa teacsa, leithid [1], a' ceangal ris an inntri
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Barrachd leughaidh
 
 Chan eilear a' toirt iomradh air na stòran seo gu h-àrd, ach 's iad na prìomh thùsan airson na h-inbhe fhèin.
 

@@ -433,7 +433,9 @@ IPS เป็นมาตรฐาน ไม่ใช่กฎหมาย ก�
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) สำหรับวรรณกรรมที่ผ่านการพิจารณาโดยผู้ทรงคุณวุฒิ
 
 
-## References
+<a id="references"></a>
+
+## เอกสารอ้างอิง
 
 การอ้างอิงที่มีหมายเลขในเนื้อหา เช่น [1] เชื่อมโยงไปยังรายการที่ตรงกันด้านล่าง ลิงก์ถูกตรวจสอบในเดือนพฤศจิกายน 2026 กฎหมาย ตัวเลขการนำไปใช้ และเวอร์ชันเปลี่ยนแปลงได้ ควรตรวจสอบแหล่งที่มาเพื่อดูสถานการณ์ปัจจุบัน
 
@@ -472,7 +474,9 @@ IPS เป็นมาตรฐาน ไม่ใช่กฎหมาย ก�
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### เอกสารอ่านเพิ่มเติม
 
 แหล่งข้อมูลเหล่านี้ไม่ได้อ้างอิงไว้ข้างต้น แต่เป็นเอกสารอ้างอิงหลักของตัวมาตรฐานเอง
 

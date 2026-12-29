@@ -433,7 +433,9 @@ IPS ఒక ప్రమాణం, చట్టం కాదు. ఒక దేశ
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) సహచర సమీక్షిత సాహిత్యం కోసం.
 
 
-## References
+<a id="references"></a>
+
+## సూచనలు
 
 వచనంలోని సంఖ్యల ఉల్లేఖనాలు, ఉదా. [1], కింద ఉన్న సంబంధిత ఎంట్రీకి లింక్ అవుతాయి. లింక్‌లను నవంబర్ 2026 లో తనిఖీ చేశారు. చట్టాలు, స్వీకరణ గణాంకాలు మరియు వెర్షన్లు మారుతుంటాయి, కాబట్టి ప్రస్తుత స్థితి కోసం మూలాన్ని తనిఖీ చేయండి.
 
@@ -472,7 +474,9 @@ IPS ఒక ప్రమాణం, చట్టం కాదు. ఒక దేశ
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### మరింత చదవడానికి
 
 ఈ మూలాలు పైన ఉల్లేఖించబడలేదు, కానీ ప్రమాణానికి ప్రాథమిక సూచనలు.
 

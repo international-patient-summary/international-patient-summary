@@ -9,9 +9,10 @@
 		targetFromSearch,
 		search
 	} from '#lib/search.js';
+	import { htmlAttributes } from '#lib/locales.js';
 	import { STORAGE_PREFIX } from '#lib/site.js';
 
-	let { children } = $props();
+	let { children, onHome } = $props();
 
 	let target = $state('');
 	let input = $state('');
@@ -23,10 +24,6 @@
 	let localeIndexPromises = Object.create(null);
 
 	const homePath = resolve('');
-	const basePrefix = homePath === '/' ? '' : homePath.replace(/\/$/, '');
-	const onHome = $derived(
-		page.url.pathname === homePath || (basePrefix !== '' && page.url.pathname === `${basePrefix}/`)
-	);
 
 	function readSavedLocale() {
 		try {
@@ -138,11 +135,12 @@
 			</p>
 			<ol>
 				{#each results as r (r.url)}
-					<li>
-						<a href={resultHref(r.url)} lang={r.locale}>{r.title}</a>
-						<div class="site-search-url">{r.url}</div>
+					{const language = $derived(htmlAttributes(r.locale))}
+					<li lang={language.lang} dir={language.dir}>
+						<a href={resultHref(r.url)}>{r.title}</a>
+						<div class="site-search-url" dir="ltr">{r.url}</div>
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- search.js escapes the text before adding <mark> -->
-						<p lang={r.locale}>{@html r.snippet}</p>
+						<p>{@html r.snippet}</p>
 					</li>
 				{/each}
 			</ol>
@@ -176,7 +174,7 @@
 		cursor: pointer;
 	}
 	.site-search-results ol {
-		padding-left: 1.25rem;
+		padding-inline: 1.25rem;
 	}
 	.site-search-results li {
 		margin: 0 0 1.25rem;

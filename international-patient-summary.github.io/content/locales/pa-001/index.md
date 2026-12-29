@@ -433,7 +433,9 @@ IPS ਇੱਕ ਮਿਆਰ ਹੈ, ਕਾਨੂੰਨ ਨਹੀਂ। ਕਾਨ�
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) ਸਾਥੀ-ਸਮੀਖਿਆ ਕੀਤੇ ਸਾਹਿਤ ਲਈ।
 
 
-## References
+<a id="references"></a>
+
+## ਹਵਾਲੇ
 
 ਪਾਠ ਵਿਚਲੇ ਨੰਬਰ ਵਾਲੇ ਹਵਾਲੇ, ਜਿਵੇਂ [1], ਹੇਠਾਂ ਦਿੱਤੀ ਸੰਬੰਧਿਤ ਐਂਟਰੀ ਨਾਲ ਜੁੜਦੇ ਹਨ। ਲਿੰਕਾਂ ਦੀ ਜਾਂਚ ਨਵੰਬਰ 2026 ਵਿੱਚ ਕੀਤੀ ਗਈ ਸੀ। ਕਾਨੂੰਨ, ਅਪਣਾਉਣ ਦੇ ਅੰਕੜੇ ਅਤੇ ਸੰਸਕਰਣ ਬਦਲਦੇ ਰਹਿੰਦੇ ਹਨ, ਇਸ ਲਈ ਮੌਜੂਦਾ ਸਥਿਤੀ ਲਈ ਸਰੋਤ ਦੀ ਜਾਂਚ ਕਰੋ।
 
@@ -472,7 +474,9 @@ IPS ਇੱਕ ਮਿਆਰ ਹੈ, ਕਾਨੂੰਨ ਨਹੀਂ। ਕਾਨ�
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### ਹੋਰ ਪੜ੍ਹਨ ਲਈ
 
 ਇਹ ਸਰੋਤ ਉੱਪਰ ਹਵਾਲੇ ਵਜੋਂ ਨਹੀਂ ਦਿੱਤੇ ਗਏ, ਪਰ ਮਿਆਰ ਲਈ ਮੁੱਢਲੇ ਹਵਾਲੇ ਹਨ।
 

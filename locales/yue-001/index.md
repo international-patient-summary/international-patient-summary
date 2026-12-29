@@ -433,7 +433,9 @@ IPS 係標準，唔係法律。法律決定一個國家係咪必須交換病人�
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) 搜尋經同行評審嘅文獻。
 
 
-## References
+<a id="references"></a>
+
+## 參考資料
 
 文中嘅編號引用，例如 [1]，會連結到下面對應嘅條目。連結喺 2026 年 11 月查核過。法律、採用數字同版本都會變，所以請查閱來源了解最新情況。
 
@@ -472,7 +474,9 @@ IPS 係標準，唔係法律。法律決定一個國家係咪必須交換病人�
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### 延伸閱讀
 
 以上來源喺正文冇被引用，但係係標準本身嘅主要參考資料。
 

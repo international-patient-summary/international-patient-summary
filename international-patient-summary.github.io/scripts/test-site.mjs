@@ -38,9 +38,23 @@ test('content lookup and rendering use the vendored locale sources', async () =>
 		assert.ok(locales().includes('en-001'));
 		assert.equal(canonicalOf('en-001'), 'en-001');
 		assert.equal(readPage('missing'), undefined);
+		const citations = readPage('en-001').match(/id="ref-\d+"/g);
+		assert.ok(citations?.length);
 		for (const code of locales()) {
 			const page = render(readPage(code));
 			assert.ok(page.title && page.html, code);
+			const [references, further] = page.headings.slice(-2);
+			assert.deepEqual([references.depth, further.depth], [2, 3], code);
+			if (!code.startsWith('en-')) {
+				assert.notEqual(references.text, 'References', code);
+				assert.notEqual(further.text, 'Further reading', code);
+			}
+			assert.deepEqual(page.html.match(/id="ref-\d+"/g), citations, code);
+			if (readPage(code).includes('<a id="references">')) {
+				for (const id of ['references', 'further-reading']) {
+					assert.equal(page.html.split('id="' + id + '"').length, 2, code);
+				}
+			}
 			assert.ok(hero(code).tagline && ui(code).skipToContent, code);
 		}
 	} finally {
@@ -117,6 +131,14 @@ test('search ranks preferred languages and escapes HTML in snippets', () => {
 	assert.equal(hits[0].url, '/en-001/');
 
 	const frHits = search(index, 'résumé', 10, ['fr']);
+	assert.deepEqual(search(index, 'resume', 10, ['fr']), frHits);
+	assert.match(frHits[0].snippet, /<mark>Résumé<\/mark>/);
+	const decomposed = 'Re\u0301sume\u0301';
+	const [hit] = search([{ ...index[0], x: '<a> ' + decomposed + ' & IPS' }], 'resume IPS');
+	assert.equal(hit.snippet, '&lt;a&gt; <mark>' + decomposed + '</mark> &amp; <mark>IPS</mark> …');
+	assert.deepEqual(search([{ ...index[0], x: 'का' }], 'कि'), []);
+	const [mixed] = search([{ ...index[0], x: decomposed + ' की' }], 'क');
+	assert.ok(mixed.snippet.includes('<mark>क</mark>ी'));
 	assert.equal(frHits.length, 1);
 	assert.ok(!frHits[0].snippet.includes('<script>'));
 	assert.ok(frHits[0].snippet.includes('&lt;script&gt;'));
@@ -304,6 +326,8 @@ test('built search index is split per locale with a compact manifest', () => {
 		const localePath = join(BUILD, 'search-index', `${code}.json`);
 		assert.ok(existsSync(localePath), `missing per-locale search index: ${localePath}`);
 		const entries = JSON.parse(readFileSync(localePath, 'utf8'));
+		const page = entries.find((entry) => entry.l === code);
+		assert.match(page.x, /Benson.*Grieve/, code + ' must include the last reference');
 		assert.ok(entries.length >= 1, `${code}.json must contain at least one entry`);
 	}
 

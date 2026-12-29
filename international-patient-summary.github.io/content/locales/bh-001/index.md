@@ -433,7 +433,9 @@ IPS एगो मानक ह, कानून ना। कानून तय
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) सहकर्मी-समीक्षित साहित्य खातिर।
 
 
-## References
+<a id="references"></a>
+
+## संदर्भ
 
 पाठ में अंक वाला हवाला, जइसे [1], नीचे के मिलान वाला प्रविष्टि से जुड़ल बा। लिंक के जाँच नवंबर 2026 में कइल गइल रहे। कानून, अपनावे के आँकड़ा, आ संस्करण बदलत रहेला, एही से ताज़ा हाल खातिर स्रोत जाँच लीं।
 
@@ -472,7 +474,9 @@ IPS एगो मानक ह, कानून ना। कानून तय
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### आगे पढ़े खातिर
 
 ई स्रोत ऊपर नइखे गिनावल गइल, बाकिर मानक खातिर इहे मुख्य संदर्भ बा।
 

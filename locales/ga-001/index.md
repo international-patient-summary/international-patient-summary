@@ -433,7 +433,9 @@ Clúdaíonn na naisc seo foinsí, sonraíochtaí, bogearraí, tionscadail, físe
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) do litríocht arna hathbhreithniú ag piaraí.
 
 
-## References
+<a id="references"></a>
+
+## Tagairtí
 
 Tagraíonn na luanta uimhrithe sa téacs, amhail [1], don iontráil chomhfhreagrach thíos. Seiceáladh na naisc i mí na Samhna 2026. Athraíonn dlíthe, figiúirí glactha agus leaganacha, mar sin seiceáil an fhoinse le haghaidh an staid reatha.
 
@@ -472,7 +474,9 @@ Tagraíonn na luanta uimhrithe sa téacs, amhail [1], don iontráil chomhfhreagr
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Tuilleadh léitheoireachta
 
 Ní luaitear na foinsí seo thuas, ach is iad na príomhthagairtí don chaighdeán féin iad.
 

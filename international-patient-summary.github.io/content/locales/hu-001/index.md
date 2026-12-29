@@ -433,7 +433,9 @@ Ezek a hivatkozások az IPS-sel kapcsolatos forrásokat, specifikációkat, szof
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) szakértők által lektorált szakirodalomhoz.
 
 
-## References
+<a id="references"></a>
+
+## Hivatkozások
 
 A szövegben szereplő számozott hivatkozások, például az [1], a lenti megfelelő tételre mutatnak. A hivatkozásokat 2026 novemberében ellenőriztük. A jogszabályok, az elterjedtségi adatok és a verziók változnak, ezért a jelenlegi helyzetért nézze meg a forrást.
 
@@ -472,7 +474,9 @@ A szövegben szereplő számozott hivatkozások, például az [1], a lenti megfe
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### További olvasnivalók
 
 Ezekre a forrásokra fent nem hivatkozunk, de magának a szabványnak az elsődleges hivatkozásai.
 

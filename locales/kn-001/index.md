@@ -433,7 +433,9 @@ IPS ಒಂದು ಮಾನದಂಡ, ಕಾನೂನಲ್ಲ. ದೇಶವು �
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) ಸಹವರ್ತಿ-ಪರಿಶೀಲಿತ ಸಾಹಿತ್ಯಕ್ಕಾಗಿ.
 
 
-## References
+<a id="references"></a>
+
+## ಉಲ್ಲೇಖಗಳು
 
 ಪಠ್ಯದಲ್ಲಿರುವ ಸಂಖ್ಯೆಯ ಉಲ್ಲೇಖಗಳು, ಉದಾ. [1], ಕೆಳಗಿನ ಸಂಬಂಧಿತ ನಮೂದಿಗೆ ಲಿಂಕ್ ಆಗುತ್ತವೆ. ಲಿಂಕ್‌ಗಳನ್ನು ನವೆಂಬರ್ 2026 ರಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಯಿತು. ಕಾನೂನುಗಳು, ಅಳವಡಿಕೆ ಅಂಕಿಅಂಶಗಳು ಮತ್ತು ಆವೃತ್ತಿಗಳು ಬದಲಾಗುತ್ತವೆ, ಆದ್ದರಿಂದ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಗಾಗಿ ಮೂಲವನ್ನು ಪರಿಶೀಲಿಸಿ.
 
@@ -472,7 +474,9 @@ IPS ಒಂದು ಮಾನದಂಡ, ಕಾನೂನಲ್ಲ. ದೇಶವು �
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### ಹೆಚ್ಚಿನ ಓದಿಗಾಗಿ
 
 ಈ ಮೂಲಗಳನ್ನು ಮೇಲೆ ಉಲ್ಲೇಖಿಸಲಾಗಿಲ್ಲ, ಆದರೆ ಮಾನದಂಡಕ್ಕೆ ಪ್ರಾಥಮಿಕ ಉಲ್ಲೇಖಗಳಾಗಿವೆ.
 

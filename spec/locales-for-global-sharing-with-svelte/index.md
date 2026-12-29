@@ -19,6 +19,9 @@ their own interfaces separately; see [Other projects](#other-projects).
 3. A regional page may repeat the general page word for word, or have its own text.
 4. Headings, tables, numbered references and links match across locales. Codes, such as
    LOINC's, and the names of standards and organisations are never translated.
+   Localize the last two headings, References and Further reading. Pages
+   that used to show them in English keep `#references` and `#further-reading`
+   anchors for existing bookmarks alongside the localized headings.
 5. A change of fact is made in every locale in the same commit. Treat a translation as
    unreviewed until a fluent speaker has checked it.
 
@@ -50,8 +53,14 @@ their own interfaces separately; see [Other projects](#other-projects).
    page, or the first by code if there is none. The main `sitemap.xml` lists only
    canonical pages. Every page still lists every locale as an `hreflang` alternate, with
    `en-001` as the default.
+7. Search indexes the entire introduction in every locale, including its last reference.
+   Both `/` and `/index.html` accept queries and keep the English search page.
+   Match Latin letters with or without accents. Highlight the original spelling
+   in escaped text. Use each result's own language and direction for the title
+   and snippet, and show its URL from left to right.
 
-`scripts/test-site.mjs` tests points 4 to 6.
+`scripts/test-site.mjs` tests points 4 to 7. The browser tests in
+`e2e/site.spec.js` check the home filename and Arabic search results.
 
 ## Adding a locale
 

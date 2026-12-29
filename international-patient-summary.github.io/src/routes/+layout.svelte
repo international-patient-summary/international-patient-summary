@@ -23,9 +23,11 @@
 	// The 404.html fallback is rendered without layout data, so every read of
 	// `data` here has a fallback rather than throwing on an error page.
 	const locales = $derived(data?.locales ?? []);
-	const locale = $derived(page.params.locale);
+	// Static hosts can serve the home page under its literal filename.
+	const locale = $derived(page.params.locale === 'index.html' ? undefined : page.params.locale);
 	const t = $derived(ui(locale ?? DEFAULT_LOCALE));
-	const path = $derived(page.url.pathname);
+	// The client router adds a trailing slash, including to the filename.
+	const path = $derived(page.url.pathname.replace(/\/index\.html\/?$/, '/'));
 
 	// The header picker offers locales to switch to, so the current one is omitted.
 	const pickerLocales = $derived(locale ? locales.filter((code) => code !== locale) : locales);
@@ -253,7 +255,7 @@
 
 <div class="site-body">
 	<main id="main" class="site-main">
-		<SearchGate {children} />
+		<SearchGate {children} onHome={path === rootPath || path === basePrefix + '/'} />
 	</main>
 </div>
 

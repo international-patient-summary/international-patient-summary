@@ -118,6 +118,20 @@ test('About is English, whatever language is saved, and answers the questions it
 	}
 });
 
+test('the home filename supports search and Arabic results read right to left', async ({
+	page
+}) => {
+	await saveLocale(page, 'ar-001');
+	await page.goto('/index.html?q=الملخص');
+	const result = page.locator('.site-search-results li').first();
+	await expect(result).toBeVisible();
+	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+	await expect(page.locator('#site-search-input')).toHaveValue('الملخص');
+	await expect(result).toHaveAttribute('lang', 'ar');
+	await expect(result.locator('p')).toHaveCSS('direction', 'rtl');
+	await expect(result.locator('.site-search-url')).toHaveCSS('direction', 'ltr');
+});
+
 test('a search finds the introduction', async ({ page }) => {
 	await page.goto('/?q=allergies');
 	await expect(page.locator('main a[href*="/en-"]').first()).toBeVisible();

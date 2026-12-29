@@ -433,7 +433,9 @@ IPS គឺជាស្តង់ដារ មិនមែនជាច្បាប
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) សម្រាប់អក្សរសិល្ប៍ដែលបានពិនិត្យដោយមិត្តរួមការងារ។
 
 
-## References
+<a id="references"></a>
+
+## ឯកសារយោង
 
 លេខយោងក្នុងអត្ថបទ ដូចជា [1] តភ្ជាប់ទៅធាតុដែលត្រូវគ្នាខាងក្រោម។ តំណត្រូវបានពិនិត្យនៅខែវិច្ឆិកា ឆ្នាំ 2026។ ច្បាប់ តួលេខនៃការទទួលយក និងកំណែផ្លាស់ប្តូរ ដូច្នេះសូមពិនិត្យប្រភពសម្រាប់ស្ថានភាពបច្ចុប្បន្ន។
 
@@ -472,7 +474,9 @@ IPS គឺជាស្តង់ដារ មិនមែនជាច្បាប
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### ឯកសារសម្រាប់អានបន្ថែម
 
 ប្រភពទាំងនេះមិនត្រូវបានដកស្រង់ខាងលើទេ ប៉ុន្តែជាឯកសារយោងចម្បងសម្រាប់ស្តង់ដារផ្ទាល់។
 

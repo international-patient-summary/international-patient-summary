@@ -433,7 +433,9 @@ IPS ધોરણ છે, કાયદો નથી. કાયદા નક્ક
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) પીઅર-સમીક્ષિત સાહિત્ય માટે.
 
 
-## References
+<a id="references"></a>
+
+## સંદર્ભો
 
 લખાણમાંના ક્રમાંકિત સંદર્ભો, જેમ કે [1], નીચેની સંબંધિત નોંધ સાથે જોડાય છે. લિંક્સ નવેમ્બર 2026 માં તપાસવામાં આવી હતી. કાયદા, અપનાવવાના આંકડા અને સંસ્કરણો બદલાય છે, તેથી વર્તમાન સ્થિતિ માટે સ્ત્રોત તપાસો.
 
@@ -472,7 +474,9 @@ IPS ધોરણ છે, કાયદો નથી. કાયદા નક્ક
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### વધુ વાંચન
 
 આ સ્ત્રોતો ઉપર ટાંકેલા નથી, પરંતુ ધોરણ માટેના મુખ્ય સંદર્ભો છે.
 

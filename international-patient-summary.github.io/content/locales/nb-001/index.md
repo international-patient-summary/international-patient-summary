@@ -433,7 +433,9 @@ Disse lenkene dekker kilder, spesifikasjoner, programvare, prosjekter, videoer, 
 - [PubMed search: "international patient summary"](https://pubmed.ncbi.nlm.nih.gov/?term=%22international+patient+summary%22) for fagfellevurdert litteratur.
 
 
-## References
+<a id="references"></a>
+
+## Referanser
 
 Nummererte henvisninger i teksten, som [1], lenker til den tilsvarende oppføringen nedenfor. Lenkene ble kontrollert i november 2026. Lover, tall for utbredelse og versjoner endres, så sjekk kilden for gjeldende stilling.
 
@@ -472,7 +474,9 @@ Nummererte henvisninger i teksten, som [1], lenker til den tilsvarende oppførin
 33. <a id="ref-33"></a>eHealth Suisse. "[eHealth Suisse: competence and coordination centre of the Confederation and the cantons](https://www.e-health-suisse.ch/en/about-us/ehealth-suisse)". For the Act itself, search for SR 816.1 on [Fedlex](https://www.fedlex.admin.ch/).
 34. <a id="ref-34"></a>UK Department of Health and Social Care. "[G7 patient access to health records: final report](https://www.gov.uk/government/publications/g7-health-track-digital-health-final-reports/g7-patient-access-to-health-records-final-report)". GOV.UK, 2021.
 
-### Further reading
+<a id="further-reading"></a>
+
+### Videre lesning
 
 Disse kildene er ikke sitert ovenfor, men er de primære referansene for selve standarden.
 
