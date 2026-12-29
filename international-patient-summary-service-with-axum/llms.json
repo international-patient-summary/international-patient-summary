@@ -122,7 +122,7 @@
       {
         "name": "binary tests",
         "path": "tests/main/binary.rs",
-        "description": "CLI commands, loopback check, and no-PHI log canary checks"
+        "description": "CLI commands, isolated database URLs, loopback check, and no-PHI log canary checks"
       },
       {
         "name": "crypto tests",

@@ -12,6 +12,7 @@ use std::{
 };
 
 use ips_service::MIGRATOR;
+use sqlx::{ConnectOptions, postgres::PgConnectOptions};
 
 use crate::support::TestDatabase;
 
@@ -108,8 +109,61 @@ fn health_fails_when_no_server_is_listening() {
 /// The test database's address: `AXA_TEST_DB_URL` with this database's name.
 fn url_of(db: &TestDatabase) -> String {
     let base = std::env::var("AXA_TEST_DB_URL").expect("AXA_TEST_DB_URL");
-    let (head, _) = base.rsplit_once('/').expect("a database name");
-    format!("{head}/{}", db.name())
+    database_url(&base, db.name())
+}
+
+// A socket path can contain slashes in the query. A dbname parameter
+// overrides the path in sqlx, so remove it before running destructive tests.
+fn database_url(base: &str, name: &str) -> String {
+    let mut url = base.parse().expect("a test database URL");
+    PgConnectOptions::from_url(&url).expect("Postgres connection options");
+    url.set_path(name);
+    if url.query_pairs().any(|(key, _)| key == "dbname") {
+        let options: Vec<_> = url
+            .query_pairs()
+            .into_owned()
+            .filter(|(key, _)| key != "dbname")
+            .collect();
+        url.set_query(None);
+        if !options.is_empty() {
+            url.query_pairs_mut().extend_pairs(options);
+        }
+    }
+    let target = url
+        .as_str()
+        .parse::<PgConnectOptions>()
+        .expect("test database options");
+    assert!(
+        target.get_database() == Some(name),
+        "expected the isolated test database"
+    );
+    url.into()
+}
+
+#[test]
+fn binary_database_url_preserves_the_server_and_overrides_the_database() {
+    let name = "ips_test_example";
+    for base in [
+        "postgres://localhost/postgres?host=/tmp/ips/socket&port=5433",
+        "postgres://localhost/old?dbname=old&host=%2Ftmp%2Fips%2Fsocket&port=5433&dbname=other",
+    ] {
+        let target: PgConnectOptions = database_url(base, name).parse().expect("test URL");
+        assert_eq!(target.get_database(), Some(name));
+        assert_eq!(
+            target.get_socket().expect("socket").to_str(),
+            Some("/tmp/ips/socket")
+        );
+        assert_eq!(target.get_port(), 5433);
+    }
+    for base in [
+        "postgres://localhost",
+        "postgres://localhost/postgres?dbname=old",
+    ] {
+        assert_eq!(
+            database_url(base, name),
+            "postgres://localhost/ips_test_example"
+        );
+    }
 }
 
 #[tokio::test]

@@ -307,6 +307,11 @@ declared here, and an input outside its range is an error, never a bound or a de
 
 ## 8. Verification
 
+Each database test creates a fresh database. Binary tests use the same
+server and connection options as `AXA_TEST_DB_URL`, including a Unix socket
+in the query. Replace the database path and remove all `dbname` overrides.
+Check the resulting database name before invoking any database command.
+
 ```sh
 cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings

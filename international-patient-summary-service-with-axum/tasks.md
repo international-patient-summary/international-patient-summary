@@ -4,6 +4,8 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
 ## Reader checks, 29 December 2026
 
+- [x] §8. Preserve socket paths and prevent database overrides in binary tests.
+
 - [x] S-API-7. Check version precedence, ties, and numeric or padded
       target fields in the shared reference cases.
 

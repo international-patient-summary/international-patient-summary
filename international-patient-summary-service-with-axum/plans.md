@@ -12,6 +12,8 @@ Revision: 2026-12-05 (single owner on their own computer). Initial 2026-11-15.
 
 ## Reader checks, 29 December 2026
 
+Check that the server and socket options survive when a binary test selects its own database.
+
 Check the version before choosing between a literal URL and the same
 URL without its history suffix. Test ties and malformed target fields
 against the shared patient cases.
