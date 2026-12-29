@@ -24,7 +24,7 @@ public struct Document: Sendable, Identifiable {
         self.bundle = bundle
         let firstEntry = bundle["entry"]?[0]
         let composition = firstEntry?["resource"] ?? .null
-        let compositionFullUrl = firstEntry?["fullUrl"]?.text
+        let compositionFullUrl = firstEntry?["fullUrl"]?.string
         self.composition = composition
         let index = BundleIndex(bundle)
         self.index = index
@@ -58,11 +58,11 @@ public struct Document: Sendable, Identifiable {
             var typeMap: [String: [IndexedEntry]] = [:]
             for (position, entry) in (bundle["entry"]?.items ?? []).enumerated() {
                 guard let resource = entry["resource"], resource.isObject else { continue }
-                let fullUrl = entry["fullUrl"]?.text
+                let fullUrl = entry["fullUrl"]?.string
                 let record = IndexedEntry(location: .init(position: position), resource: resource, fullUrl: fullUrl)
                 if let fullUrl { fullMap[fullUrl, default: []].append(record) }
                 let resourceKey: String? =
-                    if let type = resource["resourceType"]?.text, let id = resource["id"]?.text {
+                    if let type = resource["resourceType"]?.string, let id = resource["id"]?.string {
                         "\(type)/\(id)"
                     } else { nil }
                 if let resourceKey { typeMap[resourceKey, default: []].append(record) }
@@ -83,7 +83,7 @@ public struct Document: Sendable, Identifiable {
             if reference.hasPrefix("#"), reference.count > 1 {
                 let targetId = String(reference.dropFirst())
                 let hits = (fromResource?["contained"]?.items ?? []).filter {
-                    $0.isObject && $0["id"]?.text == targetId
+                    $0.isObject && $0["id"]?.string == targetId
                 }
                 guard hits.count == 1 else { return nil }
                 return IndexedEntry(
@@ -97,8 +97,12 @@ public struct Document: Sendable, Identifiable {
             let matching = { (list: [IndexedEntry]?) in
                 (list ?? []).filter { Self.matchesVersion($0.resource, versionId) }
             }
-            let exact = matching(byFullUrl[reference] ?? byFullUrl[unversioned])
+            let exact = matching(byFullUrl[reference])
             if !exact.isEmpty { return exact.count == 1 ? exact[0] : nil }
+            if versionId != nil {
+                let history = matching(byFullUrl[unversioned])
+                if !history.isEmpty { return history.count == 1 ? history[0] : nil }
+            }
             guard let key = Self.typeId(of: reference), unversioned == key || unversioned == "/" + key else { return nil }
             if let base = fromFullUrl.flatMap(Self.baseUrl(of:)) {
                 let contextual = matching(byFullUrl["\(base)/\(key)"])
@@ -163,13 +167,13 @@ public struct Document: Sendable, Identifiable {
 
         private static func matchesVersion(_ resource: JSON, _ versionId: String?) -> Bool {
             guard let versionId else { return true }
-            return resource["meta"]?["versionId"]?.text == versionId
+            return resource["meta"]?["versionId"]?.string == versionId
         }
     }
 
     /// The resource a reference names within this Bundle.
     public func resolve(_ reference: String?) -> JSON? {
-        index.resolve(reference, fromFullUrl: bundle["entry"]?[0]?["fullUrl"]?.text)
+        index.resolve(reference, fromFullUrl: bundle["entry"]?[0]?["fullUrl"]?.string)
     }
 
     // MARK: Document details (M-VIEW-2)
@@ -179,7 +183,7 @@ public struct Document: Sendable, Identifiable {
 
     /// Use the resolved author's name when available, then the reference display.
     public var authors: [String] {
-        let compositionFullUrl = bundle["entry"]?[0]?["fullUrl"]?.text
+        let compositionFullUrl = bundle["entry"]?[0]?["fullUrl"]?.string
         return (composition["author"]?.items ?? []).compactMap { author in
             if let hit = index.resolveEntry(
                 author["reference"]?.string, fromFullUrl: compositionFullUrl, fromResource: composition),

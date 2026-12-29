@@ -29,7 +29,7 @@
 ## Core (IPSKit)
 
 - [Check](IPSKit/Sources/IPSKit/Check.swift): M-CHECK-1/2, Refusal codes and pointers (the service's S-API-2)
-- [Document](IPSKit/Sources/IPSKit/Document.swift): contextual and contained sibling references, resolved authors, identifier labels, medication sources, sections, typed targets and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations
+- [Document](IPSKit/Sources/IPSKit/Document.swift): versioned, contextual and contained sibling references, resolved authors, identifier labels, medication sources, sections, typed targets and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations
 - [Sections](IPSKit/Sources/IPSKit/Sections.swift): IPS 2.0.1 section registry
 - [Absent](IPSKit/Sources/IPSKit/Absent.swift): none known, not recorded, unavailable, omitted
 - [Format](IPSKit/Sources/IPSKit/Format.swift): displayOf, names, strict dates and ages, exact-token quantities

@@ -58,7 +58,7 @@
 			{
 				"name": "FHIR core",
 				"path": "src/lib/fhir/",
-				"description": "author names, identifier labels, medication sources, JSON and YAML nesting, Unicode and number preservation, precise temporal results, condition and allergy timing, consent exceptions, vaccine forecasts, repeated interpretations and ranges, contextual and contained sibling references, sections, absent states and formatting"
+				"description": "versioned references, author names, identifier labels, medication sources, JSON and YAML nesting, Unicode and number preservation, precise temporal results, condition and allergy timing, consent exceptions, vaccine forecasts, repeated interpretations and ranges, contextual and contained sibling references, sections, absent states and formatting"
 			},
 			{
 				"name": "Export",

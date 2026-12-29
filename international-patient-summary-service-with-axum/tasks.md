@@ -4,6 +4,9 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 
 ## Reader checks, 29 December 2026
 
+- [x] S-API-7. Check version precedence, ties, and numeric or padded
+      target fields in the shared reference cases.
+
 - [x] S-API-1. Verify 14 shared Unicode and nesting cases over HTTP and
   document the NUL refusal before S-API-2.
 - [x] S-API-5–8. Match the viewer's UUID grammar and check projected fields

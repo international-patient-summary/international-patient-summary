@@ -8,6 +8,10 @@ too where it touches §1–§7.
 
 ## Reader checks, 29 December 2026
 
+Check the version before choosing between a literal URL and the same
+URL without its history suffix. Test ties and malformed target fields
+against the shared patient cases.
+
 Compare the plain text of the shared allergy and patient story before PDF layout.
 
 Prefer the resolved author and the identifier type in all three readers.

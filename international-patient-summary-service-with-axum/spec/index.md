@@ -180,7 +180,10 @@ covers all three methods.
   the Composition's base, then `Type/id` or a `fullUrl` ending in it. A
   `Type/id` is a type name and a FHIR id (letters, digits, `-` and `.`, at most
   64), and a `fullUrl` that does not end in one has no base. A
-  `/_history/{version}` must equal `meta.versionId`. Resolution considers every
+  `/_history/{version}` must equal `meta.versionId`. Compare target URLs,
+  ids and version ids as written JSON strings. Filter by version before
+  ranking the literal URL first and the URL without its history suffix
+  second, ahead of relative matches. Resolution considers every
   entry at the best matching step, and includes the subject only when that sole
   match is a `Patient`. Ignore surrounding Unicode White_Space when matching a reference.
   S-API-2 uses the same set to identify blank subject references. This

@@ -50,7 +50,10 @@ shown on opening but is not named in a list.
 | iOS     | `IPSKit/Tests/IPSKitTests/SharedFixturesTests.swift`                  |
 | Service | `tests/main/api.rs` `a_list_agrees_with_the_shared_reader_fixtures`    |
 
-The reference cases include surrounding whitespace, unfamiliar schemes and
+The version cases include a literal URL with a different version, a
+preferred literal match and a tie. Numeric or padded target fields cannot
+stand in for the requested strings. The other reference cases include
+surrounding whitespace, unfamiliar schemes and
 network paths. A single leading slash is accepted on Type/id. A path prefix
 or an invisible non-whitespace prefix cannot match by suffix. Contained
 panels resolve siblings in the same report and stop on cycles. RR-7 covers

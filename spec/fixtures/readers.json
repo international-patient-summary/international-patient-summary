@@ -3820,6 +3820,430 @@
 				"Example pollen & resin",
 				"Story in the document"
 			]
+		},
+		{
+			"name": "a mismatched version at the literal URL cannot hide the requested version",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7/_history/2",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Wrong"
+								}
+							],
+							"meta": {
+								"versionId": "1"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Right"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Right",
+			"listed": "Right"
+		},
+		{
+			"name": "the literal URL wins when both URLs have the requested version",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Right"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7/_history/2",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Literal"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Literal",
+			"listed": "Literal"
+		},
+		{
+			"name": "a tie at the literal URL prevents fallback to an unversioned URL",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7/_history/2",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "A"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Right"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7/_history/2",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "B"
+								}
+							],
+							"meta": {
+								"versionId": "2"
+							}
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a padded version id is not a match",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Padded"
+								}
+							],
+							"meta": {
+								"versionId": " 2 "
+							}
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a numeric version id is not a string",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "https://a.example/fhir/Patient/7/_history/2"
+							}
+						}
+					},
+					{
+						"fullUrl": "https://a.example/fhir/Patient/7",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Number"
+								}
+							],
+							"meta": {
+								"versionId": 2
+							}
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a numeric resource id cannot supply the local patient",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": 7,
+							"name": [
+								{
+									"family": "Number"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a numeric fullUrl cannot supply an exact match",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "7"
+							}
+						}
+					},
+					{
+						"fullUrl": 7,
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Number"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "trimming the reference does not trim a target URL",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": " https://a.example/fhir/Patient/7 "
+							}
+						}
+					},
+					{
+						"fullUrl": " https://a.example/fhir/Patient/7 ",
+						"resource": {
+							"resourceType": "Patient",
+							"id": "7",
+							"name": [
+								{
+									"family": "Padded"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
+		},
+		{
+			"name": "a padded resource id is not the target of a relative reference",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"resource": {
+							"resourceType": "Composition",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "Patient/7"
+							}
+						}
+					},
+					{
+						"resource": {
+							"resourceType": "Patient",
+							"id": " 7 ",
+							"name": [
+								{
+									"family": "Padded"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": null,
+			"listed": null
 		}
 	]
 }

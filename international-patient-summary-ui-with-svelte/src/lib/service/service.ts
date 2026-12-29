@@ -145,11 +145,12 @@ function subjectName(
 	firstEntry: Entry | undefined,
 	composition: Record<string, unknown> | undefined
 ): string | undefined {
-	const subjectRef = isObject(composition?.subject) ? composition.subject.reference : undefined;
-	if (typeof subjectRef !== 'string' || !trimReference(subjectRef)) return undefined;
+	const reference = isObject(composition?.subject) ? composition.subject.reference : undefined;
+	const subjectRef = typeof reference === 'string' ? trimReference(reference) : undefined;
+	if (!subjectRef) return undefined;
 	// An oversized version is omitted from the subset, so a versioned
 	// reference could no longer identify that patient on the client.
-	const version = versionIdOf(trimReference(subjectRef));
+	const version = versionIdOf(subjectRef);
 	if (version && !listField(version, 64)) return undefined;
 	const fromFullUrl = typeof firstEntry?.fullUrl === 'string' ? firstEntry.fullUrl : undefined;
 	const hit = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl)?.resource;

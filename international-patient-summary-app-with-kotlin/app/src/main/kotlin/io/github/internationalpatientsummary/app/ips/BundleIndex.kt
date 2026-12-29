@@ -17,14 +17,14 @@ class BundleIndex(bundle: JsonElement) {
     init {
         for (entry in bundle.list("entry")) {
             val resource = entry.obj("resource") ?: continue
-            val fullUrl = entry.text("fullUrl")
+            val fullUrl = entry.string("fullUrl")
             for (child in resource.list("contained").filterIsInstance<JsonObject>()) {
                 containers[child] = resource
             }
             val record = IndexedEntry(resource, fullUrl)
             if (fullUrl != null) byFullUrl.getOrPut(fullUrl) { mutableListOf() }.add(record)
-            val type = resource.text("resourceType")
-            val id = resource.text("id")
+            val type = resource.string("resourceType")
+            val id = resource.string("id")
             val resourceKey = if (type != null && id != null) "$type/$id" else null
             if (resourceKey != null) byTypeId.getOrPut(resourceKey) { mutableListOf() }.add(record)
             if (fullUrl != null) {
@@ -46,15 +46,19 @@ class BundleIndex(bundle: JsonElement) {
         if (ref.startsWith("#") && ref.length > 1) {
             val targetId = ref.substring(1)
             val hit = (containers[fromResource] ?: fromResource)?.list("contained")?.filterIsInstance<JsonObject>()
-                ?.filter { it.text("id") == targetId }?.singleOrNull()
+                ?.filter { it.string("id") == targetId }?.singleOrNull()
             return hit?.let { IndexedEntry(it, fromFullUrl) }
         }
         val versionId = versionIdOf(ref)
         val unversioned = if (versionId != null) ref.replace(HISTORY_SUFFIX, "") else ref
         // At each step: one candidate is the answer, several are no answer (never
         // the first), and none lets the next step try.
-        val exact = matching(byFullUrl[ref] ?: byFullUrl[unversioned], versionId)
+        val exact = matching(byFullUrl[ref], versionId)
         if (exact.isNotEmpty()) return exact.singleOrNull()
+        if (versionId != null) {
+            val history = matching(byFullUrl[unversioned], versionId)
+            if (history.isNotEmpty()) return history.singleOrNull()
+        }
         val key = typeIdOf(ref) ?: return null
         if (unversioned != key && unversioned != "/$key") return null
         val base = baseUrlOf(fromFullUrl)
@@ -99,6 +103,6 @@ class BundleIndex(bundle: JsonElement) {
         }
 
         private fun matchesVersion(resource: JsonObject, versionId: String?): Boolean =
-            versionId == null || resource.obj("meta").text("versionId") == versionId
+            versionId == null || resource.obj("meta").string("versionId") == versionId
     }
 }

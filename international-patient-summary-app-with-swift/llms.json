@@ -90,7 +90,7 @@
       {
         "name": "Document",
         "path": "IPSKit/Sources/IPSKit/Document.swift",
-        "description": "contextual and contained sibling references, resolved authors, identifier labels, medication sources, sections, typed targets and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations"
+        "description": "versioned, contextual and contained sibling references, resolved authors, identifier labels, medication sources, sections, typed targets and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations"
       },
       {
         "name": "Sections",

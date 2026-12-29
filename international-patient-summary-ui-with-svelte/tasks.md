@@ -23,6 +23,9 @@ Rules for the executing agent:
 
 ## Reader checks, 29 December 2026
 
+- [x] F-TOUR-4, §6.2. Check version precedence, ties, and numeric or padded
+      target fields in the shared reference cases.
+
 - [x] F-TOUR-2/4. Accept either UUID case for lookup and deletion, and
       match the service's list limits for title, date, name and version id.
 

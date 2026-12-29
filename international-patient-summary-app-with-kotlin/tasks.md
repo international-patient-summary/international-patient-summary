@@ -4,6 +4,9 @@ The checklist for [plans.md](plans.md). `[x]` done, `[ ]` open.
 
 ## Reader checks, 29 December 2026
 
+- [x] M-READ-1. Check version precedence, ties, and numeric or padded
+      target fields in the shared reference cases.
+
 - [x] M-VIEW-6. Check both RR-2 narratives against the shared plain text.
 
 - [x] M-VIEW-1/2/4. Check author and identifier precedence, empty inline

@@ -92,7 +92,7 @@
       {
         "name": "store",
         "path": "src/store.rs",
-        "description": "SQL for storage, access logs and exact URL and relative patient matching in the document list"
+        "description": "SQL for storage, access logs and version-aware URL and relative patient matching in the document list"
       },
       {
         "name": "migrations",

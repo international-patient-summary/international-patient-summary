@@ -431,7 +431,12 @@ resource's own base, then a `Type/id` anywhere; `#id` resolves within the
 referring resource's `contained` entries. An `id` is letters, digits, `-` and
 `.`, at most 64, and a `fullUrl` that does not end in `Type/id` has no base. A `/_history/{version}` must equal
 `meta.versionId`, and an absolute reference only matches exactly.
-Trim Unicode White_Space as in §6.8. Only `Type/id` and `/Type/id`, optionally
+Compare target `fullUrl`, `id` and `meta.versionId` as written JSON
+strings. Trim only the incoming reference. For a versioned reference,
+filter by version at each step. Try the literal URL first, then the
+same URL without its history suffix if no literal match survives.
+A tie stops the search.
+Use Unicode White_Space as in §6.8. Only `Type/id` and `/Type/id`, optionally
 versioned, may match by base or ID. Other paths require an exact URL match.
 Contained resources resolve sibling `#id` references in their container and
 inherit its base. Include missing or wrong-type report results and panel
@@ -763,7 +768,8 @@ viewer will work with the backend service, without needing it.
   ambiguous, §6.2). Ignore surrounding reference whitespace and require
   exact URL matches except for the local forms in §6.2. A versioned
   reference names only that `meta.versionId`, as the
-  service's list does. Apply the F-HTTP-3 byte limits to the tour's list.
+  service's list does. Follow §6.2 for version matching and target string
+  types before applying the F-HTTP-3 byte limits to the tour's list.
   If a version is too long to appear in the list, a reference requiring it
   cannot supply the name. An unversioned reference can still supply it.
   Opening a document retains all fields. Show the Composition title and date, and

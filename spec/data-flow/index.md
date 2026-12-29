@@ -89,6 +89,8 @@ check the size again after assigning the document id.
 holds the access key, and only on the same computer: it listens on loopback and makes
 no other outbound connection. The list omits oversized titles, dates, patient
 name arrays and version ids under S-API-7. A full read preserves these fields.
+The list and readers compare reference targets as written strings. An
+ambiguous match for the requested version leaves the patient unnamed.
 
 **Removed:** a delete removes the row. It keeps the access log and does not reach
 backups. Nothing expires by itself.

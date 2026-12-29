@@ -96,18 +96,13 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 			if (list) list.push(record);
 			else byFullUrlList.set(fullUrl, [record]);
 		}
-		if (resource.resourceType && resource.id) {
-			addTypeId(`${resource.resourceType}/${resource.id}`, { resource, fullUrl });
-		}
-		if (fullUrl) {
-			const key = typeIdOf(fullUrl);
-			if (
-				key &&
-				!(resource.resourceType && resource.id && key === `${resource.resourceType}/${resource.id}`)
-			) {
-				addTypeId(key, { resource, fullUrl });
-			}
-		}
+		const resourceKey =
+			typeof resource.resourceType === 'string' && typeof resource.id === 'string'
+				? `${resource.resourceType}/${resource.id}`
+				: undefined;
+		if (resourceKey) addTypeId(resourceKey, { resource, fullUrl });
+		const urlKey = fullUrl && typeIdOf(fullUrl);
+		if (urlKey && urlKey !== resourceKey) addTypeId(urlKey, { resource, fullUrl });
 	}
 
 	function resolve(
@@ -134,11 +129,12 @@ export function indexBundle(bundle: Bundle): BundleIndex {
 
 		// At each step: one candidate is the answer, several are no answer (never the
 		// first), and none lets the next step try.
-		const exact = matching(
-			byFullUrlList.get(reference) ?? byFullUrlList.get(unversioned),
-			versionId
-		);
+		const exact = matching(byFullUrlList.get(reference), versionId);
 		if (exact.length > 0) return exact.length === 1 ? exact[0] : undefined;
+		if (versionId) {
+			const history = matching(byFullUrlList.get(unversioned), versionId);
+			if (history.length > 0) return history.length === 1 ? history[0] : undefined;
+		}
 		// A suffix alone cannot turn a path or a malformed URL into a local reference.
 		const key = typeIdOf(reference);
 		if (!key || (unversioned !== key && unversioned !== '/' + key)) return undefined;

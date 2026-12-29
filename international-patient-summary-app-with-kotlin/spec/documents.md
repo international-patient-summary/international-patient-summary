@@ -38,7 +38,12 @@ service's and viewer's limit) is refused as `too_large` before it is parsed.
 `id` is letters, digits, `-` and `.`, at most 64, and a `fullUrl` that does not
 end in `ResourceType/id` has no base. A
 `/_history/{version}` must equal `meta.versionId`, and an absolute reference
-only matches exactly. Trim Unicode White_Space as in M-CHECK-1. Only
+only matches exactly. Compare target `fullUrl`, `id` and `meta.versionId` as written JSON
+strings. Trim only the incoming reference. For a versioned reference,
+filter by version at each step. Try the literal URL first, then the
+same URL without its history suffix if no literal match survives.
+A tie stops the search.
+Use Unicode White_Space as in M-CHECK-1. Only
 `Type/id` or `/Type/id`, optionally versioned, may match by base or ID.
 Other paths require an exact match. A contained resource resolves `#id`
 among its siblings in the same container, using that container's base.

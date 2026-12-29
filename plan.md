@@ -13,6 +13,10 @@ The [release checklist](tasks.md) puts data integrity and privacy ahead of new c
 
 ## Reader checks, 29 December 2026
 
+Check the version before choosing between a literal URL and the same
+URL without its history suffix. Test ties and malformed target fields
+against the shared patient cases.
+
 Check tour reads and deletes with uppercase UUIDs. Test the list field
 limits at the exact UTF-8 byte boundary and one byte above it. Compare
 the full read with the input after assigning the document id.

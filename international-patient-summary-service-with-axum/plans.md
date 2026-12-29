@@ -12,6 +12,10 @@ Revision: 2026-12-05 (single owner on their own computer). Initial 2026-11-15.
 
 ## Reader checks, 29 December 2026
 
+Check the version before choosing between a literal URL and the same
+URL without its history suffix. Test ties and malformed target fields
+against the shared patient cases.
+
 Keep the JSON parser's input limits in sync with the viewer and both apps.
 Use the router to distinguish JSON decoding errors from IPS refusals.
 Match the viewer's hyphenated v4 ids for reads, deletes and cursors.

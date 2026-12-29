@@ -22,7 +22,7 @@ object SummaryReader {
         val index = BundleIndex(bundle)
         val firstEntry = bundle.list("entry").first()
         val composition = firstEntry.obj("resource")!!
-        val compositionFullUrl = firstEntry.text("fullUrl")
+        val compositionFullUrl = firstEntry.string("fullUrl")
         val subject = index.resolve(composition.field("subject"), compositionFullUrl, composition)
             ?.takeIf { it.string("resourceType") == "Patient" }
         val sections = composition.list("section").filterIsInstance<JsonObject>()
@@ -77,7 +77,7 @@ object SummaryReader {
         fromFullUrl: String?,
         from: JsonObject? = null,
     ): String? {
-        val hit = index.resolveEntry(reference.text("reference"), fromFullUrl, from)
+        val hit = index.resolveEntry(reference.string("reference"), fromFullUrl, from)
             ?: return reference.text("display")
         return nameOf(hit.resource, index, hit.fullUrl, mutableSetOf()) ?: reference.text("display")
     }
@@ -94,7 +94,7 @@ object SummaryReader {
             "Organization" -> resource.text("name")
             "Device" -> resource.list("deviceName").firstNotNullOfOrNull { it.text("name") }
             "PractitionerRole" -> listOf("practitioner", "organization").firstNotNullOfOrNull { field ->
-                val hit = index.resolveEntry(resource.obj(field).text("reference"), fromFullUrl, resource)
+                val hit = index.resolveEntry(resource.obj(field).string("reference"), fromFullUrl, resource)
                 hit?.let { nameOf(it.resource, index, it.fullUrl, visited) } ?: resource.obj(field).text("display")
             }
             else -> null
@@ -125,7 +125,7 @@ object SummaryReader {
         val absentKinds = mutableSetOf<SectionState>()
         for (reference in section.list("entry")) {
             // With the Composition, so that `#id` finds what it contains.
-            val hit = index.resolveEntry(reference.text("reference"), compositionFullUrl, composition)
+            val hit = index.resolveEntry(reference.string("reference"), compositionFullUrl, composition)
             if (hit == null) {
                 unresolved++
                 entries += Entry.NotFound

@@ -320,13 +320,16 @@ macro_rules! list_select {
                 AND c.raw !~ '^#' \
                 AND jsonb_typeof(e) = 'object' \
                 AND jsonb_typeof(e -> 'resource') = 'object' \
-                AND (c.version IS NULL OR e #>> '{resource,meta,versionId}' = c.version) \
+                AND (c.version IS NULL OR (jsonb_typeof(e #> '{resource,meta,versionId}') = 'string' \
+                     AND e #>> '{resource,meta,versionId}' = c.version)) \
                 AND ( \
-                  e ->> 'fullUrl' = c.raw \
-                OR e ->> 'fullUrl' = c.reference \
-                OR (c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.type_id) \
+                  (jsonb_typeof(e -> 'fullUrl') = 'string' AND ( \
+                     e ->> 'fullUrl' = c.raw \
+                     OR e ->> 'fullUrl' = c.reference \
+                     OR (c.is_relative AND c.base IS NOT NULL AND e ->> 'fullUrl' = c.base || '/' || c.type_id))) \
                 OR (c.is_relative AND ( \
-                  (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.type_id \
+                  (jsonb_typeof(e #> '{resource,id}') = 'string' \
+                   AND (e #>> '{resource,resourceType}') || '/' || (e #>> '{resource,id}') = c.type_id) \
                   OR (strpos(e ->> 'fullUrl', c.type_id) > 0 \
                       AND substring(e ->> 'fullUrl' from '(?:^|/)(", type_id_pattern!(), ")(?:/_history/[^/]+)?$') = c.type_id)))) \
               ) matched \

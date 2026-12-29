@@ -4,6 +4,9 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 
 ## Second audit review, 28 December 2026
 
+- [x] AU34. Check version precedence, ties, and numeric or padded
+      target fields in the shared reference cases.
+
 - [x] F-TOUR-2/4. Accept either UUID case for lookup and deletion, and
   match the service's list limits for title, date, name and version id.
 
