@@ -278,6 +278,14 @@ describe('entryFields', () => {
 	});
 
 	it.each([
+		['a non-list dosage', { text: 'Keep instructions' }],
+		['an array as an item', [[]]],
+		['a non-object item', [42]],
+		['a non-text instruction', [{ patientInstruction: { text: 'Keep instructions' } }]],
+		['a non-list dose', [{ doseAndRate: { doseQuantity: { value: 2 } } }]],
+		['an array as a dose', [{ doseAndRate: [[]] }]],
+		['a non-list event', [{ timing: { repeat: { when: 'MORN' } } }]],
+		['a non-text event', [{ timing: { repeat: { when: ['MORN', 1] } } }]],
 		[
 			'a route with hidden text',
 			[{ route: { coding: [{ display: 'Ophthalmic route' }], text: 'Left eye only' } }]
@@ -329,6 +337,15 @@ describe('entryFields', () => {
 		expect(values(doc)).not.toHaveProperty('dosage');
 		expect(entryOf(edited(doc, { status: 'stopped' }))).toMatchObject({ dosage });
 		expect(entryOf(edited(doc, { dosage: 'Take with food' }))).toMatchObject({ dosage });
+	});
+
+	it('keeps readable instructions beside a malformed dosage item', () => {
+		const doc = docOf({
+			...MEDICINE,
+			dosage: [null, 42, { text: 42, patientInstruction: 'Keep instructions' }]
+		});
+		expect(values(doc)).not.toHaveProperty('dosage');
+		expect(exportMarkdown(doc, ctx)).toContain('Keep instructions');
 	});
 
 	it('offers nothing for a prescription, a changed meaning or a contained entry', () => {

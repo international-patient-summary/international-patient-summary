@@ -492,7 +492,9 @@ Errors block rendering; warnings and info render in a collapsible
     text or code takes precedence over a competing reference. Otherwise
     use the referenced Medication, then the reference display. Use the same
     choice for absence, export and editing. Show the target's strength and
-    form only when the target supplies the medication details.
+    form only when the target supplies the medication details. Ignore
+    malformed dosage list items and non-string instructions or event codes
+    while showing the readable instructions.
   - Allergies: use the first readable reaction substance when the code supplies
     no name. Keep an unnamed high-criticality allergy in the banner and exports
     with the localized "Not stated" label. Report malformed reaction,
@@ -930,7 +932,9 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   alongside frequency. Only plain text concepts can be replaced inside a
   dosage or reaction. Dose quantities and range limits must consist of a number
   and optional unit. Preserve codings, hidden text and extensions by omitting
-  incomplete fields and ignoring direct patches to them.
+  incomplete fields and ignoring direct patches to them. Keep a dosage
+  out of the editor when a dosage or dose-and-rate list is malformed,
+  or when instructions or event codes have the wrong type.
   The substance field starts with the name shown under F-VIEW-4. If a
   reaction alone supplies the name, keep its reaction and severity fields
   out of the form and ignore patches to them. Otherwise clearing the

@@ -177,9 +177,17 @@ const subset = (value: object | undefined, keys: string[]) =>
  * True when the viewer's words say all of the dosage, so that replacing them
  * loses nothing unseen (a maximum dose, a site, a second step).
  */
-function dosageIsAllShown(dosage: Dosage[]): boolean {
+function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
+	if (dosage === undefined) return true;
+	if (!Array.isArray(dosage)) return false;
 	if (dosage.length === 0) return true;
 	const [first] = dosage;
+	if (!first || typeof first !== 'object' || Array.isArray(first)) return false;
+	if (first.doseAndRate !== undefined) {
+		if (!Array.isArray(first.doseAndRate) || first.doseAndRate.length > 1) return false;
+		if (!first.doseAndRate.every((d) => d && typeof d === 'object' && !Array.isArray(d)))
+			return false;
+	}
 	const repeat = first.timing?.repeat;
 	const dose = first.doseAndRate?.[0];
 	const range = dose?.doseRange;
@@ -199,14 +207,16 @@ function dosageIsAllShown(dosage: Dosage[]): boolean {
 		subset(first.timing, ['code', 'repeat']) &&
 		!(first.timing?.code && first.timing.repeat) &&
 		(!repeat ||
-			(repeat.when
-				? subset(repeat, ['when'])
+			(repeat.when !== undefined
+				? Array.isArray(repeat.when) &&
+					repeat.when.every((event) => nonblank(event)) &&
+					subset(repeat, ['when'])
 				: !!(repeat.frequency && repeat.period && repeat.periodUnit) &&
 					subset(repeat, SHOWN_REPEAT))) &&
 		!(dose && (first.text || first.patientInstruction)) &&
 		!(dose?.doseQuantity && dose.doseRange) &&
 		first.asNeededBoolean !== false &&
-		list(first.doseAndRate).length <= 1 &&
+		[first.text, first.patientInstruction].every((s) => s === undefined || typeof s === 'string') &&
 		subset(dose, ['doseQuantity', 'doseRange'])
 	);
 }
@@ -221,7 +231,7 @@ function medicationFields(
 	const dosage = summariseDosage(r.dosage, locale, t);
 	return [
 		{ key: 'name', value: displayOf(concept) ?? nonblank(r.medicationReference?.display) ?? '' },
-		...(dosageIsAllShown(list(r.dosage))
+		...(dosageIsAllShown(r.dosage)
 			? ([
 					{
 						key: 'dosage',
@@ -352,7 +362,7 @@ function setMedication(r: MedicationStatement, patch: EntryPatch, doc: IpsDocume
 		setPrimitive(r, 'status', patch.status);
 		delete r.statusReason;
 	}
-	if (patch.dosage !== undefined && dosageIsAllShown(list(r.dosage))) {
+	if (patch.dosage !== undefined && dosageIsAllShown(r.dosage)) {
 		if (patch.dosage) r.dosage = [{ text: patch.dosage }];
 		else delete r.dosage;
 	}

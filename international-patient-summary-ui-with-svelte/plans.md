@@ -16,6 +16,8 @@ Revision: 2026-12-20 (updated through Phase 10 on SvelteKit 3.6 and Lily headles
 
 ## Reader checks, 29 December 2026
 
+Check malformed medication dosage lists, instructions and timing events against both the editor and direct patches.
+
 Check patient attribution against two allergies with the same name.
 Keep the label with the marked entry in mobile alerts, rows and PDFs.
 

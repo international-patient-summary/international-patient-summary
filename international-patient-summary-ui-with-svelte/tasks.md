@@ -23,6 +23,8 @@ Rules for the executing agent:
 
 ## Reader checks, 29 December 2026
 
+- [x] F-ENTRY-1. Protect malformed dosage lists, instructions and events from replacement. Keep readable instructions in exports.
+
 - [x] F-VIEW-4, F-ENTRY-1 (RR-3). Keep unnamed allergies in the alert,
       protect the only substance and preserve malformed reactions during edits.
 

@@ -466,8 +466,9 @@ export function summariseDosage(
 	locale: string,
 	t: Translate
 ): DosageSummary {
-	const first = dosage?.[0];
-	if (!dosage || !first) return {};
+	if (!Array.isArray(dosage)) return {};
+	const first = dosage.find((d) => d && typeof d === 'object' && !Array.isArray(d));
+	if (!first) return {};
 	const route = displayOf(first.route);
 	const dose = first.doseAndRate?.[0];
 	const doseText = dose?.doseQuantity
@@ -483,8 +484,8 @@ export function summariseDosage(
 			? t(`format.timeUnit.${repeat.periodUnit}`, { count: repeat.period })
 			: `${repeat.period} ${repeat.periodUnit}`;
 		frequency = t('format.frequency', { frequency: repeat.frequency, periodLabel });
-	} else if (repeat?.when?.length) {
-		frequency = repeat.when.join(', ');
+	} else if (Array.isArray(repeat?.when)) {
+		frequency = repeat.when.map(nonblank).filter(Boolean).join(', ') || undefined;
 	}
 	const asNeededReason = displayOf(first.asNeededCodeableConcept);
 	if (first.asNeededBoolean || asNeededReason) {
@@ -494,7 +495,7 @@ export function summariseDosage(
 		frequency = [frequency, asNeeded].filter(Boolean).join(', ');
 	}
 	const texts = dosage
-		.map((d) => d.text?.trim() || d.patientInstruction?.trim())
+		.map((d) => nonblank(d?.text) ?? nonblank(d?.patientInstruction))
 		.filter((s): s is string => !!s);
 	return { text: texts.length ? texts.join('; ') : undefined, route, frequency, dose: doseText };
 }
