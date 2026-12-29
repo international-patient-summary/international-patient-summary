@@ -72,6 +72,7 @@
     <string name="state_unavailable">Podatki niso na voljo</string>
     <string name="state_missing">Razdelka v dokumentu ni</string>
     <string name="state_narrative_only">Ni strukturiranih vnosov. Sledi besedilni del dokumenta.</string>
+    <string name="entry_patient_stated">Po navedbah pacienta</string>
     <string name="entry_not_found">Vnosa v tem dokumentu ni bilo mogoče najti</string>
     <string name="entry_no_concept">%1$s, brez opisa</string>
     <string name="narrative_show">Prikaži besedilo dokumenta</string>

@@ -72,6 +72,7 @@
     <string name="state_unavailable">Taarifa hazipatikani</string>
     <string name="state_missing">Sehemu haipo kwenye hati</string>
     <string name="state_narrative_only">Hakuna vipengele vilivyopangwa. Maandishi ya hati yanafuata.</string>
+    <string name="entry_patient_stated">Imeelezwa na mgonjwa</string>
     <string name="entry_not_found">Kipengele hakikupatikana kwenye hati hii</string>
     <string name="entry_no_concept">%1$s, hakuna maelezo</string>
     <string name="narrative_show">Onyesha maandishi ya hati</string>

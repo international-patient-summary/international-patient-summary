@@ -58,6 +58,12 @@
   `code`, `vaccineCode`, the referenced Device's `type`; for an allergy with
   no `code`, the first `substance` its reactions name); an entry nothing
   names shows its resource type and says it has no description.
+  Show "Stated by the patient" with a row when a single coding in the
+  section entry resource's `meta.security` has both the exact system
+  `http://terminology.hl7.org/CodeSystem/v3-ObservationValue` and code
+  `PATAST` (F-ENTRY-4 in the viewer). Repeat the label on that entry's
+  high-criticality alert (M-VIEW-1). A display string, a tag or the label
+  on another resource cannot supply the attribution.
   Name a CarePlan by title, then description, then category. Interpret
   absence codes only for allergies, conditions, procedures, medicines,
   immunizations, devices and device use. An active Flag remains an entry.

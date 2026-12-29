@@ -44,19 +44,17 @@ object SummaryReader {
             sections = sections + missing,
             allergyAlert = AllergyAlert(
                 sectionMissing = allergies.isEmpty(),
-                highCriticality = allergies.flatMap { section ->
-                    section.highCriticalityTexts
-                },
+                highCriticality = allergies.flatMap { it.highCriticalityEntries },
             ),
         )
     }
 
-    private val Section.highCriticalityTexts: List<String>
+    private val Section.highCriticalityEntries: List<Entry.Resolved>
         get() = entries.filterIsInstance<Entry.Resolved>().filter { entry ->
             entry.absent == null &&
                 !entry.inactiveOrRefuted &&
                 entry.details.any { it.kind == DetailKind.CRITICALITY && it.value == "high" }
-        }.map { it.text ?: it.resourceType } // An allergy with no name still raises the alert, as on iOS.
+        }
 
     private fun readPatient(patient: JsonObject) = PatientInfo(
         name = Format.humanName(patient.list("name")),

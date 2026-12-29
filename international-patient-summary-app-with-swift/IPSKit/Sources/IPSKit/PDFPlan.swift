@@ -80,7 +80,8 @@ public enum PDFLayout {
     public static func sections(of document: Document) -> [PDFSection] {
         var prepared: [(order: Int, section: PDFSection)] = []
         for (order, section) in document.sections.enumerated() where section.key != .alerts && section.key != .allergies {
-            let entries: [Entry] = section.state == .known ? section.entries : []
+            // A section state alone cannot say who reported an absence.
+            let entries = section.state == .known ? section.entries : section.entries.filter(\.patientAsserted)
             var mustShow: [Entry] = []
             var others: [(position: Int, entry: Entry)] = []
             for (position, entry) in entries.enumerated() {

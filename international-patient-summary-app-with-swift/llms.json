@@ -48,7 +48,7 @@
       {
         "name": "Spec §4",
         "path": "spec/screens.md",
-        "description": "List, summary and About screens (M-LIST, M-VIEW, M-ABOUT), tablets and folding (M-TAB), people: families and carers (M-PEOPLE)"
+        "description": "List, summary and About screens, including patient attribution (M-LIST, M-VIEW, M-ABOUT), tablets and folding (M-TAB), people: families and carers (M-PEOPLE)"
       },
       {
         "name": "Spec §5",

@@ -119,7 +119,7 @@ class SummaryReaderTest {
 
     @Test fun theBannerAlertListsHighCriticalityAllergies() {
         val summary = Fixtures.open("IPS-examples-Bundle-01")
-        assertEquals(listOf("Substance with penicillin structure (substance)"), summary.allergyAlert.highCriticality)
+        assertEquals(listOf("Substance with penicillin structure (substance)"), summary.allergyAlert.highCriticality.map { it.alertName })
         assertFalse(summary.allergyAlert.sectionMissing)
         assertTrue(Fixtures.open("bundle-ips-all-sections").allergyAlert.isEmpty)
     }
@@ -131,7 +131,7 @@ class SummaryReaderTest {
                 """{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","criticality":"high"$allergy}}""",
             ),
             1,
-        ).allergyAlert.highCriticality
+        ).allergyAlert.highCriticality.map { it.alertName }
         assertEquals(listOf("AllergyIntolerance"), alert(""))
         assertEquals(listOf("Penicillin"), alert(""","reaction":[{"manifestation":[{"text":"Rash"}]},{"substance":{"text":"Penicillin"}}]"""))
         assertEquals(listOf("Latex"), alert(""","code":{"text":"Latex"},"reaction":[{"substance":{"text":"Other"}}]"""))

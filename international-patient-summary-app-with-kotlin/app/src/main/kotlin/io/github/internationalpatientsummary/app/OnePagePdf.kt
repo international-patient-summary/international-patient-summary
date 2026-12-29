@@ -149,7 +149,10 @@ class OnePagePdf(
             is Entry.Resolved -> {
                 val text = SpannableStringBuilder(bold(entry.text?.let(::isolate) ?: string(R.string.entry_no_concept, entry.resourceType)))
                 if (entry.unresolvedResults > 0) text.append("  ").append(bold(string(R.string.entry_not_found)))
-                val details = entry.details.map(::detailWords).filter { it.isNotBlank() }
+                val details = buildList {
+                    if (entry.patientAsserted) add(string(R.string.entry_patient_stated))
+                    addAll(entry.details.map(::detailWords).filter { it.isNotBlank() })
+                }
                 if (details.isNotEmpty()) text.append("  ").append(details.joinToString(" · "))
                 text
             }

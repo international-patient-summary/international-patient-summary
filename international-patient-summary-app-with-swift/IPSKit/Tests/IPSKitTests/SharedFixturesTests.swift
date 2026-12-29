@@ -104,6 +104,10 @@ import Testing
             #expect(Self.states[section.state] == allergies["state"]?.string, name)
             let names = section.entries.map { $0.isNamed ? $0.text : nil }
             #expect(names == allergies["entries"]?.items.map(\.string), name)
+            if let flags = allergies["patientAsserted"]?.items.compactMap(\.bool) {
+                #expect(section.entries.map(\.patientAsserted) == flags, name)
+                #expect(document.highCriticalityEntries.map(\.patientAsserted) == flags, name)
+            }
             if let alert = allergies["alert"]?.items.map({ $0.string ?? "AllergyIntolerance" }) {
                 #expect(document.highCriticalityAllergies == alert, name)
             }

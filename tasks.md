@@ -4,6 +4,9 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 
 ## Reader checks, 29 December 2026
 
+- [x] M-VIEW-1/4, M-PDF-1 (viewer P10-T6). Show "Stated by the patient"
+  for section entries labelled `PATAST` in mobile alerts, rows and PDFs.
+
 - [x] F-VIEW-4, F-ENTRY-1 (RR-3). Keep unnamed allergies in the alert,
   protect the only substance and preserve malformed reactions during edits.
 
@@ -17,7 +20,19 @@ The audit checklist covers all projects. The mobile release tasks below track wo
   readers. Include the story in the viewer PDF or name its omission when
   fitting. D6 still covers clinical wording.
 
-### Verification on 29 December
+### Patient attribution checks on 29 December
+
+- The viewer, service list and both apps passed all 61 shared documents.
+  The viewer passed 862 tests with 100% line coverage. The tour focus
+  check passed separately at its usual timeout after timing out in the
+  browser suite.
+- Swift passed 140 IPSKit tests and 53 app tests. The iPhone 18 Pro Max
+  simulator passed the example import and clear flow on iOS 27.2.
+  Android passed 243 unit tests, assembly and lint.
+- The seven shared spec files match. All 12 translation script tests
+  passed and regenerating the catalogs left them unchanged.
+
+### Earlier verification on 29 December
 
 - All 59 service tests passed with PostgreSQL, including the binary
   tests using a private socket. The three real-service viewer tests passed.

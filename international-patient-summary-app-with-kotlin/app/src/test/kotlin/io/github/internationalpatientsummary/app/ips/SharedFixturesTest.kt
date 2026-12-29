@@ -128,11 +128,16 @@ class SharedFixturesTest {
                 (allergies.getValue("entries") as JsonArray).map { it.asString() },
                 section.entries.map { (it as Entry.Resolved).text },
             )
+            (allergies["patientAsserted"] as? JsonArray)?.let { flags ->
+                val expected = flags.map { it.jsonPrimitive.content.toBooleanStrict() }
+                assertEquals(name, expected, section.entries.map { (it as Entry.Resolved).patientAsserted })
+                assertEquals(name, expected, summary.allergyAlert.highCriticality.map { it.patientAsserted })
+            }
             val alert = allergies["alert"] as? JsonArray ?: continue
             assertEquals(
                 name,
                 alert.map { it.asString() ?: "AllergyIntolerance" },
-                summary.allergyAlert.highCriticality,
+                summary.allergyAlert.highCriticality.map { it.alertName },
             )
         }
     }

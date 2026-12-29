@@ -4358,6 +4358,132 @@
 					"Example resin"
 				]
 			}
+		},
+		{
+			"name": "patient attribution follows the labelled allergy even when names match",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000001",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:00000000-0000-4000-8000-000000000002"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:00000000-0000-4000-8000-000000000003"
+										},
+										{
+											"reference": "urn:uuid:00000000-0000-4000-8000-000000000004"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000002",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000003",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"code": {
+								"text": "Example pollen"
+							},
+							"criticality": "high",
+							"meta": {
+								"security": [
+									{
+										"system": "https://example.org/codes",
+										"code": "PATAST"
+									},
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:00000000-0000-4000-8000-000000000004",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"code": {
+								"text": "Example pollen"
+							},
+							"criticality": "high",
+							"meta": {
+								"security": [
+									{
+										"system": "https://example.org/codes",
+										"code": "PATAST"
+									},
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "OTHER"
+									}
+								],
+								"tag": [
+									{
+										"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+										"code": "PATAST"
+									}
+								]
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Example pollen",
+					"Example pollen"
+				],
+				"alert": [
+					"Example pollen",
+					"Example pollen"
+				],
+				"patientAsserted": [
+					true,
+					false
+				]
+			}
 		}
 	]
 }

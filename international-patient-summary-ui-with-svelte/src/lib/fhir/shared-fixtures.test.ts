@@ -31,7 +31,12 @@ interface Case {
 	consentEnUS?: string;
 	unresolvedResults?: number;
 	devices?: string[];
-	allergies?: { state: string; entries: (string | null)[]; alert?: (string | null)[] };
+	allergies?: {
+		state: string;
+		entries: (string | null)[];
+		alert?: (string | null)[];
+		patientAsserted?: boolean[];
+	};
 }
 
 beforeAll(async () => {
@@ -167,9 +172,13 @@ describe.each(cases)('$name', (item) => {
 		expect(section.state).toBe(allergies!.state);
 		const ctx = context();
 		const substance = (name: string | null) => name ?? ctx.t('values.notStated');
-		expect(sectionModels(section, doc, ctx).map((m) => m.title)).toEqual(
-			allergies!.entries.map(substance)
-		);
+		const rows = sectionModels(section, doc, ctx);
+		expect(rows.map((m) => m.title)).toEqual(allergies!.entries.map(substance));
+		if (allergies!.patientAsserted) {
+			expect(rows.map((m) => m.sourceLabel === ctx.t('values.patientStated'))).toEqual(
+				allergies!.patientAsserted
+			);
+		}
 		if (allergies!.alert) {
 			const { container, unmount } = render(PatientBanner, { doc });
 			const alertItems = [
@@ -180,6 +189,15 @@ describe.each(cases)('$name', (item) => {
 			expect(alertItems.map((el) => el.textContent?.trim())).toEqual(
 				allergies!.alert.map(substance)
 			);
+			if (allergies!.patientAsserted) {
+				expect(
+					alertItems.map((el) =>
+						el
+							.closest('[data-criticality="high"]')
+							?.textContent?.includes(ctx.t('values.patientStated'))
+					)
+				).toEqual(allergies!.patientAsserted);
+			}
 			unmount();
 		}
 	});

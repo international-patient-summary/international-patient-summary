@@ -67,6 +67,12 @@ The `narratives` array gives their plain text in document order. The viewer
 tests both phrases in Markdown and the rendered PDF. The mobile readers
 check the same text before layout.
 
+Viewer task P10-T6 checks two high-criticality allergies with the same name.
+The `allergies.patientAsserted` flags follow both the entry order and the
+alert order in this case. Only the first has the `PATAST` code and the
+v3-ObservationValue system in one `meta.security` coding. The second has
+them in separate codings and a matching pair only in `meta.tag`.
+
 RR-3 checks an unnamed high-criticality allergy beside one named only by
 a later reaction. A `null` in `allergies.entries` or `allergies.alert` means
 that the row must remain present without a supplied substance. The apps

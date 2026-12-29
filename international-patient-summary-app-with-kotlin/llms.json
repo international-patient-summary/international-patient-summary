@@ -53,7 +53,7 @@
       {
         "name": "Spec §4",
         "path": "spec/screens.md",
-        "description": "List, summary and About screens (M-LIST, M-VIEW, M-ABOUT, M-TAB, M-PEOPLE)"
+        "description": "List, summary and About screens, including patient attribution (M-LIST, M-VIEW, M-ABOUT, M-TAB, M-PEOPLE)"
       },
       {
         "name": "Spec §5",

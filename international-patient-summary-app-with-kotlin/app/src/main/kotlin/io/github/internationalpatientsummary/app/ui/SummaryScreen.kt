@@ -204,7 +204,10 @@ private fun AlertBox(alert: AllergyAlert) {
                 heading = stringResource(R.string.alert_heading),
                 message = buildList {
                     if (alert.sectionMissing) add(stringResource(R.string.alert_allergies_missing))
-                    alert.highCriticality.forEach { add(stringResource(R.string.alert_high_criticality, it)) }
+                    alert.highCriticality.forEach { entry ->
+                        val line = stringResource(R.string.alert_high_criticality, entry.alertName)
+                        add(if (entry.patientAsserted) line + " · " + stringResource(R.string.entry_patient_stated) else line)
+                    }
                 }.joinToString("\n"),
                 kind = AlertKind.Error,
             )
@@ -363,6 +366,7 @@ private fun EntryRow(entry: Entry) {
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                 )
+                if (entry.patientAsserted) Text(stringResource(R.string.entry_patient_stated))
                 if (entry.unresolvedResults > 0) {
                     Text(stringResource(R.string.entry_not_found), fontWeight = FontWeight.Medium)
                 }

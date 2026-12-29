@@ -72,6 +72,7 @@
     <string name="state_unavailable">ไม่มีข้อมูล</string>
     <string name="state_missing">เอกสารไม่มีส่วนนี้</string>
     <string name="state_narrative_only">ไม่มีรายการแบบมีโครงสร้าง ข้อความบรรยายของเอกสารอยู่ด้านล่าง</string>
+    <string name="entry_patient_stated">ผู้ป่วยเป็นผู้ให้ข้อมูล</string>
     <string name="entry_not_found">ไม่พบรายการนี้ในเอกสาร</string>
     <string name="entry_no_concept">%1$s ไม่มีคำอธิบาย</string>
     <string name="narrative_show">แสดงข้อความในเอกสาร</string>

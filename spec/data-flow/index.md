@@ -116,7 +116,9 @@ relationship or confirmed group deletion. It never rewrites a document.
 **Out:** only what the person shares: the original file or a one-page PDF, to the app
 they choose, through a temporary copy that is deleted afterwards. The PDF keeps
 current medicines and their dose in every section. Identifiers use the
-same type or system label as on screen. Included result rows carry
+same type or system label as on screen. Included entries marked `PATAST`
+in their security labels keep the screen's "Stated by the patient" wording.
+Included result rows carry
 the same report conclusions, complete date and time values, and missing-link
 notices as the screen, including inline and linked results. Included conditions
 and allergies keep their labelled onset and, for conditions, end, including

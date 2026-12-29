@@ -69,8 +69,9 @@ struct SummarySection: Equatable {
         var banner: [SummaryBlock] = []
 
         // M-VIEW-1: alerts first, never collapsed.
-        var alerts = document.highCriticalityAllergies.map {
-            SummaryRow.alert(L10n.text("alerts.highCriticality", $0))
+        var alerts = document.highCriticalityEntries.map { entry in
+            let alert = L10n.text("alerts.highCriticality", entry.text)
+            return SummaryRow.alert(entry.patientAsserted ? alert + " · " + L10n.text("entry.patientStated") : alert)
         }
         if document.allergiesMissing { alerts.append(.alert(L10n.text("alerts.allergiesMissing"))) }
         if !alerts.isEmpty { banner.append(SummaryBlock(header: L10n.text("alerts.heading"), rows: alerts)) }

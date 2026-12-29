@@ -10,6 +10,7 @@
 package io.github.internationalpatientsummary.app
 
 import android.accessibilityservice.AccessibilityService
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.hasAnyAncestor
@@ -28,6 +29,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.internationalpatientsummary.app.ips.SummaryReader
+import io.github.internationalpatientsummary.app.ui.SummaryScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -54,6 +57,29 @@ class SmokeTest {
     @Before fun startEmpty() {
         // Earlier runs left saved summaries: start from none (no index means an empty store).
         File(context.noBackupFilesDir, "store").deleteRecursively()
+    }
+
+    @Test fun patientAttributionIsAnnouncedAndShownOnTheEntry() {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"48765-2"}]},"entry":[{"reference":"AllergyIntolerance/a"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"AllergyIntolerance","id":"a","code":{"text":"Pollen"},"criticality":"high",
+                "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}}
+            ]}
+        """
+        val summary = SummaryReader.open(json.toByteArray(), 1)
+        val label = text(R.string.entry_patient_stated)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.setContent { SummaryScreen(summary, Relationship.NONE, null, {}, {}) }
+            }
+            waitFor(hasContentDescription(label, substring = true), 1)
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
+            compose.onNodeWithText(label).assertExists()
+        }
     }
 
     @Test fun loadOpenAndClearAll() {

@@ -72,6 +72,7 @@
     <string name="state_unavailable">Informasi tidak tersedia</string>
     <string name="state_missing">Bagian tidak ada dalam dokumen</string>
     <string name="state_narrative_only">Tidak ada entri terstruktur. Berikut narasi dokumen.</string>
+    <string name="entry_patient_stated">Disampaikan oleh pasien</string>
     <string name="entry_not_found">Entri tidak ditemukan dalam dokumen ini</string>
     <string name="entry_no_concept">%1$s, tanpa keterangan</string>
     <string name="narrative_show">Tampilkan teks dokumen</string>

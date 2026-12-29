@@ -166,7 +166,7 @@ class OnePageTest {
             summary(
                 section(SectionKey.ALLERGIES, emptyList(), SectionState.MISSING),
                 section(SectionKey.ALERTS, listOf(flag)),
-                alert = AllergyAlert(true, listOf("Peanut")),
+                alert = AllergyAlert(true, emptyList()),
             ),
         )
         assertEquals(
@@ -182,7 +182,7 @@ class OnePageTest {
         assertTrue(box.sections.isEmpty())
         // The banner's high-criticality lines are not repeated: each allergy shows its own criticality.
         val peanut = Entry.Resolved("AllergyIntolerance", "Peanut", listOf(Detail(DetailKind.CRITICALITY, "high")), null)
-        val high = OnePage.of(summary(section(SectionKey.ALLERGIES, listOf(peanut)), alert = AllergyAlert(false, listOf("Peanut"))))
+        val high = OnePage.of(summary(section(SectionKey.ALLERGIES, listOf(peanut)), alert = AllergyAlert(false, listOf(peanut))))
         assertEquals(listOf(PdfBlock.Heading(high.summary.sections[0]), PdfBlock.Row(PdfRow.Item(peanut))), high.boxBlocks())
     }
 

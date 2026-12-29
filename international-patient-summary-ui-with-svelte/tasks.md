@@ -473,9 +473,9 @@ Rules for the executing agent:
       `EditEntry.test.ts`, `e2e/edit-entry.spec.ts`.
 - [ ] **P10-T4 Clinical-safety review** of §6.12 and its hazards, by a clinician (owner).
 - [ ] **P10-T5 Add entries, and choose codes**: needs offline terminology and P10-T4.
-- [ ] **P10-T6 The mobile apps** do not yet say "Stated by the patient" of an entry labelled
-      `PATAST`; they show the note in the section's text. Add the rule to the mobile spec, with a
-      shared reader fixture.
+- [x] **P10-T6 The mobile apps** show "Stated by the patient" for entries labelled
+      `PATAST` in alerts, rows and PDFs. The shared reader fixture checks two allergies
+      with the same name and different sources.
 - [ ] **P10-T3 Translation review** of the new `edit.*` and `editEntry.*` strings in cy-001 and zh-cn (part of P7-T4).
 - [x] **P9-T13 Against the real service**: `pnpm run test:e2e:service` and the root
       `viewer-service-check` workflow. Passed locally 2026-12-04; not yet run on GitHub.

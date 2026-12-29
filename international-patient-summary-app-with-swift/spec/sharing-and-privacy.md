@@ -49,8 +49,11 @@
     vital signs, past illness, plan of care, social history, functional
     status, pregnancy, patient story, then any other section. Each entry
     is one line: its concept in bold, then its details (M-VIEW-4) joined
-    with " · "; an entry never splits across a page. Absent states read
-    as on screen (M-VIEW-5); a section with narrative but no entries
+    with " · ". Keep "Stated by the patient" on each marked row, including
+    those in the alerts and allergies box. Keep a marked statement of
+    absence beside the section state so its source stays visible.
+    An entry never splits across a page. Show absent states as on screen
+    (M-VIEW-5). A section with narrative but no entries
     prints its narrative as plain text (M-VIEW-6), in the box too.
   - A footer on every page: when it was made, the source document's date,
     "IPS 2.0.1 (HL7 FHIR R4)", the not-a-medical-device notice, and

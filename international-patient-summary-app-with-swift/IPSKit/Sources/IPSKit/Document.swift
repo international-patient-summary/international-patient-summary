@@ -245,17 +245,21 @@ public struct Document: Sendable, Identifiable {
 
     /// Active, unrefuted allergies with criticality high: shown above everything else.
     public var highCriticalityAllergies: [String] {
-        // A loop with declared types: the chained form took some Swift compilers too long to type-check.
-        var texts: [String] = []
+        highCriticalityEntries.map(\.text)
+    }
+
+    /// Keep the original rows so the banner can show each allergy's source.
+    public var highCriticalityEntries: [Entry] {
+        var entries: [Entry] = []
         for section in sections where section.key == .allergies {
             for entry in section.entries {
                 let shown: Bool = entry.resolved && entry.absent == nil && !entry.isInactiveOrRefuted
                 if shown && entry.criticality == "high" {
-                    texts.append(entry.text)
+                    entries.append(entry)
                 }
             }
         }
-        return texts
+        return entries
     }
 
     /// Whether the allergies section is missing from the Composition.
@@ -365,6 +369,7 @@ public struct Entry: Sendable {
     public let resolved: Bool
     /// Missing or wrong-type report and panel links in this row.
     public let unresolvedResults: Int
+    public let patientAsserted: Bool
     /// Set when the entry is itself a statement of absence ("no known allergies").
     public let absent: SectionState?
     public let criticality: String?
@@ -388,6 +393,7 @@ public struct Entry: Sendable {
         self.details = details
         self.resolved = resolved
         unresolvedResults = 0
+        patientAsserted = false
         self.absent = absent
         self.criticality = criticality
         self.isInactiveOrRefuted = isInactiveOrRefuted
@@ -401,6 +407,10 @@ public struct Entry: Sendable {
         let type = r["resourceType"]?.string
         resourceType = type
         resolved = true
+        patientAsserted = r["meta"]?["security"]?.items.contains {
+            $0["system"]?.string == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
+                && $0["code"]?.string == "PATAST"
+        } == true
         criticality = type == "AllergyIntolerance" ? r["criticality"]?.text : nil
         let dated: [JSON?] = [
             r["effectiveDateTime"], r["effectivePeriod"]?["start"], r["occurrenceDateTime"],

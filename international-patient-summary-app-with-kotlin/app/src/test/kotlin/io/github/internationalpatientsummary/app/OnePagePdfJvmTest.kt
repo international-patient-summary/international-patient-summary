@@ -187,6 +187,38 @@ class OnePagePdfJvmTest {
         }
     }
 
+    @Test fun onlyTheMarkedAllergyHasPatientAttributionInPdf() {
+        val summary = withSection(
+            "48765-2", """{"reference":"AllergyIntolerance/a"},{"reference":"AllergyIntolerance/b"}""",
+            """
+            {"resource":{"resourceType":"AllergyIntolerance","id":"a","code":{"text":"Pollen"},"criticality":"high",
+              "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}},
+            {"resource":{"resourceType":"AllergyIntolerance","id":"b","code":{"text":"Pollen"},"criticality":"high"}}
+            """,
+        )
+        val text = make("en-GB", summary).second.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        assertEquals(2, Regex("Pollen").findAll(text).count())
+        assertEquals(1, Regex("Stated by the patient").findAll(text).count())
+    }
+
+    @Test fun aPatientReportedAbsenceKeepsItsSourceInTheBoxAndBody() {
+        for ((section, type, code) in listOf(
+            Triple("48765-2", "AllergyIntolerance", "429625007"),
+            Triple("11450-4", "Condition", "160245001"),
+        )) {
+            val summary = withSection(
+                section, """{"reference":"$type/a"}""",
+                """
+                {"resource":{"resourceType":"$type","id":"a","code":{"coding":[{"system":"http://snomed.info/sct","code":"$code"}]},
+                  "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}}
+                """,
+            )
+            val text = make("en-GB", summary).second.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+            assertTrue(text, "None known" in text)
+            assertTrue(text, "Stated by the patient" in text)
+        }
+    }
+
     @Test fun labelsBothConditionAgesInPdf() {
         val (_, sink) = make("en-GB", SummaryReader.open(Fixtures.conditionAges(), 1))
         val text = sink.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")

@@ -204,11 +204,13 @@ class OnePage private constructor(
         }
 
         private fun prepare(section: Section): PdfSection {
-            // An absent state's entries are said in its words; a narrative with no entries is printed.
-            val rows = when {
-                section.entries.isEmpty() -> listOfNotNull(section.narrative?.let { PdfRow.Text(it) })
-                section.state != SectionState.KNOWN -> emptyList()
-                else -> section.entries.map { PdfRow.Item(it) }
+            // A section state alone cannot say who reported an absence.
+            val rows = if (section.entries.isEmpty()) {
+                listOfNotNull(section.narrative?.let { PdfRow.Text(it) })
+            } else {
+                section.entries.filter {
+                    section.state == SectionState.KNOWN || (it is Entry.Resolved && it.patientAsserted)
+                }.map { PdfRow.Item(it) }
             }
             val inBox = section.key in IN_BOX
             val (mustShow, others) = rows.partition { !inBox && isCurrentMedication(it.entryOrNull()) }

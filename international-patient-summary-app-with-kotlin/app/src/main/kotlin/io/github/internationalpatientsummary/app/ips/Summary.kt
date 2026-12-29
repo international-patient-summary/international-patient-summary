@@ -40,7 +40,7 @@ data class IdentifierLabel(val system: String, val value: String, val type: Stri
 data class DocumentInfo(val title: String?, val date: String?, val authors: List<String>)
 
 /** The banner alert (M-VIEW-1): high-criticality allergies, or the allergies section is missing. */
-data class AllergyAlert(val sectionMissing: Boolean, val highCriticality: List<String>) {
+data class AllergyAlert(val sectionMissing: Boolean, val highCriticality: List<Entry.Resolved>) {
     val isEmpty: Boolean get() = !sectionMissing && highCriticality.isEmpty()
 }
 
@@ -68,7 +68,11 @@ sealed interface Entry {
         val inactiveOrRefuted: Boolean = false,
         /** Missing or wrong-type report and panel links in this row. */
         val unresolvedResults: Int = 0,
-    ) : Entry
+        val patientAsserted: Boolean = false,
+    ) : Entry {
+        /** An allergy without a name still raises the alert. */
+        val alertName: String get() = text ?: resourceType
+    }
 
     /** A reference that does not resolve in this Bundle (M-READ-1). */
     data object NotFound : Entry

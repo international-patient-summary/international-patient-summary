@@ -10,7 +10,7 @@
 - [Spec §1](spec/purpose.md): Purpose, and the ideas taken from MyIPS
 - [Spec §2](spec/scope.md): Scope
 - [Spec §3](spec/documents.md): The check (M-CHECK), reading (M-READ), loading (M-LOAD)
-- [Spec §4](spec/screens.md): List, summary and About screens (M-LIST, M-VIEW, M-ABOUT, M-TAB, M-PEOPLE)
+- [Spec §4](spec/screens.md): List, summary and About screens, including patient attribution (M-LIST, M-VIEW, M-ABOUT, M-TAB, M-PEOPLE)
 - [Spec §5](spec/sharing-and-privacy.md): M-SHARE, M-PDF (the one-page PDF), M-PRIV, M-STORE (the encrypted store)
 - [Spec §6](spec/accessibility-and-language.md): M-A11Y, M-I18N
 - [Spec §7](spec/fixtures.md): The five IG examples

@@ -38,6 +38,10 @@ object EntryReader {
         return Entry.Resolved(
             type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted,
             unresolvedResults = results.unresolved,
+            patientAsserted = resource.obj("meta").list("security").any {
+                it.string("system") == "http://terminology.hl7.org/CodeSystem/v3-ObservationValue" &&
+                    it.string("code") == "PATAST"
+            },
         )
     }
 

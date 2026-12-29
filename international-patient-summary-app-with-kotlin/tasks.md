@@ -4,6 +4,9 @@ The checklist for [plans.md](plans.md). `[x]` done, `[ ]` open.
 
 ## Reader checks, 29 December 2026
 
+- [x] M-VIEW-1/4, M-PDF-1 (viewer P10-T6). Show "Stated by the patient"
+  for section entries labelled `PATAST` in mobile alerts, rows and PDFs.
+
 - [x] M-VIEW-1/4 (RR-3). Check both high-criticality alerts when one lacks a name.
 
 - [x] M-READ-1. Check version precedence, ties, and numeric or padded

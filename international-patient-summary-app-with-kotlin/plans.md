@@ -8,6 +8,9 @@ too where it touches §1–§7.
 
 ## Reader checks, 29 December 2026
 
+Check patient attribution against two allergies with the same name.
+Keep the label with the marked entry in mobile alerts, rows and PDFs.
+
 Check that an unnamed high-criticality allergy stays in the alert beside
 one named only by a later reaction.
 

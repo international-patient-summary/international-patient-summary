@@ -129,8 +129,8 @@ enum SummaryPDF {
                 }
                 for item in section.entries {
                     if item.resolved {
-                        // Said already by the section's state; beside other entries it stays (M-VIEW-4).
-                        guard item.absent == nil || section.state == .known else { continue }
+                        // Keep a marked absence because the section state lacks its source.
+                        guard item.absent == nil || section.state == .known || item.patientAsserted else { continue }
                         blocks.append(entry(item, size: base, boxed: true))
                     } else {
                         blocks.append(note(L10n.text("entry.unresolved"), size: base, boxed: true))

@@ -128,6 +128,10 @@ Numeric clinical values keep the exact JSON token, including trailing zeroes
 and high precision. Partial dates stay partial; an invalid date is shown as
 its source text and never produces an age.
 
+**Stated by the patient** means the document marks that entry as
+information from the patient. The label stays with the entry in the
+allergy alert and in a shared PDF.
+
 ### When information is missing
 
 The IPS standard asks every summary to say something about allergies,

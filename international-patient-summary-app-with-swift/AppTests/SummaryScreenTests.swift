@@ -221,6 +221,37 @@ import UIKit
         }
     }
 
+    @Test func onlyTheMarkedAllergyHasPatientAttributionOnScreenAndInPDF() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[{"code":{"coding":[{"code":"48765-2"}]},"entry":[
+                  {"reference":"AllergyIntolerance/a"},{"reference":"AllergyIntolerance/b"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"AllergyIntolerance","id":"a","code":{"text":"Pollen"},"criticality":"high",
+                "meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}}},
+              {"resource":{"resourceType":"AllergyIntolerance","id":"b","code":{"text":"Pollen"},"criticality":"high"}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let model = SummaryModel(document: document, store: SummaryStore(saving: nil))
+        let label = L10n.text("entry.patientStated")
+        let alerts = try #require(model.banner.first).rows.compactMap { row -> String? in
+            if case .alert(let text) = row { return text }
+            return nil
+        }
+        let entries = try #require(model.sections.first).entries.compactMap { row -> String? in
+            if case .fact(_, let detail) = row { return detail }
+            return nil
+        }
+        #expect(alerts.map { $0.contains(label) } == [true, false])
+        #expect(entries.map { $0.contains(label) } == [true, false])
+        let pdf = try #require(PDFDocument(data: SummaryPDF.make(document).data))
+        let words = seen(pdf).filter { !$0.isWhitespace }
+        #expect(words.components(separatedBy: label.filter { !$0.isWhitespace }).count == 2)
+    }
+
     @Test func labelsBothConditionAgesOnScreenAndInPDF() throws {
         let json = """
             {"resourceType":"Bundle","type":"document","entry":[
@@ -307,6 +338,23 @@ import UIKit
             allergies: #""entry":[{"reference":"urn:uuid:a"}]"#,
             #",{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance"}}"#)
         #expect(page.contains(L10n.text("entry.noConcept", "AllergyIntolerance")))
+    }
+
+    @Test func aPatientReportedAbsenceKeepsItsSourceInTheBoxAndBody() throws {
+        let meta = #""meta":{"security":[{"system":"http://terminology.hl7.org/CodeSystem/v3-ObservationValue","code":"PATAST"}]}"#
+        let page = try pdf(
+            allergies: #""entry":[{"reference":"urn:uuid:a"}]"#,
+            more: #",{"code":{"coding":[{"code":"11450-4"}]},"entry":[{"reference":"urn:uuid:b"}]}"#,
+            """
+            ,{"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance",\(meta),"code":{"coding":[
+              {"system":"http://snomed.info/sct","code":"429625007","display":"No known food allergy"}]}}},
+            {"fullUrl":"urn:uuid:b","resource":{"resourceType":"Condition",\(meta),"code":{"coding":[
+              {"system":"http://snomed.info/sct","code":"160245001","display":"No current problems"}]}}}
+            """)
+        let text = seen(page).filter { !$0.isWhitespace }
+        for key in ["state.noneKnown", "entry.patientStated"] {
+            #expect(text.components(separatedBy: L10n.text(key).filter { !$0.isWhitespace }).count == 3)
+        }
     }
 
     @Test func aScopedNoKnownBesideAnAllergyIsOnThePage() throws {
