@@ -193,10 +193,11 @@ function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
 	if (!Array.isArray(dosage)) return false;
 	if (dosage.length === 0) return true;
 	const [first] = dosage;
-	if (!isPlainObject(first)) return false;
+	// Checked without narrowing: `first` keeps its `Dosage` type below.
+	if (!isPlainObject(first as unknown)) return false;
 	if (first.doseAndRate !== undefined) {
 		if (!Array.isArray(first.doseAndRate) || first.doseAndRate.length > 1) return false;
-		if (!first.doseAndRate.every((d) => isPlainObject(d))) return false;
+		if (!first.doseAndRate.every((d) => isPlainObject(d as unknown))) return false;
 	}
 	const repeat = first.timing?.repeat;
 	const dose = first.doseAndRate?.[0];
