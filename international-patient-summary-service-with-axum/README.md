@@ -106,7 +106,8 @@ Errors are RFC 9457 problems (`application/problem+json`) with a stable
 ## With the viewer
 
 Set `CORS_ALLOWED_ORIGINS` to the viewer's origin
-(`http://localhost:5173` for its dev server, as in `.env.example`).
+(`http://localhost:5173` for its dev server, as in `.env.example`). `*` is
+refused.
 
 ## Layout
 

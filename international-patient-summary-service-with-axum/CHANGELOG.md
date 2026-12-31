@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `health` asks the address `start` listens on, so `health --ready` in production with no `BINDING` no longer calls a healthy service down where `localhost` is `::1`.
+- A CORS origin of `*`, and a setting that is set and cannot be read, now stop the service in every environment. `task key-new` and `task key-revoke` refuse arguments.
+- The document list omits a subject reference or patient `fullUrl` over 4,096 bytes and a patient id over 64, so a list page stays small. The viewer's list reads the same limits.
+- Tests now fail if the pending-migrations readiness check, the list's 30-second limit, the log of a `404` delete, or the exact set of routes is lost.
+
 ## 0.2.9 — 2026-12-29
 
 - Align reads, deletes, cursors, JSON input boundaries, list byte limits and versioned reference resolution with the viewer and mobile readers.

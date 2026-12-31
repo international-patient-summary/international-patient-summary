@@ -90,7 +90,9 @@ check the size again after assigning the document id.
 **Out:** documents, and a list with each one's title, date and subject, only to whoever
 holds the access key, and only on the same computer: it listens on loopback and makes
 no other outbound connection. The list omits oversized titles, dates, patient
-name arrays and version ids under S-API-7. A full read preserves these fields.
+name arrays and version ids under S-API-7, and also a subject reference or
+patient `fullUrl` over 4,096 bytes and a patient `id` over 64 bytes. A full
+read preserves these fields.
 The list and readers compare reference targets as written strings. An
 ambiguous match for the requested version leaves the patient unnamed.
 

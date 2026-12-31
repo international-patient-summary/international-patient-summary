@@ -145,16 +145,24 @@ function subjectName(
 	firstEntry: Entry | undefined,
 	composition: Record<string, unknown> | undefined
 ): string | undefined {
-	const reference = isObject(composition?.subject) ? composition.subject.reference : undefined;
-	const subjectRef = typeof reference === 'string' ? trimReference(reference) : undefined;
+	const written = isObject(composition?.subject) ? composition.subject.reference : undefined;
+	// The service's list omits a longer reference (S-API-7), and then names no one.
+	const reference = listField(written, 4096);
+	const subjectRef = reference === undefined ? undefined : trimReference(reference);
 	if (!subjectRef) return undefined;
 	// An oversized version is omitted from the subset, so a versioned
 	// reference could no longer identify that patient on the client.
 	const version = versionIdOf(subjectRef);
 	if (version && !listField(version, 64)) return undefined;
 	const fromFullUrl = typeof firstEntry?.fullUrl === 'string' ? firstEntry.fullUrl : undefined;
-	const hit = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl)?.resource;
+	const found = indexBundle(bundle as unknown as Bundle).resolve(subjectRef, fromFullUrl);
+	const hit = found?.resource;
 	if (!hit || hit.resourceType !== 'Patient') return undefined;
+	// It omits a longer fullUrl too: the patient's id must then find them alone.
+	if (found.fullUrl !== undefined && listField(found.fullUrl, 4096) === undefined) {
+		const subset = { entry: [{ resource: hit }] } as unknown as Bundle;
+		if (!indexBundle(subset).resolve(subjectRef)) return undefined;
+	}
 	if (!Array.isArray(hit.name) || !nameFits(hit.name)) return undefined;
 	return formatHumanName(hit.name);
 }

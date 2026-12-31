@@ -220,6 +220,39 @@ describe('TourService', () => {
 		expect((await service.list())[0].patient).toBe('Alpha');
 	});
 
+	// S-API-7: what finds the patient is limited in bytes too, and the tour's list must
+	// name whom a reader of the backend's subset could name.
+	const sized = (prefix: string, suffix: string, bytes: number) => {
+		const room = bytes - prefix.length - suffix.length;
+		return prefix + 'é'.repeat(Math.floor(room / 2)) + 'x'.repeat(room % 2) + suffix;
+	};
+	const withSubject = (reference: string, patient: { fullUrl?: string; id?: string }) => {
+		const doc = minimal();
+		const entries = doc.entry as { fullUrl?: string; resource: Record<string, unknown> }[];
+		entries[0].resource.subject = { reference };
+		entries.push({
+			fullUrl: patient.fullUrl,
+			resource: { resourceType: 'Patient', id: patient.id, name: [{ family: 'Alpha' }] }
+		});
+		return doc;
+	};
+
+	it.each([0, 1])('names a patient by a reference of 4,096 bytes plus %i', (extra) => {
+		const reference = sized('urn:x:', '', 4096 + extra);
+		expect(listingOf('id', withSubject(reference, { fullUrl: reference })).patient).toBe(
+			extra ? undefined : 'Alpha'
+		);
+	});
+
+	it.each([0, 1])('drops a patient fullUrl over 4,096 bytes, here plus %i', (extra) => {
+		const fullUrl = sized('https://a.example/', '/Patient/p', 4096 + extra);
+		// The id still finds the patient; without one, only the dropped URL could.
+		expect(listingOf('id', withSubject('Patient/p', { fullUrl, id: 'p' })).patient).toBe('Alpha');
+		expect(listingOf('id', withSubject('Patient/p', { fullUrl })).patient).toBe(
+			extra ? undefined : 'Alpha'
+		);
+	});
+
 	it('lists newest first, with title and date', async () => {
 		const service = new TourService();
 		await service.create(example('bundle-minimal'));

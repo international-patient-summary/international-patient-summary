@@ -137,6 +137,15 @@ async fn the_owner_does_everything_and_every_access_is_logged() {
             .status_code(),
         404
     );
+    // A delete that finds nothing is logged too: of one deleted, and of one never stored.
+    for missing in [path.as_str(), ID] {
+        let response = server
+            .delete(missing)
+            .authorization(&owner)
+            .expect_failure()
+            .await;
+        assert_eq!(response.status_code(), 404, "{missing}");
+    }
 
     let row = |action: &str, status: i16| (Some(key_id.clone()), None, action.to_string(), status);
     assert_eq!(
@@ -146,8 +155,11 @@ async fn the_owner_does_everything_and_every_access_is_logged() {
             row("read", 200),
             row("delete", 204),
             row("read", 404),
+            row("delete", 404),
         ]
     );
+    let never_stored = ID.trim_start_matches("/fhir/Bundle/");
+    assert_eq!(log(&db.pool, never_stored).await, vec![row("delete", 404)]);
     db.close().await;
 }
 

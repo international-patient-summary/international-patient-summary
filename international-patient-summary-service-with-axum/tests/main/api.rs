@@ -70,8 +70,10 @@ const FIXTURES: &[&str] = &[
 
 #[test]
 fn route_census_matches_the_spec() {
-    let mounted = app_routes().mounted();
-    for expected in [
+    let mut mounted = app_routes().mounted();
+    mounted.sort();
+    // Exactly these: a route the spec does not list fails here as a missing one does.
+    let mut expected: Vec<(String, String)> = [
         ("POST", "/fhir/Bundle"),
         ("GET", "/fhir/Bundle"),
         ("GET", "/fhir/Bundle/{id}"),
@@ -79,14 +81,12 @@ fn route_census_matches_the_spec() {
         ("GET", "/_health/live"),
         ("GET", "/_health/ready"),
         ("GET", "/_health/startup"),
-    ] {
-        assert!(
-            mounted
-                .iter()
-                .any(|(m, p)| m == expected.0 && p == expected.1),
-            "{expected:?} is not mounted: {mounted:?}"
-        );
-    }
+    ]
+    .iter()
+    .map(|&(method, path)| (method.to_owned(), path.to_owned()))
+    .collect();
+    expected.sort();
+    assert_eq!(mounted, expected);
 }
 
 #[tokio::test]
@@ -263,6 +263,60 @@ async fn readiness_answers_once_migrated() {
     let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
     let server = server(db.pool.clone());
     assert_eq!(server.get("/_health/ready").await.status_code(), 200);
+    db.close().await;
+}
+
+// S-HEALTH-1.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn readiness_and_startup_fail_while_a_migration_is_pending() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    axa::postgres_sqlx::revert(&db.pool, &MIGRATOR, 1)
+        .await
+        .expect("the newest migration reverts");
+    let server = server(db.pool.clone());
+    for path in ["/_health/ready", "/_health/startup"] {
+        let response = server.get(path).expect_failure().await;
+        assert_eq!(response.status_code(), 503, "{path}");
+        assert!(
+            response.text().contains("migrations"),
+            "{path}: {}",
+            response.text()
+        );
+    }
+    db.close().await;
+}
+
+// S-API-7: the list query runs under its own limit, not only the request's timeout,
+// which answers the caller but leaves the query running.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn the_list_query_runs_under_a_30_second_statement_limit() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    let created = server
+        .post("/fhir/Bundle")
+        .json(&fixture(FIXTURES[0]))
+        .await;
+    assert_eq!(created.status_code(), 201);
+    // A view in the table's place that answers, as each title, the limit it is read under.
+    for statement in [
+        "ALTER TABLE ips_documents RENAME TO stored_documents",
+        "CREATE VIEW ips_documents AS SELECT id, bundle, created_at, \
+         jsonb_set(listing, '{entry,0,resource,title}', \
+                   to_jsonb(current_setting('statement_timeout'))) AS listing \
+         FROM stored_documents",
+    ] {
+        sqlx::query(statement)
+            .execute(&db.pool)
+            .await
+            .expect(statement);
+    }
+    let page = server.get("/fhir/Bundle").await.json::<Value>();
+    assert_eq!(
+        page["entry"][0]["resource"]["entry"][0]["resource"]["title"],
+        "30s"
+    );
     db.close().await;
 }
 
@@ -478,6 +532,111 @@ async fn list_field_limits_count_bytes_and_leave_the_document_intact() {
         let full = server.get(&path).await.json::<Value>();
         assert_eq!(full["entry"], sent["entry"]);
         assert_eq!(server.delete(&path).await.status_code(), 204);
+    }
+    db.close().await;
+}
+
+/// `prefix` and `suffix` around as much filling as makes `bytes` UTF-8 bytes in all.
+fn sized(prefix: &str, suffix: &str, bytes: usize) -> String {
+    let room = bytes
+        .checked_sub(prefix.len())
+        .and_then(|room| room.checked_sub(suffix.len()))
+        .expect("room for the filling");
+    let filling: String = std::iter::repeat_n('é', room)
+        .scan(0_usize, |used, letter| {
+            *used = used.checked_add(letter.len_utf8())?;
+            (*used <= room).then_some(letter)
+        })
+        .collect();
+    let odd = if filling.len() == room { "" } else { "x" };
+    let text = format!("{prefix}{filling}{odd}{suffix}");
+    assert_eq!(text.len(), bytes);
+    text
+}
+
+/// A document whose Composition refers to `reference`, with one Patient, "Alpha".
+fn with_subject(reference: &str, full_url: &Value, id: &Value) -> Value {
+    let mut bundle = with_patients(reference, &[("https://a.example", "Alpha", "1")]);
+    bundle["entry"][1]["fullUrl"] = full_url.clone();
+    bundle["entry"][1]["resource"]["id"] = id.clone();
+    bundle
+}
+
+/// Store `sent`, answer what the list shows of it and its size, and delete it again,
+/// having read it back whole.
+async fn listed_once(server: &TestServer, sent: &Value) -> (Value, usize) {
+    let created = server.post("/fhir/Bundle").json(sent).await;
+    assert_eq!(created.status_code(), 201);
+    let id = created.json::<Value>()["id"]
+        .as_str()
+        .expect("created id")
+        .to_owned();
+    let page = server.get("/fhir/Bundle?_count=1").await;
+    let entries = page.json::<Value>()["entry"][0]["resource"]["entry"].take();
+    let path = format!("/fhir/Bundle/{id}");
+    assert_eq!(
+        server.get(&path).await.json::<Value>()["entry"],
+        sent["entry"]
+    );
+    assert_eq!(server.delete(&path).await.status_code(), 204);
+    (entries, page.text().len())
+}
+
+// S-API-7: what finds the patient is limited in bytes as what names them is.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn list_reference_url_and_id_limits_count_bytes() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let server = server(db.pool.clone());
+    for over in [0_usize, 1] {
+        let fits = over == 0;
+        let long = 4096_usize.checked_add(over).expect("small");
+
+        // The subject reference: with none listed, there is no patient to list either.
+        let reference = sized("urn:x:", "", long);
+        let sent = with_subject(&reference, &json!(reference), &json!("p"));
+        let (entries, _) = listed_once(&server, &sent).await;
+        assert_eq!(
+            entries[0]["resource"]["subject"]["reference"].as_str(),
+            fits.then_some(reference.as_str())
+        );
+        assert_eq!(entries[0]["resource"].get("subject").is_some(), fits);
+        assert_eq!(
+            entries.as_array().expect("entries").len(),
+            if fits { 2 } else { 1 }
+        );
+
+        // The Patient's `fullUrl`, here found by its id.
+        let full_url = sized("https://a.example/", "/Patient/p", long);
+        let sent = with_subject("Patient/p", &json!(full_url), &json!("p"));
+        let (entries, _) = listed_once(&server, &sent).await;
+        assert_eq!(
+            entries[1]["fullUrl"].as_str(),
+            fits.then_some(full_url.as_str())
+        );
+        assert_eq!(entries[1]["resource"]["name"][0]["family"], "Alpha");
+
+        // The Patient's id, here found by its `fullUrl`.
+        let patient_id = "i".repeat(64_usize.checked_add(over).expect("small"));
+        let sent = with_subject("urn:x:1", &json!("urn:x:1"), &json!(patient_id));
+        let (entries, _) = listed_once(&server, &sent).await;
+        assert_eq!(
+            entries[1]["resource"]["id"].as_str(),
+            fits.then_some(patient_id.as_str())
+        );
+        assert_eq!(entries[1]["resource"]["name"][0]["family"], "Alpha");
+    }
+
+    // Megabytes stay in the document, not in the list; nor does an id or URL that is no string.
+    let huge = sized("urn:x:", "", 1_000_000);
+    let many = json!([huge]);
+    for sent in [
+        with_subject(&huge, &json!(huge), &json!(huge)),
+        with_subject("urn:x:1", &json!("urn:x:1"), &many),
+        with_subject("Patient/p", &many, &json!("p")),
+    ] {
+        let (_, size) = listed_once(&server, &sent).await;
+        assert!(size < 2_000, "{size}");
     }
     db.close().await;
 }

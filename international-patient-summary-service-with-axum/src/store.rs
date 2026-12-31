@@ -249,7 +249,8 @@ macro_rules! type_id_pattern {
 
 /// Shared `SELECT ... FROM` projection for [`list`], building the subsetted listing in SQL
 /// without loading full Bundles (`OFFSET 0` works out each document's reference once, not
-/// once for every entry it is compared with), guarding field types/sizes, and resolving the Composition's
+/// once for every entry it is compared with), guarding field types/sizes (the byte limits of
+/// spec S-API-7, which the viewer's `listingOf` shares), and resolving the Composition's
 /// subject by the viewer's rule (its `src/lib/fhir/bundle.ts`): a `Type/id` is a type name and a
 /// FHIR id, and a full URL that does not end in one has no base.
 macro_rules! list_select {
@@ -264,11 +265,13 @@ macro_rules! list_select {
                 'date', CASE WHEN jsonb_typeof(c.resource -> 'date') = 'string' \
                               AND octet_length(c.resource ->> 'date') <= 64 \
                              THEN c.resource -> 'date' END, \
-                'subject', jsonb_build_object('reference', c.resource #> '{subject,reference}'))), \
+                'subject', CASE WHEN octet_length(c.resource #>> '{subject,reference}') <= 4096 \
+                                 THEN jsonb_build_object('reference', c.resource #> '{subject,reference}') END)), \
               s.entry \
             FROM ips_documents d \
             CROSS JOIN LATERAL ( \
-              SELECT btrim(d.listing #>> '{entry,0,resource,subject,reference}', \
+              SELECT btrim(CASE WHEN octet_length(d.listing #>> '{entry,0,resource,subject,reference}') <= 4096 \
+                                THEN d.listing #>> '{entry,0,resource,subject,reference}' END, \
                            E' \\t\\n\\r\\f\\013\\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000') AS ref \
               OFFSET 0 \
             ) subject \
@@ -294,10 +297,14 @@ macro_rules! list_select {
               FROM ( \
               SELECT CASE WHEN (e #>> '{resource,resourceType}') = 'Patient' THEN \
                        jsonb_strip_nulls(jsonb_build_object( \
-                         'fullUrl', e -> 'fullUrl', \
+                         'fullUrl', CASE WHEN jsonb_typeof(e -> 'fullUrl') = 'string' \
+                                          AND octet_length(e ->> 'fullUrl') <= 4096 \
+                                         THEN e -> 'fullUrl' END, \
                          'resource', jsonb_build_object( \
                            'resourceType', e #> '{resource,resourceType}', \
-                           'id', e #> '{resource,id}', \
+                           'id', CASE WHEN jsonb_typeof(e #> '{resource,id}') = 'string' \
+                                       AND octet_length(e #>> '{resource,id}') <= 64 \
+                                      THEN e #> '{resource,id}' END, \
                            'meta', CASE WHEN jsonb_typeof(e #> '{resource,meta,versionId}') = 'string' \
                                          AND octet_length(e #>> '{resource,meta,versionId}') <= 64 \
                                         THEN jsonb_build_object('versionId', e #> '{resource,meta,versionId}') END, \

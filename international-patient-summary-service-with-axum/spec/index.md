@@ -190,6 +190,11 @@ covers all three methods.
   includes U+0085 and excludes U+FEFF.
   Only `Type/id` or `/Type/id` with an optional history suffix can match by
   base or ID. Other paths require an exact URL match. No section, entry, birth date or identifier is listed.
+  The fields that find the patient have byte limits too: the Composition's
+  `subject.reference` and the subject's `fullUrl` may use 4,096 UTF-8 bytes
+  each, as written, and its `id` 64; a `fullUrl` or `id` that is not a string
+  is omitted. With no reference listed, no subject entry follows. A patient the
+  remaining fields no longer identify is not named by a reader.
   It has no `total`. Its query takes time in proportion to the entries it
   reads, and stops after 30 seconds, before the request does.
 - **S-API-8** `_count` (1 to 100, default 20) sets the page size; `_cursor`
@@ -211,8 +216,10 @@ covers all three methods.
 ## 5. Browser access and the viewer
 
 - **S-WEB-1** CORS sends nothing until `CORS_ALLOWED_ORIGINS` lists the
-  viewer's origin (for example `http://localhost:5173` in development). `*`
-  is refused at boot.
+  viewer's origin (for example `http://localhost:5173` in development). `*`,
+  alone or among other origins, is refused at boot in every environment, by
+  every command that reads the settings (§7): it would also turn off S-WEB-2's
+  refusal of cross-site writes.
 - **S-WEB-2** Axa's standard stack refuses a cross-site write (`403`) and
   sets security headers on every answer. The service adds no exception.
 - **S-WEB-3** The viewer's public tour runs without this service, through
@@ -230,11 +237,13 @@ covers all three methods.
 - **S-SAFE-1** The service listens only on loopback. With `BINDING` (or
   `--binding`) naming anything but `localhost` or a loopback address, `start`
   and `check` exit non-zero naming it, in every environment. With none set it
-  is `localhost`, in production too. Every `/fhir` route needs the key in every
+  is `localhost`, in production too, and `health` asks there. Every `/fhir` route needs the key in every
   environment: there is no mode without it.
 - **S-SAFE-2** Logs carry document ids, never document content, patient
-  names, or identifiers. Database errors reach the log only; a client gets a
-  generic `500`.
+  names, or identifiers. Database errors reach the log only. A client gets a
+  problem that says nothing of the database: `409` or `422` for a broken
+  constraint, `503` when the database cannot serve for now, and otherwise
+  `500`, as Axa maps them.
 - **S-SAFE-3** `db down`, `db reset`, and `db truncate` run only in
   development or test with `AXA_DESTROY_DATA=true`, as Axa's command line
   enforces.
@@ -251,14 +260,16 @@ covers all three methods.
   token holding 244 random bits. `task key-new` makes it, prints it once on
   standard output, and replaces any earlier one at once. `task key-revoke`
   removes it. Only the id and the SHA-256 hash of the secret are stored, and
-  the hash is compared in constant time. It does not expire.
+  the hash is compared in constant time. It does not expire. Neither task takes
+  an argument: with one, the command fails and no key is made or removed, since
+  a key cannot be limited.
 - **S-AUTH-3** The key's holder is the owner and may list, store, read and
   delete. There are no roles.
 - **S-AUDIT-1** Every create, read (a list included, S-API-9), and delete of a
   document id writes an `ips_access_log` row (§3), the `404`s included: a
   create and a delete in the same transaction as the change, a read before the
-  document is sent. If the row cannot be written the answer is `500` and
-  carries no document. An id that is not a v4 UUID is a `404` with no row,
+  document is sent. If the row cannot be written the answer is an error
+  (S-SAFE-2; `500` for a fault in the database) and carries no document. An id that is not a v4 UUID is a `404` with no row,
   since no document can have it.
 
 ### 6.3 Transport cryptography
@@ -280,8 +291,14 @@ and its [inventory](../../spec/post-quantum-cryptography/inventory.md).
 
 There are no config files. Axa reads the environment; `check` prints the
 effective settings with secrets redacted, and `health [--ready]` asks the
-server on this machine for its probe and exits non-zero unless it answers.
-`task` lists the tasks of S-AUTH-2. The ones this service relies on:
+server on this machine for its probe, at the address `start` listens on with
+the same settings (S-SAFE-1), and exits non-zero unless it answers.
+`task` lists the tasks of S-AUTH-2. A setting that is set and cannot be read
+(a number, a yes or no, a name) is never replaced by its default: `check`,
+`start`, `db`, `task key-new`, `task key-revoke` and `health` fail naming
+it, in every environment. A blank value counts as unset. A name Axa no longer
+reads, such as `DATABASE_URL`, which other tools set, is a warning outside
+production and refused in it, as Axa has it. The ones this service relies on:
 
 | Variable               | Default (development)                                                    |
 | ---------------------- | ------------------------------------------------------------------------ |
@@ -300,7 +317,7 @@ declared here, and an input outside its range is an error, never a bound or a de
 
 | Figure | Type and range | Unknown / absent | Out of range or malformed | Fallback |
 | ------ | -------------- | ---------------- | ------------------------- | -------- |
-| Body size | at most 10 MB (S-API-1) | an empty body is not JSON: `400`/`422` | `413`, never truncated | none |
+| Body size | at most 10 MiB, 10 485 760 bytes (S-API-1) | an empty body is not JSON: `400`/`422` | `413`, never truncated | none |
 | Bundle id | a hyphenated version 4 UUID (S-API-5) | no route without one | `404`, as for an id not stored | none |
 | `ips_access_log.status` | `u16` HTTP status, stored as `smallint` (`i16`) | always supplied | the write is refused with an error naming the column, and so the request fails; no other value is logged (RCA-P-9) | none |
 | `PORT` and other settings | as Axa declares them | the default in §7 applies only when the variable is not set | startup fails naming the setting | none |
@@ -326,18 +343,19 @@ AXA_TEST_DB_URL=postgres://… cargo nextest run --run-ignored all
 | S-API-2     | `src/ips.rs` tests; `tests/main/api.rs` `a_non_ips_body_is_refused_with_a_pointer` |
 | S-API-3/4/6 | `tests/main/api.rs` `every_example_round_trips` (all five IG examples)         |
 | S-API-5     | `tests/main/api.rs` `an_id_this_service_never_issues_is_not_found`             |
-| S-API-7/8/9 | `src/routes.rs` tests; `tests/main/api.rs` `list_field_limits_count_bytes_and_leave_the_document_intact`, `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`; `tests/main/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
-| S-HEALTH-1  | `tests/main/api.rs` `liveness_answers_without_a_database`, `readiness_answers_once_migrated` |
+| S-API-7/8/9 | `src/routes.rs` tests; `tests/main/api.rs` `list_field_limits_count_bytes_and_leave_the_document_intact`, `a_list_names_a_patient_only_when_one_entry_is_meant`, `a_list_pages_newest_first_and_shows_only_what_a_list_needs`, `a_list_refuses_a_count_or_cursor_it_does_not_understand`, `list_reference_url_and_id_limits_count_bytes`, `the_list_query_runs_under_a_30_second_statement_limit`; viewer `service.test.ts` (the same limits); `tests/main/auth.rs` `a_read_that_cannot_be_logged_sends_nothing` |
+| S-HEALTH-1  | `tests/main/api.rs` `liveness_answers_without_a_database`, `readiness_answers_once_migrated`, `readiness_and_startup_fail_while_a_migration_is_pending`; `tests/main/binary.rs` `health_asks_where_start_listens_in_production_too`, `start_and_health_agree_in_production_with_no_binding` |
 | S-PQC-1     | `src/crypto.rs` `only_a_provider_that_prefers_the_hybrid_is_accepted`    |
 | S-PQC-3     | `tests/main/crypto.rs` `the_postgres_connection_offers_the_hybrid_first_and_still_a_classical_group` |
-| S-SAFE-1    | `src/auth.rs` `only_this_computer_may_be_listened_on`; `tests/main/binary.rs` `the_service_refuses_to_listen_beyond_this_computer` |
-| S-SAFE-2    | `tests/main/binary.rs` `the_logs_carry_no_document_content` (the built binary at `trace`) |
+| S-SAFE-1    | `src/auth.rs` `only_this_computer_may_be_listened_on`; `tests/main/binary.rs` `the_service_refuses_to_listen_beyond_this_computer`, `health_asks_where_start_listens_in_production_too` |
+| S-SAFE-2    | `tests/main/binary.rs` `the_logs_carry_no_document_content` (the built binary at `trace`, and the `422` of a broken constraint); `tests/main/auth.rs` `a_key_that_cannot_be_checked_lets_nothing_in` (`503`), `a_read_that_cannot_be_logged_sends_nothing` (`500`) |
 | S-AUTH-1    | `tests/main/auth.rs` `every_fhir_route_needs_a_key_and_health_does_not`, `a_key_that_cannot_be_checked_lets_nothing_in` |
-| S-AUTH-2    | `tests/main/auth.rs` `only_the_current_key_is_let_in_and_only_its_hash_is_kept`; `tests/main/binary.rs` `key_new_prints_only_the_key_and_stores_no_secret`, `the_tasks_are_listed_without_a_database_and_there_is_no_worker` |
+| S-AUTH-2    | `tests/main/auth.rs` `only_the_current_key_is_let_in_and_only_its_hash_is_kept`; `tests/main/binary.rs` `key_new_prints_only_the_key_and_stores_no_secret`, `the_tasks_are_listed_without_a_database_and_there_is_no_worker`, `a_task_with_an_argument_is_refused` |
 | S-AUTH-3, S-AUDIT-1 | `tests/main/auth.rs` `the_owner_does_everything_and_every_access_is_logged`, `a_read_that_cannot_be_logged_sends_nothing`, `a_change_that_cannot_be_logged_is_undone` |
 | S-WEB-4     | Viewer `remote.test.ts`; `pnpm run test:e2e:service` (viewer)             |
-| Routes      | `tests/main/api.rs` `route_census_matches_the_spec`                            |
-| §7.1        | `src/store.rs` `a_status_that_fits_the_column_is_kept_and_one_that_does_not_is_refused` |
+| S-WEB-1     | `src/auth.rs` `a_wildcard_origin_is_refused_among_others_too`; `tests/main/binary.rs` `a_wildcard_cors_origin_is_refused_at_boot` |
+| Routes      | `tests/main/api.rs` `route_census_matches_the_spec` (the exact set)            |
+| §7.1        | `src/store.rs` `a_status_that_fits_the_column_is_kept_and_one_that_does_not_is_refused`; `tests/main/binary.rs` `a_malformed_setting_is_refused_and_never_replaced_by_its_default`, `a_name_another_tool_sets_warns_and_does_not_stop_development` |
 
-S-WEB-1, S-WEB-2, and S-SAFE-3 are Axa's behaviour, proven by Axa's own tests; the
+S-WEB-2 and S-SAFE-3 are Axa's behaviour, proven by Axa's own tests; the
 service checks them by hand (see tasks P1-T6).

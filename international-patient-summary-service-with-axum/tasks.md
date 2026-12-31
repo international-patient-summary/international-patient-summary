@@ -144,3 +144,13 @@ Checklist for [plans.md](plans.md). Spec: [spec/index.md](spec/index.md).
 ## 25 December 2026 audit
 
 - [x] S-API-7. Exercise exact, missing and padded references with the shared reader fixtures.
+
+## 31 December 2026 audit
+
+See [the audit](../docs/audits/2026-12-31.md).
+
+- [x] 13. S-SAFE-1. `health` asks where `start` listens, in production too.
+- [x] 16. S-HEALTH-1, S-API-7, S-AUDIT-1, routes. Test a pending migration, the list's statement limit, the log of a `404` delete and the exact route set.
+- [x] 28. S-WEB-1, §7.1, S-AUTH-2. Refuse a `*` origin, a setting that cannot be read, and task arguments.
+- [x] 29. S-API-7. Byte limits for the subject reference and the patient's `fullUrl` and id, with the viewer's `listingOf`.
+- [x] 35. State the database-error statuses and the 10 MiB body limit as the service has them.

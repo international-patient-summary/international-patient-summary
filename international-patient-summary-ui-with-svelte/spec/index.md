@@ -778,6 +778,10 @@ viewer will work with the backend service, without needing it.
   types before applying the F-HTTP-3 byte limits to the tour's list.
   If a version is too long to appear in the list, a reference requiring it
   cannot supply the name. An unversioned reference can still supply it.
+  What finds the patient is limited too (service S-API-7): a subject reference
+  over 4,096 UTF-8 bytes, as written, names no one, and a patient's `fullUrl`
+  over 4,096 bytes counts as absent, so that their id alone must then find
+  them. The same `listingOf` reads the service's list, so this holds there too.
   Opening a document retains all fields. Show the Composition title and date, and
   Open and Delete buttons whose accessible names include the document.
   "Reset the tour" restores the five examples.
@@ -821,8 +825,9 @@ and "Open from service"; §6.10 supplies the key.
   by the same `listingOf` as the tour's, so both list the same title, date
   and patient name. The service can omit oversized list fields (S-API-7).
   The byte limits are 4,096 for the title, 64 each for the date and version
-  id, and 8,192 for the name array as PostgreSQL `jsonb` text. Opening the
-  document still retrieves the full values.
+  id, 8,192 for the name array as PostgreSQL `jsonb` text, 4,096 each for the
+  subject reference and the patient's `fullUrl`, and 64 for the patient id.
+  Opening the document still retrieves the full values.
   The service page labels a list with a remaining next link at the cap
   as partial. Callers requiring a complete list receive `incomplete_list`.
   The subject check and resolver use Unicode White_Space, including U+0085

@@ -97,6 +97,21 @@ pub fn require_loopback(binding: &str) -> Result<()> {
     )))
 }
 
+/// Refuse a CORS origin of `*` (S-WEB-1): it would let any web page call the service, and
+/// it turns off Axa's refusal of cross-site writes.
+///
+/// # Errors
+///
+/// When `*` is one of `origins`.
+pub fn require_listed_origins(origins: &[String]) -> Result<()> {
+    if origins.iter().any(|origin| origin == "*") {
+        return Err(Error::string(
+            "CORS_ALLOWED_ORIGINS must list the viewer's origins, not * (spec S-WEB-1)",
+        ));
+    }
+    Ok(())
+}
+
 /// Let a request through to a non-health path only with the owner's key, and tell the
 /// handlers who called.
 async fn require_key(State(pool): State<Db>, mut request: Request, next: Next) -> Response {
@@ -148,7 +163,17 @@ fn unauthorized(reason: &'static str) -> Response {
 
 #[cfg(test)]
 mod tests {
-    use super::{PREFIX, prefix, require_loopback};
+    use super::{PREFIX, prefix, require_listed_origins, require_loopback};
+
+    #[test]
+    fn a_wildcard_origin_is_refused_among_others_too() {
+        let origins = |list: &[&str]| list.iter().map(|&o| o.to_owned()).collect::<Vec<_>>();
+        assert!(require_listed_origins(&origins(&[])).is_ok());
+        assert!(require_listed_origins(&origins(&["http://localhost:5173"])).is_ok());
+        for list in [&["*"][..], &["http://localhost:5173", "*"]] {
+            assert!(require_listed_origins(&origins(list)).is_err(), "{list:?}");
+        }
+    }
 
     #[test]
     fn the_prefix_is_valid() {

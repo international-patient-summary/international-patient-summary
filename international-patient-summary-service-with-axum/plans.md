@@ -10,6 +10,13 @@ frontend.
 
 Revision: 2026-12-05 (single owner on their own computer). Initial 2026-11-15.
 
+## Audit follow-up, 31 December 2026
+
+Read the settings one way for every command, `health` included, and refuse
+what Axa would only warn about. Limit every list field that carries the
+document's own text, in SQL and in the viewer's `listingOf` alike. Give each
+promised behaviour a test that fails without it.
+
 ## Reader checks, 29 December 2026
 
 Check that the server and socket options survive when a binary test selects its own database.

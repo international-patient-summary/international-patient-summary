@@ -6,7 +6,7 @@
 
 use std::{
     io::{BufRead, BufReader, Read, Write},
-    net::TcpStream,
+    net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs},
     process::{Child, Command, Output, Stdio},
     time::{Duration, Instant},
 };
@@ -104,6 +104,135 @@ fn the_service_refuses_to_listen_beyond_this_computer() {
 fn health_fails_when_no_server_is_listening() {
     let output = run(&["health", "--port", "1"], &[]);
     assert!(!output.status.success());
+}
+
+/// S-SAFE-1, S-HEALTH-1: `health` asks where `start` listens. With no `BINDING` that is
+/// `localhost`, in production too, where Axa alone would ask `127.0.0.1`.
+#[test]
+fn health_asks_where_start_listens_in_production_too() {
+    // `localhost` may be `::1` as well as `127.0.0.1`: the listener takes the one that
+    // tells them apart, where this machine has it.
+    let addresses: Vec<SocketAddr> = ("localhost", 0)
+        .to_socket_addrs()
+        .expect("localhost resolves")
+        .collect();
+    let address = addresses
+        .iter()
+        .find(|address| address.is_ipv6())
+        .or_else(|| addresses.first())
+        .expect("an address for localhost");
+    let listener = TcpListener::bind(address).expect("a free port");
+    let port = listener.local_addr().expect("an address").port();
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().map_while(Result::ok) {
+            let mut request = [0_u8; 1024];
+            let _ = stream.read(&mut request);
+            let _ = stream
+                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+        }
+    });
+    let output = run(
+        &[
+            "--environment",
+            "production",
+            "health",
+            "--ready",
+            "--port",
+            &port.to_string(),
+        ],
+        &[("DB_URL", "postgres://role:secret@localhost:1/none")],
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+}
+
+/// S-WEB-1: any origin would let any web page read and write, so it is refused.
+#[test]
+fn a_wildcard_cors_origin_is_refused_at_boot() {
+    let db = ("DB_URL", "postgres://role:secret@localhost:1/none");
+    for origins in ["*", "http://localhost:5173, *"] {
+        for args in [
+            &["start"][..],
+            &["check"],
+            &["--environment", "development", "check"],
+            &["db", "status"],
+        ] {
+            let output = run(args, &[db, ("CORS_ALLOWED_ORIGINS", origins)]);
+            assert!(!output.status.success(), "{args:?} {origins}");
+            assert!(
+                stderr(&output).contains("CORS_ALLOWED_ORIGINS"),
+                "{args:?} {origins}: {}",
+                stderr(&output)
+            );
+        }
+    }
+    let listed = run(
+        &["check"],
+        &[db, ("CORS_ALLOWED_ORIGINS", "http://localhost:5173")],
+    );
+    assert!(listed.status.success(), "{}", stderr(&listed));
+}
+
+/// Spec §7.1: a setting that is set and cannot be read stops the service, in every
+/// environment, rather than reading as its default.
+#[test]
+fn a_malformed_setting_is_refused_and_never_replaced_by_its_default() {
+    let db = ("DB_URL", "postgres://role:secret@localhost:1/none");
+    for setting in [
+        ("PORT", "twelve"),
+        ("REQUEST_TIMEOUT_SECONDS", "soon"),
+        ("HTTP_REQUEST_BODY_LIMIT_BYTE_COUNT", "10MB"),
+        ("MAX_CONNECTIONS", "0"),
+        ("DB_AUTO_MIGRATE", "flase"),
+    ] {
+        for args in [&["start"][..], &["check"], &["db", "status"]] {
+            let output = run(args, &[db, ("APP_ENV", "development"), setting]);
+            assert!(!output.status.success(), "{args:?} {setting:?}");
+            assert!(
+                stderr(&output).contains("error: invalid settings")
+                    && stderr(&output).contains(setting.0),
+                "{args:?} {setting:?}: {}",
+                stderr(&output)
+            );
+        }
+    }
+}
+
+/// A name Axa no longer reads is not a value that cannot be read: `DATABASE_URL` is often
+/// set for other tools, so outside production it stays the warning it was.
+#[test]
+fn a_name_another_tool_sets_warns_and_does_not_stop_development() {
+    let output = run(
+        &["check"],
+        &[
+            ("APP_ENV", "development"),
+            ("DB_URL", "postgres://role:secret@localhost:1/none"),
+            ("DATABASE_URL", "postgres://other:secret@localhost:1/other"),
+        ],
+    );
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(stdout(&output).contains("warning: DATABASE_URL"));
+    assert!(!stdout(&output).contains("secret"));
+}
+
+/// S-AUTH-2: a task takes no arguments, so `key-new scope:readonly` must not make a key
+/// that does everything.
+#[test]
+fn a_task_with_an_argument_is_refused() {
+    let db = ("DB_URL", "postgres://role:secret@localhost:1/none");
+    for args in [
+        &["task", "key-new", "scope:readonly"][..],
+        &["task", "key-new", "readonly"],
+        &["task", "key-revoke", "id:1"],
+    ] {
+        let output = run(args, &[db]);
+        assert!(!output.status.success(), "{args:?}");
+        assert!(
+            stderr(&output).contains("takes no arguments"),
+            "{args:?}: {}",
+            stderr(&output)
+        );
+        assert!(stdout(&output).is_empty(), "{args:?} printed a key");
+    }
 }
 
 /// The test database's address: `AXA_TEST_DB_URL` with this database's name.
@@ -237,6 +366,49 @@ impl Drop for Server {
         self.0.kill().ok();
         self.0.wait().ok();
     }
+}
+
+/// As `deployment.md` runs it: production, `BINDING` unset, then `health --ready`.
+#[tokio::test]
+#[ignore = "needs AXA_TEST_DB_URL"]
+async fn start_and_health_agree_in_production_with_no_binding() {
+    let db = TestDatabase::new(&MIGRATOR).await.expect("test database");
+    let url = url_of(&db);
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .and_then(|listener| listener.local_addr())
+        .expect("a free port")
+        .port()
+        .to_string();
+    let env = [
+        ("DB_URL", url.as_str()),
+        ("APP_ENV", "production"),
+        ("LOG_ENABLE", "false"),
+        ("PORT", port.as_str()),
+    ];
+    let child = Command::new(BIN)
+        .arg("start")
+        .env_remove("BINDING")
+        .envs(env)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("the server starts");
+    let server = Server(child);
+    let deadline = Instant::now() + Duration::from_secs(60);
+    loop {
+        let ready = run(&["health", "--ready"], &env);
+        if ready.status.success() {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "never became ready: {}",
+            stderr(&ready)
+        );
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    drop(server);
+    db.close().await;
 }
 
 #[tokio::test]

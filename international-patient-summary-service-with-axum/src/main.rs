@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use axa::{
     Environment, Error, Result,
     cli::{self, Cli, Command, DbCommand},
-    config::{Config, Defaults},
+    config::{Config, Defaults, RENAMED},
     logger, postgres_sqlx, server,
 };
 use ips_service::{MIGRATOR, app, auth, context, crypto, defaults};
@@ -52,10 +52,21 @@ async fn run() -> Result<()> {
             }
             Ok(())
         }
-        // `health` asks the server on this machine, for an image with no curl; it connects to nothing else.
-        Command::Health { ready, port } => cli::health(&environment, &defaults, ready, port).await,
+        // `health` asks the server on this machine, for an image with no curl; it connects to
+        // nothing else. It asks where `start` listens, so it reads the settings the same way.
+        Command::Health { ready, port } => {
+            let config = load(&cli, &environment, &defaults)?;
+            cli::health_with(&config, ready, port).await
+        }
         // No logger: standard output carries only the key.
-        Command::Task { ref name, .. } => match name.as_deref() {
+        Command::Task {
+            ref name,
+            ref params,
+        } => match name.as_deref() {
+            // S-AUTH-2: `key-new scope:readonly` must not quietly make a key that does everything.
+            Some(name @ ("key-new" | "key-revoke")) if !params.is_empty() => Err(Error::string(
+                &format!("the task {name:?} takes no arguments"),
+            )),
             None => {
                 println!("key-new\tmake the access key, replacing any earlier one");
                 println!("key-revoke\tremove the access key");
@@ -87,8 +98,7 @@ async fn run() -> Result<()> {
             server::serve(router, &server_config).await
         }
         Command::Db { ref command } => {
-            let mut config = Config::from_env(&environment, &defaults)?;
-            config.apply_cli(&cli);
+            let config = load(&cli, &environment, &defaults)?;
             logger::init(env!("CARGO_CRATE_NAME"), &config.logger);
             let pool = axa::db::connect(&config.database).await?;
             database(&pool, command).await
@@ -97,14 +107,36 @@ async fn run() -> Result<()> {
 }
 
 /// The configuration, with the command line's overrides, listening on `localhost` unless
-/// told otherwise: Axa would listen on every interface in production.
+/// told otherwise: Axa would listen on every interface in production. A setting that cannot
+/// be read is refused in every environment (spec §7.1), as is a CORS origin of `*` (S-WEB-1).
 fn load(cli: &Cli, environment: &Environment, defaults: &Defaults) -> Result<Config> {
     let mut config = Config::from_env(environment, defaults)?;
+    refuse_unreadable(environment, defaults)?;
+    auth::require_listed_origins(&config.http.cors_origins)?;
     if std::env::var_os("BINDING").is_none() {
         "localhost".clone_into(&mut config.server.binding);
     }
     config.apply_cli(cli);
     Ok(config)
+}
+
+/// Refuse a setting that is set and cannot be read (spec §7.1): outside production Axa only
+/// warns, having read the default in its place. A name Axa no longer reads, such as
+/// `DATABASE_URL`, which other tools set, is left out here and stays a warning.
+fn refuse_unreadable(environment: &Environment, defaults: &Defaults) -> Result<()> {
+    let read = Config::from_lookup(environment, defaults, |name| {
+        if RENAMED.iter().any(|(old, _)| *old == name) {
+            return None;
+        }
+        std::env::var_os(name).map(|value| value.to_string_lossy().into_owned())
+    })?;
+    if read.logger.warnings.is_empty() {
+        return Ok(());
+    }
+    Err(Error::string(&format!(
+        "invalid settings: {}",
+        read.logger.warnings.join("; ")
+    )))
 }
 
 /// Carry out `task`: make or remove the owner's access key (S-AUTH-2).
