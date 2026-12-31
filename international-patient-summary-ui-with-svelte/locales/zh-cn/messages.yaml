@@ -286,6 +286,7 @@ fields:
   source: '来源'
   substance: 过敏物质
   reaction: 反应
+  reactionSubstance: 反应物质
   severity: 严重程度
   criticality: 危急程度
   clinicalStatus: 临床状态

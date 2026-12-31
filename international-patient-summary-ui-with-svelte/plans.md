@@ -268,4 +268,6 @@ Resolve edits from each referring resource. Keep incomplete dosages read-only, g
 
 Say in words what a reading would otherwise change or drop: refusals, separate
 dosages, voided status, unread parts. Keep the entry and its other details; add
-the warning beside it on screen and in every export.
+the warning beside it on screen and in every export. A reaction's substance is
+its own field, so that the interface's label can carry its own language; Lily's
+status strings are marked by an attachment on the item, without changing Lily.

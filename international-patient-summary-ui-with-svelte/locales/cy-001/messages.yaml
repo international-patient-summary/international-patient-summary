@@ -308,6 +308,7 @@ fields:
   source: 'Ffynhonnell'
   substance: Sylwedd
   reaction: Adwaith
+  reactionSubstance: Sylwedd yr adwaith
   severity: Difrifoldeb
   criticality: Critigolrwydd
   clinicalStatus: Statws clinigol

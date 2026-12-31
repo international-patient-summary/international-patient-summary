@@ -554,17 +554,19 @@ function wordDosage(d: Dosage, locale: string, t: Translate): WordedDosage | und
 			repeat?.periodUnit !== undefined)
 	) {
 		const periodUnit = nonblank(repeat.periodUnit);
+		// FHIR: with no frequency stated, the event occurs once per period.
+		const times: unknown = repeat.frequency === undefined ? 1 : repeat.frequency;
 		if (
-			typeof repeat.frequency === 'number' &&
+			typeof times === 'number' &&
 			typeof repeat.period === 'number' &&
-			repeat.frequency &&
+			times &&
 			repeat.period &&
 			periodUnit
 		) {
 			const periodLabel = TIME_UNITS.has(periodUnit)
 				? t(`format.timeUnit.${periodUnit}`, { count: repeat.period })
 				: `${repeat.period} ${periodUnit}`;
-			every = t('format.frequency', { frequency: repeat.frequency, periodLabel });
+			every = t('format.frequency', { frequency: times, periodLabel });
 		} else partial = true;
 	}
 	const when = say(

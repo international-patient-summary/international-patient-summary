@@ -7,6 +7,7 @@
 	import type { ObservationModel } from '#lib/fhir/models.ts';
 	import { currentLocale, t } from '#lib/i18n.ts';
 	import ObservationValue from './ObservationValue.svelte';
+	import { interfaceWords } from '../interface-words.ts';
 
 	let { model, label }: { model: ObservationModel; label?: string } = $props();
 	const showMain = $derived(
@@ -26,6 +27,7 @@
 
 {#if showMain}
 	<ObservationView
+		{@attach interfaceWords(currentLocale())}
 		{label}
 		value={model.value}
 		unit={model.unit}

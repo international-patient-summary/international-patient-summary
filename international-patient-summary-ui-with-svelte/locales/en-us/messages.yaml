@@ -290,6 +290,7 @@ fields:
   source: 'Source'
   substance: Substance
   reaction: Reaction
+  reactionSubstance: Reaction substance
   severity: Severity
   criticality: Criticality
   clinicalStatus: Clinical status

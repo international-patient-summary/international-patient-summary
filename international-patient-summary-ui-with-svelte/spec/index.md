@@ -293,8 +293,12 @@ Rules:
   narrative render as supplied, marked with the document's `language`
   (`lang` attribute) so screen readers pronounce them correctly. The app's
   own words among them (codes, source, edit, "Entered in error", an empty
-  section's state) carry the interface's language; status words inside a Lily
-  record list item still carry the document's, as Lily takes them as strings.
+  section's state) carry the interface's language, and so do the status words
+  inside a list item (severity, criticality, status, type, category), which
+  Lily takes as strings: the viewer marks their elements. A status, severity or
+  forecast that is the document's own words keeps the document's language.
+  Phrases that join interface words to a date or a reaction ("Since …",
+  "(Severe reaction)") still carry the document's.
 - **Direction** is each text's own, from its first letters (`dir="auto"`, or
   `unicode-bidi: plaintext`), never the document's as a whole: right to left
   over all of it would write "+44" as "44+" in its English and numbers. A
@@ -502,7 +506,8 @@ Errors block rendering; warnings and info render in a collapsible
     malformed dosage list items and non-string instructions or event codes
     while showing the readable instructions. Word each dosage separately, in
     order, from its text (with a different patient instruction after it) or
-    else its structured parts, and never mix parts of two dosages. Where a
+    else its structured parts (a period with no stated frequency is once in it,
+    as FHIR says), and never mix parts of two dosages. Where a
     dosage without text says something the viewer does not word (a maximum,
     days or times of day, a rate, event dates and so on), say that part of
     it is not shown.
@@ -511,7 +516,10 @@ Errors block rendering; warnings and info render in a collapsible
     with the localized "Not stated" label. Report malformed reaction,
     manifestation and category lists beside the readable allergy details.
     Show type, category, criticality, clinical and
-    verification status, reactions (manifestation, severity), onset. Where the
+    verification status, reactions (manifestation, severity), onset. A substance
+    a reaction names that is not the entry's name is shown too, labelled
+    "Reaction substance", with what it caused ("Amoxicillin (Hives)"), on
+    screen, in the banner, in Markdown and in PDF. Where the
     reactions' severities differ, each is written with its own manifestations
     ("Hives (Severe reaction); Itch (Mild reaction)") and no single severity stands for the entry.
   - Problems / Past illness: condition, clinical and verification status,
@@ -715,7 +723,7 @@ over or printing:
 - Layout: header band with patient name, birth date and age, gender,
   and primary identifier (official, then usual, then another; one that is
   old or ended only when there is no other, and said to be old); a danger box with **alerts and allergies**
-  (substance, criticality, reaction), with the same words as the banner for
+  (substance, criticality, reaction, reaction substance), with the same words as the banner for
   entries that are unresolved or of another type (F-VIEW-1), and the
   narrative of a section that has no entries, and how many of the section's
   entries are left out as not active (inactive, resolved, refuted or
@@ -999,7 +1007,7 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   says so first.
 - **F-ENTRY-3 The result.** As F-EDIT-3, F-EDIT-4 and F-EDIT-6, for the entry. A
   cleared reaction that names a substance keeps the substance, with its
-  manifestation marked unknown, because the viewer had not shown it. A
+  manifestation marked unknown: the edit is of the reaction's words. A
   new name is text alone: the old code goes, with a reaction's old substance, or
   the old Medication unless something else uses it. Only a Medication can
   supply its name or be removed. A reference to a different type keeps its

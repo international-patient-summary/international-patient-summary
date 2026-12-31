@@ -80,11 +80,15 @@ interface BaseModel {
 	notToBeDone?: string;
 	/** Said when part of the entry could not be read. */
 	notice?: string;
+	/** The list item parts written in the document's words, not the interface's (AU35). */
+	documentWords?: string[];
 }
 
 export interface AllergyModel extends BaseModel {
 	kind: 'allergy';
 	reaction?: string;
+	/** Substances the reactions name other than the entry's own, each with what it caused. */
+	reactionSubstance?: string;
 	severity?: 'mild' | 'moderate' | 'severe';
 	severityLabel?: string;
 	criticality?: 'low' | 'high' | 'unable-to-assess';
@@ -275,6 +279,11 @@ function statusWord(
 	return wordOr(t, `status.${code}`, displayOf(concept) ?? code);
 }
 
+/** Whether `statusWord` writes the document's words, having none of its own. */
+function quoted(t: Translate, code: string | undefined, concept?: CodeableConcept): boolean {
+	return !!displayOf(concept) && (!code || t(`status.${code}`) === `status.${code}`);
+}
+
 function pick<T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined {
 	return allowed.includes(value as T) ? (value as T) : undefined;
 }
@@ -352,7 +361,8 @@ function allergyModel(
 			.map((m) => displayOf(m))
 			.filter((s): s is string => !!s)
 			.join(', '),
-		severity: pick(x?.severity, ['mild', 'moderate', 'severe'] as const)
+		severity: pick(x?.severity, ['mild', 'moderate', 'severe'] as const),
+		substance: displayOf(x?.substance)
 	}));
 	const mixed = new Set(reactions.map((x) => x.severity)).size > 1;
 	const severity = mixed ? undefined : reactions[0]?.severity;
@@ -374,11 +384,22 @@ function allergyModel(
 	const clinical = statusCodeOf(r.clinicalStatus, ALLERGY_CLINICAL_SYSTEM);
 	const verification = statusCodeOf(r.verificationStatus, ALLERGY_VERIFICATION_SYSTEM);
 	const onset = r.onsetDateTime ?? r.onsetPeriod?.start;
+	// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
+	const own = base(entry, r, allergySubstance(r), t, r.code);
+	const substances = reactions.flatMap((x) => {
+		if (!x.substance || x.substance.toLowerCase() === own.title.toLowerCase()) return [];
+		const caused = x.words || (mixed && x.severity ? t(`severity.${x.severity}`) : '');
+		return [caused ? `${x.substance} (${caused})` : x.substance];
+	});
 	const m: AllergyModel = {
-		// With no code, the substance the reaction names (the mobile apps' M-VIEW-4).
-		...base(entry, r, allergySubstance(r), t, r.code),
+		...own,
 		kind: 'allergy',
 		reaction: [reactionText, reactionNotice].filter(Boolean).join('; ') || undefined,
+		reactionSubstance: substances.join('; ') || undefined,
+		documentWords: [
+			...(quoted(t, clinical, r.clinicalStatus) ? ['clinical-status'] : []),
+			...(quoted(t, verification, r.verificationStatus) ? ['verification-status'] : [])
+		],
 		severity,
 		severityLabel: severity ? t(`severity.${severity}`) : undefined,
 		criticality,
@@ -412,6 +433,7 @@ function allergyModel(
 	m.fields = [
 		...field(t, 'substance', m.title),
 		...field(t, 'reaction', m.reaction),
+		...field(t, 'reactionSubstance', m.reactionSubstance),
 		...field(t, 'severity', m.severityLabel),
 		...field(t, 'criticality', m.criticalityLabel),
 		...field(t, 'clinicalStatus', m.clinicalStatusLabel),
@@ -552,6 +574,12 @@ function problemModel(entry: ResolvedEntry, r: Condition, ctx: FormatContext): P
 		] as const),
 		verificationStatusLabel: statusWord(t, verification, r.verificationStatus),
 		severityLabel: displayOf(r.severity),
+		// A condition's severity is the document's concept, not a word of ours.
+		documentWords: [
+			'severity',
+			...(quoted(t, clinical, r.clinicalStatus) ? ['clinical-status'] : []),
+			...(quoted(t, verification, r.verificationStatus) ? ['verification-status'] : [])
+		],
 		onset: isoDatePart(onset),
 		onsetLabel:
 			onsetText &&
@@ -1246,6 +1274,7 @@ function genericModel(
 		kind: 'generic',
 		status,
 		statusLabel: forecastLabel ?? statusWord(t, status),
+		documentWords: forecastLabel ? ['status'] : [],
 		date: isoDatePart(date),
 		dateLabel: dateLabel ?? formatFhirDate(date, locale),
 		description,

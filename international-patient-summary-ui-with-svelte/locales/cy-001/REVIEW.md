@@ -56,3 +56,4 @@ The `tour.*` keys and `header.tour` are machine-drafted too (tasks P9-T6).
 Please check the register of the sign-in wording, and that the tour is clearly
 described as a demonstration with no server. The key `example`
 must stay as it is.
+`fields.reactionSubstance` is also a new machine draft.

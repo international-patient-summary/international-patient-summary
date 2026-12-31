@@ -7,6 +7,7 @@
 - Show the document's section titles in Markdown and PDF, recognise a section whose registry code is not first, keep a report's results with it in the PDF and count the inactive allergies and alerts it leaves out.
 - A malformed coding no longer stops a document opening. Show procedure ages, family history, contraindicated vaccines and that sampled data is not shown; keep superscripts; print a current identifier.
 - Clearing a reaction keeps its substance. Load errors no longer quote the document.
+- Show the substance a reaction names beside an allergy's own name. Mark the status words inside list items with the interface's language. A dosage period with no stated frequency is once in it.
 - Limit the subject reference, patient `fullUrl` and patient id that the list reads, as the service does.
 - Remove the unused TypeScript 7 packages and the standalone CI workflow; type-check `locales/`.
 

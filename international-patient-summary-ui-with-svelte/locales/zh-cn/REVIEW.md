@@ -50,3 +50,4 @@ must stay as it is.
 
 New machine drafts, several of them safety wording (check `values.doNotGive` and
 `values.doNotDo` first): `values.doNotGive`, `values.doNotDo`, `values.dosageIncomplete`, `values.partNotRead`, `values.sampledData`, `values.activitiesNotShown`, `fields.instruction`, `fields.notice`, `fields.contraindicated`, `status.not-started`, `status.scheduled`, `status.health-unknown`, `summary.notActive`, `patient.oldIdentifier` and `load.errors.unreadable`.
+`fields.reactionSubstance` is also a new machine draft.

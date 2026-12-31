@@ -15,6 +15,8 @@
 		RecordList,
 		RecordListItem
 	} from '@lilydesignsystem/svelte-headless';
+	import ReactionSubstance from './ReactionSubstance.svelte';
+	import { interfaceWords } from './interface-words.ts';
 	import SourceLabel from './SourceLabel.svelte';
 	import {
 		dangerContent,
@@ -135,6 +137,7 @@
 				>
 					{#each content.allergies as a, i (`${a.id}#${i}`)}
 						<AllergyRecordListItem
+							{@attach interfaceWords(currentLocale(), a.documentWords)}
 							substance={a.title}
 							reaction={a.reaction}
 							severity={a.severity}
@@ -148,6 +151,7 @@
 								? undefined
 								: a.verificationStatusLabel}
 						>
+							<ReactionSubstance model={a} />
 							<SourceLabel model={a} />
 						</AllergyRecordListItem>
 					{/each}
@@ -178,6 +182,7 @@
 					>
 						{#each content.alerts as alert, i (`${alert.id}#${i}`)}
 							<RecordListItem
+								{@attach interfaceWords(currentLocale(), alert.categoryLabel ? ['status'] : [])}
 								status="active"
 								statusLabel={alert.categoryLabel ?? alert.statusLabel}
 							>

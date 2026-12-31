@@ -495,8 +495,13 @@ Rules for the executing agent:
 - [x] Findings 01-04, 09-12, 33 and 34 (F-VIEW-3, F-VIEW-4, F-EXP-2, F-EXP-3,
       F-ENTRY-3, F-LOAD). Verify: `audit-2026-12-31.test.ts` in `src/lib/export/`
       and `src/lib/components/`.
+- [x] Show a reaction's substance beside an allergy's own name (F-VIEW-4,
+      F-EXP-3); AU35, the status words inside list items (§4.3); AU10, a period
+      with no stated frequency. Verify: `audit-follow-up-2026-12-31.test.ts` in
+      `src/lib/export/` and `src/lib/components/`.
 - [ ] A clinician's review of the new wording ("Do not give", "Do not do", the
-      dosage and unread-part notices, the not-active count), and translation
+      dosage and unread-part notices, the not-active count, "Reaction
+      substance"), and translation
       review of the new cy-001 and zh-cn strings.
 - [x] Finding 29 (S-API-7, F-TOUR-4, F-HTTP-3): limit the subject reference and the
       patient's `fullUrl` and id in the list. Verify: `pnpm test src/lib/service`.

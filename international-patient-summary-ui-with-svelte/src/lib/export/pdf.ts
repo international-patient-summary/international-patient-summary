@@ -108,7 +108,7 @@ const WARNINGS = ['instruction', 'notice', 'reportStatus'];
 function itemLine(m: EntryModel, base: number): Content {
 	const fields = m.fields.slice(1).filter((f) => f.value);
 	const words = fields.map((f) =>
-		f.key === 'onset' || f.key === 'abatement' ? f.label + ': ' + f.value : f.value
+		['reactionSubstance', 'onset', 'abatement'].includes(f.key) ? f.label + ': ' + f.value : f.value
 	);
 	const rest: Content = fields.some((f) => WARNINGS.includes(f.key))
 		? [

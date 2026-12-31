@@ -26,8 +26,10 @@
 	import EditEntry from '../EditEntry.svelte';
 	import EntrySource from '../EntrySource.svelte';
 	import SourceLabel from '../SourceLabel.svelte';
+	import { interfaceWords } from '../interface-words.ts';
 	import ObservationValue from './ObservationValue.svelte';
 	import ReportSummary from './ReportSummary.svelte';
+	import ReactionSubstance from '../ReactionSubstance.svelte';
 	import ResultsTable from './ResultsTable.svelte';
 	import { emptyReasonCode } from '#lib/fhir/absent.ts';
 	import { sectionModels, stateLabel, type EntryModel } from '#lib/fhir/models.ts';
@@ -90,6 +92,7 @@
 		{#each models as m, i (`${m.id}#${i}`)}
 			{#if m.kind === 'allergy'}
 				<AllergyRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					substance={m.title}
 					reaction={m.reaction}
 					severity={m.severity}
@@ -105,10 +108,12 @@
 					updated={m.onset}
 					updatedLabel={m.onsetLabel ? `${t('fields.onset')}: ${m.onsetLabel}` : undefined}
 				>
+					<ReactionSubstance model={m} />
 					{@render extras(m)}
 				</AllergyRecordListItem>
 			{:else if m.kind === 'medication'}
 				<MedicationRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					status={m.status}
 					statusLabel={m.statusLabel}
 					effective={m.effective}
@@ -126,6 +131,7 @@
 				</MedicationRecordListItem>
 			{:else if m.kind === 'problem'}
 				<ProblemRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					condition={m.title}
 					clinicalStatus={m.clinicalStatus}
 					clinicalStatusLabel={m.clinicalStatusLabel}
@@ -141,6 +147,7 @@
 				</ProblemRecordListItem>
 			{:else if m.kind === 'immunization'}
 				<ImmunizationRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					vaccine={m.title}
 					occurrence={m.occurrence}
 					occurrenceLabel={m.occurrenceLabel}
@@ -156,6 +163,7 @@
 				</ImmunizationRecordListItem>
 			{:else if m.kind === 'procedure'}
 				<ProcedureRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					procedure={m.title}
 					status={m.status}
 					statusLabel={m.statusLabel}
@@ -166,6 +174,7 @@
 				</ProcedureRecordListItem>
 			{:else if m.kind === 'device'}
 				<DeviceRecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					device={m.title}
 					status={m.status}
 					statusLabel={m.statusLabel}
@@ -176,6 +185,7 @@
 				</DeviceRecordListItem>
 			{:else if m.kind === 'observation'}
 				<RecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					status={m.status}
 					statusLabel={m.statusLabel}
 					updated={m.effective}
@@ -201,7 +211,11 @@
 					{@render extras(m)}
 				</RecordListItem>
 			{:else if m.kind === 'alert'}
-				<RecordListItem status={m.status} statusLabel={m.statusLabel}>
+				<RecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
+					status={m.status}
+					statusLabel={m.statusLabel}
+				>
 					<span class="record-title">{m.title}</span>
 					{#if m.categoryLabel}<span class="record-detail">{m.categoryLabel}</span>{/if}
 					{#if m.periodLabel}<span class="record-detail">{m.periodLabel}</span>{/if}
@@ -209,6 +223,7 @@
 				</RecordListItem>
 			{:else}
 				<RecordListItem
+					{@attach interfaceWords(currentLocale(), m.documentWords)}
 					status={m.status}
 					statusLabel={m.statusLabel}
 					updated={m.date}
