@@ -5,12 +5,12 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 ## Audit, 31 December 2026
 
 - [x] Fix the findings of the [31 December audit](docs/audits/2026-12-31.md), except as listed below. All suites passed on the fixed tree.
-- [ ] A clinician's review of the new wording (do not give or do, dosage and unread-part notices, results with no readable value, document status).
+- [ ] A clinician's review of the new wording (do not give or do, dosage and unread-part notices, results with no readable value, document status; care plan activities, frequency and "as needed", the alert's unresolved and wrong-type warnings, "Deceased", severity and interpretation words, reaction substance).
 - [ ] Translation review of the new strings: the mobile apps' 65 languages and the viewer's cy-001 and zh-cn are machine drafts.
-- [ ] 02: the mobile apps do not show care plan activities.
-- [ ] 05: a named component with no value is still left out of mobile results.
-- [ ] The mobile apps do not word dosage frequency, period, "when" or "as needed"; they say the dosage is not shown in full (AU10).
-- [ ] The viewer does not show a reaction's substance when the allergy has its own name (it now keeps it on edit).
+- [x] 02: the mobile apps show care plan activities, with refusals and unreadable ones counted.
+- [x] 05: the mobile apps name a component with no value.
+- [x] The mobile apps word dosage frequency, period, "when" and "as needed" as the viewer does (AU10).
+- [x] All three readers show a reaction's substance when the allergy has its own name, as "Reaction substance".
 
 ## Release handoff, 29 December 2026
 
@@ -306,8 +306,8 @@ AU19 from the next list. AU2 followed on 24 December.
       no bundled font has.
 - [x] **AU3** Viewer banner and PDF: say when an allergy or alert entry could not be found, or is
       of another type (RR-1). Accept: one allergy and one broken reference warns in both, and "no
-      active allergies" never appears while any entry is unresolved. Done in the viewer. The mobile alerts have the
-      same gap (their PDFs do not); it waits on RR-1's wording (D6).
+      active allergies" never appears while any entry is unresolved. Done in the viewer, and in both mobile
+      alerts 2026-12-31; the wording awaits review (D6).
 - [x] **AU4** Viewer: a repeated reference must not stop the document showing. Accept: the same
       reference twice, in a section and in a report's results, renders in a production build.
 - [x] **AU5** Viewer: opening a stored summary keeps the Home document unless the new one can be
@@ -326,13 +326,15 @@ AU19 from the next list. AU2 followed on 24 December.
 
 Agree the rule and its wording (D6), add the shared fixture, then change every reader.
 
-- [ ] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android. No reader looks at
+- [x] **AU6** "Do not give" orders (RR-4): viewer, iOS and Android (done 2026-12-31, care plan activities
+      included; wording awaits review). No reader looks at
       `MedicationRequest.doNotPerform`, so an order not to give aspirin shows as "Aspirin, active" and counts as a
       current medicine.
 - [x] **AU9** Show the report conclusion or the first readable coded fallback
       with linked results on screen and in both mobile PDFs (RR-5). The shared
       fixtures check text precedence and blank text with a coded fallback.
-- [ ] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6). The apps read only
+- [x] **AU10** Structured doses in both apps, and several dosages in the viewer (RR-6). Done 2026-12-31;
+      a period with no frequency means once in it. The apps read only
       `dosage.text`, so methotrexate 7.5 mg once a week shows no dose. The viewer (`summariseDosage`) takes structured
       parts from the first dosage only: 10 mg in the morning and 5 mg in the evening shows as "10 mg, morning".
 - [x] **AU11** All three readers show date, time and period results (RR-7),
@@ -344,7 +346,7 @@ Agree the rule and its wording (D6), add the shared fixture, then change every r
 - [x] **AU17** All three readers show consent decisions and exceptions,
       each vaccine forecast status and repeated interpretations (RR-9).
       P0-03 and AU9 cover RR-5.
-- [ ] **AU18** Both apps say when the patient has died (RR-10). They read it only to leave out the age; the banner
+- [x] **AU18** Both apps say when the patient has died (RR-10; done 2026-12-31). They read it only to leave out the age; the banner
       and PDF say nothing.
 - [x] **AU19** iOS PDF: keep a scoped "no known" listed beside real allergies.
 - [x] **AU20** Android: a unit with no value does not hide why the result is absent.
@@ -408,12 +410,11 @@ Measured 2026-12-22. Lines unless said.
 - [x] **AU36** Service: numbers `jsonb` cannot hold, a document its `id` takes past 10 MiB, and which
       address `localhost` is. Left: `db down` to before 7 December fails, changing nothing, once such
       a number is stored; that schema cannot hold it.
-- [ ] **AU35** Viewer (done 2026-12-23: all but these). Status words inside a Lily record list item still
-      carry the document's language, as Lily takes them as strings. The viewer now shows
-      repeated interpretations and reference ranges on screen and in exports.
-- [ ] **AU37** Mobile text (done 2026-12-23: narrative as plain text by one set of rules in both apps, an
-      entry nothing names, a vaccine forecast's date). Left for the clinical reviewer: reaction severity
-      stays in English, and an interpretation with only a code shows as `system|code` (M-VIEW-7).
+- [ ] **AU35** Viewer done 2026-12-31: status words carry the interface's language. Left: phrases
+      joining interface words with a date or reaction.
+- [x] **AU37** Mobile text (done 2026-12-23: narrative as plain text by one set of rules in both apps, an
+      entry nothing names, a vaccine forecast's date; 2026-12-31: reaction severity in the reader's language,
+      and an interpretation with only a known code in the app's words; both await review).
 - [x] **AU38** Website (done 2026-12-23: About no longer fixes the language; Hong Kong, Macau and
       Traditional Chinese tags, `fil` and `bho` find their page; Oxford spelling. The owner chose the
       `-001` page as canonical for each group of identical pages, and to drop the hidden FAQ markup; since 2026-12-24 About shows an FAQ, and marks up that).

@@ -13,6 +13,8 @@ object EntryReader {
         val type = resource.string("resourceType") ?: ""
         val (statusCodes, inactiveOrRefuted) = status(resource, type)
         val results = readResults(resource, index, fullUrl)
+        val concept = concept(resource, type, index, fullUrl)
+        val activities = if (type == "CarePlan") activities(resource, index, fullUrl) else null
         val details = buildList {
             if (resource.boolean("doNotPerform") == true) {
                 val medicine = type == "MedicationRequest" || type == "MedicationStatement"
@@ -22,15 +24,26 @@ object EntryReader {
             if (type == "AllergyIntolerance") {
                 resource.text("criticality")?.let { add(Detail(DetailKind.CRITICALITY, it)) }
                 resource.text("type")?.let { add(Detail(DetailKind.TYPE, it)) }
+                val substances = mutableListOf<String>()
+                val mixed = resource.list("reaction").map { it.text("severity") }.distinct().size > 1
                 val reactions = resource.list("reaction").mapNotNull { reaction ->
                     val manifestations = reaction.list("manifestation").mapNotNull { Format.displayOf(it) }.distinct()
                     val text = manifestations.joinToString(", ").ifEmpty { null }
-                    val severity = reaction.text("severity")?.let { "($it)" }
-                    listOfNotNull(text, severity).joinToString(" ").ifEmpty { null }
+                    val severity = reaction.text("severity")?.let { AppWords.token("severity", it) }
+                    // The substance, unless it is what already names the allergy, with what it caused.
+                    Format.displayOf(reaction.field("substance"))
+                        ?.takeUnless { it.lowercase() == concept?.lowercase() }
+                        ?.let { substance ->
+                            val caused = text ?: severity.takeIf { mixed }
+                            substances.add(if (caused == null) substance else "$substance ($caused)")
+                        }
+                    listOfNotNull(text, severity?.let { "($it)" }).joinToString(" ").ifEmpty { null }
                 }
                 if (reactions.isNotEmpty()) add(Detail(DetailKind.REACTIONS, reactions.distinct().joinToString("; ")))
+                if (substances.isNotEmpty()) add(Detail(DetailKind.REACTION_SUBSTANCE, substances.joinToString("; ")))
             }
             addAll(dosages(resource, type))
+            activities?.first?.let { add(Detail(DetailKind.ACTIVITIES, it)) }
             (timing(resource, "onset", DetailKind.ONSET) ?: date(resource))?.let { add(it) }
             if (type == "Condition") timing(resource, "abatement", DetailKind.ABATEMENT)?.let { add(it) }
             results.text?.let { add(Detail(DetailKind.VALUE, it, resultValues = results.values)) }
@@ -45,10 +58,63 @@ object EntryReader {
             resource.text("lotNumber")?.let { add(Detail(DetailKind.LOT, it)) }
         }
         return Entry.Resolved(
-            type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted,
+            type, concept, details, absent, inactiveOrRefuted,
             unresolvedResults = results.unresolved,
             patientAsserted = isPatientAsserted(resource),
+            refusesActivity = activities?.second == true,
         )
+    }
+
+    /**
+     * A care plan's activities, each with its status; a refused one says so first. One that
+     * cannot be named is counted (M-VIEW-4). The words, and whether any is refused.
+     */
+    private fun activities(plan: JsonObject, index: BundleIndex, fullUrl: String?): Pair<String?, Boolean> {
+        val lines = mutableListOf<String>()
+        var unread = 0
+        var refuses = false
+        for (activity in plan.list("activity")) {
+            val detail = activity.field("detail")
+            val reference = activity.field("reference")
+            val hit = if (detail == null) index.resolveEntry(reference.string("reference"), fullUrl, plan) else null
+            val target = detail ?: hit?.resource
+            // What a reference points to but cannot be found may itself be a refusal.
+            val lost = target == null && reference != null
+            val medication = index.resolve(
+                target.obj("medicationReference").string("reference"), hit?.fullUrl ?: fullUrl, hit?.resource ?: plan,
+            )
+            val inline = target.field("medicationCodeableConcept")
+            val medicine = if (Format.displayOf(inline) != null) {
+                inline
+            } else {
+                medication?.takeIf { it.string("resourceType") == "Medication" }?.field("code")
+            }
+            val name = Format.displayOf(target.field("code"))
+                ?: Format.displayOf(medicine)
+                ?: target.text("description")
+                ?: Format.displayOf(target.field("productCodeableConcept"))
+                ?: target.obj("productReference").text("display")
+                ?: reference.text("display")
+            val refused = target.boolean("doNotPerform") == true
+            if (name == null && !refused) {
+                unread++
+                continue
+            }
+            refuses = refuses || refused
+            var line = name ?: AppWords.token("notStated")
+            if (refused) {
+                val isMedicine = target.field("productCodeableConcept") != null ||
+                    target.field("productReference") != null ||
+                    target.string("kind") == "MedicationRequest" ||
+                    target.string("resourceType") == "MedicationRequest"
+                line = AppWords.token(if (isMedicine) "doNotGive" else "doNotDo") + ": " + line
+            }
+            target.text("status")?.let { line += " (${AppWords.token("status", it)})" }
+            if (lost) line += " (${AppWords.token("partNotRead")})"
+            lines.add(line)
+        }
+        if (unread > 0) lines.add(AppWords.token("activitiesNotShown", unread.toString()))
+        return lines.joinToString("; ").ifEmpty { null } to refuses
     }
 
     private fun isPatientAsserted(resource: JsonObject): Boolean =
@@ -137,7 +203,7 @@ object EntryReader {
         val instruction = dosage.text("patientInstruction")
         // The instruction for the patient follows the text when it says something else.
         dosage.text("text")?.let { text -> return listOfNotNull(text, instruction?.takeIf { it != text }).joinToString(", ") to true }
-        var complete = dosage.hasOnly(DOSAGE_WORDED) && dosage.boolean("asNeededBoolean") != true
+        var complete = dosage.hasOnly(DOSAGE_WORDED)
         val parts = mutableListOf<String>()
         fun add(node: JsonElement?, words: String?) {
             if (node == null) return
@@ -154,9 +220,35 @@ object EntryReader {
             add(amount.field("doseRange"), formatRange(amount.field("doseRange")))
         }
         add(dosage.field("route"), Format.displayOf(dosage.field("route")))
-        dosage.field("timing")?.let { timing ->
-            if (!timing.hasOnly(setOf("id", "code"))) complete = false
-            add(timing.field("code"), Format.displayOf(timing.field("code")))
+        // How often, when in the day, and whether as needed, as the web viewer words them.
+        val timing = dosage.field("timing")
+        if (timing != null && !timing.hasOnly(setOf("id", "code", "repeat"))) complete = false
+        val repeating = timing.field("repeat")
+        if (repeating != null && !repeating.hasOnly(setOf("id", "frequency", "period", "periodUnit", "when"))) complete = false
+        val timingCode = Format.displayOf(timing.field("code"))
+        add(timing.field("code"), timingCode)
+        // A timing code already says how often.
+        if (timingCode == null && listOf("frequency", "period", "periodUnit").any { repeating.field(it) != null }) {
+            fun nonzero(name: String) = repeating.number(name)?.takeUnless { it.toDouble() == 0.0 }
+            // With no frequency it is once in the period.
+            val count = if (repeating.field("frequency") == null) "1" else nonzero("frequency")
+            val period = nonzero("period")
+            val unit = repeating.text("periodUnit")
+            if (count != null && period != null && unit != null) {
+                parts.add(AppWords.token("frequency", count, period, unit))
+            } else {
+                complete = false
+            }
+        }
+        val times = repeating.list("when").mapNotNull { it.asString()?.trim()?.takeIf(String::isNotEmpty) }
+        add(repeating.field("when"), times.joinToString(", ").ifEmpty { null })
+        val reason = Format.displayOf(dosage.field("asNeededCodeableConcept"))
+        if (dosage.field("asNeededCodeableConcept") != null && reason == null) complete = false
+        if (dosage.field("asNeededBoolean") != null && dosage.boolean("asNeededBoolean") == null) complete = false
+        if (reason != null) {
+            parts.add("${AppWords.token("asNeeded")} ($reason)")
+        } else if (dosage.boolean("asNeededBoolean") == true) {
+            parts.add(AppWords.token("asNeeded"))
         }
         for (key in listOf("site", "method")) add(dosage.field(key), Format.displayOf(dosage.field(key)))
         for (further in dosage.list("additionalInstruction")) add(further, Format.displayOf(further))
@@ -168,7 +260,7 @@ object EntryReader {
 
     private val DOSAGE_WORDED = setOf(
         "id", "sequence", "doseAndRate", "route", "site", "method", "timing", "additionalInstruction",
-        "patientInstruction", "asNeededBoolean",
+        "patientInstruction", "asNeededBoolean", "asNeededCodeableConcept",
     )
 
     /** Number nested exceptions in source order. Never inherit a parent's decision. */
@@ -194,8 +286,19 @@ object EntryReader {
         }
     }
 
+    private const val INTERPRETATION_SYSTEM = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"
+
     private fun interpretations(node: JsonElement): String? =
-        node.list("interpretation").mapNotNull { Format.displayOf(it) }.joinToString("; ").ifEmpty { null }
+        node.list("interpretation").mapNotNull { concept ->
+            // A code with no words of the document's own is put in the app's words.
+            val worded = concept.text("text") != null || concept.list("coding").any { it.text("display") != null }
+            val code = Format.fhirStatusCode(concept, INTERPRETATION_SYSTEM)
+            if (!worded && code in AppWords.INTERPRETATIONS) {
+                AppWords.token("interpretation", code!!)
+            } else {
+                Format.displayOf(concept)
+            }
+        }.joinToString("; ").ifEmpty { null }
 
     private fun timing(resource: JsonObject, key: String, kind: DetailKind): Detail? {
         resource.text(key + "DateTime")?.let {
@@ -253,10 +356,12 @@ object EntryReader {
             if (own.isNotEmpty() || ownRanges.isNotEmpty()) measures.add(Measure(own.joinToString(" "), ownRanges))
             var hasComponent = false
             for (component in node.list("component")) {
-                val measured = listOfNotNull(directValue(component), interpretations(component)).joinToString(" ")
-                if (measured.isEmpty()) continue
-                hasComponent = true
+                val words = listOfNotNull(directValue(component), interpretations(component)).joinToString(" ")
                 val label = Format.displayOf(component.field("code"))
+                // A named component with no value is still named (M-VIEW-4).
+                if (words.isEmpty() && label == null) continue
+                hasComponent = true
+                val measured = words.ifEmpty { AppWords.token("noValue") }
                 measures.add(Measure(if (label != null) "$label: $measured" else measured, ranges(component)))
             }
             val status = if (linked) node.text("status")?.takeUnless { it == "final" } else null

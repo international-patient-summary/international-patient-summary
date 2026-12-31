@@ -48,7 +48,33 @@ enum L10n {
         }
         if entry.unresolvedResults > 0 { lines.insert(text("entry.unresolved"), at: 0) }
         if entry.patientAsserted { lines.insert(stated, at: 0) }
-        return lines
+        return lines.map { AppWords.render($0, appWords) }
+    }
+
+    /// The app's own words within a document's value, in the reader's language.
+    private static func appWords(_ key: String, _ arguments: [String]) -> String {
+        let first = arguments.first ?? ""
+        switch key {
+        case "frequency" where arguments.count == 3:
+            return text("dosage.frequency", first, periodWords(arguments[1], unit: arguments[2], locale: .current))
+        case "asNeeded": return text("dosage.asNeeded")
+        case "severity": return ["mild", "moderate", "severe"].contains(first) ? text("severity.\(first)") : first
+        case "interpretation": return text("interpretation.\(first)")
+        case "status": return code(first)
+        case "noValue": return text("result.noValue")
+        case "doNotGive": return text("detail.notToBeGiven")
+        case "doNotDo": return text("detail.notToBeDone")
+        case "notStated": return text("entry.notStated")
+        case "partNotRead": return text("entry.partNotRead")
+        case "activitiesNotShown": return text("activity.notShown", first)
+        default: return first
+        }
+    }
+
+    /// M-VIEW-1: that the patient has died, with the date when the document gives it.
+    static func deceased(_ document: Document) -> String? {
+        guard document.isDeceased else { return nil }
+        return formatFHIRDate(document.deceasedDate).map { text("banner.deceasedOn", $0) } ?? text("banner.deceased")
     }
 
     static func detail(_ kind: DetailKind, _ value: String) -> String {

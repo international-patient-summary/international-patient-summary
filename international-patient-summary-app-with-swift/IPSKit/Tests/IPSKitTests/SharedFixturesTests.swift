@@ -125,10 +125,37 @@ import Testing
             }
             if let expected = item["dosageLines"]?.items {
                 let section = try #require(document.sections.first { $0.key == .medications })
-                let lines = section.entries.map { $0.details.filter { $0.kind == .dosage }.map(\.value) }
+                let lines = section.entries.map { entry in
+                    entry.details.filter { $0.kind == .dosage }
+                        .map { AppWords.english($0.value).replacingOccurrences(of: "\u{a0}", with: " ") }
+                }
                 #expect(lines == expected.map { $0.items.compactMap(\.string) }, name)
                 let incomplete = section.entries.map { $0.details.contains { $0.kind == .dosageIncomplete } }
                 #expect(incomplete == item["dosageIncomplete"]?.items.compactMap(\.bool), name)
+            }
+            if let expected = item["activities"]?.items.compactMap(\.string) {
+                let section = try #require(document.sections.first { $0.key == .planOfCare })
+                let actual = section.entries.compactMap { $0.detail(.activities).map(AppWords.english) }
+                #expect(actual == expected, name)
+            }
+            if let expected = item["reactionSubstances"]?.string {
+                let section = try #require(document.sections.first { $0.key == .allergies })
+                let actual = section.entries.first?.detail(.reactionSubstance).map(AppWords.english)
+                #expect(actual == expected, name)
+            }
+            if let counts = item["unresolvedSafety"] {
+                for key in [SectionKey.allergies, .alerts] {
+                    let expected = counts[key.rawValue]?.number.flatMap(Int.init) ?? 0
+                    #expect(document.unresolvedSafetySections.filter { $0 == key }.count == expected, name)
+                }
+            }
+            if let expected = item["otherSafetyEntries"]?.items.compactMap(\.string) {
+                #expect(document.otherSafetyEntries.map(\.entry.text) == expected, name)
+            }
+            if let expected = item["resultText"]?.items.compactMap(\.string) {
+                let section = try #require(document.sections.first { $0.key == .results })
+                let words = AppWords.english(section.entries.first?.detail(.value) ?? "")
+                for text in expected { #expect(words.contains(text), name) }
             }
             guard let allergies = item["allergies"] else { continue }
             let section = try #require(document.sections.first { $0.key == .allergies })

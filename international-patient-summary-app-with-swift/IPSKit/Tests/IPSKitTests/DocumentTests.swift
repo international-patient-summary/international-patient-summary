@@ -418,7 +418,9 @@ import Testing
         let devices = try #require(document.sections.first { $0.key == .devices })
         #expect(devices.entries.first?.text == "Stent")
         let results = try #require(document.sections.first { $0.key == .results })
-        #expect(results.entries.contains { $0.detail(.value) == "9\u{00A0}mg" })
+        #expect(results.entries.contains {
+            $0.detail(.value).map(AppWords.english) == "9\u{00A0}mg; Empty: No readable value"
+        })
         #expect(results.entries.contains { $0.detail(.value) == "false" })
         #expect(results.entries.contains { $0.detail(.value) == "1\u{00A0}mg–5\u{00A0}mg" })
         #expect(results.entries.contains { $0.text == "?" })

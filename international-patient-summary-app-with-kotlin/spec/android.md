@@ -38,6 +38,7 @@ app/src/main/kotlin/io/github/internationalpatientsummary/app/
     Summary.kt           the model: Summary, PatientInfo, Section, Entry, Detail
     SummaryReader.kt     M-READ-2, M-VIEW-1..3, M-VIEW-5: Bundle -> Summary
     EntryReader.kt       M-VIEW-4: one entry as a row
+    AppWords.kt          M-I18N-1: the app's words within a value, marked for the reader's language
     Format.kt            M-VIEW-7: displayOf, statusOf, names, dates, ages, quantities
     Narrative.kt         M-VIEW-6: narrative as plain text
     People.kt            M-PEOPLE-1: which summaries are the same person

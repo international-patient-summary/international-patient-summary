@@ -113,6 +113,11 @@
         "description": "entry details including direct, inline and linked observation results with report conclusions, temporal precision and missing-link notices, plus onset and end, period bounds, consent decisions, vaccine forecasts and repeated interpretations"
       },
       {
+        "name": "AppWords",
+        "path": "app/src/main/kotlin/io/github/internationalpatientsummary/app/ips/AppWords.kt",
+        "description": "the app's own words within a document's value, and periods in the reader's language"
+      },
+      {
         "name": "Format",
         "path": "app/src/main/kotlin/io/github/internationalpatientsummary/app/ips/Format.kt",
         "description": "displayOf, names, strict dates and ages, exact-token quantities"

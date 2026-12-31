@@ -41,6 +41,7 @@ import io.github.internationalpatientsummary.app.ips.Section
 import io.github.internationalpatientsummary.app.ips.SectionState
 import io.github.internationalpatientsummary.app.ips.Summary
 import io.github.internationalpatientsummary.app.ui.CODE_WORDS
+import io.github.internationalpatientsummary.app.ui.appWords
 import io.github.internationalpatientsummary.app.ui.genderWord
 import io.github.internationalpatientsummary.app.ui.sectionTitle
 import io.github.internationalpatientsummary.app.ui.stateText
@@ -139,12 +140,15 @@ class OnePagePdf(
         bold(string(R.string.detail_line, string(R.string.document_status), codeWords(it))) to 0f
     }
 
-    private fun detailWords(detail: Detail): String = when (detail.kind) {
+    /** A detail line, with the app's own words within it in the reader's language. */
+    private fun detailWords(detail: Detail): String = appWords(context.resources, locale, markedWords(detail))
+
+    private fun markedWords(detail: Detail): String = when (detail.kind) {
         // Labelled, so two dosages never read as one instruction.
         DetailKind.NOT_TO_BE_GIVEN, DetailKind.NOT_TO_BE_DONE, DetailKind.DOSAGE, DetailKind.DOSAGE_INCOMPLETE,
         DetailKind.DOSE, DetailKind.LOT,
         DetailKind.ONSET, DetailKind.ABATEMENT, DetailKind.PERMIT, DetailKind.DENY, DetailKind.CONSENT,
-        DetailKind.REFERENCE_RANGE, DetailKind.INTERPRETATION -> {
+        DetailKind.REFERENCE_RANGE, DetailKind.INTERPRETATION, DetailKind.REACTION_SUBSTANCE, DetailKind.ACTIVITIES -> {
             val label = string(detailLabel(detail.kind))
             if (detail.value.isEmpty()) label else string(R.string.detail_line, label, isolate(detail.displayValue(locale)))
         }
@@ -166,12 +170,15 @@ class OnePagePdf(
         else -> isolate(detail.displayValue(locale))
     }
 
-    private fun rowText(row: PdfRow): CharSequence = when (row) {
+    private fun rowText(row: PdfRow, inBox: Boolean): CharSequence = when (row) {
         is PdfRow.Text -> isolate(row.text)
         is PdfRow.Item -> when (val entry = row.entry) {
             Entry.NotFound -> bold(string(R.string.entry_not_found))
             is Entry.Resolved -> {
-                val text = SpannableStringBuilder(bold(entry.text?.let(::isolate) ?: string(R.string.entry_no_concept, entry.resourceType)))
+                val name = entry.text?.let(::isolate) ?: string(R.string.entry_no_concept, entry.resourceType)
+                // The box says when what it lists is neither an allergy nor an alert (M-VIEW-1).
+                val other = inBox && !entry.isAllergyOrAlert
+                val text = SpannableStringBuilder(bold(if (other) string(R.string.alert_other_type, name) else name))
                 if (entry.unresolvedResults > 0) text.append("  ").append(bold(string(R.string.entry_not_found)))
                 val details = buildList {
                     if (entry.patientAsserted) add(string(R.string.entry_patient_stated))
@@ -203,9 +210,16 @@ class OnePagePdf(
                 add(string(R.string.identifier_line, isolate(system), isolate(identifier.value)))
             }
         }
+        val died = if (!patient.deceased) {
+            null
+        } else {
+            Format.date(patient.deceasedDate, locale)?.let { string(R.string.patient_deceased_on, isolate(it)) }
+                ?: string(R.string.patient_deceased)
+        }
         return listOfNotNull(
             bold(patient.name?.let(::isolate) ?: string(R.string.patient_unnamed)) to NAME_STEP,
             facts.takeIf { it.isNotEmpty() }?.let { it.joinToString("    ") to 0f },
+            died?.let { bold(it) to 0f },
             documentStatus(),
         )
     }
@@ -282,7 +296,7 @@ class OnePagePdf(
     ): Piece = when (block) {
         PdfBlock.AllergiesMissing -> piece(bold(string(R.string.alert_allergies_missing)), group, 1f, paint, false)
         is PdfBlock.Heading -> piece(bold(sectionName(block.section)), group, 2f, paint, true)
-        is PdfBlock.Row -> piece(rowText(block.row), group, base * 0.15f, paint, false)
+        is PdfBlock.Row -> piece(rowText(block.row, group == Group.BOX), group, base * 0.15f, paint, false)
         is PdfBlock.State -> piece(italic(stateWords(block.section)), group, 1f, paint, false)
         PdfBlock.SectionNotShown -> piece(italic(string(R.string.pdf_section_not_shown)), group, 1f, paint, false)
         is PdfBlock.More -> piece(italic(string(R.string.pdf_more, block.count)), group, 1f, paint, false)

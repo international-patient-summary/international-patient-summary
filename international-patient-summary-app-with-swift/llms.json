@@ -103,6 +103,11 @@
         "description": "none known, not recorded, unavailable, omitted"
       },
       {
+        "name": "AppWords",
+        "path": "IPSKit/Sources/IPSKit/AppWords.swift",
+        "description": "the app's own words within a document's value, and periods in the reader's language"
+      },
+      {
         "name": "Format",
         "path": "IPSKit/Sources/IPSKit/Format.swift",
         "description": "displayOf, names, strict dates and ages, exact-token quantities"

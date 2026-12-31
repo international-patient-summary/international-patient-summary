@@ -19,6 +19,7 @@ import io.github.internationalpatientsummary.app.ips.Entry
 import io.github.internationalpatientsummary.app.ips.Fixtures
 import io.github.internationalpatientsummary.app.ips.Paper
 import io.github.internationalpatientsummary.app.ips.PatientInfo
+import io.github.internationalpatientsummary.app.ips.SafetyDocument
 import io.github.internationalpatientsummary.app.ips.Section
 import io.github.internationalpatientsummary.app.ips.SectionKey
 import io.github.internationalpatientsummary.app.ips.SectionState
@@ -128,6 +129,19 @@ class OnePagePdfJvmTest {
         for (words in listOf(
             "Document status: Entered in error", "Do not give", "Dosage: One daily", "Entry not found in this document",
             "Penicillin rash", "Culture: No readable value; Preliminary",
+        )) {
+            assertTrue("$words in $page", words in page)
+        }
+    }
+
+    /** M-PDF-1: who has died, what the box may be missing, and a care plan's activities. */
+    @Test fun thePageSaysWhoHasDiedWhatTheBoxMayMissAndTheActivities() {
+        val (_, sink) = make("en-GB", SummaryReader.open(SafetyDocument.json.toByteArray(), 1))
+        val page = sink.words.toString().replace(Regex("[\\s\\p{Cf}\\p{Z}]+"), " ")
+        for (words in listOf(
+            "Deceased 2 Jan 2026", "Not an allergy or alert: Asthma", "Entry not found in this document",
+            "(Severe reaction)", "Reaction substance: Amoxicillin",
+            "Activities: Do not do: Running (Not started); Walking (Scheduled); Activities that could not be shown: 1",
         )) {
             assertTrue("$words in $page", words in page)
         }

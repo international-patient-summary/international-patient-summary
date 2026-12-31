@@ -51,6 +51,16 @@ class AgeTextTest {
         assertEquals("54 years", age("1972-05-01"))
     }
 
+    /** A dosage's period, "1 week", in the reader's words. */
+    @Test fun periodsAreWordedInTheReadersLanguage() {
+        val plain = { text: String -> text.replace(Regex("\\p{Z}"), " ") }
+        assertEquals("1 week", plain(periodWords("1", "wk", Locale.US)))
+        assertEquals("2 years", plain(periodWords("2", "a", Locale.US)))
+        assertEquals("8 heures", plain(periodWords("8", "h", Locale.FRANCE)))
+        assertEquals("1.5 wk", periodWords("1.5", "wk", Locale.US))
+        assertEquals("2 fortnight", periodWords("2", "fortnight", Locale.US))
+    }
+
     @Test fun theWordsFollowTheReadersLanguage() {
         // ICU sets a no-break space (or a narrow one) between a number and its unit.
         assertEquals("2 ans 1 mois", age("2024-10-23", Locale.FRANCE)?.replace(Regex("[\\u00a0\\u202f]"), " "))

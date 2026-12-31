@@ -220,6 +220,13 @@ Findings are numbered as in [the audit](../docs/audits/2026-12-31.md).
 - [x] 17, 35: fail on any console or log call in the sources; check the Keychain and file
       protection settings (`PrivacyLogTests`, `StoreProtectionTests`).
 - [ ] Have the new strings and their 64 translations reviewed, the clinical wording first.
-- [ ] CarePlan activities are not shown, so a prohibited activity is not either.
-- [ ] Repeating timings, rates and maximum doses are not worded ("Dosage not shown in full").
-- [ ] A component with a name and no value is still left out of a result.
+- [x] CarePlan activities are shown with their status, refused ones as "Do not give" or "Do not do"
+      and never trimmed, and unreadable ones counted (M-VIEW-4).
+- [x] Frequency, period, "when" and "as needed" are worded (M-VIEW-4, AU10).
+- [x] A component with a name and no value is named (M-VIEW-4).
+- [x] The alert warns of unresolved and wrong-type Alerts and Allergies entries, and says the patient
+      has died (M-VIEW-1, AU3, AU18).
+- [x] Reaction severity and code-only interpretations are worded; a differing reaction substance is
+      shown (M-VIEW-4, AU37).
+- [ ] Rates, maximum doses and the rest of a repeating timing are not worded ("Dosage not shown in
+      full").

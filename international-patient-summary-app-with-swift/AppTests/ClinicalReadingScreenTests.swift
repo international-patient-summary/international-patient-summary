@@ -49,6 +49,67 @@ import Testing
         #expect(model.banner.flatMap(\.rows).contains(.alert(words)))
     }
 
+    /// A patient who has died, broken and mistyped safety entries, and a care plan.
+    private func safetyDocument() throws -> Document {
+        let section = { (code: String, refs: [String]) in
+            let entries = refs.map { #"{"reference":"urn:uuid:\#($0)"}"# }.joined(separator: ",")
+            return #"{"code":{"coding":[{"system":"http://loinc.org","code":"\#(code)"}]},"entry":[\#(entries)]}"#
+        }
+        let sections = [
+            section("48765-2", ["a", "gone", "c"]), section("18776-5", ["plan"]),
+        ].joined(separator: ",")
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+            {"fullUrl":"urn:uuid:c0","resource":{"resourceType":"Composition",
+             "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
+             "section":[\(sections)]}},
+            {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}],
+             "deceasedDateTime":"2026-01-02"}},
+            {"fullUrl":"urn:uuid:a","resource":{"resourceType":"AllergyIntolerance","code":{"text":"Penicillins"},
+             "criticality":"high","reaction":[{"substance":{"text":"Amoxicillin"},"severity":"severe"}]}},
+            {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Condition","code":{"text":"Asthma"}}},
+            {"fullUrl":"urn:uuid:plan","resource":{"resourceType":"CarePlan","status":"active","title":"Plan",
+             "activity":[{"detail":{"status":"not-started","doNotPerform":true,"code":{"text":"Running"}}},
+             {"reference":{"reference":"urn:uuid:none"}},
+             {"detail":{"code":{"text":"Walking"},"status":"scheduled"}}]}}
+            ]}
+            """
+        return try Document.open(Data(json.utf8)).get()
+    }
+
+    /// The words expected of each, in the app's language (English in the tests).
+    private func safetyWords() -> [String] {
+        let other = L10n.text("alerts.otherType", "Asthma")
+        let missing = L10n.text("detail.format", L10n.sectionTitle(.allergies), L10n.text("entry.unresolved"))
+        return [other, missing]
+    }
+
+    @Test func theScreenSaysWhoHasDiedAndWhatTheAlertMayMiss() throws {
+        let model = SummaryModel(document: try safetyDocument(), store: SummaryStore(saving: nil))
+        let banner = model.banner.flatMap(\.rows)
+        for words in safetyWords() { #expect(banner.contains(.alert(words)), "RR-1 \(words)") }
+        let died = L10n.text("banner.deceasedOn", formatFHIRDate("2026-01-02")!)
+        #expect(banner.contains(.fact(died, nil)), "RR-10")
+        let allergy = try #require(try safetyDocument().sections.first { $0.key == .allergies }?.entries.first)
+        let reaction = L10n.details(allergy).joined(separator: "\n")
+        #expect(reaction.contains("Reaction: (Severe reaction)"), "item 6: \(reaction)")
+        #expect(reaction.contains("Reaction substance: Amoxicillin"), "item 7: \(reaction)")
+        let plan = try #require(try safetyDocument().sections.first { $0.key == .planOfCare }?.entries.first)
+        let activities = L10n.details(plan).joined(separator: "\n")
+        #expect(activities.contains(
+            "Activities: Do not do: Running (Not started); Walking (Scheduled); Activities that could not be shown: 1"),
+            "\(activities)")
+    }
+
+    @Test func thePDFSaysWhoHasDiedAndWhatTheBoxMayMiss() throws {
+        let pdf = SummaryPDF.make(try safetyDocument())
+        let page = try #require(PDFDocument(data: pdf.data)?.string).replacingOccurrences(of: "\n", with: " ")
+        #expect(page.contains(L10n.text("banner.deceasedOn", formatFHIRDate("2026-01-02")!)), "RR-10")
+        #expect(page.contains(L10n.text("alerts.otherType", "Asthma")), "RR-1")
+        #expect(page.contains("Do not do: Running"), "02")
+        #expect(page.contains("Severe reaction"), "item 6")
+    }
+
     @Test func thePDFNamesTheStatusTheMissingEntriesAndTheirNarratives() throws {
         let pdf = SummaryPDF.make(try document())
         let page = try #require(PDFDocument(data: pdf.data)?.string)

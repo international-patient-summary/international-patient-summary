@@ -26,7 +26,10 @@ class ClinicalReadingTest {
     private fun kinds(entry: Entry.Resolved) = entry.details.map { it.kind.name }
 
     private fun dosages(entry: Entry.Resolved) =
-        entry.details.filter { it.kind.name.startsWith("DOSAGE") }.map { "${it.kind.name} ${it.value}" }
+        entry.details.filter { it.kind.name.startsWith("DOSAGE") }.map { "${it.kind.name} ${AppWords.english(it.value)}" }
+
+    private fun words(entry: Entry.Resolved, kind: DetailKind) =
+        entry.details.filter { it.kind == kind }.map { AppWords.english(it.value) }
 
     private fun value(entry: Entry.Resolved) = entry.details.single { it.kind == DetailKind.VALUE }.value
 
@@ -64,7 +67,7 @@ class ClinicalReadingTest {
             dosages(first),
         )
         assertEquals(
-            listOf("DOSAGE 5\u00a0mg", "DOSAGE_INCOMPLETE ", "DOSAGE_INCOMPLETE ", "DOSAGE Then stop"),
+            listOf("DOSAGE 5\u00a0mg, 1 times every 1 week", "DOSAGE_INCOMPLETE ", "DOSAGE Then stop"),
             dosages(second),
         )
     }
@@ -105,6 +108,67 @@ class ClinicalReadingTest {
         assertEquals(
             listOf("Instant", "Issued", "Old", "Vague"),
             results.others.map { ((it as PdfRow.Item).entry as Entry.Resolved).text },
+        )
+    }
+
+    @Test fun theDateOfDeathIsRead() {
+        val bytes = String(Fixtures.bundle("")).replace(""""id":"p1",""", """"id":"p1","deceasedDateTime":"2026-01-02",""")
+        val patient = SummaryReader.open(bytes.toByteArray(), 1).patient!!
+        assertTrue(patient.deceased)
+        assertEquals("2026-01-02", patient.deceasedDate)
+    }
+
+    /** M-PDF-2: a care plan that says not to do something is never trimmed. */
+    @Test fun aRefusedActivityIsNeverTrimmed() {
+        val summary = read(
+            "18776-5",
+            """{"resourceType":"CarePlan","status":"completed","title":"Plan","activity":[{"detail":{"doNotPerform":true,"code":{"text":"Running"}}}]}""",
+        )
+        val section = OnePage.of(summary).sections.first { it.section.key == SectionKey.PLAN_OF_CARE }
+        assertEquals(1, section.mustShow.size)
+    }
+
+    /** Only a code of the standard system, or a bare one, that the app knows is put in words. */
+    @Test fun onlyKnownInterpretationCodesAreWorded() {
+        val system = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"
+        fun observation(coding: String) =
+            """{"resourceType":"Observation","code":{"text":"K"},"interpretation":[{"coding":[$coding]}]}"""
+        val rows = entries(
+            "30954-2",
+            observation("""{"system":"$system","code":"HH"}"""),
+            observation("""{"code":"L"}"""),
+            observation("""{"system":"http://example.org","code":"HH"}"""),
+            observation("""{"system":"$system","code":"ZZ"}"""),
+            observation("""{"system":"$system","code":"H","display":"Very high"}"""),
+        )
+        assertEquals(
+            listOf(
+                listOf("Critically high"), listOf("Low"), listOf("${Format.systemLabel("http://example.org")}|HH"),
+                listOf("${Format.systemLabel(system)}|ZZ"), listOf("Very high"),
+            ),
+            rows.map { words(it, DetailKind.INTERPRETATION) },
+        )
+    }
+
+    @Test fun aComponentWithNoValueIsNamed() {
+        val row = entries(
+            "8716-3",
+            """{"resourceType":"Observation","code":{"text":"BP"},"component":[{"code":{"text":"Systolic"},"valueInteger":150},{"code":{"text":"Diastolic"}}]}""",
+        ).single()
+        assertEquals(listOf("Systolic: 150; Diastolic: No readable value"), words(row, DetailKind.VALUE))
+    }
+
+    @Test fun aReactionsSubstanceIsNotSaidTwice() {
+        val rows = entries(
+            "48765-2",
+            """{"resourceType":"AllergyIntolerance","code":{"text":"Latex"},"reaction":[{"substance":{"text":"latex"},"manifestation":[{"text":"Rash"}]}]}""",
+            """{"resourceType":"AllergyIntolerance","reaction":[{"substance":{"text":"Penicillin"},"manifestation":[{"text":"Rash"}]}]}""",
+            """{"resourceType":"AllergyIntolerance","code":{"text":"Nuts"},"reaction":[{"substance":{"text":"Peanut"}}]}""",
+        )
+        assertEquals(listOf(listOf("Rash"), listOf("Rash"), emptyList()), rows.map { words(it, DetailKind.REACTIONS) })
+        assertEquals(
+            listOf(emptyList(), emptyList(), listOf("Peanut")),
+            rows.map { words(it, DetailKind.REACTION_SUBSTANCE) },
         )
     }
 

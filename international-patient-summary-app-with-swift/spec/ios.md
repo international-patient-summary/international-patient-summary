@@ -28,6 +28,7 @@ IPSKit/                    Swift package, no UIKit (spec §3, §4.2 readers)
     Document.swift         M-READ-1/2, M-VIEW-1..6: Document, Section, Entry
     Sections.swift         M-READ-3: SectionKey registry
     Absent.swift           M-VIEW-5: SectionState rules
+    AppWords.swift         M-I18N-1: the app's words within a value, marked for the reader's language
     Format.swift           M-VIEW-7: displayOf, names, dates, ages, quantities
     Narrative.swift        M-VIEW-6: narrative as plain text
     DocumentFile.swift     readDocumentFile: size first, then bytes (Import and drop)

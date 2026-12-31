@@ -107,6 +107,31 @@ class AppScreensTest {
         }
     }
 
+    /** M-VIEW-1, M-VIEW-4: who has died, what the alert may be missing, and a care plan's activities. */
+    @Test fun aSummarySaysWhoHasDiedWhatTheAlertMayMissAndTheActivities() {
+        val send = android.content.Intent(context, MainActivity::class.java)
+            .setAction(android.content.Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(android.content.Intent.EXTRA_TEXT, io.github.internationalpatientsummary.app.ips.SafetyDocument.json)
+        ActivityScenario.launch<MainActivity>(send).use {
+            val line = { label: Int, value: String -> text(R.string.detail_line, text(label), value) }
+            val alert = { words: String -> hasContentDescription(words, substring = true) }
+            waitFor(alert(text(R.string.alert_high_criticality, "Penicillins")), 1)
+            waitFor(alert(text(R.string.alert_other_type, "Asthma")), 1)
+            waitFor(alert(line(R.string.section_allergies, text(R.string.entry_not_found))), 1)
+            val died = io.github.internationalpatientsummary.app.ips.Format.date(
+                "2026-01-02", context.resources.configuration.locales[0],
+            )!!
+            waitFor(hasText(text(R.string.patient_deceased_on, died), substring = true), 1)
+            val severe = "(${text(R.string.severity_severe)})"
+            waitFor(hasText(line(R.string.detail_reactions, severe), substring = true), 1)
+            waitFor(hasText(line(R.string.detail_reaction_substance, "Amoxicillin"), substring = true), 1)
+            val refused = "${text(R.string.detail_not_to_be_done)}: Running (${text(R.string.code_not_started)})"
+            val walking = "Walking (${text(R.string.code_scheduled)})"
+            val activities = "$refused; $walking; ${text(R.string.activity_not_shown, "1")}"
+            waitFor(hasText(line(R.string.detail_activities, activities), substring = true), 1)
+        }
+    }
+
     private fun loadExamples() {
         compose.onNodeWithText(text(R.string.action_examples)).performClick()
         waitFor(isSelectable(), 5)

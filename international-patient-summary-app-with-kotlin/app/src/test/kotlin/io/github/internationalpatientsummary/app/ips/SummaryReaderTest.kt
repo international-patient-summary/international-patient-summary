@@ -228,8 +228,8 @@ class SummaryReaderTest {
         val entries = section.entries.map { it as Entry.Resolved }
         assertEquals(listOf("Test peanut", "No known food allergy"), entries.map { it.text })
         assertEquals(
-            "Test hives (severe); Test itch (mild)",
-            entries.first().details.first { it.kind == DetailKind.REACTIONS }.value,
+            "Test hives (Severe reaction); Test itch (Mild reaction)",
+            AppWords.english(entries.first().details.first { it.kind == DetailKind.REACTIONS }.value),
         )
     }
 
@@ -353,7 +353,11 @@ class SummaryReaderTest {
         """.trimIndent().toByteArray()
         val summary = SummaryReader.open(bytes, 1)
         val allergy = summary.sections.first { it.key == SectionKey.ALLERGIES }.entries.single() as Entry.Resolved
-        assertTrue(allergy.details.any { it.kind == DetailKind.REACTIONS && it.value == "Hives, Swelling (severe)" })
+        assertTrue(
+            allergy.details.any {
+                it.kind == DetailKind.REACTIONS && AppWords.english(it.value) == "Hives, Swelling (Severe reaction)"
+            },
+        )
         val plan = summary.sections.first { it.key == SectionKey.PLAN_OF_CARE }.entries.single() as Entry.Resolved
         assertEquals("Influenza", plan.text)
         val values = summary.sections.first { it.key == SectionKey.RESULTS }.entries

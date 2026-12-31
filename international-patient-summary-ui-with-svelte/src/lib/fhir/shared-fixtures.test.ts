@@ -40,6 +40,11 @@ interface Case {
 	resultRanges?: string[];
 	dosageLines?: string[][];
 	dosageIncomplete?: boolean[];
+	activities?: string[];
+	reactionSubstances?: string;
+	unresolvedSafety?: Record<string, number>;
+	otherSafetyEntries?: string[];
+	resultText?: string[];
 	devices?: string[];
 	allergies?: {
 		state: string;
@@ -245,10 +250,52 @@ describe.each(cases)('$name', (item) => {
 						.filter(Boolean)
 						.join(', ')
 						.replace(/[\u{2066}-\u{2069}]/gu, '')
+						.replaceAll('\xa0', ' ')
 						.replaceAll(`, ${unshown}`, '')
 				)
 			).toEqual(item.dosageLines!.map((lines) => lines.join('; ')));
 			expect(worded.map((w) => w.partial === true)).toEqual(item.dosageIncomplete);
+		});
+
+	const plain = (words: string | undefined) =>
+		words?.replace(/[\u{2066}-\u{2069}]/gu, '').replaceAll('\xa0', ' ');
+
+	if (item.activities)
+		it("names a care plan's activities", () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'planOfCare')!;
+			expect(
+				sectionModels(section, doc, context()).map((row) =>
+					plain(row.fields.find((f) => f.key === 'activities')?.value)
+				)
+			).toEqual(item.activities);
+		});
+
+	if (item.reactionSubstances)
+		it("shows a reaction's substance beside the allergy's own name", () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'allergies')!;
+			const { container } = render(EntryList, { section, doc, title: 'allergies' });
+			expect(plain(container.textContent ?? undefined)).toContain(item.reactionSubstances);
+		});
+
+	if (item.unresolvedSafety || item.otherSafetyEntries)
+		it('says what the alerts and allergies may be missing', () => {
+			const doc = buildDocument(bundle);
+			for (const [key, count] of Object.entries(item.unresolvedSafety ?? {}))
+				expect(doc.sections.find((s) => s.key === key)!.unresolved).toHaveLength(count);
+			const { container } = render(PatientBanner, { doc });
+			const words = plain(container.querySelector('.patient-danger')?.textContent ?? undefined);
+			for (const title of item.otherSafetyEntries ?? []) expect(words).toContain(title);
+		});
+
+	if (item.resultText)
+		it('names a component with no value and words a code-only interpretation', () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'results')!;
+			const { container } = render(EntryList, { section, doc, title: 'results' });
+			const words = plain(container.textContent ?? undefined);
+			for (const text of item.resultText!) expect(words).toContain(text);
 		});
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {

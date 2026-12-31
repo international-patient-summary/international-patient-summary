@@ -41,7 +41,8 @@ import Testing
         #expect(section.state == .known)
         #expect(section.entries.map(\.text) == ["Test peanut", "No known food allergy"])
         let reactions = section.entries.first?.details.filter { $0.kind == .reaction }
-        #expect(reactions?.map(\.value) == ["Test hives (severe)", "Test itch (mild)"])
+        #expect(reactions?.map { AppWords.english($0.value) }
+            == ["Test hives (Severe reaction)", "Test itch (Mild reaction)"])
     }
 
     @Test func aPatientAndAnAllergyContainedInTheCompositionResolve() throws {

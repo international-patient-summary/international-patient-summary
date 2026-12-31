@@ -43,6 +43,11 @@ Each case has:
 | `notToBeDone` | For each named section, whether each entry in order says it must not be given or done |
 | `resultNames`, `resultRanges` | Words that must appear among the first results row's values: each linked name, and each reference range |
 | `dosageLines`, `dosageIncomplete` | For each medication entry in order: its dosages in words, one line each, and whether any is not shown in full. The viewer joins one entry's lines with "; " |
+| `activities` | Each care plan's activities line in the plan of care section |
+| `reactionSubstances` | The first allergy's reaction substances, each with what it caused |
+| `unresolvedSafety` | How many entries of the `allergies` and `alerts` sections cannot be found |
+| `otherSafetyEntries` | The names of entries in those sections that are neither an allergy nor an alert, which the banner names |
+| `resultText` | Words that must appear in the first results row's values |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while
 the mobile apps open it with no patient (mobile spec M-READ-1). A contained subject is

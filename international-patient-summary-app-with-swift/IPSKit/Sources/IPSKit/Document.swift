@@ -231,8 +231,28 @@ public struct Document: Sendable, Identifiable {
     public var patientName: String? { formatHumanName(patient?["name"]) }
     public var birthDate: String? { patient?["birthDate"]?.text }
     public var gender: String? { patient?["gender"]?.text }
-    public var isDeceased: Bool {
-        patient?["deceasedBoolean"]?.bool == true || patient?["deceasedDateTime"]?.text != nil
+    /// The date of death as the document writes it (M-VIEW-1).
+    public var deceasedDate: String? { patient?["deceasedDateTime"]?.text }
+    public var isDeceased: Bool { patient?["deceasedBoolean"]?.bool == true || deceasedDate != nil }
+
+    private var safetySections: [(key: SectionKey, entries: [Entry])] {
+        sections.compactMap { section in
+            guard let key = section.key, key == .allergies || key == .alerts else { return nil }
+            return (key, section.entries)
+        }
+    }
+
+    /// Entries of Alerts and Allergies that cannot be found: each may be an allergy or an alert (M-VIEW-1).
+    public var unresolvedSafetySections: [SectionKey] {
+        safetySections.flatMap { key, entries in entries.filter { !$0.resolved }.map { _ in key } }
+    }
+
+    /// What those sections list that is neither an allergy nor an alert (M-VIEW-1).
+    public var otherSafetyEntries: [(section: SectionKey, entry: Entry)] {
+        safetySections.flatMap { key, entries in
+            entries.filter { $0.resolved && !$0.isAllergyOrAlert }
+                .map { (key, $0) }
+        }
     }
 
     /// Identifiers as (type or system label, value). Matching still uses the original system.
@@ -362,11 +382,13 @@ private extension JSON {
 public enum DetailKind: String, Sendable, CaseIterable {
     /// `doNotPerform`, said as the label alone (M-VIEW-4).
     case notToBeGiven, notToBeDone
-    case status, verification, type, criticality, reaction, dosage
+    case status, verification, type, criticality, reaction, reactionSubstance, dosage
     /// A dosage that cannot be worded in full, said as the label alone.
     case dosageIncomplete
     case onset, abatement, effective, occurrence, recorded
     case value, interpretation, referenceRange, dose, lot, permit, deny, consent
+    /// A care plan's activities.
+    case activities
 
     /// Whether the value is a FHIR code the app may put in words ("active").
     public var isCode: Bool { [.status, .verification, .type, .criticality].contains(self) }
@@ -442,7 +464,14 @@ public struct Entry: Sendable {
     public let criticality: String?
     public let isInactiveOrRefuted: Bool
     /// An order not to give or not to do something (`doNotPerform`).
-    public var isProhibition: Bool { details.contains { $0.kind == .notToBeGiven || $0.kind == .notToBeDone } }
+    /// What Alerts and Allergies are to list.
+    public var isAllergyOrAlert: Bool { resourceType == "AllergyIntolerance" || resourceType == "Flag" }
+
+    /// A care plan's too, when an activity of it says so.
+    public var isProhibition: Bool {
+        refusesActivity || details.contains { $0.kind == .notToBeGiven || $0.kind == .notToBeDone }
+    }
+    private let refusesActivity: Bool
     /// The entry's own date as the document writes it (ISO 8601), for "most recent
     /// first" (M-PDF-2): effective, occurrence, performed, onset, timing, or date.
     public let date: String?
@@ -460,6 +489,7 @@ public struct Entry: Sendable {
         self.resourceType = resourceType
         self.text = text
         self.details = details
+        refusesActivity = false
         self.resultValues = resultValues
         self.resolved = resolved
         unresolvedResults = 0
@@ -566,18 +596,29 @@ public struct Entry: Sendable {
         add(.verification, verificationCode ?? displayOf(r["verificationStatus"]))
         add(.criticality, criticality)
         if type == "AllergyIntolerance" { add(.type, r["type"]?.text) }
+        var substances: [String] = []
+        let severities = Set((r["reaction"]?.items ?? []).map { $0["severity"]?.text })
         for reaction in r["reaction"]?.items ?? [] {
             let manifestations = (reaction["manifestation"]?.items ?? []).compactMap(displayOf)
-            let manifestation = manifestations.isEmpty ? nil : manifestations.joined(separator: ", ")
-            let severity = reaction["severity"]?.text
-            add(.reaction, [manifestation, severity.map { "(\($0))" }].compactMap { $0 }.joined(separator: " "))
+            let words = manifestations.isEmpty ? nil : manifestations.joined(separator: ", ")
+            let severity = reaction["severity"]?.text.map { AppWords.token("severity", $0) }
+            add(.reaction, [words, severity.map { "(\($0))" }].compactMap { $0 }.joined(separator: " "))
+            // The substance, unless it is what already names the allergy, with what it caused.
+            if let substance = displayOf(reaction["substance"]), substance.lowercased() != text.lowercased() {
+                let caused = words ?? (severities.count > 1 ? severity : nil)
+                substances.append(caused.map { "\(substance) (\($0))" } ?? substance)
+            }
         }
+        add(.reactionSubstance, substances.isEmpty ? nil : substances.joined(separator: "; "))
         // Each dosage on its own line, so parts of two are never mixed (M-VIEW-4).
         for dosage in r["dosage"]?.items ?? r["dosageInstruction"]?.items ?? [] {
             let (words, complete) = Self.words(ofDosage: dosage)
             add(.dosage, words)
             if !complete { details.append((.dosageIncomplete, "")) }
         }
+        let activities = type == "CarePlan" ? Self.activities(entry, index: index) : (words: nil, refuses: false)
+        add(.activities, activities.words)
+        refusesActivity = activities.refuses
         add(.onset, Self.timing(r, "onset"))
         add(.abatement, Self.timing(r, "abatement"))
         let effective = formatFHIRDate(r["effectiveDateTime"]?.text) ?? Self.periodText(r["effectivePeriod"])
@@ -619,8 +660,8 @@ public struct Entry: Sendable {
         }
         var complete = dosage.hasOnly([
             "id", "sequence", "doseAndRate", "route", "site", "method", "timing", "additionalInstruction",
-            "patientInstruction", "asNeededBoolean",
-        ]) && dosage["asNeededBoolean"]?.bool != true
+            "patientInstruction", "asNeededBoolean", "asNeededCodeableConcept",
+        ])
         var parts: [String] = []
         func add(_ node: JSON?, _ words: String?) {
             guard node != nil else { return }
@@ -637,14 +678,85 @@ public struct Entry: Sendable {
             add(amount["doseRange"], formatRange(amount["doseRange"]))
         }
         add(dosage["route"], displayOf(dosage["route"]))
-        if let timing = dosage["timing"] {
-            if !timing.hasOnly(["id", "code"]) { complete = false }
-            add(timing["code"], displayOf(timing["code"]))
+        // How often, when in the day, and whether as needed, as the web viewer words them.
+        let timing = dosage["timing"]
+        if let timing, !timing.hasOnly(["id", "code", "repeat"]) { complete = false }
+        let repeating = timing?["repeat"]
+        if let repeating, !repeating.hasOnly(["id", "frequency", "period", "periodUnit", "when"]) { complete = false }
+        let timingCode = displayOf(timing?["code"])
+        add(timing?["code"], timingCode)
+        // A timing code already says how often.
+        let often = ["frequency", "period", "periodUnit"].contains { repeating?[$0] != nil }
+        if timingCode == nil, often {
+            let nonzero = { (value: JSON?) in value?.number.flatMap { Double($0) == 0 ? nil : $0 } }
+            // With no frequency it is once in the period.
+            let count = repeating?["frequency"] == nil ? "1" : nonzero(repeating?["frequency"])
+            if let count, let period = nonzero(repeating?["period"]), let unit = repeating?["periodUnit"]?.text {
+                parts.append(AppWords.token("frequency", count, period, unit))
+            } else {
+                complete = false
+            }
+        }
+        let when = (repeating?["when"]?.items ?? []).compactMap(\.text)
+        add(repeating?["when"], when.isEmpty ? nil : when.joined(separator: ", "))
+        let reason = displayOf(dosage["asNeededCodeableConcept"])
+        if dosage["asNeededCodeableConcept"] != nil, reason == nil { complete = false }
+        if let flag = dosage["asNeededBoolean"], flag.bool == nil { complete = false }
+        if let reason {
+            parts.append("\(AppWords.token("asNeeded")) (\(reason))")
+        } else if dosage["asNeededBoolean"]?.bool == true {
+            parts.append(AppWords.token("asNeeded"))
         }
         for key in ["site", "method"] { add(dosage[key], displayOf(dosage[key])) }
         for instruction in dosage["additionalInstruction"]?.items ?? [] { add(instruction, displayOf(instruction)) }
         add(dosage["patientInstruction"], instruction)
         return (parts.isEmpty ? nil : parts.joined(separator: ", "), complete)
+    }
+
+    /// A care plan's activities, each with its status; a refused one says so first. One that
+    /// cannot be named is counted (M-VIEW-4).
+    private static func activities(_ plan: Document.BundleIndex.IndexedEntry, index: Document.BundleIndex)
+        -> (words: String?, refuses: Bool)
+    {
+        var lines: [String] = []
+        var unread = 0
+        var refuses = false
+        for activity in plan.resource["activity"]?.items ?? [] {
+            let detail = activity["detail"]
+            let reference = activity["reference"]
+            let hit = detail == nil ? index.resolveEntry(reference?["reference"]?.string, from: plan) : nil
+            let target = detail ?? hit?.resource
+            // What a reference points to but cannot be found may itself be a refusal.
+            let lost = target == nil && reference != nil
+            let medication = index.resolveEntry(
+                target?["medicationReference"]?["reference"]?.string, from: hit ?? plan)?.resource
+            let inline = target?["medicationCodeableConcept"]
+            let medicine = displayOf(inline) != nil ? inline
+                : medication?["resourceType"]?.string == "Medication" ? medication?["code"] : nil
+            let name =
+                displayOf(target?["code"]) ?? displayOf(medicine) ?? target?["description"]?.text
+                ?? displayOf(target?["productCodeableConcept"]) ?? target?["productReference"]?["display"]?.text
+                ?? reference?["display"]?.text
+            let refused = target?["doNotPerform"]?.bool == true
+            guard name != nil || refused else {
+                unread += 1
+                continue
+            }
+            refuses = refuses || refused
+            var line = name ?? AppWords.token("notStated")
+            if refused {
+                let isMedicine =
+                    target?["productCodeableConcept"] != nil || target?["productReference"] != nil
+                    || target?["kind"]?.string == "MedicationRequest"
+                    || target?["resourceType"]?.string == "MedicationRequest"
+                line = AppWords.token(isMedicine ? "doNotGive" : "doNotDo") + ": " + line
+            }
+            if let status = target?["status"]?.text { line += " (\(AppWords.token("status", status)))" }
+            if lost { line += " (\(AppWords.token("partNotRead")))" }
+            lines.append(line)
+        }
+        if unread > 0 { lines.append(AppWords.token("activitiesNotShown", String(unread))) }
+        return (lines.isEmpty ? nil : lines.joined(separator: "; "), refuses)
     }
 
     private static func forecasts(_ resource: JSON) -> String? {
@@ -685,7 +797,16 @@ public struct Entry: Sendable {
     }
 
     private static func interpretations(_ node: JSON) -> String? {
-        let labels = (node["interpretation"]?.items ?? []).compactMap(displayOf)
+        let labels = (node["interpretation"]?.items ?? []).compactMap { concept -> String? in
+            // A code with no words of the document's own is put in the app's words.
+            let worded = concept["text"]?.text != nil
+                || concept["coding"]?.items.contains { $0["display"]?.text != nil } == true
+            let system = "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"
+            if !worded, let code = fhirStatusCode(concept, system: system), AppWords.interpretations[code] != nil {
+                return AppWords.token("interpretation", code)
+            }
+            return displayOf(concept)
+        }
         return labels.isEmpty ? nil : labels.joined(separator: "; ")
     }
 
@@ -716,10 +837,11 @@ public struct Entry: Sendable {
             var hasComponent = false
             for component in node["component"]?.items ?? [] {
                 let parts = [observationValue(of: component), interpretations(component)].compactMap { $0 }
-                guard !parts.isEmpty else { continue }
-                hasComponent = true
-                let value = parts.joined(separator: " ")
                 let label = displayOf(component["code"])
+                // A named component with no value is still named (M-VIEW-4).
+                guard !parts.isEmpty || label != nil else { continue }
+                hasComponent = true
+                let value = parts.isEmpty ? AppWords.token("noValue") : parts.joined(separator: " ")
                 measures.append(.init(text: label.map { "\($0): \(value)" } ?? value, ranges: ranges(of: component)))
             }
             let status = linked ? node["status"]?.text.flatMap { $0 == "final" ? nil : $0 } : nil

@@ -29,6 +29,8 @@ data class PatientInfo(
     val gender: String?,
     val identifiers: List<IdentifierLabel>,
     val deceased: Boolean = false,
+    /** The date of death as written, when the document gives one. */
+    val deceasedDate: String? = null,
 )
 
 /**
@@ -42,9 +44,17 @@ data class DocumentInfo(val title: String?, val date: String?, val authors: List
     val statusToShow: String? get() = status?.takeUnless { it == "final" }
 }
 
-/** The banner alert (M-VIEW-1): high-criticality allergies, or the allergies section is missing. */
-data class AllergyAlert(val sectionMissing: Boolean, val highCriticality: List<Entry.Resolved>) {
-    val isEmpty: Boolean get() = !sectionMissing && highCriticality.isEmpty()
+/**
+ * The banner alert (M-VIEW-1): high-criticality allergies, or the allergies section is missing; and
+ * what Alerts and Allergies list that cannot be found or is neither.
+ */
+data class AllergyAlert(
+    val sectionMissing: Boolean,
+    val highCriticality: List<Entry.Resolved>,
+    val unresolved: List<SectionKey> = emptyList(),
+    val others: List<Entry.Resolved> = emptyList(),
+) {
+    val isEmpty: Boolean get() = !sectionMissing && highCriticality.isEmpty() && unresolved.isEmpty() && others.isEmpty()
 }
 
 data class Section(
@@ -72,13 +82,19 @@ sealed interface Entry {
         /** Missing or wrong-type report and panel links in this row. */
         val unresolvedResults: Int = 0,
         val patientAsserted: Boolean = false,
+        /** A care plan with an activity not to be given or done. */
+        val refusesActivity: Boolean = false,
     ) : Entry {
+        /** What Alerts and Allergies are to list. */
+        val isAllergyOrAlert: Boolean get() = resourceType == "AllergyIntolerance" || resourceType == "Flag"
+
         /** An allergy without a name still raises the alert. */
         val alertName: String get() = text ?: resourceType
 
         /** An order not to give or not to do something (`doNotPerform`). */
         val isProhibition: Boolean
-            get() = details.any { it.kind == DetailKind.NOT_TO_BE_GIVEN || it.kind == DetailKind.NOT_TO_BE_DONE }
+            get() = refusesActivity ||
+                details.any { it.kind == DetailKind.NOT_TO_BE_GIVEN || it.kind == DetailKind.NOT_TO_BE_DONE }
 
         /** Individual result parts with per-observation patient attribution (M-VIEW-4). */
         val resultValues: List<ResultValue>
@@ -92,11 +108,14 @@ sealed interface Entry {
 enum class DetailKind {
     /** `doNotPerform`, said as the label alone (M-VIEW-4). */
     NOT_TO_BE_GIVEN, NOT_TO_BE_DONE,
-    STATUS, CRITICALITY, TYPE, REACTIONS, DOSAGE,
+    STATUS, CRITICALITY, TYPE, REACTIONS, REACTION_SUBSTANCE, DOSAGE,
     /** A dosage that cannot be worded in full, said as the label alone. */
     DOSAGE_INCOMPLETE,
     DATE, ONSET, ABATEMENT, VALUE, INTERPRETATION,
     REFERENCE_RANGE, PERMIT, DENY, CONSENT, DOSE, LOT,
+
+    /** A care plan's activities. */
+    ACTIVITIES,
 }
 
 /** A value, or a labelled component, with its own reference ranges. */

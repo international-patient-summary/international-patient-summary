@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -209,6 +210,14 @@ private fun AlertBox(alert: AllergyAlert) {
                         val line = stringResource(R.string.alert_high_criticality, entry.alertName)
                         add(if (entry.patientAsserted) line + " · " + stringResource(R.string.entry_patient_stated) else line)
                     }
+                    alert.unresolved.forEach { key ->
+                        val missing = stringResource(R.string.entry_not_found)
+                        add(stringResource(R.string.detail_line, stringResource(sectionTitle(key)), missing))
+                    }
+                    alert.others.forEach { entry ->
+                        val name = entry.text ?: stringResource(R.string.entry_no_concept, entry.resourceType)
+                        add(stringResource(R.string.alert_other_type, name))
+                    }
                 }.joinToString("\n"),
                 kind = AlertKind.Error,
             )
@@ -243,6 +252,13 @@ private fun Banner(patient: PatientInfo?, relationship: Relationship) {
                 fontWeight = FontWeight.SemiBold,
             )
             relationshipLine()
+            if (patient.deceased) {
+                val died = Format.date(patient.deceasedDate, locale)
+                Text(
+                    died?.let { stringResource(R.string.patient_deceased_on, it) } ?: stringResource(R.string.patient_deceased),
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             Format.date(patient.birthDate, locale)?.let { born ->
                 val age = if (patient.deceased) null else Format.ageText(patient.birthDate, LocalDate.now(), locale)
                 Text(
@@ -381,8 +397,9 @@ private fun EntryRow(entry: Entry) {
                 }
                 entry.details.forEach { detail ->
                     val label = stringResource(detailLabel(detail.kind))
+                    val value = appWords(LocalResources.current, locale, detailValue(detail, locale))
                     Text(
-                        if (detail.value.isEmpty()) label else stringResource(R.string.detail_line, label, detailValue(detail, locale)),
+                        if (detail.value.isEmpty()) label else stringResource(R.string.detail_line, label, value),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

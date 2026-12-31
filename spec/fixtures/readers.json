@@ -5479,6 +5479,695 @@
 				false,
 				true
 			]
+		},
+		{
+			"name": "RR-4: a care plan's activities are named, with their status, refusals and how many could not be shown",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Plan of care",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "18776-5"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:plan"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:plan",
+						"resource": {
+							"resourceType": "CarePlan",
+							"status": "active",
+							"title": "Test plan",
+							"activity": [
+								{
+									"detail": {
+										"status": "scheduled",
+										"doNotPerform": true,
+										"code": {
+											"text": "Test running"
+										}
+									}
+								},
+								{
+									"detail": {
+										"status": "completed",
+										"code": {
+											"text": "Test walk"
+										}
+									}
+								},
+								{
+									"reference": {
+										"reference": "urn:uuid:scan"
+									}
+								},
+								{
+									"reference": {
+										"reference": "urn:uuid:gone"
+									}
+								},
+								{
+									"detail": {
+										"kind": "MedicationRequest",
+										"status": "not-started",
+										"doNotPerform": true,
+										"productCodeableConcept": {
+											"text": "Test drug"
+										}
+									}
+								},
+								{
+									"reference": {
+										"reference": "urn:uuid:missing",
+										"display": "Test diet"
+									}
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:scan",
+						"resource": {
+							"resourceType": "ServiceRequest",
+							"status": "revoked",
+							"doNotPerform": true,
+							"code": {
+								"text": "Test linked scan"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"activities": [
+				"Do not do: Test running (Scheduled); Test walk (Completed); Do not do: Test linked scan (Revoked); Do not give: Test drug (Not started); Test diet (Part of this entry could not be read); Activities that could not be shown: 1"
+			]
+		},
+		{
+			"name": "RR-6: a structured frequency, period, \"when\" and \"as needed\" are worded",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Medications",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										},
+										{
+											"reference": "urn:uuid:b"
+										},
+										{
+											"reference": "urn:uuid:d"
+										},
+										{
+											"reference": "urn:uuid:e"
+										},
+										{
+											"reference": "urn:uuid:f"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Test methotrexate"
+							},
+							"dosage": [
+								{
+									"doseAndRate": [
+										{
+											"doseQuantity": {
+												"value": 7.5,
+												"unit": "mg"
+											}
+										}
+									],
+									"timing": {
+										"repeat": {
+											"frequency": 1,
+											"period": 1,
+											"periodUnit": "wk"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:b",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Test steroid"
+							},
+							"dosage": [
+								{
+									"doseAndRate": [
+										{
+											"doseQuantity": {
+												"value": 10,
+												"unit": "mg"
+											}
+										}
+									],
+									"timing": {
+										"repeat": {
+											"when": [
+												"MORN"
+											]
+										}
+									}
+								},
+								{
+									"doseAndRate": [
+										{
+											"doseQuantity": {
+												"value": 5,
+												"unit": "mg"
+											}
+										}
+									],
+									"timing": {
+										"repeat": {
+											"when": [
+												"EVE"
+											]
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:d",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Test analgesic"
+							},
+							"dosage": [
+								{
+									"route": {
+										"text": "oral"
+									},
+									"timing": {
+										"repeat": {
+											"frequency": 2,
+											"period": 1,
+											"periodUnit": "d"
+										}
+									},
+									"asNeededBoolean": true
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:e",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Test antiemetic"
+							},
+							"dosage": [
+								{
+									"doseAndRate": [
+										{
+											"doseQuantity": {
+												"value": 5,
+												"unit": "mg"
+											}
+										}
+									],
+									"asNeededCodeableConcept": {
+										"text": "nausea"
+									}
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:f",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Test antibiotic"
+							},
+							"dosage": [
+								{
+									"timing": {
+										"repeat": {
+											"period": 8,
+											"periodUnit": "h",
+											"dayOfWeek": [
+												"mon"
+											]
+										}
+									}
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"dosageLines": [
+				[
+					"7.5 mg, 1 times every 1 week"
+				],
+				[
+					"10 mg, MORN",
+					"5 mg, EVE"
+				],
+				[
+					"oral, 2 times every 1 day, as needed"
+				],
+				[
+					"5 mg, as needed (nausea)"
+				],
+				[
+					"1 times every 8 hours"
+				]
+			],
+			"dosageIncomplete": [
+				false,
+				false,
+				false,
+				false,
+				true
+			]
+		},
+		{
+			"name": "a reaction's substance is shown beside the allergy's own name",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"code": {
+								"text": "Test penicillins"
+							},
+							"patient": {
+								"reference": "urn:uuid:p"
+							},
+							"reaction": [
+								{
+									"substance": {
+										"text": "Test amoxicillin"
+									},
+									"manifestation": [
+										{
+											"text": "Test hives"
+										}
+									],
+									"severity": "severe"
+								},
+								{
+									"substance": {
+										"text": "Test ampicillin"
+									},
+									"manifestation": [
+										{
+											"text": "Test itch"
+										}
+									],
+									"severity": "mild"
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"reactionSubstances": "Test amoxicillin (Test hives); Test ampicillin (Test itch)"
+		},
+		{
+			"name": "RR-1: an allergies entry that cannot be found or is not an allergy is said beside the alert",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										},
+										{
+											"reference": "urn:uuid:gone"
+										},
+										{
+											"reference": "urn:uuid:asthma"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"code": {
+								"text": "Test penicillin"
+							},
+							"criticality": "high",
+							"patient": {
+								"reference": "urn:uuid:p"
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:asthma",
+						"resource": {
+							"resourceType": "Condition",
+							"code": {
+								"text": "Test asthma"
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"unresolvedSafety": {
+				"allergies": 1
+			},
+			"otherSafetyEntries": [
+				"Test asthma"
+			]
+		},
+		{
+			"name": "a named component with no value and a code-only interpretation are worded",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Results",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:r",
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"status": "final",
+							"code": {
+								"text": "Panel"
+							},
+							"result": [
+								{
+									"reference": "urn:uuid:bp"
+								},
+								{
+									"reference": "urn:uuid:k"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:bp",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Blood pressure"
+							},
+							"component": [
+								{
+									"code": {
+										"text": "Systolic"
+									},
+									"valueQuantity": {
+										"value": 150,
+										"unit": "mm[Hg]"
+									}
+								},
+								{
+									"code": {
+										"text": "Diastolic"
+									}
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:k",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Potassium"
+							},
+							"valueQuantity": {
+								"value": 6.5,
+								"unit": "mmol/L"
+							},
+							"interpretation": [
+								{
+									"coding": [
+										{
+											"system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+											"code": "HH"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"resultText": [
+				"Diastolic",
+				"Critically high"
+			]
 		}
 	]
 }

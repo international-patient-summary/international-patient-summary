@@ -73,6 +73,11 @@ struct SummarySection: Equatable {
             let alert = L10n.text("alerts.highCriticality", entry.text)
             return SummaryRow.alert(entry.patientAsserted ? alert + " · " + L10n.text("entry.patientStated") : alert)
         }
+        // What may be an allergy or an alert, and is not among those above.
+        alerts += document.unresolvedSafetySections.map {
+            .alert(L10n.text("detail.format", L10n.sectionTitle($0), L10n.text("entry.unresolved")))
+        }
+        alerts += document.otherSafetyEntries.map { .alert(L10n.text("alerts.otherType", L10n.name($0.entry))) }
         if document.allergiesMissing { alerts.append(.alert(L10n.text("alerts.allergiesMissing"))) }
         if !alerts.isEmpty { banner.append(SummaryBlock(header: L10n.text("alerts.heading"), rows: alerts)) }
 
@@ -110,6 +115,7 @@ struct SummarySection: Equatable {
         var rows: [SummaryRow] = [
             .fact(document.patientName ?? L10n.text("banner.noName"), lines.isEmpty ? nil : lines.joined(separator: "\n"))
         ]
+        if let died = L10n.deceased(document) { rows.append(.fact(died, nil)) }
         rows += document.identifiers.map {
             .fact($0.value, $0.system.isEmpty ? L10n.text("banner.identifier") : $0.system)
         }

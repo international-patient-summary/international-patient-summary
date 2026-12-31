@@ -70,8 +70,9 @@ enum SummaryPDF {
         }
 
         /// One entry: its concept in bold, then its details joined with " · " (M-PDF-1).
-        private func entry(_ entry: Entry, size: Double, boxed: Bool = false) -> Block {
-            let line = NSMutableAttributedString(attributedString: text(isolate(L10n.name(entry)), size: size, bold: true))
+        private func entry(_ entry: Entry, size: Double, boxed: Bool = false, name: String? = nil) -> Block {
+            let line = NSMutableAttributedString(
+                attributedString: text(isolate(name ?? L10n.name(entry)), size: size, bold: true))
             let details = L10n.details(entry).map(isolate)
             if !details.isEmpty { line.append(text("  " + details.joined(separator: " · "), size: size)) }
             return Block(text: line, boxed: boxed, spaceBefore: size * 0.15)
@@ -112,6 +113,7 @@ enum SummaryPDF {
             }
             if document.patient == nil { identity.append(L10n.text("banner.unknownPatient")) }
             if !identity.isEmpty { blocks.append(Block(text: text(identity.joined(separator: " · "), size: base))) }
+            if let died = L10n.deceased(document) { blocks.append(Block(text: text(died, size: base, bold: true))) }
             if let status = L10n.documentStatus(document) {
                 blocks.append(Block(text: text(status, size: base, bold: true, color: Self.red)))
             }
@@ -134,7 +136,8 @@ enum SummaryPDF {
                     if item.resolved {
                         // Keep a marked absence because the section state lacks its source.
                         guard item.absent == nil || section.state == .known || item.patientAsserted else { continue }
-                        blocks.append(entry(item, size: base, boxed: true))
+                        let name = item.isAllergyOrAlert ? nil : L10n.text("alerts.otherType", L10n.name(item))
+                        blocks.append(entry(item, size: base, boxed: true, name: name))
                     } else {
                         blocks.append(note(L10n.text("entry.unresolved"), size: base, boxed: true))
                     }

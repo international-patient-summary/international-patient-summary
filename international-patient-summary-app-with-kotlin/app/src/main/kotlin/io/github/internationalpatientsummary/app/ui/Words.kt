@@ -2,16 +2,20 @@
 // through untouched; only the app's own words come from string resources.
 package io.github.internationalpatientsummary.app.ui
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.internationalpatientsummary.app.Problem
 import io.github.internationalpatientsummary.app.R
 import io.github.internationalpatientsummary.app.Relationship
+import io.github.internationalpatientsummary.app.ips.AppWords
 import io.github.internationalpatientsummary.app.ips.DetailKind
 import io.github.internationalpatientsummary.app.ips.Refusal
 import io.github.internationalpatientsummary.app.ips.Section
 import io.github.internationalpatientsummary.app.ips.SectionKey
 import io.github.internationalpatientsummary.app.ips.SectionState
+import io.github.internationalpatientsummary.app.ips.periodWords
+import java.util.Locale
 
 fun refusalText(refusal: Refusal): Int = when (refusal) {
     Refusal.TOO_LARGE -> R.string.refusal_too_large
@@ -104,6 +108,8 @@ fun detailLabel(kind: DetailKind): Int = when (kind) {
     DetailKind.PERMIT -> R.string.detail_permit
     DetailKind.DENY -> R.string.detail_deny
     DetailKind.CONSENT -> R.string.detail_consent
+    DetailKind.REACTION_SUBSTANCE -> R.string.detail_reaction_substance
+    DetailKind.ACTIVITIES -> R.string.detail_activities
 }
 
 /** FHIR codes the app puts in words (M-VIEW-7), the same set as the iOS app's `code.*`. */
@@ -126,6 +132,7 @@ val CODE_WORDS: Map<String, Int> = mapOf(
     "intolerance" to R.string.code_intolerance,
     "low" to R.string.code_low,
     "not-done" to R.string.code_not_done,
+    "not-started" to R.string.code_not_started,
     "not-taken" to R.string.code_not_taken,
     "on-hold" to R.string.code_on_hold,
     "preliminary" to R.string.code_preliminary,
@@ -138,6 +145,7 @@ val CODE_WORDS: Map<String, Int> = mapOf(
     "relapse" to R.string.code_relapse,
     "remission" to R.string.code_remission,
     "resolved" to R.string.code_resolved,
+    "scheduled" to R.string.code_scheduled,
     "stopped" to R.string.code_stopped,
     "unable-to-assess" to R.string.code_unable_to_assess,
     "unconfirmed" to R.string.code_unconfirmed,
@@ -147,6 +155,56 @@ val CODE_WORDS: Map<String, Int> = mapOf(
 /** A FHIR code in the interface's words ("active" -> "Active"); an unknown code as written. */
 @Composable
 fun codeText(code: String): String = CODE_WORDS[code]?.let { stringResource(it) } ?: code
+
+private val SEVERITY_WORDS: Map<String, Int> = mapOf(
+    "mild" to R.string.severity_mild,
+    "moderate" to R.string.severity_moderate,
+    "severe" to R.string.severity_severe,
+)
+
+/** The web viewer's interpretation words, the same set as [AppWords.INTERPRETATIONS]. */
+val INTERPRETATION_WORDS: Map<String, Int> = mapOf(
+    "N" to R.string.interpretation_n,
+    "A" to R.string.interpretation_a,
+    "AA" to R.string.interpretation_aa,
+    "H" to R.string.interpretation_h,
+    "HH" to R.string.interpretation_hh,
+    "HU" to R.string.interpretation_hu,
+    "L" to R.string.interpretation_l,
+    "LL" to R.string.interpretation_ll,
+    "LU" to R.string.interpretation_lu,
+    "POS" to R.string.interpretation_pos,
+    "NEG" to R.string.interpretation_neg,
+    "IND" to R.string.interpretation_ind,
+    "DET" to R.string.interpretation_det,
+    "ND" to R.string.interpretation_nd,
+    "U" to R.string.interpretation_u,
+    "D" to R.string.interpretation_d,
+    "B" to R.string.interpretation_b,
+    "W" to R.string.interpretation_w,
+    "S" to R.string.interpretation_s,
+    "R" to R.string.interpretation_r,
+    "I" to R.string.interpretation_i,
+)
+
+/** [value] with the app's own words in the reader's language (M-I18N-1). */
+fun appWords(resources: Resources, locale: Locale, value: String): String = AppWords.render(value) { key, arguments ->
+    val first = arguments.firstOrNull().orEmpty()
+    fun word(id: Int?) = id?.let(resources::getString) ?: first
+    when (key) {
+        "frequency" -> resources.getString(R.string.dosage_frequency, first, periodWords(arguments[1], arguments[2], locale))
+        "asNeeded" -> resources.getString(R.string.dosage_as_needed)
+        "severity" -> word(SEVERITY_WORDS[first])
+        "interpretation" -> word(INTERPRETATION_WORDS[first])
+        "status" -> word(CODE_WORDS[first])
+        "noValue" -> resources.getString(R.string.result_no_value)
+        "doNotGive" -> resources.getString(R.string.detail_not_to_be_given)
+        "doNotDo" -> resources.getString(R.string.detail_not_to_be_done)
+        "notStated" -> resources.getString(R.string.entry_not_stated)
+        "partNotRead" -> resources.getString(R.string.entry_part_not_read)
+        else -> resources.getString(R.string.activity_not_shown, first)
+    }
+}
 
 /** The words for a FHIR gender code, or null for a code the app does not know. */
 fun genderWord(code: String): Int? = when (code) {

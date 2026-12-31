@@ -7,6 +7,9 @@
 - Show a document status that is not final. Name linked results with no value, and keep their reference ranges.
 - Keep missing entries, with the section's narrative, in the PDF. Recognise a section by the first LOINC code the app knows.
 - Order entries by instants and issue dates.
+- Show a care plan's activities, and name a result component with no value.
+- Word a dosage's frequency, period, "when" and "as needed", reaction severity, a reaction's substance and code-only interpretations.
+- Warn beside the allergy alert of entries that cannot be found or are not allergies or alerts, and say when the patient has died.
 
 ## 0.2.9 — 2026-12-29
 

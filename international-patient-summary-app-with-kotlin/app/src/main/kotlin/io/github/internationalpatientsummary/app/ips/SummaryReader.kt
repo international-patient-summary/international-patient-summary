@@ -35,6 +35,7 @@ object SummaryReader {
             Section(it, it.loinc, null, SectionState.MISSING, emptyList(), null)
         }
         val allergies = sections.filter { it.key == SectionKey.ALLERGIES }
+        val safety = sections.filter { it.key == SectionKey.ALLERGIES || it.key == SectionKey.ALERTS }
         return Summary(
             id = id,
             bytes = bytes,
@@ -49,6 +50,12 @@ object SummaryReader {
             allergyAlert = AllergyAlert(
                 sectionMissing = allergies.isEmpty(),
                 highCriticality = allergies.flatMap { it.highCriticalityEntries },
+                unresolved = safety.flatMap { section ->
+                    section.entries.filter { it == Entry.NotFound }.map { section.key!! }
+                },
+                others = safety.flatMap { section ->
+                    section.entries.filterIsInstance<Entry.Resolved>().filterNot { it.isAllergyOrAlert }
+                },
             ),
         )
     }
@@ -70,6 +77,7 @@ object SummaryReader {
             IdentifierLabel(Format.systemLabel(system), value, Format.displayOf(identifier.field("type")), system)
         },
         deceased = patient.boolean("deceasedBoolean") == true || patient.text("deceasedDateTime") != null,
+        deceasedDate = patient.text("deceasedDateTime"),
     )
 
     /** The name of whoever a reference names: a person, a role, an organisation, a device. */

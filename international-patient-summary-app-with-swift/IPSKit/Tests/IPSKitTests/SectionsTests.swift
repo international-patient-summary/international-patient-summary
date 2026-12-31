@@ -132,7 +132,7 @@ import Testing
         #expect(entries[5].text == "Cat")
         #expect(entries[6].details.contains { $0.kind == .lot && $0.value == "L1" })
         #expect(entries[7].criticality == "high")
-        #expect(entries[7].details.contains { $0.kind == .reaction && $0.value == "Hives (severe)" })
+        #expect(entries[7].details.contains { $0.kind == .reaction && AppWords.english($0.value) == "Hives (Severe reaction)" })
         #expect(entries[8].text == "Condition")
     }
 

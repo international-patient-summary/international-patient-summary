@@ -39,9 +39,11 @@
   - Paper: US Letter when the app's language and region are US English
     (en-US), A4 otherwise.
   - A header with the patient's name, birth date and age, gender, and
-    first identifier; a box headed "Alerts and allergies" with the Alerts
+    first identifier, and that the patient has died, with the date when
+    given (M-VIEW-1); a box headed "Alerts and allergies" with the Alerts
     section's entries, then every allergy and intolerance (substance,
-    criticality, reactions), and the missing-allergies notice of M-VIEW-1
+    criticality, reactions, reaction substances), each entry there of
+    another type named as "Not an allergy or alert", and the missing-allergies notice of M-VIEW-1
     when the document has no allergies section (each allergy shows its own
     criticality, so the banner's high-criticality line is not repeated);
     then the sections in this order: medications, problems,
@@ -78,8 +80,8 @@
   with "Section present — not shown on this one-page summary". The
   patient's identity, alerts, allergies and current medications (status
   active, intended, on-hold or draft) are never trimmed, and nor is an entry
-  that says "Do not give" or "Do not do" (M-VIEW-4), which is not a current
-  medication. Every section,
+  that says "Do not give" or "Do not do", or a care plan with such an
+  activity (M-VIEW-4), which is not a current medication. Every section,
   including Plan of Care, keeps current MedicationStatement and
   MedicationRequest entries with their complete dose text. Only the other
   entries outside the safety box can be trimmed. Every trimmed or replaced section is named on a "Not

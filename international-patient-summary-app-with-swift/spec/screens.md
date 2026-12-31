@@ -22,6 +22,13 @@
   Above everything else, an alert box lists active, unrefuted allergies with criticality
   `high`, and says so when the allergies section is missing. An allergy with
   no name is listed there too, under a general word. Words, not colour alone.
+  The box also warns, naming the section, for each entry of an Alerts or
+  Allergies section that cannot be found (M-READ-1), and names each entry there
+  that is neither an AllergyIntolerance nor a Flag as "Not an allergy or
+  alert". While an entry is unresolved the section never reads as "None
+  known" (M-VIEW-5). A patient the document says has died
+  (`deceasedBoolean` true, or a `deceasedDateTime`) is said to be
+  "Deceased", with the date when given, and no age is shown.
   For patient and author names, prefer a readable official name, then
   usual, then another use, then old or maiden. Use the first readable name
   within each group. Prefer its nonblank text as written, otherwise join
@@ -85,20 +92,37 @@
   Detail lines, when present: first, for a resource with `doNotPerform: true`,
   "Do not give" (a medication statement or request) or "Do not do" (any
   other), and such a medicine is never counted as a current one; status
-  (clinical, verification, or `status`); criticality, type and
-  reactions (allergies); dosage (medications); onset or effective
+  (clinical, verification, or `status`); criticality, type, reactions and
+  reaction substances (allergies); dosage (medications); activities (care
+  plans); onset or effective
   (`effectiveDateTime`, `effectivePeriod` or `effectiveInstant`) or
   occurrence date, else `date`, `recordedDate` or `issued`; value with unit, or value text, and interpretation
   (observations); dose number and lot number (immunizations).
   Each dosage is a line of its own, in order, and parts of two are never put
   on one line. A dosage with `text` is that text, followed by its
-  `patientInstruction` when that says something else. Otherwise it is the
-  parts that need no words of the app's own, in this order: the dose
+  `patientInstruction` when that says something else. Otherwise it is its
+  parts, worded as the web viewer words them, in this order: the dose
   (`doseAndRate`'s `doseQuantity` or `doseRange`), `route`, `timing.code`,
-  `site`, `method`, `additionalInstruction` and `patientInstruction`. When
-  such a dosage says anything more (a repeating timing, a rate, a maximum,
-  "as needed", a second dose and rate), or holds a part that cannot be read,
-  a line says "Dosage not shown in full". Label allergy and condition onset and condition abatement
+  the frequency, `timing.repeat.when` (the codes as written), "as needed"
+  (with the reason `asNeededCodeableConcept` gives, in brackets), `site`,
+  `method`, `additionalInstruction` and `patientInstruction`. The frequency
+  is "N times every P", from `repeat.frequency` (once when there is none),
+  `period` and `periodUnit`, with the period in the reader's words ("1
+  week", "8 hours"); it is left out when `timing.code` already says how
+  often. When such a dosage says anything more (another part of a repeating
+  timing, a rate, a maximum, a second dose and rate), or holds a part that
+  cannot be read, a line says "Dosage not shown in full". Each reaction shows
+  its manifestations and its severity in the reader's words ("Severe
+  reaction"). A substance a reaction names that is not the allergy's own name
+  (ignoring case) is shown as "Reaction substance", with what it caused:
+  "Amoxicillin (Hives)". A CarePlan's activities are one line: each named by
+  its `detail` or the resource it references (`code`, medicine,
+  `description`, else the reference's display), with its status in words.
+  One with `doNotPerform: true` starts "Do not give" (a medicine) or "Do not
+  do", and is named "Not stated" if nothing names it. A referenced activity
+  that cannot be found but has a display says "Part of this entry could not
+  be read". Those that cannot be named are counted: "Activities that could
+  not be shown: N". Label allergy and condition onset and condition abatement
   separately, including in the PDF. Keep dates at the supplied precision,
   timestamps with their offsets, and both written period bounds (use “…” for a
   missing bound). Show an age or range with its units, digits and any
@@ -123,7 +147,7 @@
   resolved observation once per row in reference order, with its name,
   interpretations and any non-final status, in the app's words (M-VIEW-7).
   One with no value, component or member to show is still named, with "No
-  readable value". Each component and linked observation keeps its own
+  readable value", and so is a named component with no value. Each component and linked observation keeps its own
   reference ranges. Keep all readable
   interpretations in order on their own observation or component, even
   without a measured value. Show each direct reference range as text or
@@ -165,7 +189,9 @@
   there are no structured entries and the document's text follows.
 - **M-VIEW-7 Codes.** Display prefers `coding.display`, then
   `CodeableConcept.text`, then `system|code` (the web viewer's
-  `displayOf`). A status, verification status, allergy type or criticality
+  `displayOf`). An interpretation with neither a display nor text, whose code
+  (from `v3-ObservationInterpretation`, or a bare coding) the app knows, is
+  shown in the app's words ("Critically high"). A status, verification status, allergy type or criticality
   is read as its code first ("active"), and shown in the app's own words in
   the reader's language when the app knows the code; an unknown code is
   shown as the document wrote it. `clinicalStatus` and `verificationStatus`

@@ -145,11 +145,37 @@ class SharedFixturesTest {
             }
             (case["dosageLines"] as? JsonArray)?.let { expected ->
                 val rows = summary.sections.first { it.key == SectionKey.MEDICATIONS }.entries.map { it as Entry.Resolved }
-                val lines = rows.map { row -> row.details.filter { it.kind == DetailKind.DOSAGE }.map { it.value } }
+                val lines = rows.map { row ->
+                    row.details.filter { it.kind == DetailKind.DOSAGE }.map { AppWords.english(it.value).replace('\u00a0', ' ') }
+                }
                 assertEquals(name, expected.map { list -> (list as JsonArray).map { it.jsonPrimitive.content } }, lines)
                 val incomplete = rows.map { row -> row.details.any { it.kind == DetailKind.DOSAGE_INCOMPLETE } }
                 val flags = (case["dosageIncomplete"] as JsonArray).map { it.jsonPrimitive.content.toBooleanStrict() }
                 assertEquals(name, flags, incomplete)
+            }
+            fun first(key: SectionKey, kind: DetailKind): String {
+                val row = summary.sections.first { it.key == key }.entries.first() as Entry.Resolved
+                return AppWords.english(row.details.firstOrNull { it.kind == kind }?.value.orEmpty())
+            }
+            (case["activities"] as? JsonArray)?.let { expected ->
+                val section = summary.sections.first { it.key == SectionKey.PLAN_OF_CARE }
+                val actual = section.entries.flatMap { (it as Entry.Resolved).details }
+                    .filter { it.kind == DetailKind.ACTIVITIES }.map { AppWords.english(it.value) }
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, actual)
+            }
+            case["reactionSubstances"]?.let { expected ->
+                assertEquals(name, expected.jsonPrimitive.content, first(SectionKey.ALLERGIES, DetailKind.REACTION_SUBSTANCE))
+            }
+            (case["unresolvedSafety"] as? JsonObject)?.forEach { (key, count) ->
+                val actual = summary.allergyAlert.unresolved.count { it.key == key }
+                assertEquals(name, count.jsonPrimitive.content.toInt(), actual)
+            }
+            (case["otherSafetyEntries"] as? JsonArray)?.let { expected ->
+                assertEquals(name, expected.map { it.jsonPrimitive.content }, summary.allergyAlert.others.map { it.text })
+            }
+            (case["resultText"] as? JsonArray)?.let { expected ->
+                val value = first(SectionKey.RESULTS, DetailKind.VALUE)
+                expected.forEach { assertTrue("$name: $value", it.jsonPrimitive.content in value) }
             }
             val allergies = case["allergies"] as? JsonObject ?: continue
             val section = summary.sections.first { it.key == SectionKey.ALLERGIES }
