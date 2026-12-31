@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Say "Do not give" or "Do not do" for `doNotPerform`, on screen and in every export; never count such a medicine as current. Word care plan activities with their status.
+- Word each dosage separately and say when part of one is not shown. Keep "Entered in error" on a voided panel that also gives a reason for no value.
+- Show the document's section titles in Markdown and PDF, recognise a section whose registry code is not first, keep a report's results with it in the PDF and count the inactive allergies and alerts it leaves out.
+- A malformed coding no longer stops a document opening. Show procedure ages, family history, contraindicated vaccines and that sampled data is not shown; keep superscripts; print a current identifier.
+- Clearing a reaction keeps its substance. Load errors no longer quote the document.
+- Limit the subject reference, patient `fullUrl` and patient id that the list reads, as the service does.
+- Remove the unused TypeScript 7 packages and the standalone CI workflow; type-check `locales/`.
+
 ## 0.2.9 — 2026-12-29
 
 - Keep patient attribution on marked statements of absence in the viewer, Markdown and PDF exports, and mark the locale on nested result source labels.

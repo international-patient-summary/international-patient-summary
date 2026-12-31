@@ -132,8 +132,7 @@ Rules for the executing agent:
       GitHub Actions: install, `pnpm run check`, `pnpm test`, `pnpm run build`,
       `pnpm run test:e2e`.
       The repository's `.github/workflows/viewer-check.yml` runs them in the
-      monorepo; this folder's own `ci.yml` also deploys, for when it is its own
-      repository.
+      monorepo.
       Verify: workflow green on a pushed branch. (Green 2026-11-17, run 44084966174.)
 
 ## Phase 2 — FHIR core (`src/lib/fhir`)
@@ -404,7 +403,8 @@ Rules for the executing agent:
       locales, fixtures, architecture.
 - [x] **P8-T2 AGENTS.md** with the rules at the top of this file.
 - [x] **P8-T3 CHANGELOG and licence.**
-- [x] **P8-T4 GitHub Pages deploy workflow.**
+- [x] **P8-T4 GitHub Pages deploy workflow.** Removed 2026-12-31: the viewer has
+      no repository of its own, and the workflow could not pass in one.
 - [ ] **P8-T5 Tag `v0.1.0`** after spec §10 acceptance criteria all pass.
 
   Verify: deployed site loads each example in each locale.
@@ -489,3 +489,15 @@ Rules for the executing agent:
 ## 25 December 2026 audit
 
 - [x] F-EDIT-3, F-ENTRY-1/3, F-VIEW-1/8, F-LOAD-7 and F-TOUR-4. Check editing, mixed resource types, reference bases and exact results.
+
+## 31 December 2026 audit
+
+- [x] Findings 01-04, 09-12, 33 and 34 (F-VIEW-3, F-VIEW-4, F-EXP-2, F-EXP-3,
+      F-ENTRY-3, F-LOAD). Verify: `audit-2026-12-31.test.ts` in `src/lib/export/`
+      and `src/lib/components/`.
+- [ ] A clinician's review of the new wording ("Do not give", "Do not do", the
+      dosage and unread-part notices, the not-active count), and translation
+      review of the new cy-001 and zh-cn strings.
+- [x] Finding 29 (S-API-7, F-TOUR-4, F-HTTP-3): limit the subject reference and the
+      patient's `fullUrl` and id in the list. Verify: `pnpm test src/lib/service`.
+- [x] Finding 19: remove the unused TypeScript 7 packages, and type-check `locales/`.

@@ -21,7 +21,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 - **Iaith:** Saesneg Prydain (en-GB)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
 
-## Rhestr problemau
+## Rhestr problemau “Active Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Difrifoldeb | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Hot flushes
 
-## Crynodeb o feddyginiaethau
+## Crynodeb o feddyginiaethau “Medication”
 
 | Meddyginiaeth | Dosio | Statws | Pryd | Codau |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, nid yw rhan o’r dos hwn wedi’i dangos | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Gweithredol | O Ion 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Naratif:**
@@ -44,7 +44,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 > Anastrozole 1 mg tablet once daily treatment for breast cancer
 > Black Cohosh Extract pil herbal supplement
 
-## Alergeddau ac anoddefiadau
+## Alergeddau ac anoddefiadau “Allergies and Intolerances”
 
 | Sylwedd | Critigolrwydd | Statws clinigol | Statws dilysu | Math | Categori | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## Hanes salwch blaenorol
+## Hanes salwch blaenorol “History of Past Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Difrifoldeb | Cychwyn | Wedi gwella | Codau |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Cynllun gofal
+## Cynllun gofal “Plan of Treatment”
 
 Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 
@@ -74,7 +74,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 
 > Continue hormone medication with Anastrozole for total of 5 years and monitor for potential breast cancer recurrence
 
-## Canlyniadau
+## Canlyniadau “Results”
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
@@ -125,7 +125,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 - **Iaith:** Saesneg Prydain (en-GB)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
 
-## Rhestr problemau
+## Rhestr problemau “Active Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Difrifoldeb | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -135,11 +135,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Hot flushes
 
-## Crynodeb o feddyginiaethau
+## Crynodeb o feddyginiaethau “Medication”
 
 | Meddyginiaeth | Dosio | Statws | Pryd | Codau |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, nid yw rhan o’r dos hwn wedi’i dangos | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Gweithredol | O Ion 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Naratif:**
@@ -148,7 +148,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 > Anastrozole 1 mg tablet once daily treatment for breast cancer
 > Black Cohosh Extract pil herbal supplement
 
-## Alergeddau ac anoddefiadau
+## Alergeddau ac anoddefiadau “Allergies and Intolerances”
 
 | Sylwedd | Critigolrwydd | Statws clinigol | Statws dilysu | Math | Categori | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## Hanes salwch blaenorol
+## Hanes salwch blaenorol “History of Past Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Difrifoldeb | Cychwyn | Wedi gwella | Codau |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > IP
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Cynllun gofal
+## Cynllun gofal “Plan of Treatment”
 
 Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 
@@ -178,7 +178,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 
 > Continue hormone medication with Anastrozole for total of 5 years and monitor for potential breast cancer recurrence
 
-## Canlyniadau
+## Canlyniadau “Results”
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
@@ -199,7 +199,7 @@ Dim cofnodion strwythuredig. Gweler y naratif o'r ddogfen.
 > Methicillin resistant Staphylococcus aureus
 > Healthy carrier of MRSA
 
-## Imiwneiddiadau
+## Imiwneiddiadau “Immunizations”
 
 | Brechlyn | Dyddiad | Dos | Statws | Rhif swp | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -241,7 +241,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 - **Iaith:** Saesneg (Seland Newydd) (en-NZ)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
 
-## Rhestr problemau
+## Rhestr problemau “Problem List”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Cychwyn | Codau |
 | --- | --- | --- | --- | --- |
@@ -254,7 +254,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Essential hypertension May 24 2016 20:00
 > Gout May 24 2016 20:00
 
-## Alergeddau ac anoddefiadau
+## Alergeddau ac anoddefiadau “Allergies and Intolerances”
 
 | Sylwedd | Statws clinigol | Statws dilysu | Codau |
 | --- | --- | --- | --- |
@@ -265,12 +265,12 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Allergy Type Substance Onset Clinical Status Verification Status Reaction
 > Penicillin
 
-## Crynodeb o feddyginiaethau
+## Crynodeb o feddyginiaethau “Medication Summary”
 
 | Meddyginiaeth | Dosio | Statws | Pryd | Codau |
 | --- | --- | --- | --- | --- |
 | Product containing cilazapril (medicinal product) | Take 1 daily | Wedi'i atal | 1 Rhag 2023 | SNOMED CT 318913001 |
-| Product containing lisinopril (medicinal product) | Take One tablet once daily, Swallow, oral, 1 gwaith bob 1 diwrnod | Gweithredol | 13 Awst 2024 | SNOMED CT 108575001 |
+| Product containing lisinopril (medicinal product) | Take One tablet once daily | Gweithredol | 13 Awst 2024 | SNOMED CT 108575001 |
 | Fluocortolone | apply a small amount to the affected area up to 4 times daily on the first day, then twice daily for at least 1 week; continue for up to a maximum of 4 weeks | Gweithredol | 30 Awst 2024 | ATC C05AA08 |
 
 **Naratif:**
@@ -280,7 +280,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > lisinopril 5 mg tablet active
 > Ultraproct - cinchocaine 0.5% (5 mg/g) + fluocortolone hexanoate 0.095% (945 microgram/g) + fluocortolone pivalate 0.092% (918 microgram/g) ointment active
 
-## Imiwneiddiadau
+## Imiwneiddiadau “Immunizations”
 
 | Brechlyn | Dyddiad | Dos | Statws | Rhif swp | Rhoddwyd gan | Codau |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -305,7 +305,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose Aug 26 2021 20:00 Completed FE8163-007
 > COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose Aug 4 2021 20:00 Completed FF8871-001
 
-## Canlyniadau
+## Canlyniadau “Results”
 
 | Prawf neu arsylwad | Canlyniad | Ystod gyfeirio | Dyddiad | Codau |
 | --- | --- | --- | --- | --- |
@@ -326,7 +326,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Cholesterol \\[Moles/volume\\] in Serum or Plasma 5.7 mmol/L Oct 31 2023 11:06 final
 > Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma 1.39 mmol/L Oct 31 2023 11:06 final
 
-## Hanes triniaethau
+## Hanes triniaethau “History of Procedures”
 
 | Triniaeth | Statws | Cyflawnwyd | Codau |
 | --- | --- | --- | --- |
@@ -337,7 +337,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Procedure Date Status
 > Total hip replacement Apr 27 2000 20:00 Completed
 
-## Dyfeisiau meddygol
+## Dyfeisiau meddygol “Device Use”
 
 | Dyfais | Statws | Yn cael ei defnyddio | Codau |
 | --- | --- | --- | --- |
@@ -348,7 +348,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Device Status Body Site Start End
 > Hip prosthesis active
 
-## Arwyddion hanfodol
+## Arwyddion hanfodol “Vital Signs”
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
@@ -363,7 +363,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Body mass index (BMI) \\[Ratio\\] 24.56 kg/m2 Apr 10 2024 05:58 final
 > Blood pressure panel with all children optional 140/80 mmHg Aug 30 2024 04:32 final
 
-## Hanes cymdeithasol
+## Hanes cymdeithasol “Social History”
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
@@ -376,7 +376,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Tobacco smoking status Never smoker Oct 19 2022 20:00 final
 > Alcoholic drinks per day 1 d Jun 21 2016 20:00 final
 
-## Rhybuddion
+## Rhybuddion “Alerts”
 
 | Rhybudd | Categori | Statws | Codau |
 | --- | --- | --- | --- |
@@ -387,7 +387,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Alert Status Category Priority Start End
 > Shellfish free diet Active Diet
 
-## Stori'r claf
+## Stori'r claf “Patient Story”
 
 | Eitem | Disgrifiad | Statws | Dyddiad | Dogfen ffynhonnell | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -397,7 +397,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 
 > Patient undergoing lifestyle changes to lower blood pressure.
 
-## Penderfyniadau ymlaen llaw
+## Penderfyniadau ymlaen llaw “Advance Directives”
 
 | Eitem | Disgrifiad | Statws | Dyddiad | Dogfen ffynhonnell | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -408,7 +408,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Scope Status Category Date Performer
 > Treatment active Do Not Resuscitate Aug 31 2021 20:00
 
-## Statws gweithredol
+## Statws gweithredol “Functional Status”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Cychwyn | Codau |
 | --- | --- | --- | --- | --- |
@@ -419,7 +419,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Code Onset Clinical Status Verification Status Severity
 > Impaired Mobility May 24 2016 20:00
 
-## Hanes salwch blaenorol
+## Hanes salwch blaenorol “History of Past Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Cychwyn | Codau |
 | --- | --- | --- | --- | --- |
@@ -430,7 +430,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Past Problem Onset Clinical Status Verification Status Severity
 > Fever May 24 2013 20:00
 
-## Hanes beichiogrwydd
+## Hanes beichiogrwydd “History of Pregnancy”
 
 | Prawf neu arsylwad | Canlyniad | Dyddiad | Codau |
 | --- | --- | --- | --- |
@@ -441,11 +441,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Pregnancy Observation Value Date Status
 > Pregnancy status Not Pregnant Jan 9 2020 19:00 final
 
-## Cynllun gofal
+## Cynllun gofal “Plan of Care”
 
 | Eitem | Statws | Dyddiad | Gweithgareddau | Codau |
 | --- | --- | --- | --- | --- |
-| Manage obesity and weight loss | Gweithredol | Tan 1 Meh 2017 | Weight Measured | |
+| Manage obesity and weight loss | Gweithredol | Tan 1 Meh 2017 | Weight Measured (Wedi'i gwblhau) | |
 
 **Naratif:**
 
@@ -482,7 +482,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 - **Iaith:** Saesneg America (en-US)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
 
-## Rhestr problemau
+## Rhestr problemau “Active Problems”
 
 | Cyflwr | Statws clinigol | Statws dilysu | Difrifoldeb | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- |
@@ -494,11 +494,11 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Code: 198436008
 > Status: Active
 
-## Crynodeb o feddyginiaethau
+## Crynodeb o feddyginiaethau “Medication”
 
 | Meddyginiaeth | Dosio | Statws | Pryd | Codau |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, nid yw rhan o’r dos hwn wedi’i dangos | Gweithredol | O Maw 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 
 **Naratif:**
 
@@ -507,7 +507,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 > Status: Active, started March 2015
 > Instructions: Take 1 time per day
 
-## Alergeddau ac anoddefiadau
+## Alergeddau ac anoddefiadau “Allergies and Intolerances”
 
 | Sylwedd | Critigolrwydd | Statws clinigol | Statws dilysu | Math | Categori | Cychwyn | Codau |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -549,7 +549,7 @@ exports[`Markdown export > matches the snapshot for every fixture in cy-001 > bu
 - **Iaith:** Saesneg (Seland Newydd) (en-NZ)
 - **Fersiwn IPS:** IPS (fersiwn heb ei nodi)
 
-## Alergeddau ac anoddefiadau
+## Alergeddau ac anoddefiadau “Allergies and Intolerances”
 
 Gwybodaeth ddim ar gael — No information available
 
@@ -557,7 +557,7 @@ Gwybodaeth ddim ar gael — No information available
 
 > There is no information available regarding the subject's allergies.
 
-## Rhestr problemau
+## Rhestr problemau “Problem List”
 
 Gwybodaeth ddim ar gael — No information available
 
@@ -565,7 +565,7 @@ Gwybodaeth ddim ar gael — No information available
 
 > There is no information available about the subject's health problems or disabilities.
 
-## Crynodeb o feddyginiaethau
+## Crynodeb o feddyginiaethau “Medication Summary”
 
 Gwybodaeth ddim ar gael — No information available
 
@@ -573,7 +573,7 @@ Gwybodaeth ddim ar gael — No information available
 
 > There is no information available about the subject's medication use or administration.
 
-## Imiwneiddiadau
+## Imiwneiddiadau “Immunizations”
 
 | Brechlyn | Dyddiad | Dos | Statws | Rhif swp | Rhoddwyd gan | Codau |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -616,7 +616,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -626,11 +626,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Hot flushes
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Active | From Jan 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Narrative:**
@@ -651,7 +651,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Resolved | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -661,7 +661,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Plan of care
+## Plan of care “Plan of Treatment”
 
 No structured entries. See the narrative from the document.
 
@@ -720,7 +720,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -730,11 +730,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Hot flushes
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Active | From Jan 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Narrative:**
@@ -755,7 +755,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Resolved | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -765,7 +765,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Plan of care
+## Plan of care “Plan of Treatment”
 
 No structured entries. See the narrative from the document.
 
@@ -794,7 +794,7 @@ No structured entries. See the narrative from the document.
 > Methicillin resistant Staphylococcus aureus
 > Healthy carrier of MRSA
 
-## Immunisations
+## Immunisations “Immunizations”
 
 | Vaccine | Date | Dose | Status | Lot number | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -865,7 +865,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
 | Product containing cilazapril (medicinal product) | Take 1 daily | Stopped | 1 Dec 2023 | SNOMED CT 318913001 |
-| Product containing lisinopril (medicinal product) | Take One tablet once daily, Swallow, oral, 1 times every 1 day | Active | 13 Aug 2024 | SNOMED CT 108575001 |
+| Product containing lisinopril (medicinal product) | Take One tablet once daily | Active | 13 Aug 2024 | SNOMED CT 108575001 |
 | Fluocortolone | apply a small amount to the affected area up to 4 times daily on the first day, then twice daily for at least 1 week; continue for up to a maximum of 4 weeks | Active | 30 Aug 2024 | ATC C05AA08 |
 
 **Narrative:**
@@ -875,7 +875,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 > lisinopril 5 mg tablet active
 > Ultraproct - cinchocaine 0.5% (5 mg/g) + fluocortolone hexanoate 0.095% (945 microgram/g) + fluocortolone pivalate 0.092% (918 microgram/g) ointment active
 
-## Immunisations
+## Immunisations “Immunizations”
 
 | Vaccine | Date | Dose | Status | Lot number | Given by | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -932,7 +932,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 > Procedure Date Status
 > Total hip replacement Apr 27 2000 20:00 Completed
 
-## Medical devices
+## Medical devices “Device Use”
 
 | Device | Status | In use | Codes |
 | --- | --- | --- | --- |
@@ -1014,7 +1014,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 > Code Onset Clinical Status Verification Status Severity
 > Impaired Mobility May 24 2016 20:00
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Onset | Codes |
 | --- | --- | --- | --- | --- |
@@ -1040,7 +1040,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 
 | Item | Status | Date | Activities | Codes |
 | --- | --- | --- | --- | --- |
-| Manage obesity and weight loss | Active | Until 1 Jun 2017 | Weight Measured | |
+| Manage obesity and weight loss | Active | Until 1 Jun 2017 | Weight Measured (Completed) | |
 
 **Narrative:**
 
@@ -1077,7 +1077,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 - **Language:** American English (en-US)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -1089,11 +1089,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-GB > bun
 > Code: 198436008
 > Status: Active
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 
 **Narrative:**
 
@@ -1168,7 +1168,7 @@ Information unavailable — No information available
 
 > There is no information available about the subject's medication use or administration.
 
-## Immunisations
+## Immunisations “Immunizations”
 
 | Vaccine | Date | Dose | Status | Lot number | Given by | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1211,7 +1211,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -1221,11 +1221,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Hot flushes
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Active | From Jan 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Narrative:**
@@ -1246,7 +1246,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Resolved | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1256,7 +1256,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Plan of care
+## Plan of care “Plan of Treatment”
 
 No structured entries. See the narrative from the document.
 
@@ -1315,7 +1315,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 - **Language:** British English (en-GB)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -1325,11 +1325,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Hot flushes
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | Active | From Jan 2016 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **Narrative:**
@@ -1350,7 +1350,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Resolved | Codes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1360,7 +1360,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## Plan of care
+## Plan of care “Plan of Treatment”
 
 No structured entries. See the narrative from the document.
 
@@ -1460,7 +1460,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
 | Product containing cilazapril (medicinal product) | Take 1 daily | Stopped | Dec 1, 2023 | SNOMED CT 318913001 |
-| Product containing lisinopril (medicinal product) | Take One tablet once daily, Swallow, oral, 1 times every 1 day | Active | Aug 13, 2024 | SNOMED CT 108575001 |
+| Product containing lisinopril (medicinal product) | Take One tablet once daily | Active | Aug 13, 2024 | SNOMED CT 108575001 |
 | Fluocortolone | apply a small amount to the affected area up to 4 times daily on the first day, then twice daily for at least 1 week; continue for up to a maximum of 4 weeks | Active | Aug 30, 2024 | ATC C05AA08 |
 
 **Narrative:**
@@ -1527,7 +1527,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 > Procedure Date Status
 > Total hip replacement Apr 27 2000 20:00 Completed
 
-## Medical devices
+## Medical devices “Device Use”
 
 | Device | Status | In use | Codes |
 | --- | --- | --- | --- |
@@ -1609,7 +1609,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 > Code Onset Clinical Status Verification Status Severity
 > Impaired Mobility May 24 2016 20:00
 
-## History of past illness
+## History of past illness “History of Past Problems”
 
 | Condition | Clinical status | Verification status | Onset | Codes |
 | --- | --- | --- | --- | --- |
@@ -1635,7 +1635,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 
 | Item | Status | Date | Activities | Codes |
 | --- | --- | --- | --- | --- |
-| Manage obesity and weight loss | Active | Until Jun 1, 2017 | Weight Measured | |
+| Manage obesity and weight loss | Active | Until Jun 1, 2017 | Weight Measured (Completed) | |
 
 **Narrative:**
 
@@ -1672,7 +1672,7 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 - **Language:** American English (en-US)
 - **IPS version:** IPS (version not stated)
 
-## Problem list
+## Problem list “Active Problems”
 
 | Condition | Clinical status | Verification status | Severity | Onset | Codes |
 | --- | --- | --- | --- | --- | --- |
@@ -1684,11 +1684,11 @@ exports[`Markdown export > matches the snapshot for every fixture in en-US > bun
 > Code: 198436008
 > Status: Active
 
-## Medication summary
+## Medication summary “Medication”
 
 | Medication | Dosage | Status | When | Codes |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, part of this dosage is not shown | Active | From Mar 2015 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 
 **Narrative:**
 
@@ -1806,7 +1806,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 - **语言:** 英国英语 (en-GB)
 - **IPS 版本:** IPS（未注明版本）
 
-## 问题列表
+## 问题列表 “Active Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 严重程度 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -1816,11 +1816,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Hot flushes
 
-## 用药摘要
+## 用药摘要 “Medication”
 
 | 药物 | 用法用量 | 状态 | 时间 | 代码 |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, 此剂量的部分内容未显示 | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | 活动 | 自 2016年1月 起 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **叙述文本:**
@@ -1829,7 +1829,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 > Anastrozole 1 mg tablet once daily treatment for breast cancer
 > Black Cohosh Extract pil herbal supplement
 
-## 过敏与不耐受
+## 过敏与不耐受 “Allergies and Intolerances”
 
 | 过敏物质 | 危急程度 | 临床状态 | 确认状态 | 类型 | 类别 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1841,7 +1841,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## 既往病史
+## 既往病史 “History of Past Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 严重程度 | 发病 | 缓解 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1851,7 +1851,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## 诊疗计划
+## 诊疗计划 “Plan of Treatment”
 
 无结构化条目。请参阅文档中的叙述文本。
 
@@ -1859,7 +1859,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Continue hormone medication with Anastrozole for total of 5 years and monitor for potential breast cancer recurrence
 
-## 检验检查结果
+## 检验检查结果 “Results”
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
@@ -1910,7 +1910,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 - **语言:** 英国英语 (en-GB)
 - **IPS 版本:** IPS（未注明版本）
 
-## 问题列表
+## 问题列表 “Active Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 严重程度 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -1920,11 +1920,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Hot flushes
 
-## 用药摘要
+## 用药摘要 “Medication”
 
 | 药物 | 用法用量 | 状态 | 时间 | 代码 |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, 此剂量的部分内容未显示 | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 | Cimicifuga racemosa extract (substance) | Oral use | 活动 | 自 2016年1月 起 | SNOMED CT 412588001 · ATC G02CX04 |
 
 **叙述文本:**
@@ -1933,7 +1933,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 > Anastrozole 1 mg tablet once daily treatment for breast cancer
 > Black Cohosh Extract pil herbal supplement
 
-## 过敏与不耐受
+## 过敏与不耐受 “Allergies and Intolerances”
 
 | 过敏物质 | 危急程度 | 临床状态 | 确认状态 | 类型 | 类别 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1945,7 +1945,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Allergy to penicillin, high criticality, active No known food allergies
 
-## 既往病史
+## 既往病史 “History of Past Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 严重程度 | 发病 | 缓解 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1955,7 +1955,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Breast cancer Stage II with no evidence of recurrence following treatment
 
-## 诊疗计划
+## 诊疗计划 “Plan of Treatment”
 
 无结构化条目。请参阅文档中的叙述文本。
 
@@ -1963,7 +1963,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 
 > Continue hormone medication with Anastrozole for total of 5 years and monitor for potential breast cancer recurrence
 
-## 检验检查结果
+## 检验检查结果 “Results”
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
@@ -1984,7 +1984,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > IPS
 > Methicillin resistant Staphylococcus aureus
 > Healthy carrier of MRSA
 
-## 免疫接种
+## 免疫接种 “Immunizations”
 
 | 疫苗 | 日期 | 剂次 | 状态 | 批号 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -2026,7 +2026,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 - **语言:** 英语（新西兰） (en-NZ)
 - **IPS 版本:** IPS（未注明版本）
 
-## 问题列表
+## 问题列表 “Problem List”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 发病 | 代码 |
 | --- | --- | --- | --- | --- |
@@ -2039,7 +2039,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Essential hypertension May 24 2016 20:00
 > Gout May 24 2016 20:00
 
-## 过敏与不耐受
+## 过敏与不耐受 “Allergies and Intolerances”
 
 | 过敏物质 | 临床状态 | 确认状态 | 代码 |
 | --- | --- | --- | --- |
@@ -2050,12 +2050,12 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Allergy Type Substance Onset Clinical Status Verification Status Reaction
 > Penicillin
 
-## 用药摘要
+## 用药摘要 “Medication Summary”
 
 | 药物 | 用法用量 | 状态 | 时间 | 代码 |
 | --- | --- | --- | --- | --- |
 | Product containing cilazapril (medicinal product) | Take 1 daily | 已停止 | 2023年12月1日 | SNOMED CT 318913001 |
-| Product containing lisinopril (medicinal product) | Take One tablet once daily, Swallow, oral, 每 1 天 1 次 | 活动 | 2024年8月13日 | SNOMED CT 108575001 |
+| Product containing lisinopril (medicinal product) | Take One tablet once daily | 活动 | 2024年8月13日 | SNOMED CT 108575001 |
 | Fluocortolone | apply a small amount to the affected area up to 4 times daily on the first day, then twice daily for at least 1 week; continue for up to a maximum of 4 weeks | 活动 | 2024年8月30日 | ATC C05AA08 |
 
 **叙述文本:**
@@ -2065,7 +2065,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > lisinopril 5 mg tablet active
 > Ultraproct - cinchocaine 0.5% (5 mg/g) + fluocortolone hexanoate 0.095% (945 microgram/g) + fluocortolone pivalate 0.092% (918 microgram/g) ointment active
 
-## 免疫接种
+## 免疫接种 “Immunizations”
 
 | 疫苗 | 日期 | 剂次 | 状态 | 批号 | 接种者 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -2090,7 +2090,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose Aug 26 2021 20:00 Completed FE8163-007
 > COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose Aug 4 2021 20:00 Completed FF8871-001
 
-## 检验检查结果
+## 检验检查结果 “Results”
 
 | 检验或观察项目 | 结果 | 参考范围 | 日期 | 代码 |
 | --- | --- | --- | --- | --- |
@@ -2111,7 +2111,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Cholesterol \\[Moles/volume\\] in Serum or Plasma 5.7 mmol/L Oct 31 2023 11:06 final
 > Cholesterol in HDL \\[Moles/volume\\] in Serum or Plasma 1.39 mmol/L Oct 31 2023 11:06 final
 
-## 手术操作史
+## 手术操作史 “History of Procedures”
 
 | 手术操作 | 状态 | 实施时间 | 代码 |
 | --- | --- | --- | --- |
@@ -2122,7 +2122,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Procedure Date Status
 > Total hip replacement Apr 27 2000 20:00 Completed
 
-## 医疗器械
+## 医疗器械 “Device Use”
 
 | 器械 | 状态 | 使用期间 | 代码 |
 | --- | --- | --- | --- |
@@ -2133,7 +2133,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Device Status Body Site Start End
 > Hip prosthesis active
 
-## 生命体征
+## 生命体征 “Vital Signs”
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
@@ -2148,7 +2148,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Body mass index (BMI) \\[Ratio\\] 24.56 kg/m2 Apr 10 2024 05:58 final
 > Blood pressure panel with all children optional 140/80 mmHg Aug 30 2024 04:32 final
 
-## 社会史
+## 社会史 “Social History”
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
@@ -2161,7 +2161,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Tobacco smoking status Never smoker Oct 19 2022 20:00 final
 > Alcoholic drinks per day 1 d Jun 21 2016 20:00 final
 
-## 警示
+## 警示 “Alerts”
 
 | 警示 | 类别 | 状态 | 代码 |
 | --- | --- | --- | --- |
@@ -2172,7 +2172,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Alert Status Category Priority Start End
 > Shellfish free diet Active Diet
 
-## 患者自述
+## 患者自述 “Patient Story”
 
 | 项目 | 描述 | 状态 | 日期 | 源文档 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -2182,7 +2182,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 > Patient undergoing lifestyle changes to lower blood pressure.
 
-## 预立医疗指示
+## 预立医疗指示 “Advance Directives”
 
 | 项目 | 描述 | 状态 | 日期 | 源文档 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -2193,7 +2193,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Scope Status Category Date Performer
 > Treatment active Do Not Resuscitate Aug 31 2021 20:00
 
-## 功能状态
+## 功能状态 “Functional Status”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 发病 | 代码 |
 | --- | --- | --- | --- | --- |
@@ -2204,7 +2204,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Code Onset Clinical Status Verification Status Severity
 > Impaired Mobility May 24 2016 20:00
 
-## 既往病史
+## 既往病史 “History of Past Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 发病 | 代码 |
 | --- | --- | --- | --- | --- |
@@ -2215,7 +2215,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Past Problem Onset Clinical Status Verification Status Severity
 > Fever May 24 2013 20:00
 
-## 妊娠史
+## 妊娠史 “History of Pregnancy”
 
 | 检验或观察项目 | 结果 | 日期 | 代码 |
 | --- | --- | --- | --- |
@@ -2226,11 +2226,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Pregnancy Observation Value Date Status
 > Pregnancy status Not Pregnant Jan 9 2020 19:00 final
 
-## 诊疗计划
+## 诊疗计划 “Plan of Care”
 
 | 项目 | 状态 | 日期 | 活动 | 代码 |
 | --- | --- | --- | --- | --- |
-| Manage obesity and weight loss | 活动 | 至 2017年6月1日 止 | Weight Measured | |
+| Manage obesity and weight loss | 活动 | 至 2017年6月1日 止 | Weight Measured (已完成) | |
 
 **叙述文本:**
 
@@ -2267,7 +2267,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 - **语言:** 美国英语 (en-US)
 - **IPS 版本:** IPS（未注明版本）
 
-## 问题列表
+## 问题列表 “Active Problems”
 
 | 疾病/问题 | 临床状态 | 确认状态 | 严重程度 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- |
@@ -2279,11 +2279,11 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Code: 198436008
 > Status: Active
 
-## 用药摘要
+## 用药摘要 “Medication”
 
 | 药物 | 用法用量 | 状态 | 时间 | 代码 |
 | --- | --- | --- | --- | --- |
-| Product containing anastrozole (medicinal product) | 1 tablet, Oral use | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
+| Product containing anastrozole (medicinal product) | 1 tablet, Oral use, 此剂量的部分内容未显示 | 活动 | 自 2015年3月 起 | SNOMED CT 108774000 · urn:oid:2.16.840.1.113883.2.4.4.1 99872 · urn:oid:2.16.840.1.113883.2.4.4.7 2076667 · ATC L02BG03 |
 
 **叙述文本:**
 
@@ -2292,7 +2292,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 > Status: Active, started March 2015
 > Instructions: Take 1 time per day
 
-## 过敏与不耐受
+## 过敏与不耐受 “Allergies and Intolerances”
 
 | 过敏物质 | 危急程度 | 临床状态 | 确认状态 | 类型 | 类别 | 发病 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -2334,7 +2334,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 - **语言:** 英语（新西兰） (en-NZ)
 - **IPS 版本:** IPS（未注明版本）
 
-## 过敏与不耐受
+## 过敏与不耐受 “Allergies and Intolerances”
 
 信息不可用 — No information available
 
@@ -2342,7 +2342,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 > There is no information available regarding the subject's allergies.
 
-## 问题列表
+## 问题列表 “Problem List”
 
 信息不可用 — No information available
 
@@ -2350,7 +2350,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 > There is no information available about the subject's health problems or disabilities.
 
-## 用药摘要
+## 用药摘要 “Medication Summary”
 
 信息不可用 — No information available
 
@@ -2358,7 +2358,7 @@ exports[`Markdown export > matches the snapshot for every fixture in zh-CN > bun
 
 > There is no information available about the subject's medication use or administration.
 
-## 免疫接种
+## 免疫接种 “Immunizations”
 
 | 疫苗 | 日期 | 剂次 | 状态 | 批号 | 接种者 | 代码 |
 | --- | --- | --- | --- | --- | --- | --- |

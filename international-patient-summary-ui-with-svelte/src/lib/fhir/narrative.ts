@@ -171,6 +171,9 @@ function decodeEntity(match: string, hex?: string, dec?: string, named?: string)
 	return NAMED_ENTITIES[named!.toLowerCase()] ?? match;
 }
 
+/** A superscript that is not an ordinal or a mark: flattened, 10<sup>9</sup> would read as 109. */
+const isExponent = (words: string) => !/^\s*(?:st|nd|rd|th|er|re|e|TM|SM|®|©|™)?\s*$/i.test(words);
+
 function stripTagsWithoutDom(xhtml: string): string {
 	let out = '';
 	let skipUntil: 'script' | 'style' | undefined;
@@ -196,6 +199,10 @@ function stripTagsWithoutDom(xhtml: string): string {
 			skipUntil = name;
 		} else if (name === 'br' || (closing && BLOCK_END_TAGS.has(name))) {
 			out += '\n';
+		} else if (name === 'sup') {
+			// Joined to its number, with no space the tag would otherwise leave.
+			const end = xhtml.indexOf('</sup', gt + 1);
+			if (!closing && isExponent(xhtml.slice(gt + 1, end === -1 ? undefined : end))) out += '^';
 		} else {
 			out += ' ';
 		}
@@ -211,6 +218,8 @@ export function narrativeToText(div: string | undefined): string {
 		const doc = new DOMParser().parseFromString(div, 'text/html');
 		for (const el of Array.from(doc.querySelectorAll('script, style'))) el.remove();
 		for (const br of Array.from(doc.querySelectorAll('br'))) br.replaceWith('\n');
+		for (const sup of Array.from(doc.querySelectorAll('sup')))
+			if (isExponent(sup.textContent ?? '')) sup.prepend('^');
 		for (const block of Array.from(
 			doc.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, dt, dd')
 		))

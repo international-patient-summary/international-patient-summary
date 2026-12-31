@@ -76,6 +76,7 @@ loader:
 
 load:
   errors:
+    unreadable: Nid oedd modd darllen y ddogfen hon.
     tooLarge: 'Mae''r ddogfen yn rhy fawr ({$size} beit). Y terfyn yw {$max} beit.'
     empty: Mae'r ddogfen yn wag.
     invalidJson: Nid yw'r ddogfen yn JSON dilys.
@@ -242,6 +243,7 @@ patient:
     few  {{a {$count} arall yn yr adran isod}}
     many {{a {$count} arall yn yr adran isod}}
     *    {{a {$count} arall yn yr adran isod}}
+  oldIdentifier: '{$value} (hen)'
 
 edit:
   button: Golygu manylion y claf
@@ -342,6 +344,9 @@ fields:
   sourceDocument: Dogfen ffynhonnell
   activities: Gweithgareddau
   findings: Canfyddiadau
+  instruction: Cyfarwyddyd
+  notice: Rhybudd
+  contraindicated: Brechlynnau gwrtharwyddedig
 
 format:
   periodRange: '{$start} i {$end}'
@@ -485,6 +490,12 @@ values:
   no: Na
   resourceOfType: 'Cofnod {$type}'
   resourceUnreadable: 'Cofnod {$type} nad oedd modd ei ddangos yma'
+  doNotGive: Peidiwch â rhoi
+  doNotDo: Peidiwch â gwneud
+  dosageIncomplete: nid yw rhan o’r dos hwn wedi’i dangos
+  partNotRead: Nid oedd modd darllen rhan o’r cofnod hwn
+  sampledData: Data samplu na ellid eu dangos yma
+  activitiesNotShown: 'Gweithgareddau na ellid eu dangos: {$count}'
 
 status:
   active: Gweithredol
@@ -524,6 +535,9 @@ status:
   revised: Wedi'i adolygu
   partial: Rhannol
   appended: Wedi'i atodi
+  not-started: Heb ddechrau
+  scheduled: Wedi’i drefnu
+  health-unknown: Iechyd yn anhysbys
 
 severity:
   mild: Adwaith ysgafn
@@ -691,6 +705,7 @@ summary:
   patient: Claf
   narrative: Naratif
   codes: Codau
+  notActive: 'Ddim yn weithredol, heb eu dangos yma: {$count}'
 
 tour:
   heading: Taith

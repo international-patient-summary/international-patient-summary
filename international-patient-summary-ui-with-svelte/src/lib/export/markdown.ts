@@ -6,6 +6,7 @@
 import { codesText, identifierText } from '../fhir/format.ts';
 import {
 	scopedAbsentModels,
+	sectionHeading,
 	sectionModels,
 	stateLabel,
 	type EntryModel,
@@ -142,7 +143,7 @@ export function exportMarkdown(
 	out.push('');
 
 	for (const section of doc.sections) {
-		out.push(`## ${escapeMarkdown(t(`sections.${section.key}.title`))}`, '');
+		out.push(`## ${escapeMarkdown(sectionHeading(section, t))}`, '');
 		const models = section.state === 'known' ? sectionModels(section, doc, ctx) : [];
 		if (models.length === 0) {
 			// In words, not emphasis alone (markdownlint MD036: emphasis used as a heading).
@@ -164,9 +165,12 @@ export function exportMarkdown(
 		if (scoped.length > 0)
 			out.push(
 				...scoped.map((m) =>
-					m.sourceLabel
-						? `- ${escapeMarkdown(m.title)} (${escapeMarkdown(m.sourceLabel)})`
-						: `- ${escapeMarkdown(m.title)}`
+					[
+						`- ${escapeMarkdown(m.title)}`,
+						...[m.notToBeDone, m.notice, m.sourceLabel]
+							.filter((s): s is string => !!s)
+							.map((s) => `(${escapeMarkdown(s)})`)
+					].join(' ')
 				),
 				''
 			);

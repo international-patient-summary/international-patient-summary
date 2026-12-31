@@ -62,14 +62,42 @@ export function nonblank(value: unknown): string | undefined {
 	return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A concept's codings, whatever shape the document gave them: only objects in a list. */
+export function codingsOf(concept: CodeableConcept | undefined): Coding[] {
+	const codings: unknown = concept?.coding;
+	return Array.isArray(codings) ? (codings.filter(isRecord) as Coding[]) : [];
+}
+
+/** True when some `coding` anywhere in `value` is not a list of codings. */
+export function hasMalformedCoding(value: unknown): boolean {
+	const pending: unknown[] = [value];
+	const seen = new Set<unknown>();
+	while (pending.length) {
+		const node = pending.pop();
+		if (typeof node !== 'object' || node === null || seen.has(node)) continue;
+		seen.add(node);
+		for (const [key, child] of Object.entries(node)) {
+			if (
+				key === 'coding' &&
+				(!Array.isArray(child) || child.some((c) => c !== null && !isRecord(c)))
+			)
+				return true;
+			pending.push(child);
+		}
+	}
+	return false;
+}
+
 /** Coding.display, then CodeableConcept.text, then system|code. */
 export function displayOf(concept: CodeableConcept | undefined): string | undefined {
-	const codings = Array.isArray(concept?.coding) ? concept.coding : [];
 	let fallback: string | undefined;
-	for (const coding of codings) {
-		const display = nonblank(coding?.display);
+	for (const coding of codingsOf(concept)) {
+		const display = nonblank(coding.display);
 		if (display) return display;
-		const code = nonblank(coding?.code);
+		const code = nonblank(coding.code);
 		if (!fallback && code) {
 			const system = nonblank(coding.system);
 			fallback = system ? `${systemLabel(system)}|${code}` : code;
@@ -102,7 +130,7 @@ export function medicationSource(
 export function displayOfAny(
 	concepts: (CodeableConcept | undefined)[] | undefined
 ): string | undefined {
-	for (const c of concepts ?? []) {
+	for (const c of Array.isArray(concepts) ? concepts : []) {
 		const d = displayOf(c);
 		if (d) return d;
 	}
@@ -111,7 +139,7 @@ export function displayOfAny(
 
 /** First code of a concept, optionally limited to one system. */
 export function codeOf(concept: CodeableConcept | undefined, system?: string): string | undefined {
-	return concept?.coding?.find((c) => c.code && (!system || c.system === system))?.code;
+	return codingsOf(concept).find((c) => c.code && (!system || c.system === system))?.code;
 }
 
 export const ALLERGY_CLINICAL_SYSTEM =
@@ -130,8 +158,7 @@ export function statusCodeOf(
 	concept: CodeableConcept | undefined,
 	system: string
 ): string | undefined {
-	const codings = concept?.coding;
-	if (!codings) return undefined;
+	const codings = codingsOf(concept);
 	return (
 		codings.find((c) => c.system === system && c.code)?.code ??
 		codings.find((c) => !c.system && c.code)?.code
@@ -160,8 +187,8 @@ export interface CodeLabel {
 
 /** Every system and code in a concept, for the "Show codes" view. */
 export function codesOf(concept: CodeableConcept | undefined): CodeLabel[] {
-	return (concept?.coding ?? [])
-		.filter((c: Coding) => c.code)
+	return codingsOf(concept)
+		.filter((c) => c.code)
 		.map((c) => ({ system: systemLabel(c.system), code: c.code as string }));
 }
 
@@ -456,55 +483,143 @@ export interface DosageSummary {
 	frequency?: string;
 	/** The dose per administration ("1 tablet", "500 mg"): not the product's strength. */
 	dose?: string;
+	/** True when some part of a dosage is not in these words. */
+	partial?: true;
 }
 
 const TIME_UNITS = new Set(['s', 'min', 'h', 'd', 'wk', 'mo', 'a']);
 
-/** Dosage.text when supplied; otherwise the structured parts in words. */
+/** One dosage in words; `partial` when it says something those words do not. */
+interface WordedDosage extends Omit<DosageSummary, 'partial'> {
+	partial: boolean;
+}
+
+/** Keys that add nothing a person needs to read. */
+const QUIET = ['id', 'sequence', 'extension'];
+const DOSAGE_KEYS = [
+	...QUIET,
+	'text',
+	'patientInstruction',
+	'additionalInstruction',
+	'site',
+	'method',
+	'route',
+	'doseAndRate',
+	'timing',
+	'asNeededBoolean',
+	'asNeededCodeableConcept'
+];
+
+/** True when `value` has something under a key outside `known`. */
+const saysMore = (value: object, known: string[]) =>
+	Object.keys(value).some((key) => !key.startsWith('_') && !known.includes(key));
+
+/** Its text when supplied; otherwise the structured parts in words. Never another dosage's. */
+function wordDosage(d: Dosage, locale: string, t: Translate): WordedDosage | undefined {
+	const instruction = nonblank(d.patientInstruction);
+	const text = nonblank(d.text);
+	if (text)
+		return {
+			text: instruction && instruction !== text ? `${text}, ${instruction}` : text,
+			partial: false
+		};
+	let partial = saysMore(d, DOSAGE_KEYS);
+	// A part that is there but yields no words is one that cannot be shown.
+	const say = (node: unknown, words: string | undefined): string | undefined => {
+		if (node !== undefined && !words) partial = true;
+		return words;
+	};
+
+	const amounts: unknown = d.doseAndRate;
+	const list = Array.isArray(amounts) ? amounts.filter(isRecord) : [];
+	if (amounts !== undefined && (!Array.isArray(amounts) || list.length > 1)) partial = true;
+	const amount = list[0] as NonNullable<Dosage['doseAndRate']>[number] | undefined;
+	if (amount && saysMore(amount, [...QUIET, 'type', 'doseQuantity', 'doseRange'])) partial = true;
+	const dose = amount?.doseQuantity
+		? say(amount.doseQuantity, formatQuantityValue(amount.doseQuantity, locale))
+		: say(amount?.doseRange, formatRange(amount?.doseRange, locale, t));
+
+	const timing = d.timing;
+	const repeat = timing?.repeat;
+	if (timing && saysMore(timing, [...QUIET, 'code', 'repeat'])) partial = true;
+	if (repeat && saysMore(repeat, [...QUIET, 'frequency', 'period', 'periodUnit', 'when']))
+		partial = true;
+	const code = say(timing?.code, displayOf(timing?.code));
+	let every: string | undefined;
+	// A timing code already says how often.
+	if (
+		!code &&
+		(repeat?.frequency !== undefined ||
+			repeat?.period !== undefined ||
+			repeat?.periodUnit !== undefined)
+	) {
+		const periodUnit = nonblank(repeat.periodUnit);
+		if (
+			typeof repeat.frequency === 'number' &&
+			typeof repeat.period === 'number' &&
+			repeat.frequency &&
+			repeat.period &&
+			periodUnit
+		) {
+			const periodLabel = TIME_UNITS.has(periodUnit)
+				? t(`format.timeUnit.${periodUnit}`, { count: repeat.period })
+				: `${repeat.period} ${periodUnit}`;
+			every = t('format.frequency', { frequency: repeat.frequency, periodLabel });
+		} else partial = true;
+	}
+	const when = say(
+		repeat?.when,
+		Array.isArray(repeat?.when)
+			? repeat.when.map(nonblank).filter(Boolean).join(', ') || undefined
+			: undefined
+	);
+	const reason = say(d.asNeededCodeableConcept, displayOf(d.asNeededCodeableConcept));
+	const asNeeded = reason
+		? `${t('format.asNeeded')} (${reason})`
+		: d.asNeededBoolean
+			? t('format.asNeeded')
+			: undefined;
+	const frequency = [code ?? every, when, asNeeded].filter(Boolean).join(', ') || undefined;
+
+	const route = say(d.route, displayOf(d.route));
+	const additional: unknown = d.additionalInstruction;
+	if (additional !== undefined && !Array.isArray(additional)) partial = true;
+	const extra = [
+		say(d.site, displayOf(d.site)),
+		say(d.method, displayOf(d.method)),
+		...(Array.isArray(additional) ? additional : []).map((a) => say(a, displayOf(a))),
+		instruction
+	]
+		.filter(Boolean)
+		.join(', ');
+	if (!dose && !route && !frequency && !extra && !partial) return undefined;
+	return { dose, route, frequency, text: extra || undefined, partial };
+}
+
+/**
+ * Each dosage worded on its own, in order (spec F-VIEW-4). One whole dosage
+ * keeps its parts; several, or one that cannot be worded in full, are one text.
+ */
 export function summariseDosage(
 	dosage: Dosage[] | undefined,
 	locale: string,
 	t: Translate
 ): DosageSummary {
 	if (!Array.isArray(dosage)) return {};
-	const first = dosage.find((d) => d && typeof d === 'object' && !Array.isArray(d));
-	if (!first) return {};
-	const route = displayOf(first.route);
-	const dose = Array.isArray(first.doseAndRate)
-		? first.doseAndRate.find((d) => d && typeof d === 'object' && !Array.isArray(d))
-		: undefined;
-	const doseText = dose?.doseQuantity
-		? formatQuantityValue(dose.doseQuantity, locale)
-		: dose?.doseRange
-			? formatRange(dose.doseRange, locale, t)
-			: undefined;
-	let frequency: string | undefined;
-	const repeat = first.timing?.repeat;
-	if (first.timing?.code) frequency = displayOf(first.timing.code);
-	else if (
-		typeof repeat?.frequency === 'number' &&
-		typeof repeat.period === 'number' &&
-		repeat.frequency &&
-		repeat.period &&
-		nonblank(repeat.periodUnit)
-	) {
-		const periodUnit = nonblank(repeat.periodUnit)!;
-		const periodLabel = TIME_UNITS.has(periodUnit)
-			? t(`format.timeUnit.${periodUnit}`, { count: repeat.period })
-			: `${repeat.period} ${periodUnit}`;
-		frequency = t('format.frequency', { frequency: repeat.frequency, periodLabel });
-	} else if (Array.isArray(repeat?.when)) {
-		frequency = repeat.when.map(nonblank).filter(Boolean).join(', ') || undefined;
+	const worded = dosage
+		.filter(isRecord)
+		.map((d) => wordDosage(d as Dosage, locale, t))
+		.filter((w): w is WordedDosage => !!w);
+	if (worded.length === 1 && !worded[0].partial) {
+		const { text, route, frequency, dose } = worded[0];
+		return { text, route, frequency, dose };
 	}
-	const asNeededReason = displayOf(first.asNeededCodeableConcept);
-	if (first.asNeededBoolean || asNeededReason) {
-		const asNeeded = asNeededReason
-			? `${t('format.asNeeded')} (${asNeededReason})`
-			: t('format.asNeeded');
-		frequency = [frequency, asNeeded].filter(Boolean).join(', ');
-	}
-	const texts = dosage
-		.map((d) => nonblank(d?.text) ?? nonblank(d?.patientInstruction))
-		.filter((s): s is string => !!s);
-	return { text: texts.length ? texts.join('; ') : undefined, route, frequency, dose: doseText };
+	const lines = worded.map((w) =>
+		[w.dose, w.route, w.frequency, w.text, w.partial && t('values.dosageIncomplete')]
+			.filter(Boolean)
+			.join(', ')
+	);
+	if (!lines.length) return {};
+	const text = lines.join('; ');
+	return worded.some((w) => w.partial) ? { text, partial: true } : { text };
 }

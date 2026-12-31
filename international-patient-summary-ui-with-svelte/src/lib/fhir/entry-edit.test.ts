@@ -438,9 +438,14 @@ describe('editEntry', () => {
 		expect(entryOf(edited(docOf(ALLERGY), { severity: '' }))).toMatchObject({
 			reaction: [{ manifestation: [{ text: 'Test hives' }] }]
 		});
-		expect(entryOf(edited(docOf(ALLERGY), { reaction: '', severity: '' }))).not.toHaveProperty(
-			'reaction'
-		);
+		const cleared = { reaction: '', severity: '' } as const;
+		// The substance was never shown, so clearing the reaction keeps it.
+		expect(entryOf(edited(docOf(ALLERGY), cleared))).toMatchObject({
+			reaction: [{ substance: { text: 'Old pollen' } }]
+		});
+		expect(JSON.stringify(entryOf(edited(docOf(ALLERGY), cleared)))).not.toContain('Test hives');
+		const unnamed = { ...ALLERGY, reaction: [{ manifestation: [{ text: 'Test hives' }] }] };
+		expect(entryOf(edited(docOf(unnamed), cleared))).not.toHaveProperty('reaction');
 		expect(
 			entryOf(edited(docOf({ resourceType: 'AllergyIntolerance' }), { reaction: 'Test itch' }))
 		).toMatchObject({ reaction: [{ manifestation: [{ text: 'Test itch' }] }] });

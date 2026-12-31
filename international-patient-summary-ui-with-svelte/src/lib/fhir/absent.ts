@@ -14,6 +14,7 @@ import {
 	ALLERGY_VERIFICATION_SYSTEM,
 	CONDITION_CLINICAL_SYSTEM,
 	CONDITION_VERIFICATION_SYSTEM,
+	codingsOf,
 	medicationSource,
 	statusCodeOf
 } from './format.ts';
@@ -41,7 +42,7 @@ export type AbsentKind = Exclude<SectionState, 'known' | 'omitted'>;
  * empty: another system's code that happens to read "nilknown" says nothing.
  */
 export function emptyReasonCoding(reason: CodeableConcept | undefined): Coding | undefined {
-	return reason?.coding?.find((c) => c.system === LIST_EMPTY_REASON_SYSTEM && c.code);
+	return codingsOf(reason).find((c) => c.system === LIST_EMPTY_REASON_SYSTEM && c.code);
 }
 
 /** The state an emptyReason names; anything unrecognised reads as "unavailable". */
@@ -69,8 +70,8 @@ export function emptyReasonCode(reason: CodeableConcept | undefined): string | u
 
 /** What an IPS absent/unknown or SNOMED negation code states, if anything. */
 export function absentKindOfConcept(concept: CodeableConcept | undefined): AbsentKind | undefined {
-	for (const coding of concept?.coding ?? []) {
-		if (coding.system === ABSENT_UNKNOWN_SYSTEM && coding.code) {
+	for (const coding of codingsOf(concept)) {
+		if (coding.system === ABSENT_UNKNOWN_SYSTEM && typeof coding.code === 'string') {
 			if (coding.code.startsWith('no-known-')) return 'none-known';
 			if (coding.code.endsWith('-info')) return 'not-recorded';
 		}

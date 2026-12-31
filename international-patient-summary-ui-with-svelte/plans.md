@@ -263,3 +263,9 @@ multi-page full-summary PDF.
 ## 25 December 2026 audit
 
 Resolve edits from each referring resource. Keep incomplete dosages read-only, group only report Observations and preserve number tokens through every export.
+
+## 31 December 2026 audit
+
+Say in words what a reading would otherwise change or drop: refusals, separate
+dosages, voided status, unread parts. Keep the entry and its other details; add
+the warning beside it on screen and in every export.

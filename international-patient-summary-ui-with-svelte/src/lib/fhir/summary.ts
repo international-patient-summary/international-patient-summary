@@ -11,7 +11,7 @@ import {
 	type IdentifierLabel
 } from './format.ts';
 import { wordOr } from './models.ts';
-import type { FormatContext, IpsDocument } from './types.ts';
+import type { FormatContext, IpsDocument, Translate } from './types.ts';
 
 export interface PatientSummary {
 	name?: string;
@@ -24,6 +24,27 @@ export interface PatientSummary {
 	deceasedLabel?: string;
 	contacts: string[];
 	address?: string;
+}
+
+const USE_RANK: Record<string, number> = { official: 0, usual: 1 };
+
+/** The one the one-page PDF prints: a current one, or else an old one, said to be old. */
+export function primaryIdentifier(
+	doc: IpsDocument,
+	t: Translate,
+	at: Date = new Date()
+): IdentifierLabel | undefined {
+	const today = at.toISOString().slice(0, 10);
+	const ranked = (doc.patient?.identifier ?? []).flatMap((i) => {
+		const label = formatIdentifier(i);
+		if (!label) return [];
+		const end = i.period?.end;
+		const old = i.use === 'old' || (typeof end === 'string' && end < today.slice(0, end.length));
+		return [{ label, old, rank: old ? 3 : (USE_RANK[i.use ?? ''] ?? 2) }];
+	});
+	const [first] = ranked.sort((a, b) => a.rank - b.rank);
+	if (!first?.old) return first?.label;
+	return { ...first.label, value: t('patient.oldIdentifier', { value: first.label.value }) };
 }
 
 export function patientSummary(

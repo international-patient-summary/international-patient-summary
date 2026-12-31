@@ -419,6 +419,10 @@ Principles:
   rejected) are covered by tests. Convert hexadecimal and octal integer tokens
   to exact decimal integers before exporting them or formatting results.
 
+  A load error gives its kind and, where known, the line and column. It
+  never quotes the document: a parser's message is not shown, and a fault
+  in reading is not called a JSON or YAML error.
+
 - **F-LOAD-8 Import selection.** On Home, only the latest file, paste, URL
   or bundled example selection may show a document or a loading error.
   Opening another document, closing the document or leaving Home cancels
@@ -483,7 +487,9 @@ Errors block rendering; warnings and info render in a collapsible
   custodian, attester(s), confidentiality, language, IPS version inferred
   from `meta.profile`. Prefer a resolved author's name to the display on
   the reference. Fall back to the display if that name is unavailable.
-- **F-VIEW-3 Section order.** Sections render in Composition order; the
+- **F-VIEW-3 Section order.** A section's code is its first LOINC coding
+  that is in the registry (§2.1); otherwise its first LOINC coding, then a
+  bare one. Sections render in Composition order; the
   table of contents mirrors it. Required sections render even if absent,
   labelled "Section missing from document".
 - **F-VIEW-4 Per-section renderers.** At minimum:
@@ -494,7 +500,12 @@ Errors block rendering; warnings and info render in a collapsible
     choice for absence, export and editing. Show the target's strength and
     form only when the target supplies the medication details. Ignore
     malformed dosage list items and non-string instructions or event codes
-    while showing the readable instructions.
+    while showing the readable instructions. Word each dosage separately, in
+    order, from its text (with a different patient instruction after it) or
+    else its structured parts, and never mix parts of two dosages. Where a
+    dosage without text says something the viewer does not word (a maximum,
+    days or times of day, a rate, event dates and so on), say that part of
+    it is not shown.
   - Allergies: use the first readable reaction substance when the code supplies
     no name. Keep an unnamed high-criticality allergy in the banner and exports
     with the localized "Not stated" label. Report malformed reaction,
@@ -516,7 +527,9 @@ Errors block rendering; warnings and info render in a collapsible
     interpretations and effective date. Show all readable interpretations in
     order beside their observation or component, including text without a
     code, normal results and panels without a top-level value. Keep the
-    existing protection for withheld and withdrawn values. Only the standard
+    existing protection for withheld and withdrawn values: a reason for a
+    missing value is said after a status that is not final, never instead of
+    it. Say that sampled data could not be shown. Only the standard
     interpretation system or a bare code selects a translated flag. Use
     a flag attribute only for a single interpretation. Show each reference
     range with its type, groups and age bounds when supplied. Draw a meter
@@ -525,6 +538,20 @@ Errors block rendering; warnings and info render in a collapsible
     and nested `hasMember` observation panels render at every depth.
   - Procedures, Devices, Vital signs, Social history, Pregnancy, Plan of
     care, Functional status, Advance directives, Alerts, Patient story.
+    A procedure's time may be a date, period, text, age or range of ages.
+  - Each care plan activity is named with its status, including one given
+    by reference. Say how many activities could not be shown, and when a
+    referenced one could not be read.
+  - A family member history names the relationship, its status and each
+    condition. An immunization recommendation names contraindicated vaccines.
+  - **Orders not to.** A resource or care plan activity with
+    `doNotPerform: true` says "Do not give" (a medicine) or "Do not do"
+    wherever it is shown: screen, banner, timeline, Markdown and PDF. It is
+    never counted as a current medicine.
+  - **Malformed codings.** A `coding` that is not a list of codings never
+    stops the document opening. The entry says that part of it could not be
+    read; one left with no name is named as a record that could not be shown
+    (an allergy stays an allergy, "Not stated").
   - For each consent provision show the explicit decision, actions, codes
     and period. Number nested exceptions in document order and leave absent
     decisions unspecified. The record status never implies permission.
@@ -676,19 +703,30 @@ entered in error. Markdown flattens CR, LF and CRLF in table cells. PDF
 prints the unresolved count under each affected heading, even when fitting
 has removed other rows.
 
+Both add the title the document gave a section to its heading when it says
+something other than the registry's title (ignoring case). Narrative as
+plain text writes a superscript with `^` (`10^9/L`), except an ordinal
+or a mark, so an exponent never joins its number.
+
 **F-EXP-3 One-page PDF.** A single-page clinical summary for handing
 over or printing:
 
 - Paper size: US Letter for `en-US`, A4 otherwise; person can override.
 - Layout: header band with patient name, birth date and age, gender,
-  and primary identifier; a danger box with **alerts and allergies**
+  and primary identifier (official, then usual, then another; one that is
+  old or ended only when there is no other, and said to be old); a danger box with **alerts and allergies**
   (substance, criticality, reaction), with the same words as the banner for
   entries that are unresolved or of another type (F-VIEW-1), and the
-  narrative of a section that has no entries; then sections in clinical
+  narrative of a section that has no entries, and how many of the section's
+  entries are left out as not active (inactive, resolved, refuted or
+  entered in error); then sections in clinical
   priority order: active medications, active problems, immunizations,
   recent results, procedures, devices, advance directives, then the
   rest. Footer: generated-at, source document date, IPS version,
   "not a medical device", and "page 1 of 1".
+- A report and its results stay together, ordered by the report's date (or
+  else its latest result's). Each result of a report that was cancelled or
+  entered in error says so on its own line.
 - Print the plain text of every section with no entry references, including
   Patient Story and sections with an `emptyReason`. Keep alert and allergy
   narratives in the danger box. A body narrative can only be omitted in
@@ -705,7 +743,8 @@ over or printing:
   measure mandatory content alone at 8 pt. When that exceeds a page, skip
   intermediate layouts and render the final plan with all omission notices.
 - **Must-show content is never trimmed**: patient identity, alerts,
-  allergies and intolerances, and current medications with their dosage
+  allergies and intolerances, current medications with their dosage, and
+  orders not to give or do something,
   across all sections, including Plan of Care. MedicationStatement and
   MedicationRequest are current when active, intended, on-hold or draft. If must-show
   content alone cannot fit on one page at 8 pt, the export still
@@ -933,7 +972,7 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   dosage, status, dates. A part is left out when one field cannot say it whole:
   an onset that is not a date, a reaction with a description, or a dosage with
   anything the viewer does not show. This includes text or instructions
-  beside a structured amount, incomplete repeat intervals and event timing
+  beside a structured amount, text beside a route, timing or as-needed flag, incomplete repeat intervals and event timing
   alongside frequency. Only plain text concepts can be replaced inside a
   dosage or reaction. Dose quantities and range limits must consist of a number
   and optional unit. Preserve codings, hidden text and extensions by omitting
@@ -959,6 +998,8 @@ clinician has reviewed it**; the hazards below are the project's own assessment.
   ait-1, ait-2). Nothing checks that a change is medically right, and the dialog
   says so first.
 - **F-ENTRY-3 The result.** As F-EDIT-3, F-EDIT-4 and F-EDIT-6, for the entry. A
+  cleared reaction that names a substance keeps the substance, with its
+  manifestation marked unknown, because the viewer had not shown it. A
   new name is text alone: the old code goes, with a reaction's old substance, or
   the old Medication unless something else uses it. Only a Medication can
   supply its name or be removed. A reference to a different type keeps its

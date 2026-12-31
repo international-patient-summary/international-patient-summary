@@ -73,7 +73,8 @@ const SAMPLE = {
 	page: 1,
 	email: 'e',
 	step: 1,
-	total: 3
+	total: 3,
+	value: 'v'
 };
 
 describe.each(Object.entries(DIRS))('locale %s', (tag, dir) => {

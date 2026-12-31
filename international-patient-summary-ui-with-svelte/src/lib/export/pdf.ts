@@ -13,14 +13,17 @@
 import { pdfPriority } from '../fhir/sections.ts';
 import {
 	dangerContent,
+	holdsRefusal,
 	scopedAbsentModels,
+	sectionHeading,
 	sectionModels,
 	stateLabel,
-	type EntryModel
+	type EntryModel,
+	type ReportModel
 } from '../fhir/models.ts';
 import { identifierText } from '../fhir/format.ts';
 import { hasNoEntries, narrativeToText } from '../fhir/narrative.ts';
-import { documentSummary, patientSummary } from '../fhir/summary.ts';
+import { documentSummary, patientSummary, primaryIdentifier } from '../fhir/summary.ts';
 import { drawsOf, runsOf, type Draws } from './glyphs.ts';
 import type { FormatContext, IpsDocument, IpsSection, SectionKey } from '../fhir/types.ts';
 
@@ -82,9 +85,11 @@ interface Plan {
 interface PreparedSection {
 	section: IpsSection;
 	title: string;
+	/** Its name on the "Not shown on this page" line. */
+	shortTitle?: string;
 	models: EntryModel[];
 	narrative?: string;
-	/** Items that are never trimmed (current medicines). */
+	/** Items that are never trimmed (current medicines, and orders not to give or do). */
 	mustShow: EntryModel[];
 	/** Items that may be trimmed, most recent first. */
 	others: EntryModel[];
@@ -97,17 +102,49 @@ function dateOf(m: EntryModel): string {
 	);
 }
 
+/** Fields that change what the entry means, printed in bold. */
+const WARNINGS = ['instruction', 'notice', 'reportStatus'];
+
 function itemLine(m: EntryModel, base: number): Content {
-	const rest = m.fields
-		.slice(1)
-		.map((f) => (f.key === 'onset' || f.key === 'abatement' ? f.label + ': ' + f.value : f.value))
-		.filter(Boolean);
+	const fields = m.fields.slice(1).filter((f) => f.value);
+	const words = fields.map((f) =>
+		f.key === 'onset' || f.key === 'abatement' ? f.label + ': ' + f.value : f.value
+	);
+	const rest: Content = fields.some((f) => WARNINGS.includes(f.key))
+		? [
+				'  ',
+				...fields.flatMap((f, i) => [
+					...(i ? [' · '] : []),
+					WARNINGS.includes(f.key) ? { text: words[i], bold: true } : words[i]
+				])
+			]
+		: [words.length ? `  ${words.join(' · ')}` : ''];
 	// One item never splits across a page break.
 	return {
-		stack: [{ text: [{ text: m.title, bold: true }, rest.length ? `  ${rest.join(' · ')}` : ''] }],
+		stack: [{ text: [{ text: m.title, bold: true }, ...rest] }],
 		unbreakable: true,
 		margin: [0, 0, 0, base * 0.15]
 	};
+}
+
+/** A report's own date, or else the latest of its results. */
+function groupDate([head, ...results]: EntryModel[]): string {
+	return dateOf(head) || (results.map(dateOf).sort().at(-1) ?? '');
+}
+
+/** The results of a withdrawn report say so too: they are printed as lines of their own. */
+function resultsOf(report: ReportModel, { t }: FormatContext): EntryModel[] {
+	const status = (report.resource as { status?: string }).status;
+	if (status !== 'entered-in-error' && status !== 'cancelled') return report.results;
+	const mark = {
+		key: 'reportStatus',
+		label: t('fields.report'),
+		value: `${t('fields.report')}: ${report.statusLabel}`
+	};
+	return report.results.map((r) => ({
+		...r,
+		fields: [r.fields[0], mark, ...r.fields.slice(1)]
+	}));
 }
 
 function prepare(doc: IpsDocument, ctx: FormatContext): PreparedSection[] {
@@ -115,20 +152,29 @@ function prepare(doc: IpsDocument, ctx: FormatContext): PreparedSection[] {
 		.filter((s) => s.key !== 'alerts' && s.key !== 'allergies')
 		.map((section) => {
 			const models = section.state === 'known' ? sectionModels(section, doc, ctx) : [];
-			const flat: EntryModel[] = models.flatMap((m): EntryModel[] =>
-				m.kind === 'report' ? [m, ...m.results] : [m]
+			// A report and its results stay together, however they are dated or trimmed.
+			const groups = models.map((m): EntryModel[] =>
+				m.kind === 'report' ? [m, ...resultsOf(m, ctx)] : [m]
 			);
 			const mustShow: EntryModel[] = [];
-			const others: EntryModel[] = [];
-			for (const model of flat) {
-				if (model.kind === 'medication' && model.current) mustShow.push(model);
-				else others.push(model);
+			const trimmable: EntryModel[][] = [];
+			for (const group of groups) {
+				const [head] = group;
+				if ((head.kind === 'medication' && head.current) || holdsRefusal(head))
+					mustShow.push(...group);
+				else trimmable.push(group);
 			}
-			others.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+			trimmable.sort((a, b) => groupDate(b).localeCompare(groupDate(a)));
+			const others = trimmable.flat();
 			return {
 				section,
-				title: ctx.t(`sections.${section.key}.title`),
-				models: flat,
+				title: sectionHeading(section, ctx.t),
+				// A section the registry does not know has only its author's title to go by.
+				shortTitle:
+					section.key === 'generic'
+						? sectionHeading(section, ctx.t)
+						: ctx.t(`sections.${section.key}.title`),
+				models: groups.flat(),
 				narrative: hasNoEntries(section) ? narrativeToText(section.narrative) : undefined,
 				mustShow,
 				others
@@ -136,6 +182,11 @@ function prepare(doc: IpsDocument, ctx: FormatContext): PreparedSection[] {
 		})
 		.sort((a, b) => pdfPriority(a.section.key) - pdfPriority(b.section.key));
 }
+
+const scopedLine = (m: EntryModel) =>
+	[m.title, ...[m.notToBeDone, m.notice, m.sourceLabel].filter(Boolean).map((s) => `(${s})`)].join(
+		' '
+	);
 
 /** The pdfmake document for one plan. `pageCount` is filled in during layout. */
 function definition(
@@ -152,6 +203,7 @@ function definition(
 	const patient = patientSummary(doc, ctx, now);
 	const meta = documentSummary(doc, ctx);
 	const notStated = t('patient.notStated');
+	const identifier = primaryIdentifier(doc, t, now);
 
 	const identity: Content = {
 		table: {
@@ -172,7 +224,7 @@ function definition(
 									patient.genderLabel ?? notStated,
 									'    ',
 									{ text: `${t('patient.identifiers')}: `, bold: true },
-									patient.identifiers[0] ? identifierText(patient.identifiers[0]) : notStated
+									identifier ? identifierText(identifier) : notStated
 								]
 							},
 							...(meta.statusLabel
@@ -197,8 +249,8 @@ function definition(
 	];
 	for (const key of MUST_SHOW) {
 		for (const section of doc.sections.filter((s) => s.key === key)) {
-			const { active, others, noneActive } = dangerContent(section, doc, ctx);
-			danger.push({ text: t(`sections.${key}.title`), bold: true, margin: [0, 2, 0, 1] });
+			const { active, others, noneActive, inactive } = dangerContent(section, doc, ctx);
+			danger.push({ text: sectionHeading(section, t), bold: true, margin: [0, 2, 0, 1] });
 			if (section.state !== 'known') danger.push({ text: stateLabel(section, t), italics: true });
 			if (noneActive)
 				danger.push({
@@ -206,6 +258,8 @@ function definition(
 					italics: true
 				});
 			for (const m of [...active, ...others]) danger.push(itemLine(m, base));
+			if (inactive > 0)
+				danger.push({ text: t('summary.notActive', { count: inactive }), italics: true });
 			if (section.unresolved.length > 0)
 				danger.push({
 					text: t('viewer.unresolvedInline', { count: section.unresolved.length }),
@@ -214,8 +268,7 @@ function definition(
 			// An allergy written only as text is still an allergy: print the text.
 			if (section.narrative && hasNoEntries(section))
 				danger.push({ text: narrativeToText(section.narrative) });
-			for (const m of scopedAbsentModels(section, doc, ctx))
-				danger.push({ text: m.sourceLabel ? `${m.title} (${m.sourceLabel})` : m.title });
+			for (const m of scopedAbsentModels(section, doc, ctx)) danger.push({ text: scopedLine(m) });
 		}
 	}
 	const dangerBox: Content = {
@@ -241,7 +294,7 @@ function definition(
 			});
 		if (cap === 'omit') {
 			body.push({ text: t('summary.sectionNotShown'), italics: true });
-			notShown.push(p.title);
+			notShown.push(p.shortTitle ?? p.title);
 			continue;
 		}
 		if (p.models.length === 0) {
@@ -249,14 +302,13 @@ function definition(
 			if (p.narrative) body.push({ text: p.narrative });
 			continue;
 		}
-		for (const m of scopedAbsentModels(p.section, doc, ctx))
-			body.push({ text: m.sourceLabel ? `${m.title} (${m.sourceLabel})` : m.title });
+		for (const m of scopedAbsentModels(p.section, doc, ctx)) body.push({ text: scopedLine(m) });
 		const shown = cap === undefined ? p.others : p.others.slice(0, cap);
 		for (const m of [...p.mustShow, ...shown]) body.push(itemLine(m, base));
 		const hidden = p.others.length - shown.length;
 		if (hidden > 0) {
 			body.push({ text: t('summary.moreNotShown', { count: hidden }), italics: true });
-			notShown.push(p.title);
+			notShown.push(p.shortTitle ?? p.title);
 		}
 	}
 	if (notShown.length)

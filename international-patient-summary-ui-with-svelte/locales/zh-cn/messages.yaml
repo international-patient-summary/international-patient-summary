@@ -72,6 +72,7 @@ loader:
 
 load:
   errors:
+    unreadable: 无法读取此文档。
     tooLarge: '文档过大（{$size} 字节），上限为 {$max} 字节。'
     empty: 文档为空。
     invalidJson: 文档不是有效的 JSON。
@@ -220,6 +221,7 @@ patient:
     .input {$count :number}
     .match $count
     * {{另有 {$count} 项，见下方相应部分}}
+  oldIdentifier: '{$value}（旧）'
 
 edit:
   button: 编辑患者信息
@@ -320,6 +322,9 @@ fields:
   sourceDocument: 源文档
   activities: 活动
   findings: 所见
+  instruction: 指示
+  notice: 警告
+  contraindicated: 禁忌接种的疫苗
 
 format:
   periodRange: '{$start} 至 {$end}'
@@ -398,6 +403,12 @@ values:
   no: 否
   resourceOfType: '{$type} 记录'
   resourceUnreadable: '{$type} 记录：无法在此显示'
+  doNotGive: 不得给药
+  doNotDo: 不得执行
+  dosageIncomplete: 此剂量的部分内容未显示
+  partNotRead: 此条目的部分内容无法读取
+  sampledData: 采样数据无法在此显示
+  activitiesNotShown: '无法显示的活动：{$count}'
 
 status:
   active: 活动
@@ -437,6 +448,9 @@ status:
   revised: 已修改
   partial: 部分
   appended: 已追加
+  not-started: 未开始
+  scheduled: 已安排
+  health-unknown: 健康状况未知
 
 severity:
   mild: 轻度反应
@@ -599,6 +613,7 @@ summary:
   patient: 患者
   narrative: 叙述文本
   codes: 代码
+  notActive: '非现行条目（此处未显示）：{$count}'
 
 tour:
   heading: 导览

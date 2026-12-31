@@ -29,15 +29,13 @@ function errorsOf(error: unknown): ViewerError[] {
 				values: error.values,
 				line: error.line,
 				column: error.column,
-				detail: error.message !== error.key ? error.message : undefined
+				// A parser's message quotes the document; only the browser's own words are shown.
+				detail:
+					error.key === 'urlNetwork' && error.message !== error.key ? error.message : undefined
 			}
 		];
-	return [
-		{
-			key: 'load.errors.notJsonOrYaml',
-			detail: error instanceof Error ? error.message : String(error)
-		}
-	];
+	// A fault in reading, not in the JSON or YAML; its message could quote the document.
+	return [{ key: 'load.errors.unreadable' }];
 }
 
 class ViewerState {

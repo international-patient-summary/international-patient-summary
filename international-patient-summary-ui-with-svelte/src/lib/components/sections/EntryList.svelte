@@ -216,7 +216,7 @@
 				>
 					<span class="record-title">{m.title}</span>
 					{#if m.description}<span class="record-detail">{m.description}</span>{/if}
-					{#each m.fields.filter((f) => !['item', 'description', 'status', 'date'].includes(f.key)) as f (f.key)}
+					{#each m.fields.filter((f) => !['item', 'instruction', 'notice', 'description', 'status', 'date'].includes(f.key)) as f (f.key)}
 						<span class="record-detail">{f.label}: {f.value}</span>
 					{/each}
 					{@render extras(m)}

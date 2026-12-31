@@ -192,6 +192,8 @@ function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
 	if (dosage === undefined) return true;
 	if (!Array.isArray(dosage)) return false;
 	if (dosage.length === 0) return true;
+	// An empty route or timing code, say, is one the words leave out.
+	if (summariseDosage(dosage, 'en', (key) => key).partial) return false;
 	const [first] = dosage;
 	// Checked without narrowing: `first` keeps its `Dosage` type below.
 	if (!isPlainObject(first as unknown)) return false;
@@ -223,6 +225,13 @@ function dosageIsAllShown(dosage: Dosage[] | undefined): boolean {
 					subset(q, ['value', 'unit']))
 		) &&
 		!(first.text && first.patientInstruction) &&
+		// The words are the text alone, so nothing structured beside it would be seen.
+		!(
+			first.text &&
+			[first.route, first.timing, first.asNeededBoolean, first.asNeededCodeableConcept].some(
+				(part) => part !== undefined
+			)
+		) &&
 		subset(first.timing, ['code', 'repeat']) &&
 		!(first.timing?.code && first.timing.repeat) &&
 		(repeat === undefined ||
@@ -345,6 +354,14 @@ function setAllergy(r: AllergyIntolerance, patch: EntryPatch): void {
 		}
 		if (patch.severity !== undefined) setPrimitive(reaction, 'severity', patch.severity);
 		if (list(reaction.manifestation).length > 0) r.reaction = [reaction];
+		// The substance is recorded nowhere else, and was not shown: it stays.
+		else if (reaction.substance)
+			r.reaction = [
+				{
+					...reaction,
+					manifestation: [{ extension: [{ url: ABSENT_URL, valueCode: 'unknown' }] }]
+				}
+			];
 		else delete r.reaction;
 	}
 	if (patch.criticality !== undefined) setPrimitive(r, 'criticality', patch.criticality);

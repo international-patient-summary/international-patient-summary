@@ -118,7 +118,9 @@ describe('ages', () => {
 });
 
 describe('dosages', () => {
-	it('takes the frequency from a timing code, and joins every text', () => {
+	it('takes the frequency from a timing code, and keeps each dosage to itself', () => {
+		const coded = summariseDosage([{ timing: { code: { text: 'Every morning' } } }], 'en-US', t);
+		expect(coded.frequency).toBe('Every morning');
 		const s = summariseDosage(
 			[
 				{ text: ' Once daily ', timing: { code: { text: 'Every morning' } } },
@@ -128,8 +130,7 @@ describe('dosages', () => {
 			'en-US',
 			t
 		);
-		expect(s.frequency).toBe('Every morning');
-		expect(s.text).toBe('Once daily; With food');
+		expect(s).toEqual({ text: 'Once daily; With food' });
 		const withWhen = summariseDosage(
 			[{ timing: { repeat: { when: ['MORN', 'EVE'] } }, patientInstruction: 'Take with water' }],
 			'en-US',

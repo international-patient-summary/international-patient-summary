@@ -14,6 +14,11 @@ Please check in particular:
   rather than `blwyddyn` / `blynedd`.
 - FHIR resource names `Bundle` and `Composition` are left in English.
 
+## Changed 2026-12-31
+
+New machine drafts, several of them safety wording (check `values.doNotGive` and
+`values.doNotDo` first): `values.doNotGive`, `values.doNotDo`, `values.dosageIncomplete`, `values.partNotRead`, `values.sampledData`, `values.activitiesNotShown`, `fields.instruction`, `fields.notice`, `fields.contraindicated`, `status.not-started`, `status.scheduled`, `status.health-unknown`, `summary.notActive`, `patient.oldIdentifier` and `load.errors.unreadable`.
+
 ## Changed 2026-12-23
 
 `viewer.documentFailed`, `values.resourceUnreadable`, `service.summaries.confirmDeleteNamed` and `service.errors.tooLarge` are new machine drafts.

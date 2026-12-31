@@ -45,3 +45,8 @@ The `tour.*` keys and `header.tour` are machine-drafted too (tasks P9-T6).
 Please check the register of the sign-in wording, and that the tour is clearly
 described as a demonstration with no server. The key `example`
 must stay as it is.
+
+## Changed 2026-12-31
+
+New machine drafts, several of them safety wording (check `values.doNotGive` and
+`values.doNotDo` first): `values.doNotGive`, `values.doNotDo`, `values.dosageIncomplete`, `values.partNotRead`, `values.sampledData`, `values.activitiesNotShown`, `fields.instruction`, `fields.notice`, `fields.contraindicated`, `status.not-started`, `status.scheduled`, `status.health-unknown`, `summary.notActive`, `patient.oldIdentifier` and `load.errors.unreadable`.

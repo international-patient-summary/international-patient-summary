@@ -72,6 +72,7 @@ loader:
 
 load:
   errors:
+    unreadable: This document could not be read.
     tooLarge: 'The document is too large ({$size} bytes). The limit is {$max} bytes.'
     empty: The document is empty.
     invalidJson: The document is not valid JSON.
@@ -224,6 +225,7 @@ patient:
     .match $count
     one {{and {$count} more in the section below}}
     *   {{and {$count} more in the section below}}
+  oldIdentifier: '{$value} (old)'
 
 edit:
   button: Edit patient details
@@ -324,6 +326,9 @@ fields:
   sourceDocument: Source document
   activities: Activities
   findings: Findings
+  instruction: Instruction
+  notice: Warning
+  contraindicated: Contraindicated vaccines
 
 format:
   periodRange: '{$start} to {$end}'
@@ -415,6 +420,12 @@ values:
   no: No
   resourceOfType: '{$type} record'
   resourceUnreadable: '{$type} record that could not be shown here'
+  doNotGive: Do not give
+  doNotDo: Do not do
+  dosageIncomplete: part of this dosage is not shown
+  partNotRead: Part of this entry could not be read
+  sampledData: Sampled data that could not be shown here
+  activitiesNotShown: 'Activities that could not be shown: {$count}'
 
 status:
   active: Active
@@ -454,6 +465,9 @@ status:
   revised: Revised
   partial: Partial
   appended: Appended
+  not-started: Not started
+  scheduled: Scheduled
+  health-unknown: Health unknown
 
 severity:
   mild: Mild reaction
@@ -617,6 +631,7 @@ summary:
   patient: Patient
   narrative: Narrative
   codes: Codes
+  notActive: 'Not active, not shown here: {$count}'
 
 tour:
   heading: Tour

@@ -14,6 +14,7 @@ import type {
 	DiagnosticReport,
 	DocumentReference,
 	Extension,
+	FamilyMemberHistory,
 	FhirResource,
 	Flag,
 	Immunization,
@@ -22,7 +23,8 @@ import type {
 	MedicationStatement,
 	Observation,
 	ObservationComponent,
-	Procedure
+	Procedure,
+	Reference
 } from 'fhir/r4';
 import { DATA_ABSENT_REASON_SYSTEM, emptyReasonCoding } from './absent.ts';
 import {
@@ -45,6 +47,7 @@ import {
 	formatRange,
 	formatRatio,
 	formatResultDate,
+	hasMalformedCoding,
 	isoDatePart,
 	patientAsserted,
 	statusCodeOf,
@@ -73,6 +76,10 @@ interface BaseModel {
 	enteredInError: boolean;
 	/** "Stated by the patient", when the entry's security label says so. */
 	sourceLabel?: string;
+	/** "Do not give" or "Do not do", when the resource says `doNotPerform`. */
+	notToBeDone?: string;
+	/** Said when part of the entry could not be read. */
+	notice?: string;
 }
 
 export interface AllergyModel extends BaseModel {
@@ -113,7 +120,7 @@ export interface MedicationModel extends BaseModel {
 	statusLabel?: string;
 	effective?: string;
 	effectiveLabel?: string;
-	/** True when the medicine is current (active, intended, on hold or draft). */
+	/** True when the medicine is current (active, intended, on hold or draft, and not refused). */
 	current: boolean;
 }
 
@@ -473,14 +480,16 @@ function medicationModel(
 		form: displayOf(med?.form),
 		route: dosage.route,
 		frequency: dosage.frequency,
-		dosageText: dosage.text ?? dosage.dose,
+		dosageText: [dosage.dose, dosage.text].filter(Boolean).join(', ') || undefined,
 		status: rawStatus ? statusMap[rawStatus] : undefined,
 		statusLabel: statusWord(t, rawStatus),
 		effective: isoDatePart(effective),
 		effectiveLabel:
 			effectiveLabel ??
 			(effectiveAbsent ? wordOr(t, `absentReason.${effectiveAbsent}`, effectiveAbsent) : undefined),
-		current: ['active', 'intended', 'on-hold', 'draft'].includes(rawStatus ?? ''),
+		current:
+			(r as { doNotPerform?: unknown }).doNotPerform !== true &&
+			['active', 'intended', 'on-hold', 'draft'].includes(rawStatus ?? ''),
 		fields: []
 	};
 	m.enteredInError = rawStatus === 'entered-in-error';
@@ -653,7 +662,9 @@ function procedureModel(entry: ResolvedEntry, r: Procedure, ctx: FormatContext):
 			r.performedString ??
 			(r.performedPeriod
 				? formatPeriod(r.performedPeriod, locale, t)
-				: formatFhirDate(performed, locale)),
+				: formatFhirDate(performed, locale)) ??
+			// An age or a range of ages, when that is how the time was recorded.
+			timingText(ctx, undefined, undefined, r.performedAge, r.performedRange, undefined),
 		fields: []
 	};
 	m.enteredInError = r.status === 'entered-in-error';
@@ -757,6 +768,8 @@ function observationValue(o: Observation | ObservationComponent, ctx: FormatCont
 	if (o.valueDateTime)
 		return { value: formatResultDate(o.valueDateTime, locale) ?? o.valueDateTime };
 	if (o.valueTime) return { value: o.valueTime };
+	// Its readings are not drawn here; saying nothing would read as no result.
+	if (o.valueSampledData) return { value: t('values.sampledData') };
 	const absent = statusCodeOf(o.dataAbsentReason, DATA_ABSENT_REASON_SYSTEM);
 	return { value: '', absent: absent ?? (o.dataAbsentReason ? 'unknown' : undefined) };
 }
@@ -847,13 +860,10 @@ function observationStatus(
 	absent: string | undefined,
 	t: Translate
 ): { status: ObservationViewStatus; statusLabel?: string } {
-	if (absent) {
-		const mapped = MISSING_FROM_ABSENT[absent] ?? 'unavailable';
-		return {
-			status: mapped,
-			statusLabel: wordOr(t, `absentReason.${absent}`, t(`state.${mapped}`))
-		};
-	}
+	const final = !status || status === 'final';
+	const mapped = absent ? (MISSING_FROM_ABSENT[absent] ?? 'unavailable') : undefined;
+	const reason = mapped && wordOr(t, `absentReason.${absent}`, t(`state.${mapped}`));
+	if (mapped && final) return { status: mapped, statusLabel: reason };
 	const allowed = [
 		'final',
 		'preliminary',
@@ -863,10 +873,14 @@ function observationStatus(
 		'cancelled'
 	] as const;
 	const picked = pick(status, allowed);
-	if (picked === 'final' || !status) return { status: 'final' };
+	if (final) return { status: 'final' };
 	// "registered" and "unknown" have no ObservationView state; they are shown
-	// beside the value in words, as a provisional result.
-	return { status: picked ?? 'preliminary', statusLabel: statusWord(t, status) };
+	// beside the value in words, as a provisional result. A reason for a missing
+	// value is said after the status, never instead of it.
+	return {
+		status: picked ?? 'preliminary',
+		statusLabel: [statusWord(t, status), reason].filter(Boolean).join(' · ')
+	};
 }
 
 function observationModel(
@@ -932,7 +946,10 @@ function observationModel(
 	// A component panel without a top-level value only hides the redundant "final" badge;
 	// entered-in-error, preliminary, amended, cancelled, and masked statuses stay visible.
 	const isPanel = !value && components.length > 0;
-	const panelNormal = isPanel && (status === 'final' || status === 'not-recorded');
+	const panelNormal =
+		isPanel &&
+		(!o.status || o.status === 'final') &&
+		(status === 'final' || status === 'not-recorded');
 	const m: ObservationModel = {
 		...base(entry, o, displayOf(o.code), t, o.code),
 		kind: 'observation',
@@ -1122,10 +1139,7 @@ function genericModel(
 			status = c.status;
 			dateLabel = formatPeriod(c.period, locale, t);
 			date = c.period?.start ?? c.period?.end ?? c.created;
-			const activities = (c.activity ?? [])
-				.map((a) => displayOf(a.detail?.code) ?? a.detail?.description)
-				.filter((s): s is string => !!s);
-			if (activities.length) extra.push(...field(t, 'activities', activities.join(', ')));
+			extra.push(...field(t, 'activities', activityWords(c, entry, doc, t)));
 			break;
 		}
 		case 'ClinicalImpression': {
@@ -1139,6 +1153,30 @@ function genericModel(
 				.map((f) => displayOf(f.itemCodeableConcept) ?? f.itemReference?.display)
 				.filter((s): s is string => !!s);
 			if (findings.length) extra.push(...field(t, 'findings', findings.join(', ')));
+			break;
+		}
+		case 'FamilyMemberHistory': {
+			const h = r as FamilyMemberHistory;
+			concept = h.relationship;
+			title = displayOf(h.relationship);
+			status = h.status;
+			date = h.date;
+			description = displayOf(h.dataAbsentReason);
+			const conditions = (Array.isArray(h.condition) ? h.condition : [])
+				.filter((c) => !!c)
+				.map((c) => {
+					const name = displayOf(c.code) ?? t('values.notStated');
+					const onset = timingText(
+						ctx,
+						undefined,
+						c.onsetPeriod,
+						c.onsetAge,
+						c.onsetRange,
+						c.onsetString
+					);
+					return onset ? `${name} (${onset})` : name;
+				});
+			extra.push(...field(t, 'condition', conditions.join('; ') || undefined));
 			break;
 		}
 		case 'DocumentReference': {
@@ -1156,12 +1194,23 @@ function genericModel(
 					(rec.vaccineCode ?? []).map(displayOf).filter(Boolean).join(', ') ||
 					displayOf(rec.targetDisease);
 				const forecast = displayOf(rec.forecastStatus);
-				return { vaccine, forecast };
+				const contraindicated =
+					(rec.contraindicatedVaccineCode ?? []).map(displayOf).filter(Boolean).join(', ') ||
+					undefined;
+				return { vaccine, forecast, contraindicated };
 			});
 			if (forecasts.length > 1) {
 				title =
 					forecasts
-						.map(({ vaccine, forecast }) => [vaccine, forecast].filter(Boolean).join(' — '))
+						.map(({ vaccine, forecast, contraindicated }) =>
+							[
+								vaccine,
+								forecast,
+								contraindicated && t('fields.contraindicated') + ': ' + contraindicated
+							]
+								.filter(Boolean)
+								.join(' — ')
+						)
 						.filter(Boolean)
 						.join('; ') || undefined;
 				date = ir.date;
@@ -1169,6 +1218,7 @@ function genericModel(
 				const rec = ir.recommendation?.[0];
 				concept = rec?.vaccineCode?.[0] ?? rec?.targetDisease;
 				title = forecasts[0]?.vaccine;
+				extra.push(...field(t, 'contraindicated', forecasts[0]?.contraindicated));
 				status = codeOf(rec?.forecastStatus);
 				if (status) forecastLabel = forecasts[0]?.forecast;
 				else description = forecasts[0]?.forecast;
@@ -1212,8 +1262,109 @@ function genericModel(
 	return m;
 }
 
+/** A care plan's activities, each with its status; a refused one says so first. */
+function activityWords(
+	plan: CarePlan,
+	entry: ResolvedEntry,
+	doc: IpsDocument,
+	t: Translate
+): string | undefined {
+	let unread = 0;
+	const words: string[] = [];
+	for (const activity of Array.isArray(plan.activity) ? plan.activity : []) {
+		const detail = activity?.detail;
+		const reference = activity?.reference;
+		// One shape for what is written here and what the reference points to.
+		const target = (detail ?? doc.resolve(reference?.reference, entry.fullUrl, plan)) as unknown as
+			| {
+					code?: CodeableConcept;
+					description?: unknown;
+					status?: string;
+					doNotPerform?: unknown;
+					kind?: string;
+					resourceType?: string;
+					productCodeableConcept?: CodeableConcept;
+					productReference?: Reference;
+					medicationCodeableConcept?: CodeableConcept;
+					medicationReference?: Reference;
+			  }
+			| undefined;
+		// What a reference points to but cannot be found may itself be a refusal.
+		const lost = !target && !!reference;
+		const medication = target?.medicationReference
+			? doc.resolve(target.medicationReference.reference, undefined, target as FhirResource)
+			: undefined;
+		const name =
+			displayOf(target?.code) ??
+			displayOf(medicationSource(target?.medicationCodeableConcept, medication).concept) ??
+			nonblank(target?.description) ??
+			displayOf(target?.productCodeableConcept) ??
+			nonblank(target?.productReference?.display) ??
+			nonblank(reference?.display);
+		const refused = target?.doNotPerform === true;
+		if (!name && !refused) {
+			unread++;
+			continue;
+		}
+		const medicine =
+			!!(target?.productCodeableConcept || target?.productReference) ||
+			target?.kind === 'MedicationRequest' ||
+			target?.resourceType === 'MedicationRequest';
+		const status = statusWord(t, target?.status);
+		words.push(
+			(refused ? t(medicine ? 'values.doNotGive' : 'values.doNotDo') + ': ' : '') +
+				(name ?? t('values.notStated')) +
+				(status ? ` (${status})` : '') +
+				(lost ? ` (${t('values.partNotRead')})` : '')
+		);
+	}
+	if (unread) words.push(t('values.activitiesNotShown', { count: unread }));
+	return words.join('; ') || undefined;
+}
+
+/** True when the entry, or an activity of a care plan, says not to do or give something. */
+export function holdsRefusal(model: EntryModel): boolean {
+	if (model.notToBeDone) return true;
+	const plan = model.resource;
+	return (
+		plan.resourceType === 'CarePlan' &&
+		Array.isArray(plan.activity) &&
+		plan.activity.some((a) => a?.detail?.doNotPerform === true)
+	);
+}
+
+const MEDICINE_TYPES = ['MedicationRequest', 'MedicationStatement'];
+
+/** What must be said beside an entry wherever it is shown: a refusal, or a part unread. */
+function addWarnings(model: EntryModel, t: Translate): void {
+	const resource = model.resource as FhirResource & { doNotPerform?: unknown };
+	const added: Field[] = [];
+	if (resource.doNotPerform === true) {
+		model.notToBeDone = t(
+			MEDICINE_TYPES.includes(resource.resourceType) ? 'values.doNotGive' : 'values.doNotDo'
+		);
+		added.push(...field(t, 'instruction', model.notToBeDone));
+	}
+	if (hasMalformedCoding(resource)) {
+		model.notice = t('values.partNotRead');
+		const type = resource.resourceType;
+		// With no name left, the entry is named as one that could not be shown. An
+		// unnamed allergy stays an allergy, "Not stated", beside its criticality.
+		if (
+			(model.title === t('values.notStated') && model.kind !== 'allergy') ||
+			model.title === t('values.resourceOfType', { type })
+		) {
+			model.title = t('values.resourceUnreadable', { type });
+			if (model.fields[0]) model.fields[0] = { ...model.fields[0], value: model.title };
+		}
+		added.push(...field(t, 'notice', model.notice));
+	}
+	model.fields.splice(1, 0, ...added);
+}
+
 /** What a person said of themselves never reads as a clinician's entry (spec §6.12). */
 function withSource<T extends EntryModel>(model: T, t: Translate): T {
+	addWarnings(model, t);
 	if (patientAsserted(model.resource)) {
 		model.sourceLabel = t('values.patientStated');
 		model.fields.push(...field(t, 'source', model.sourceLabel));
@@ -1231,7 +1382,9 @@ export function modelOf(entry: ResolvedEntry, doc: IpsDocument, ctx: FormatConte
 			(invalidList(resource.result) || invalidList(resource.conclusionCode))) ||
 		(resource?.resourceType === 'ImmunizationRecommendation' &&
 			(invalidList(resource.recommendation) ||
-				resource.recommendation?.some((rec) => invalidList(rec.vaccineCode)))) ||
+				resource.recommendation?.some(
+					(rec) => invalidList(rec.vaccineCode) || invalidList(rec.contraindicatedVaccineCode)
+				))) ||
 		(resource?.resourceType === 'Observation' &&
 			(invalidList(resource.component) ||
 				invalidList(resource.hasMember) ||
@@ -1323,6 +1476,8 @@ export interface DangerContent {
 	others: EntryModel[];
 	/** True only when every entry was found and read, and none of them is active. */
 	noneActive: boolean;
+	/** How many entries are in neither list: inactive, resolved, refuted or entered in error. */
+	inactive: number;
 }
 
 export function dangerContent(
@@ -1347,12 +1502,20 @@ export function dangerContent(
 	return {
 		active,
 		others,
+		inactive: models.length - active.length - others.length,
 		noneActive:
 			section.state === 'known' &&
 			active.length === 0 &&
 			others.length === 0 &&
 			section.unresolved.length === 0
 	};
+}
+
+/** A section's heading, with the title its author gave it where that says something else. */
+export function sectionHeading(section: IpsSection, t: Translate): string {
+	const title = t(`sections.${section.key}.title`);
+	const own = nonblank(section.documentTitle);
+	return own && own.toLocaleLowerCase() !== title.toLocaleLowerCase() ? `${title} “${own}”` : title;
 }
 
 /** Words for a section's state, used by every renderer and export alike. */

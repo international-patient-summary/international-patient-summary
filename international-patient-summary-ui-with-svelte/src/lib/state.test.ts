@@ -76,21 +76,18 @@ describe('viewer state', () => {
 		expect(viewer.errors[0]).toMatchObject({
 			key: 'load.errors.invalidYaml',
 			line: 3,
-			column: 5,
-			detail: 'parser detail'
+			column: 5
 		});
+		// A parser's message quotes the document; only the browser's network words are shown.
+		expect(viewer.errors[0].detail).toBeUndefined();
+		viewer.fail(new LoadError('urlNetwork', { host: 'h' }, undefined, 'Failed to fetch'));
+		expect(viewer.errors[0].detail).toBe('Failed to fetch');
 
 		viewer.fail(new Error('unexpected detail'));
-		expect(viewer.errors[0]).toMatchObject({
-			key: 'load.errors.notJsonOrYaml',
-			detail: 'unexpected detail'
-		});
+		expect(viewer.errors).toEqual([{ key: 'load.errors.unreadable' }]);
 
 		viewer.fail('a thrown string');
-		expect(viewer.errors[0]).toMatchObject({
-			key: 'load.errors.notJsonOrYaml',
-			detail: 'a thrown string'
-		});
+		expect(viewer.errors).toEqual([{ key: 'load.errors.unreadable' }]);
 
 		viewer.fail(new LoadError('invalidJson'));
 		expect(viewer.errors[0].detail).toBeUndefined();

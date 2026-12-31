@@ -5,6 +5,7 @@ import type { Bundle, Composition, CompositionSection, FhirResource, Patient } f
 import { absentKindOfResource, stateFromEmptyReason } from './absent.ts';
 import { indexBundle, trimReference } from './bundle.ts';
 import { recordDecimals, stringifyWritten } from './decimals.ts';
+import { codeOf, codingsOf } from './format.ts';
 import { REQUIRED_SECTIONS, sectionByCode } from './sections.ts';
 import type {
 	Check,
@@ -49,8 +50,10 @@ export function ipsVersionFromProfiles(profiles: string[]): {
 }
 
 function sectionCodeInfo(section: CompositionSection): { code: string; isLoincOrBare: boolean } {
-	const codings = section.code?.coding ?? [];
-	const loinc = codings.find((c) => c.system === 'http://loinc.org' && c.code);
+	const codings = codingsOf(section.code);
+	const loincs = codings.filter((c) => c.system === 'http://loinc.org' && c.code);
+	// The first the registry knows: another LOINC code before it must not hide the section.
+	const loinc = loincs.find((c) => sectionByCode(c.code)) ?? loincs[0];
 	if (loinc?.code) return { code: loinc.code, isLoincOrBare: true };
 	const bare = codings.find((c) => !c.system && c.code);
 	if (bare?.code) return { code: bare.code, isLoincOrBare: true };
@@ -111,7 +114,10 @@ const repeated = new Set([
 	'note',
 	'bodySite',
 	'reasonCode',
-	'targetDisease'
+	'targetDisease',
+	'contraindicatedVaccineCode',
+	'additionalInstruction',
+	'condition'
 ]);
 
 function* listsWithNulls(root: object) {
@@ -236,7 +242,7 @@ export function buildDocument(data: unknown): IpsDocument {
 	if (!declaresIps) checks.push({ severity: 'info', key: 'noIpsProfile' });
 	else if (version && !/^(1\.[01]\.\d+|2\.0\.\d+)$/.test(version))
 		checks.push({ severity: 'info', key: 'unknownVersion', values: { version } });
-	const docType = composition.type?.coding?.find((c) => c.system === 'http://loinc.org')?.code;
+	const docType = codeOf(composition.type, 'http://loinc.org');
 	if (docType && docType !== IPS_DOCUMENT_TYPE)
 		checks.push({ severity: 'info', key: 'notPatientSummaryType', values: { code: docType } });
 
