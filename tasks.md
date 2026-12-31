@@ -2,6 +2,16 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Audit, 31 December 2026
+
+- [x] Fix the findings of the [31 December audit](docs/audits/2026-12-31.md), except as listed below. All suites passed on the fixed tree.
+- [ ] A clinician's review of the new wording (do not give or do, dosage and unread-part notices, results with no readable value, document status).
+- [ ] Translation review of the new strings: the mobile apps' 65 languages and the viewer's cy-001 and zh-cn are machine drafts.
+- [ ] 02: the mobile apps do not show care plan activities.
+- [ ] 05: a named component with no value is still left out of mobile results.
+- [ ] The mobile apps do not word dosage frequency, period, "when" or "as needed"; they say the dosage is not shown in full (AU10).
+- [ ] The viewer does not show a reaction's substance when the allergy has its own name (it now keeps it on edit).
+
 ## Release handoff, 29 December 2026
 
 - [x] Published [v0.2.9](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.9) (mobile build 11) from `32e2f42`. Verified the annotated tag on GitHub, GitLab and Codefloe, and [international-patient-summary-service-with-axum 0.2.9](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.9) on crates.io (`yanked=False`, checksum `6c2708c0fa4ee5f9...`).
@@ -248,7 +258,7 @@ override in the viewer's `pnpm-workspace.yaml`.
 **Open in the repository.**
 
 - [x] **CI, 2026-12-10.** Every workflow passed on GitHub: service, viewer, viewer and service, site and its publish, Android, mobile parity and crypto inventory on `89c23c8`/`4a89ad3`; CodeQL (all six languages) and iOS on `1948318`. CodeQL closed the three **CG1** alerts (none open). On the way, the CI Swift compiler timed out on one chained expression in `Document.swift` (split up), CodeQL refused Kotlin 2.5.0 (kept 2.4.21), and three iOS UI waits were too short for the runner (longer now).
-- [ ] From Dependabot PR #18: Move AGP and the CI pin for Lily together. The local Lily checkout uses AGP 9.5.3 and Kotlin 2.5.0. Verify Kotlin 2.5 support in CodeQL before updating the app (Android `tasks.md`, Maintenance). TypeScript 7 waits for svelte-check support (`AGENTS.md`).
+- [ ] From Dependabot PR #18: Move AGP and the CI pin for Lily together. The local Lily checkout uses AGP 9.5.3 and Kotlin 2.5.0. Verify Kotlin 2.5 support in CodeQL before updating the app (Android `tasks.md`, Maintenance). TypeScript 7 waits for typescript-eslint support (`AGENTS.md`).
 - [ ] CI timing trials left from `docs/audits/codex/testing.md` (assessed 2026-12-10, then deleted; git keeps it), in priority order. Adopt each only if measured CI wall-clock time or runner minutes justify it:
       1. **T1** Adopted 2026-12-24: a pull request that changes neither the iOS app nor `codeql.yml` skips CodeQL's Swift job; pushes to `main`, the weekly and manual runs do not. That day GitHub had no Mac for the job four times, 15 minutes each, on changes without any Swift. The ruleset on `main` stops deletion and force pushes but requires no check, so nothing waits for the job.
       2. **T2** iOS: boot the simulator by UDID while IPSKit builds, and time `build-for-testing` and `test-without-building` apart, to explain the 15-minute gap.

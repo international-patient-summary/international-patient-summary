@@ -47,7 +47,7 @@
 			<h1>{data.title}</h1>
 			<p class="hero-tagline">{data.hero.tagline}</p>
 			<p class="hero-intro">{data.summary}</p>
-			<p class="hero-translations">
+			<p class="hero-translations" data-search-skip>
 				{data.hero.language}:
 				{#each data.languages as language, i (language.code)}
 					<a

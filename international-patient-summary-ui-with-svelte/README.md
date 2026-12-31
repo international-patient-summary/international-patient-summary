@@ -28,7 +28,7 @@ and `formatQuantity` / `ageParts`).
 
 ## Quick start
 
-Requires Node.js 26 and pnpm 11.
+Requires Node.js 26 and pnpm 12 (`packageManager` pins the version).
 
 ```sh
 pnpm install
@@ -149,9 +149,9 @@ hooks against the active theme's tokens, so all Lily themes work.
 
 `pnpm run build` writes a static site to `build/`. For a subpath (such as a
 GitHub Pages project site), set `BASE_PATH`, e.g. `BASE_PATH=/viewer pnpm run
-build`. In this repository, `.github/workflows/viewer-check.yml` (at the root)
-runs the checks; this folder's own `.github/workflows/ci.yml` tests and deploys
-when it is published as its own repository.
+build`. `.github/workflows/viewer-check.yml`, at the root of this repository,
+runs the checks. This folder is not a repository of its own: its tests read the
+shared cases in [`spec/fixtures`](../spec/fixtures/index.md).
 
 ## Your own service
 

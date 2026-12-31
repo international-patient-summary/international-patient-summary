@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	writeFileSync
+} from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { canonicalLocale, htmlAttributes, localeLabel, matchLocale } from '../src/lib/locales.js';
@@ -43,6 +52,13 @@ test('content lookup and rendering use the vendored locale sources', async () =>
 		for (const code of locales()) {
 			const page = render(readPage(code));
 			assert.ok(page.title && page.html, code);
+			// The summary is a meta description: it never ends introducing the list after it.
+			// Thai ends a sentence with no punctuation.
+			assert.match(
+				page.summary,
+				code.startsWith('th-') ? /ปลอดภัย$/ : /\p{Sentence_Terminal}$/u,
+				code
+			);
 			const [references, further] = page.headings.slice(-2);
 			assert.deepEqual([references.depth, further.depth], [2, 3], code);
 			if (!code.startsWith('en-')) {
@@ -66,6 +82,16 @@ test('Markdown headings, summaries and safe links', () => {
 	assert.equal(splitTitle('Body').title, '');
 	assert.equal(firstParagraph('# Heading'), '');
 	assert.equal(firstParagraph('Summary. Next:'), 'Summary.');
+	for (const [paragraph, summary] of [
+		['一。二：', '一。'],
+		['पहला। दूसरा:', 'पहला।'],
+		['پہلا۔ دوسرا:', 'پہلا۔'],
+		['មួយ។ ពីរ៖', 'មួយ។'],
+		['ประโยคแรก\nประโยคที่สอง:', 'ประโยคแรก'],
+		['A wrapped\nsentence. Then:', 'A wrapped sentence.'],
+		['Only an introduction:', 'Only an introduction']
+	])
+		assert.equal(firstParagraph(paragraph), summary, paragraph);
 	const page = render(
 		'# Title\n\n## Index\n\n## Index\n\n[site](https://example.org "link") [unsafe](javascript:bad)'
 	);
@@ -379,4 +405,104 @@ test('About shows every question and answer its markup names', () => {
 		assert.ok(html.includes(`>${name}</h3>`), name);
 		assert.ok(html.includes(`>${acceptedAnswer.text}</p>`), acceptedAnswer.text);
 	}
+});
+
+// Every locale's page and its `lang`, written out: a change to the code cannot change what
+// is expected of it. A new locale is added here.
+const LANGUAGE_TAGS = `
+ar-001=ar ar-dz=ar-DZ ar-eg=ar-EG bg-001=bg bg-bg=bg-BG bh-001=bh bn-001=bn bn-bd=bn-BD
+bn-in=bn-IN cs-001=cs cs-cz=cs-CZ cy-001=cy cy-ar=cy-AR cy-gb=cy-GB da-001=da da-dk=da-DK
+de-001=de de-at=de-AT de-de=de-DE el-001=el el-cy=el-CY el-gr=el-GR en-001=en en-gb=en-GB
+en-gb-oxendict=en-GB en-ie=en-IE en-us=en-US es-001=es es-es=es-ES es-mx=es-MX et-001=et
+et-ee=et-EE eu-001=eu eu-es=eu-ES fa-001=fa fi-001=fi fi-fi=fi-FI fr-001=fr fr-be=fr-BE
+fr-ca=fr-CA fr-fr=fr-FR fr-lu=fr-LU ga-001=ga ga-ie=ga-IE gd-001=gd gd-gb=gd-GB gu-001=gu
+ha-001=ha he-001=he hi-001=hi hi-in=hi-IN hi-np=hi-NP hr-001=hr hr-hr=hr-HR hu-001=hu
+hu-hu=hu-HU id-001=id id-id=id-ID id-my=id-MY is-001=is is-is=is-IS it-001=it it-it=it-IT
+ja-001=ja ja-jp=ja-JP jv-001=jv km-001=km km-kh=km-KH kn-001=kn ko-001=ko ko-kr=ko-KR
+lb-001=lb lb-lu=lb-LU lo-001=lo lo-la=lo-LA lt-001=lt lt-lt=lt-LT lv-001=lv lv-lv=lv-LV
+mr-001=mr ms-001=ms mt-001=mt mt-mt=mt-MT nb-001=nb nb-no=nb-NO nl-001=nl nl-be=nl-BE
+nl-nl=nl-NL pa-001=pa pcm-001=pcm pl-001=pl pl-pl=pl-PL pt-001=pt pt-br=pt-BR pt-pt=pt-PT
+ro-001=ro ro-ro=ro-RO ru-001=ru ru-by=ru-BY ru-ru=ru-RU sco-001=sco sco-gb=sco-GB
+sk-001=sk sk-sk=sk-SK sl-001=sl sl-si=sl-SI sv-001=sv sv-se=sv-SE sw-001=sw sw-tz=sw-TZ
+ta-001=ta te-001=te th-001=th th-th=th-TH tl-001=tl tr-001=tr tr-tr=tr-TR uk-001=uk
+ur-001=ur vi-001=vi vi-vn=vi-VN wuu-001=wuu yue-001=yue zh-001=zh zh-cn=zh-CN zh-th=zh-TH
+zh-tw=zh-TW
+`;
+const RIGHT_TO_LEFT = ['ar-001', 'ar-dz', 'ar-eg', 'fa-001', 'he-001', 'ur-001'];
+const localeTags = () =>
+	new Map(
+		LANGUAGE_TAGS.trim()
+			.split(/\s+/)
+			.map((pair) => pair.split('='))
+	);
+
+/** Each locale as an `hreflang` alternate, and English as the default. */
+function expectedAlternates(codes) {
+	return [
+		...codes.map((code) => `${code.replace(/-001$/, '')} /${code}/`),
+		'x-default /en-001/'
+	].sort();
+}
+
+const alternates = (xml) =>
+	[...xml.matchAll(/rel="alternate" hreflang="([^"]+)" href="https:\/\/[^/"]+([^"]+)"/g)]
+		.map(([, hreflang, path]) => `${hreflang} ${path}`)
+		.sort();
+
+test('every built locale page has its language, its direction and every alternate', () => {
+	const tags = localeTags();
+	const built = readdirSync(BUILD).filter((name) => existsSync(join(BUILD, name, 'sitemap.xml')));
+	assert.deepEqual(built.sort(), [...tags.keys()].sort());
+	const expected = expectedAlternates(built);
+	for (const [code, lang] of tags) {
+		const html = readFileSync(join(BUILD, code, 'index.html'), 'utf8');
+		const dir = RIGHT_TO_LEFT.includes(code) ? 'rtl' : 'ltr';
+		assert.ok(html.includes(`<html lang="${lang}" dir="${dir}">`), `${code}: ${lang} ${dir}`);
+		assert.deepEqual(alternates(html), expected, code);
+	}
+});
+
+test('the sitemaps list every alternate for each locale page', () => {
+	const expected = expectedAlternates([...localeTags().keys()]);
+	const localeEntries = (file) =>
+		readFileSync(join(BUILD, file), 'utf8')
+			.split('<url>')
+			.filter((entry) => /<loc>https:\/\/[^/]+\/[a-z]{2,3}(-[a-z0-9]+)+\/<\/loc>/.test(entry));
+	const listed = localeEntries('sitemap.xml');
+	assert.ok(listed.length > 10);
+	for (const entry of listed) assert.deepEqual(alternates(entry), expected, entry.slice(0, 120));
+	for (const code of localeTags().keys()) {
+		const [entry] = localeEntries(join(code, 'sitemap.xml'));
+		assert.deepEqual(alternates(entry ?? ''), expected, code);
+	}
+});
+
+test('the home page names each language in that language', () => {
+	const html = readFileSync(join(BUILD, 'index.html'), 'utf8');
+	const links = [...html.matchAll(/<a class="start-link" href="[^"]*?([a-z0-9-]+)\/"([^>]*)>/g)]
+		.map(([, code, rest]) => [code, rest.match(/ lang="([^"]+)"/)?.[1]])
+		// The first link reads on to the introduction, in the page's own words.
+		.slice(1);
+	assert.deepEqual(new Map(links), localeTags());
+});
+
+test('a language name does not match the lists of languages', () => {
+	const entries = JSON.parse(readFileSync(join(BUILD, 'search-index', 'en-001.json'), 'utf8'));
+	assert.ok(entries.some((e) => e.u === '/') && entries.some((e) => e.u === '/en-001/'));
+	for (const name of ['Cymraeg', 'Kiswahili', 'Українська'])
+		assert.deepEqual(search(entries, name), [], name);
+});
+
+test('the type check finds a type error in a script and in a component', (t) => {
+	const probe = mkdtempSync(join('src', 'type-probe-'));
+	t.after(() => rmSync(probe, { recursive: true, force: true }));
+	writeFileSync(join(probe, 'probe.js'), "/** @type {number} */\nexport const count = 'one';\n");
+	writeFileSync(join(probe, 'Probe.svelte'), "<script>\n\t'text'.noSuchMethod();\n</script>\n");
+	const env = { ...process.env };
+	delete env.NODE_V8_COVERAGE;
+	const run = spawnSync('pnpm', ['run', 'check'], { encoding: 'utf8', env });
+	const output = run.stdout + run.stderr;
+	assert.notEqual(run.status, 0, output);
+	assert.match(output, /probe\.js/);
+	assert.match(output, /Probe\.svelte/);
 });

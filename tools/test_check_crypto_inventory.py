@@ -91,5 +91,38 @@ class CryptoInventory(unittest.TestCase):
         self.assertEqual(self.problems(), ["web/src/server.ts:2: pins key exchange groups"])
 
 
+    def test_every_way_of_pinning_key_exchange_groups_is_found(self):
+        # In two parts, as the real check reads this file too.
+        for name, pinned in (
+            ("web/src/a.kt", "parameters.setNamed" + "Groups(arrayOf(\"x25519\"))"),
+            ("web/src/b.rs", "provider.kx_" + "groups.retain(|g| g.name() == X);"),
+            ("web/src/c.rs", "provider.kx_" + "groups = vec![X25519];"),
+        ):
+            with self.subTest(name):
+                self.write(self.root / name, pinned + "\n")
+                self.assertEqual(self.problems(), [f"{name}:1: pins key exchange groups"])
+                (self.root / name).unlink()
+
+    def test_common_cryptography_crates_are_known(self):
+        names = ["blake2", "blake3", "ed448-goldilocks", "k256", "p224", "p521", "poly1305", "ripemd", "secp256k1", "sha256"]
+        lock = "".join(f'[[package]]\nname = "{name}"\nversion = "1.0.0"\n' for name in names)
+        self.write(check.SERVICE / "Cargo.lock", LOCK + lock)
+        self.assertEqual(self.problems(), [f"Cargo.lock: `{name}` is not named in the inventory" for name in names])
+
+    def test_a_gradle_dependency_outside_the_catalog_is_found(self):
+        app = check.CATALOG.parent.parent
+        self.write(app / "app/build.gradle.kts", 'dependencies {\n    implementation("org.bouncycastle:bcprov-jdk18on:1.80")\n}\n')
+        self.write(app / "build.gradle.kts", 'classpath(group = "org.conscrypt", name = "conscrypt-android")\n')
+        self.write(app / "app/build/generated/build.gradle.kts", 'implementation("com.google.crypto.tink:tink:1.0")\n')
+        where = app.relative_to(self.root)
+        self.assertEqual(
+            self.problems(),
+            [
+                f"{where}/app/build.gradle.kts: `org.bouncycastle:bcprov-jdk18on` is not named in the inventory",
+                f"{where}/build.gradle.kts: `org.conscrypt:conscrypt-android` is not named in the inventory",
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,6 +8,10 @@ import { DEFAULT_LOCALE, matchLocale } from './locales.js';
  * The initial per-locale search index codes to load for a reader: any saved
  * locale, each browser language matched against the manifest, and the default
  * locale, deduplicated in priority order.
+ *
+ * @param {any} manifest
+ * @param {readonly string[]} [languages]
+ * @param {string | null} [savedLocale]
  */
 export function preferredSearchLocales(manifest, languages = [], savedLocale = null) {
 	const available = Array.isArray(manifest?.locales) ? manifest.locales : [];
@@ -60,7 +64,7 @@ export function targetFromSearch(search) {
 	let s = search.replace(/^\?/, '');
 	if (!s) return '';
 	const params = new URLSearchParams(s);
-	if (params.has('q')) return params.get('q').trim();
+	if (params.has('q')) return /** @type {string} */ (params.get('q')).trim();
 	// Links arrive with parameters of their own (?utm_source=…): those are not a search.
 	if (s.includes('=')) return '';
 	try {

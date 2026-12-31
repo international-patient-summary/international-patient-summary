@@ -2,8 +2,7 @@ name: Viewer check
 
 # The viewer's CI (international-patient-summary-ui-with-svelte, tasks.md
 # P1-T8): lint, type-check, unit tests, and the end-to-end tests against a
-# build. The folder's own .github/workflows/ci.yml also deploys, for when it is
-# published as its own repository.
+# build. It runs here only: the tests read spec/fixtures, outside the viewer.
 
 on:
   push:

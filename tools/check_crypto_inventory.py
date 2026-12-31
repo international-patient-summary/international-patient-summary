@@ -4,8 +4,8 @@
 spec/post-quantum-cryptography/index.md, rules 4 and 11. Checks, against
 spec/post-quantum-cryptography/inventory.md:
 
-1. every cryptographic dependency in a lockfile or version catalog is named there,
-   in backticks;
+1. every cryptographic dependency in a lockfile, version catalog, Gradle script or
+   Swift project is named there, in backticks;
 2. the crates that depend on `ring` are exactly the ones listed there;
 3. no source file pins TLS key exchange groups.
 
@@ -31,13 +31,21 @@ SWIFT = (
 CRYPTO = re.compile(
     r"crypto|cipher|paseto|jsonwebtoken|jose|jwt|rustls|webpki|openssl|boring|native-tls"
     r"|aws-lc|sodium|nacl|noble|forge|tink|conscrypt|bouncy|dalek|ed25519|x25519"
-    r"|(^|[-_/])(ring|rsa|ecdsa|p256|p384|sha[0-9]?|md-?5|md5|hmac|hkdf|pbkdf2|aes|chacha[0-9]*"
+    r"|curve448|poly1305|salsa20|ripemd|blowfish|twofish|secp[0-9]+"
+    r"|(^|[-_/])(ring|rsa|ecdsa|p224|p256|p384|p521|k256|ed448|x448|sha[0-9]*|blake[0-9]*[a-z]?|md-?5|hmac|hkdf|pbkdf2|aes|chacha[0-9]*"
+    r"|ghash|polyval"
     r"|bcrypt|scrypt|argon2|ml-?kem|ml-?dsa|kyber|dilithium|pqc?|der|pem|pkcs[0-9]+|spki"
     r"|signature|signatures|digest|subtle|zeroize|stringprep|elliptic|pgp|age)([-_.]|$)",
     re.IGNORECASE,
 )
 PINNED = re.compile(
-    r"ecdhCurve|set_ecdh_curve|with_kx_groups|kx_groups\s*[:=]|namedGroups|CurvePreferences"
+    r"ecdhCurve|set_ecdh_curve|with_kx_groups|kx_groups\s*([:=]|\.(retain|push|insert|remove|truncate|clear|extend|drain))"
+    r"|namedGroups|setNamedGroups|CurvePreferences"
+)
+# A dependency written in a Gradle script rather than in the version catalog.
+GRADLE = (
+    re.compile(r"""["']([a-z][\w-]*(?:\.[\w-]+)+:[\w.-]+)(?::[^"']*)?["']"""),
+    re.compile(r"""group\s*=\s*["']([\w.-]+)["']\s*,\s*name\s*=\s*["']([\w.-]+)["']"""),
 )
 SOURCES = {".rs", ".ts", ".js", ".mjs", ".svelte", ".swift", ".kt", ".kts", ".py"}
 SKIP = {"node_modules", "target", "build", ".build", ".svelte-kit", ".gradle", "DerivedData", "lily"}
@@ -64,14 +72,24 @@ def dependency_names():
         text = (ROOT / path).read_text(encoding="utf-8")
         for name in re.findall(r"(?:productName = |\.product\(name: \")\"?([A-Za-z0-9_-]+)", text):
             yield path, name
+    for path in files({".gradle", ".kts"}):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        where = path.relative_to(ROOT).as_posix()
+        for pattern in GRADLE:
+            for found in pattern.finditer(text):
+                yield where, ":".join(found.groups())
+
+
+def files(suffixes):
+    """The repository's own files of these kinds: not built or downloaded ones."""
+    for path in ROOT.rglob("*"):
+        parts = path.relative_to(ROOT).parts
+        if path.suffix in suffixes and not SKIP.intersection(parts) and path.is_file():
+            yield path
 
 
 def sources():
-    for path in ROOT.rglob("*"):
-        parts = path.relative_to(ROOT).parts
-        if path.suffix in SOURCES and not SKIP.intersection(parts) and path.is_file():
-            if path != pathlib.Path(__file__).resolve():
-                yield path
+    return (path for path in files(SOURCES) if path != pathlib.Path(__file__).resolve())
 
 
 def main():

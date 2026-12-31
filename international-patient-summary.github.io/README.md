@@ -22,11 +22,20 @@ Search uses the same locale preferences to choose indexes and rank results. For
 example, a browser requesting `fil-PH` gets `tl-001` matches ahead of English.
 Both / and /index.html accept search queries. Latin accents are optional in
 searches. Results keep the original spelling and use the language and reading
-direction of each page. URLs read left to right.
+direction of each page. URLs read left to right. Lists of languages (marked
+`data-search-skip`) are not indexed, so a language name does not match every page.
+
+A page's summary, also its meta description, is its first paragraph. A last
+sentence that only introduces a list (it ends with a colon) is left out. Thai ends
+a sentence with no punctuation, so its pages put that sentence on its own line.
+
 The final two headings are localized. Pages that previously used English
 headings keep the old references and further-reading anchors for bookmarks.
 
 ## Test coverage
+
+`pnpm run check` type-checks everything under `src/`, JavaScript included
+(`jsconfig.json`: `checkJs`, with null checks but not full `strict`).
 
 `pnpm test` requires 98% line coverage and checks `site.lcov` against
 every JavaScript file under `src/lib/`. The tests supply Vite's raw Markdown
@@ -96,7 +105,7 @@ static/assets/themes/    vendored Lily themes
 
 This folder lives inside the main repository, which is the source of truth. It is published to its own repository, `international-patient-summary/international-patient-summary.github.io`, as a `git subtree split`:
 
-- **By hand:** From the `main` branch, run `make publish` (or `../bin/publish`). Add `--dry-run` to check first.
+- **By hand:** From the `main` branch, run `make publish` (or `../bin/publish`). Add `--dry-run` to check first. It refuses uncommitted changes under this folder or `locales/`.
 - **Automatically:** the main repository's `.github/workflows/publish-site.yml` runs the same split on every push to `main` that changes this folder or `locales/`, after the `site-check` checks pass.
 
 The site repository's `.github/workflows/pages.yml` then lints, type-checks, builds, runs `pnpm test` (the browser tests run in `site-check`), and deploys to GitHub Pages. In that repository's settings, set **Pages → Source** to **GitHub Actions**. Pull requests run the same checks without deploying.

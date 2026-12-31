@@ -4,6 +4,7 @@
 	import JsonLd from '#lib/JsonLd.svelte';
 	import { homeJsonLd } from '#lib/schema.js';
 	import { ui } from '#lib/i18n.js';
+	import { htmlAttributes } from '#lib/locales.js';
 
 	let { data } = $props();
 	const t = $derived(ui(data.defaultLocale));
@@ -29,12 +30,19 @@
 		</p>
 	</header>
 
-	<section class="locale-chooser" aria-labelledby="choose-locale">
+	<!-- A list of language names is not something to search for (build-search-index.mjs). -->
+	<section class="locale-chooser" aria-labelledby="choose-locale" data-search-skip>
 		<h2 id="choose-locale">{t.chooseLanguage}</h2>
 		<SectionList class="start-list">
 			{#each data.locales as locale (locale.code)}
 				<SectionListItem class="start-item">
-					<a class="start-link" href={resolve(`${locale.code}/`)}>{locale.label}</a>
+					<a
+						class="start-link"
+						href={resolve(`${locale.code}/`)}
+						lang={htmlAttributes(locale.code).lang}
+					>
+						{locale.label}
+					</a>
 				</SectionListItem>
 			{/each}
 		</SectionList>

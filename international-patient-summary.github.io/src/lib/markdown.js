@@ -21,6 +21,21 @@ export function splitTitle(source) {
 	};
 }
 
+// Colons that introduce a list: ASCII, full-width (Chinese) and Khmer.
+const INTRODUCES_A_LIST = /[:：៖]$/;
+
+/**
+ * A paragraph that introduces a list ends "...designed to be:". Drop that last
+ * sentence, so the summary reads on its own. A sentence ends at any script's
+ * full stop; in a script with none (Thai), at the line break in the source.
+ */
+function withoutListIntroduction(paragraph) {
+	if (!INTRODUCES_A_LIST.test(paragraph)) return paragraph;
+	const stop = [...paragraph.matchAll(/\p{Sentence_Terminal}/gu)].at(-1);
+	const end = stop ? stop.index + stop[0].length : paragraph.lastIndexOf('\n');
+	return paragraph.slice(0, end > 0 ? end : -1);
+}
+
 /** The first paragraph of `body`, as plain text, for meta descriptions. */
 export function firstParagraph(body) {
 	for (const block of body.split(/\n\s*\n/)) {
@@ -29,11 +44,8 @@ export function firstParagraph(body) {
 		const plain = text
 			.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
 			.replace(/[*_`]/g, '')
-			.replace(/\s+/g, ' ')
 			.trim();
-		// A paragraph that introduces a list ends "...designed to be:". Drop that
-		// last sentence, so the summary reads on its own.
-		return plain.endsWith(':') ? plain.replace(/\s*[^.!?]*:$/, '') || plain : plain;
+		return withoutListIntroduction(plain).replace(/\s+/g, ' ').trim();
 	}
 	return '';
 }
@@ -83,7 +95,8 @@ export function render(source) {
 	return {
 		title,
 		summary: firstParagraph(body),
-		html: marked.parse(body),
+		// Synchronous: no asynchronous extension is in use.
+		html: /** @type {string} */ (marked.parse(body)),
 		headings
 	};
 }

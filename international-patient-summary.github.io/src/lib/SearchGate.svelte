@@ -16,6 +16,7 @@
 
 	let target = $state('');
 	let input = $state('');
+	/** @type {ReturnType<typeof search> | null} */
 	let results = $state(null);
 	let failed = $state(false);
 	/** @type {Promise<any> | null} */

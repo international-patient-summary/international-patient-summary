@@ -93,6 +93,13 @@ class Publish(unittest.TestCase):
         self.write(f"{SITE}/draft.md", "Draft")
         self.refused("uncommitted changes")
 
+    def test_a_local_edit_to_a_locale_cannot_hide_a_stale_page(self):
+        self.write("locales/en-001/index.md", "# Hello again")
+        self.commit()
+        # The page committed is stale; only the file on disk matches it.
+        self.write("locales/en-001/index.md", "# Hello")
+        self.refused("uncommitted changes")
+
     def test_a_page_that_differs_from_its_source_is_refused(self):
         self.write("locales/en-001/index.md", "# Hello again")
         self.commit()

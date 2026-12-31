@@ -52,8 +52,10 @@ sign-in.
   the device only, encrypted at rest under a key that never leaves the
   device, out of backups and device transfer (their spec M-STORE); nothing
   else persists it. The tour uses only published, fictional examples.
-- Supply chain: Cargo enforces a two-day minimum publish age, and pnpm a
-  minimum release age. Never disable either; exempt only an exact version the
+- Supply chain: pnpm enforces a two-day minimum release age. Cargo's two-day
+  minimum publish age cannot be set by the repository: each developer's own
+  Cargo configuration enforces it, or check the publish date on crates.io before
+  changing `Cargo.lock`. Never disable either; exempt only an exact version the
   user names (`pnpm-workspace.yaml` `minimumReleaseAgeExclude`; for Cargo,
   lock that crate alone). The owner exempted every `@lilydesignsystem` npm
   package on 2026-12-18. Dependabot uses the same two-day cooldown.
@@ -62,8 +64,9 @@ sign-in.
   claim. A new cryptographic dependency is named in its
   [inventory](spec/post-quantum-cryptography/inventory.md), which
   `python3 tools/check_crypto_inventory.py` checks.
-- Rust: edition 2024, `rust-version` stable minus two. Node 26, pnpm 11,
-  TypeScript 6 (TypeScript 7 waits for svelte-check support). iOS: Swift 6
+- Rust: edition 2024, `rust-version` stable minus two. Node 26, pnpm 12
+  (viewer) and pnpm 11 (website), as each `packageManager` pins, TypeScript 6
+  (TypeScript 7 waits for typescript-eslint support). iOS: Swift 6
   mode, deployment target current iOS minus two majors. Android: Kotlin only,
   versions in `gradle/libs.versions.toml`, each at least two days old.
 - Keep each `AGENTS.md` under 40 kB, and `llms.txt`/`llms.json` current when
@@ -95,6 +98,10 @@ cd international-patient-summary.github.io && pnpm run lint && pnpm run check &&
 cd international-patient-summary-app-with-swift/IPSKit && swift test && cd .. && xcodebuild test -project IPSApp.xcodeproj -scheme IPSApp -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
 # Android app
 cd international-patient-summary-app-with-kotlin && ./gradlew testDebugUnitTest assembleDebug lintDebug
+# If your Lily checkout has moved past the revision android-check pins (Gradle then refuses
+# "multiple versions of the Android Gradle plugin"), build against a copy of that revision;
+# ANDROID_HOME must name the SDK. Your checkout is not changed.
+cd international-patient-summary-app-with-kotlin && pin=$(sed -n 's/^ *ref: \([0-9a-f]\{40\}\).*/\1/p' ../.github/workflows/android-check.yml) && copy=$(mktemp -d) && git -C ~/git/lilydesignsystem/lily-design-system archive "$pin" lily-design-system-kotlin | tar -x -C "$copy" && ./gradlew -Plily.dir="$copy/lily-design-system-kotlin" testDebugUnitTest assembleDebug lintDebug
 # Android smoke test (optional; needs a running emulator or phone)
 cd international-patient-summary-app-with-kotlin && ./gradlew connectedDebugAndroidTest
 ```

@@ -58,9 +58,13 @@ their own interfaces separately; see [Other projects](#other-projects).
    Match Latin letters with or without accents. Highlight the original spelling
    in escaped text without splitting NFC-expanded characters or surrogate pairs.
    Use each result's own language and direction for the title
-   and snippet, and show its URL from left to right.
+   and snippet, and show its URL from left to right. Lists of language names are
+   not indexed.
+8. A page's summary and meta description are the first paragraph, without a last
+   sentence that only introduces a list. Thai has no full stop, so the Thai pages
+   put a line break before that sentence.
 
-`scripts/test-site.mjs` tests points 4 to 7. The browser tests in
+`scripts/test-site.mjs` tests points 4 to 8. The browser tests in
 `e2e/site.spec.js` check the home filename and Arabic search results.
 
 ## Adding a locale

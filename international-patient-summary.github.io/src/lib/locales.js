@@ -196,7 +196,12 @@ export function matchLocale(tags, codes) {
 
 const RTL_LANGUAGES = new Set(['ar', 'ur', 'he', 'fa', 'ps', 'sd', 'yi']);
 
-/** The page's `lang` (a BCP 47 tag) and `dir` for a locale code; English on a route with none. */
+/**
+ * The page's `lang` (a BCP 47 tag) and `dir` for a locale code; English on a route with none.
+ *
+ * @param {string | null} [code]
+ * @returns {{lang: string, dir: 'ltr' | 'rtl'}}
+ */
 export function htmlAttributes(code) {
 	if (!code) return { lang: 'en', dir: 'ltr' };
 	const [language, region] = code.split('-');

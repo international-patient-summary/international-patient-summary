@@ -58,8 +58,12 @@ for (const file of walk(BUILD)) {
 	if (/<meta[^>]+http-equiv=["']refresh/i.test(html)) continue;
 	if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) continue;
 	const title = strip((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) ?? [])[1] ?? '');
+	// Lists of languages are marked data-search-skip: a language name would match them all.
 	const main = (html.match(/<main\b[\s\S]*?<\/main>/i) ??
-		html.match(/<body\b[\s\S]*<\/body>/i) ?? [''])[0];
+		html.match(/<body\b[\s\S]*<\/body>/i) ?? [''])[0].replace(
+		/<(section|p)\b[^>]*\sdata-search-skip\b[^>]*>[\s\S]*?<\/\1>/g,
+		' '
+	);
 	const headings = [...main.matchAll(/<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>/gi)]
 		.map((m) => strip(m[1]))
 		.filter(Boolean);
