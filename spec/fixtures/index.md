@@ -39,6 +39,10 @@ Each case has:
 | `resultsPatientAsserted` | Optional per-result `PATAST` attribution flags in `results` order (report conclusion, linked results, nested members). |
 | `unresolvedResults` | Number of broken or wrong-type links in the report and panels, zero by default. Count the links of each visited panel once. |
 | `allergies` | When given: the section's `state`, its `entries` words, and optional banner `alert` list |
+| `documentStatus` | The `Composition.status`, which each reader shows when it is not `final` |
+| `notToBeDone` | For each named section, whether each entry in order says it must not be given or done |
+| `resultNames`, `resultRanges` | Words that must appear among the first results row's values: each linked name, and each reference range |
+| `dosageLines`, `dosageIncomplete` | For each medication entry in order: its dosages in words, one line each, and whether any is not shown in full. The viewer joins one entry's lines with "; " |
 
 Where `patient` is `null` the web viewer refuses the document (viewer spec §6.3), while
 the mobile apps open it with no patient (mobile spec M-READ-1). A contained subject is
@@ -115,7 +119,6 @@ These need new expected fields beside `allergies`, such as the words of a sectio
 and what the PDF box says:
 
 - An allergy beside a broken reference, and an allergies section holding only a Condition (RR-1).
-- A `MedicationRequest` with `doNotPerform: true` (RR-4).
 - Two dosages without text; one with text after one without; one with only a day or time (RR-6).
 
 Text that is not JSON (`4d`, `NaN`, `0x1p3`, an unquoted word) cannot be held in a JSON file as a

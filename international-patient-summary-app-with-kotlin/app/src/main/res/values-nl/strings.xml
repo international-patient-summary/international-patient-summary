@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identificatie</string>
     <string name="document_heading">Document</string>
+    <string name="document_status">Documentstatus</string>
     <string name="document_untitled">Naamloos document</string>
     <string name="document_date">Datum: %1$s</string>
     <string name="document_authors">Auteurs: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Inhoud</string>
     <string name="narrative_hide">Documenttekst verbergen</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Niet toedienen</string>
+    <string name="detail_not_to_be_done">Niet uitvoeren</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Toegestaan</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Toestemming</string>
     <string name="detail_reference_range">Referentiewaarden</string>
     <string name="detail_criticality">Kritikaliteit</string>
+    <string name="detail_type">Type</string>
     <string name="detail_reactions">Reacties</string>
     <string name="detail_dosage">Dosering</string>
+    <string name="detail_dosage_incomplete">Dosering niet volledig weergegeven</string>
     <string name="detail_date">Datum</string>
     <string name="detail_onset">Begin</string>
     <string name="detail_abatement">Beëindigd</string>
     <string name="detail_value">Waarde</string>
+    <string name="detail_dose">Dosisnummer</string>
+    <string name="detail_lot">Partij</string>
+    <string name="result_no_value">Geen leesbare waarde</string>
     <string name="detail_interpretation">Interpretatie</string>
     <string name="code_active">Actief</string>
     <string name="code_allergy">Allergie</string>

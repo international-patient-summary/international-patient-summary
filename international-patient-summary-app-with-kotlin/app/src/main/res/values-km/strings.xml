@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s៖ %2$s</string>
     <string name="identifier_no_system">លេខសម្គាល់</string>
     <string name="document_heading">ឯកសារ</string>
+    <string name="document_status">ស្ថានភាពឯកសារ</string>
     <string name="document_untitled">ឯកសារគ្មានចំណងជើង</string>
     <string name="document_date">កាលបរិច្ឆេទ៖ %1$s</string>
     <string name="document_authors">អ្នកនិពន្ធ៖ %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">មាតិកា</string>
     <string name="narrative_hide">លាក់អត្ថបទឯកសារ</string>
     <string name="detail_line">%1$s៖ %2$s</string>
+    <string name="detail_not_to_be_given">មិនត្រូវផ្តល់ឱ្យទេ</string>
+    <string name="detail_not_to_be_done">មិនត្រូវធ្វើទេ</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">ស្ថានភាព</string>
     <string name="detail_permit">បានអនុញ្ញាត</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">ការយល់ព្រម</string>
     <string name="detail_reference_range">ចន្លោះយោង</string>
     <string name="detail_criticality">កម្រិតគ្រោះថ្នាក់</string>
+    <string name="detail_type">ប្រភេទ</string>
     <string name="detail_reactions">ប្រតិកម្ម</string>
     <string name="detail_dosage">កម្រិតប្រើ</string>
+    <string name="detail_dosage_incomplete">កម្រិតប្រើមិនត្រូវបានបង្ហាញពេញលេញទេ</string>
     <string name="detail_date">កាលបរិច្ឆេទ</string>
     <string name="detail_onset">ចាប់ផ្ដើម</string>
     <string name="detail_abatement">បានបញ្ចប់</string>
     <string name="detail_value">តម្លៃ</string>
+    <string name="detail_dose">ដូសទី</string>
+    <string name="detail_lot">លេខឡូត៍</string>
+    <string name="result_no_value">គ្មានតម្លៃដែលអាចអានបានទេ</string>
     <string name="detail_interpretation">ការបកស្រាយ</string>
     <string name="code_active">សកម្ម</string>
     <string name="code_allergy">អាឡែហ្ស៊ី</string>

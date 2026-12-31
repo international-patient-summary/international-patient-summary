@@ -497,7 +497,9 @@ sdk.dir=/path/to/Android/sdk
 Requires JDK 21 or later, the Android SDK (`ANDROID_HOME`), and a sibling
 checkout of `lily-design-system-kotlin` at
 `../../../lilydesignsystem/lily-design-system/lily-design-system-kotlin` (or
-pass `-Plily.dir=<path>`).
+pass `-Plily.dir=<path>`). If that checkout has moved past the revision
+`android-check` pins, Gradle may refuse the build; the root
+[AGENTS.md](../AGENTS.md) Verify section builds against the pinned revision.
 
 The first three must pass before a change is finished; run the smoke test
 too when a screen changes. The manual checks are in

@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikatorius</string>
     <string name="document_heading">Dokumentas</string>
+    <string name="document_status">Dokumento būsena</string>
     <string name="document_untitled">Dokumentas be pavadinimo</string>
     <string name="document_date">Data: %1$s</string>
     <string name="document_authors">Autoriai: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Turinys</string>
     <string name="narrative_hide">Slėpti dokumento tekstą</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Neskirti</string>
+    <string name="detail_not_to_be_done">Neatlikti</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Būsena</string>
     <string name="detail_permit">Leidžiama</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Sutikimas</string>
     <string name="detail_reference_range">Referencinės ribos</string>
     <string name="detail_criticality">Kritiškumas</string>
+    <string name="detail_type">Tipas</string>
     <string name="detail_reactions">Reakcijos</string>
     <string name="detail_dosage">Dozavimas</string>
+    <string name="detail_dosage_incomplete">Dozavimas parodytas ne visas</string>
     <string name="detail_date">Data</string>
     <string name="detail_onset">Pradžia</string>
     <string name="detail_abatement">Pabaiga</string>
     <string name="detail_value">Reikšmė</string>
+    <string name="detail_dose">Dozės numeris</string>
+    <string name="detail_lot">Serija</string>
+    <string name="result_no_value">Nėra įskaitomos reikšmės</string>
     <string name="detail_interpretation">Interpretacija</string>
     <string name="code_active">Aktyvus</string>
     <string name="code_allergy">Alergija</string>

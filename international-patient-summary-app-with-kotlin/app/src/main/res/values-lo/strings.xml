@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">ເລກລະບຸຕົວຕົນ</string>
     <string name="document_heading">ເອກະສານ</string>
+    <string name="document_status">ສະຖານະເອກະສານ</string>
     <string name="document_untitled">ເອກະສານບໍ່ມີຊື່</string>
     <string name="document_date">ວັນທີ: %1$s</string>
     <string name="document_authors">ຜູ້ຂຽນ: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">ສາລະບານ</string>
     <string name="narrative_hide">ເຊື່ອງຂໍ້ຄວາມເອກະສານ</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">ຫ້າມໃຫ້</string>
+    <string name="detail_not_to_be_done">ຫ້າມເຮັດ</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">ສະຖານະ</string>
     <string name="detail_permit">ອະນຸຍາດ</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">ການຍິນຍອມ</string>
     <string name="detail_reference_range">ຄ່າອ້າງອີງ</string>
     <string name="detail_criticality">ຄວາມຮຸນແຮງ</string>
+    <string name="detail_type">ປະເພດ</string>
     <string name="detail_reactions">ອາການແພ້</string>
     <string name="detail_dosage">ວິທີໃຊ້ຢາ</string>
+    <string name="detail_dosage_incomplete">ຂະໜາດການໃຊ້ບໍ່ໄດ້ສະແດງຄົບຖ້ວນ</string>
     <string name="detail_date">ວັນທີ</string>
     <string name="detail_onset">ເລີ່ມເປັນ</string>
     <string name="detail_abatement">ສິ້ນສຸດ</string>
     <string name="detail_value">ຄ່າ</string>
+    <string name="detail_dose">ເຂັມທີ</string>
+    <string name="detail_lot">ເລກລັອດ</string>
+    <string name="result_no_value">ບໍ່ມີຄ່າທີ່ອ່ານໄດ້</string>
     <string name="detail_interpretation">ການແປຜົນ</string>
     <string name="code_active">ຍັງເປັນຢູ່</string>
     <string name="code_allergy">ການແພ້</string>

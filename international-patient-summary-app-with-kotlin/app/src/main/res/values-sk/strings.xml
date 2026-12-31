@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikátor</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Stav dokumentu</string>
     <string name="document_untitled">Dokument bez názvu</string>
     <string name="document_date">Dátum: %1$s</string>
     <string name="document_authors">Autori: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Obsah</string>
     <string name="narrative_hide">Skryť text dokumentu</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Nepodávať</string>
+    <string name="detail_not_to_be_done">Nevykonávať</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Stav</string>
     <string name="detail_permit">Povolené</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Súhlas</string>
     <string name="detail_reference_range">Referenčné rozpätie</string>
     <string name="detail_criticality">Kritickosť</string>
+    <string name="detail_type">Typ</string>
     <string name="detail_reactions">Reakcie</string>
     <string name="detail_dosage">Dávkovanie</string>
+    <string name="detail_dosage_incomplete">Dávkovanie nie je zobrazené celé</string>
     <string name="detail_date">Dátum</string>
     <string name="detail_onset">Začiatok</string>
     <string name="detail_abatement">Ukončenie</string>
     <string name="detail_value">Hodnota</string>
+    <string name="detail_dose">Číslo dávky</string>
+    <string name="detail_lot">Šarža</string>
+    <string name="result_no_value">Žiadna čitateľná hodnota</string>
     <string name="detail_interpretation">Interpretácia</string>
     <string name="code_active">Aktívny</string>
     <string name="code_allergy">Alergia</string>

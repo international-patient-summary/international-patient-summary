@@ -210,3 +210,21 @@ See the [shared release checklist](../tasks.md) for cross-platform work.
 ## 25 December 2026 audit
 
 - [x] M-READ-1, M-VIEW-1/4 and M-PEOPLE-1. Check URI schemes, wrong-type targets and year zero.
+
+## 31 December 2026 audit
+
+Findings are numbered as in [the audit](../docs/audits/2026-12-31.md).
+
+- [x] 02, 04: say "Do not give" or "Do not do"; word each dosage on its own, with the patient
+      instruction after its text, and say when part is not shown (M-VIEW-4).
+- [x] 05, 08: name a linked result with no value; keep linked and component reference ranges.
+- [x] 06, 07, 09: keep missing entries and the narrative in the PDF; show a non-final document
+      status; take the first registry LOINC code for a section.
+- [x] 30, 31: order by `effectiveInstant` and `issued`; word a linked result's status.
+- [x] 17: read `ShadowLog` in `PrivacyLogTest`.
+- [x] 31, 32: show a description, allergy type, dose and lot number; bound practitioner role
+      chains; share one store thread between view models; never read a leftover file as new.
+- [ ] Have the new strings and their 64 translations reviewed, the clinical wording first.
+- [ ] CarePlan activities are not shown, so a prohibited activity is not either.
+- [ ] Repeating timings, rates and maximum doses are not worded ("Dosage not shown in full").
+- [ ] A component with a name and no value is still left out of a result.

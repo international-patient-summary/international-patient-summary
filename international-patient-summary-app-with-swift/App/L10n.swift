@@ -38,7 +38,9 @@ enum L10n {
         var lines = entry.details.map { kind, value in
             if kind == .value, !entry.resultValues.isEmpty {
                 let formatted = entry.resultValues.map { part in
-                    part.patientAsserted ? "\(part.text) (\(stated))" : part.text
+                    let words = part.written(
+                        range: { detail(.referenceRange, $0) }, status: code, noValue: text("result.noValue"))
+                    return part.patientAsserted ? "\(words) (\(stated))" : words
                 }.joined(separator: "; ")
                 return detail(kind, formatted)
             }
@@ -62,6 +64,12 @@ enum L10n {
     /// M-PEOPLE-3: a relationship in words ("My parent").
     static func relationship(_ relationship: Relationship) -> String {
         text("relationship.\(relationship.rawValue)")
+    }
+
+    /// The document's status in words, unless it is final or not given (M-VIEW-2).
+    static func documentStatus(_ document: Document) -> String? {
+        guard let status = document.status, status != "final" else { return nil }
+        return text("detail.format", text("document.status"), code(status))
     }
 
     static func gender(_ code: String) -> String {

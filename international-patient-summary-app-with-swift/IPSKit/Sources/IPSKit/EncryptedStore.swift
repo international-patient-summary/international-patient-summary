@@ -30,7 +30,8 @@ public struct CorruptedStoreKey: Error {
 public final class EncryptedStore {
     private let directory: URL
     private let keys: any StoreKeys
-    private let writing: Data.WritingOptions
+    /// How every file is written.
+    public let writing: Data.WritingOptions
     /// False when the saved summaries could not be read just now (the key or a
     /// file exists but cannot be read, for example while the device is locked):
     /// then nothing is written or deleted, so they are not lost (M-STORE-3,

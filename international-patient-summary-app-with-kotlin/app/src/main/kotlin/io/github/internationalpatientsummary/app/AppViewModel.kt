@@ -48,10 +48,18 @@ class AppViewModel internal constructor(
     private val disk: SummaryDisk?,
     private val writer: ExecutorService?,
 ) : ViewModel() {
-    constructor(disk: EncryptedStore?) : this(disk, disk?.let { Executors.newSingleThreadExecutor() })
+    constructor(disk: EncryptedStore?) : this(disk, disk?.let { storeWriter })
 
     /** Without a store: in memory only (the JVM tests). */
     constructor() : this(null, null)
+
+    private companion object {
+        /**
+         * One thread for the store in this process, so a new activity's view model reads
+         * only after the last one's writes, and never overtakes its Clear all.
+         */
+        val storeWriter: ExecutorService by lazy { Executors.newSingleThreadExecutor() }
+    }
 
     private val store = SummaryStore()
 
@@ -184,8 +192,8 @@ class AppViewModel internal constructor(
 
     override fun onCleared() {
         activeShares.removeAll()
-        // Writes already queued still run.
-        writer?.shutdown()
+        // Writes already queued still run. The store's thread outlives this view model.
+        if (writer !== storeWriter) writer?.shutdown()
     }
 
     /** M-TAB-2: delete acts here; the others wait for the screen. Answers whether it was used. */

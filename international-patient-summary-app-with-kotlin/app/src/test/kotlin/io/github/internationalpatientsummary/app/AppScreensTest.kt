@@ -77,6 +77,36 @@ class AppScreensTest {
         }
     }
 
+    /** M-VIEW-2, M-VIEW-4: the status, a prohibition and a linked result are said in the app's words. */
+    @Test fun aDocumentSaysWhatMustNotBeMisread() {
+        val document = """
+            {"resourceType":"Bundle","type":"document","entry":[
+            {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition","status":"entered-in-error",
+             "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
+             "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"10160-0"}]},"entry":[{"reference":"urn:uuid:m"}]},
+                        {"code":{"coding":[{"system":"http://loinc.org","code":"30954-2"}]},"entry":[{"reference":"urn:uuid:r"}]}]}},
+            {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}},
+            {"fullUrl":"urn:uuid:m","resource":{"resourceType":"MedicationRequest","status":"active","doNotPerform":true,
+             "medicationCodeableConcept":{"text":"Aspirin"}}},
+            {"fullUrl":"urn:uuid:r","resource":{"resourceType":"DiagnosticReport","status":"final",
+             "result":[{"reference":"urn:uuid:o"}]}},
+            {"fullUrl":"urn:uuid:o","resource":{"resourceType":"Observation","status":"preliminary","code":{"text":"Culture"},
+             "referenceRange":[{"text":"none seen"}]}}
+            ]}
+        """.trimIndent()
+        val send = android.content.Intent(context, MainActivity::class.java)
+            .setAction(android.content.Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(android.content.Intent.EXTRA_TEXT, document)
+        ActivityScenario.launch<MainActivity>(send).use {
+            val line = { label: Int, value: String -> text(R.string.detail_line, text(label), value) }
+            waitFor(hasText(line(R.string.document_status, text(R.string.code_entered_in_error))), 1)
+            waitFor(hasText(text(R.string.detail_not_to_be_given), substring = true), 1)
+            val range = line(R.string.detail_reference_range, "none seen")
+            val culture = "Culture: ${text(R.string.result_no_value)} ($range); ${text(R.string.code_preliminary)}"
+            waitFor(hasText(culture, substring = true), 1)
+        }
+    }
+
     private fun loadExamples() {
         compose.onNodeWithText(text(R.string.action_examples)).performClick()
         waitFor(isSelectable(), 5)

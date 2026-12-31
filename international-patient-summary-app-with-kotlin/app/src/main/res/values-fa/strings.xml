@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">شناسه</string>
     <string name="document_heading">سند</string>
+    <string name="document_status">وضعیت سند</string>
     <string name="document_untitled">سند بی‌عنوان</string>
     <string name="document_date">تاریخ: %1$s</string>
     <string name="document_authors">نویسندگان: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">فهرست مطالب</string>
     <string name="narrative_hide">پنهان کردن متن سند</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">نباید داده شود</string>
+    <string name="detail_not_to_be_done">نباید انجام شود</string>
     <string name="list_pair">%1$s، %2$s</string>
     <string name="detail_status">وضعیت</string>
     <string name="detail_permit">مجاز</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">رضایت</string>
     <string name="detail_reference_range">محدودهٔ مرجع</string>
     <string name="detail_criticality">میزان خطر</string>
+    <string name="detail_type">نوع</string>
     <string name="detail_reactions">واکنش‌ها</string>
     <string name="detail_dosage">دستور مصرف</string>
+    <string name="detail_dosage_incomplete">دوز به‌طور کامل نشان داده نشده است</string>
     <string name="detail_date">تاریخ</string>
     <string name="detail_onset">شروع</string>
     <string name="detail_abatement">پایان</string>
     <string name="detail_value">مقدار</string>
+    <string name="detail_dose">شمارهٔ نوبت</string>
+    <string name="detail_lot">سری ساخت</string>
+    <string name="result_no_value">مقدار خوانایی وجود ندارد</string>
     <string name="detail_interpretation">تفسیر</string>
     <string name="code_active">فعال</string>
     <string name="code_allergy">حساسیت</string>

@@ -56,8 +56,11 @@
     source stays visible; if fitting omits that body section, omit its
     state line with its rows.
     An entry never splits across a page. Show absent states as on screen
-    (M-VIEW-5). A section with narrative but no entries
-    prints its narrative as plain text (M-VIEW-6), in the box too.
+    (M-VIEW-5). "Entry not found in this document" (M-READ-1) is printed
+    whatever the section's state. A section with narrative but no entry that
+    can be shown (none listed, or none found in the Bundle) prints its
+    narrative as plain text (M-VIEW-6), in the box too.
+  - A document status other than `final` (M-VIEW-2) is in the header.
   - A footer on every page: when it was made, the source document's date,
     "IPS 2.0.1 (HL7 FHIR R4)", the not-a-medical-device notice, and
     "Page 1 of 1".
@@ -74,7 +77,9 @@
   giving the count; then replace whole sections, lowest priority first,
   with "Section present — not shown on this one-page summary". The
   patient's identity, alerts, allergies and current medications (status
-  active, intended, on-hold or draft) are never trimmed. Every section,
+  active, intended, on-hold or draft) are never trimmed, and nor is an entry
+  that says "Do not give" or "Do not do" (M-VIEW-4), which is not a current
+  medication. Every section,
   including Plan of Care, keeps current MedicationStatement and
   MedicationRequest entries with their complete dose text. Only the other
   entries outside the safety box can be trimmed. Every trimmed or replaced section is named on a "Not

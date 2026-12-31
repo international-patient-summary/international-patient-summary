@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Aitheantóir</string>
     <string name="document_heading">Doiciméad</string>
+    <string name="document_status">Stádas an doiciméid</string>
     <string name="document_untitled">Doiciméad gan teideal</string>
     <string name="document_date">Dáta: %1$s</string>
     <string name="document_authors">Údair: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Clár ábhair</string>
     <string name="narrative_hide">Folaigh téacs an doiciméid</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Ná tabhair é</string>
+    <string name="detail_not_to_be_done">Ná déan é</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Stádas</string>
     <string name="detail_permit">Ceadaithe</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Toiliú</string>
     <string name="detail_reference_range">Raon tagartha</string>
     <string name="detail_criticality">Criticiúlacht</string>
+    <string name="detail_type">Cineál</string>
     <string name="detail_reactions">Frithghníomhartha</string>
     <string name="detail_dosage">Dáileog</string>
+    <string name="detail_dosage_incomplete">Níl an dáileog ar taispeáint ina hiomláine</string>
     <string name="detail_date">Dáta</string>
     <string name="detail_onset">Tosú</string>
     <string name="detail_abatement">Deireadh</string>
     <string name="detail_value">Luach</string>
+    <string name="detail_dose">Uimhir na dáileoige</string>
+    <string name="detail_lot">Baisc</string>
+    <string name="result_no_value">Níl aon luach inléite</string>
     <string name="detail_interpretation">Léirmhíniú</string>
     <string name="code_active">Gníomhach</string>
     <string name="code_allergy">Ailléirge</string>

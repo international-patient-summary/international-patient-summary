@@ -11,6 +11,8 @@ import { recordDecimals } from './decimals.ts';
 import { parseText } from './parse.ts';
 import { buildDocument, DocumentError } from './composition.ts';
 import { observationText, sectionModels } from './models.ts';
+import { summariseDosage } from './format.ts';
+import type { Dosage } from 'fhir/r4';
 import { setupI18n } from '../i18n.ts';
 import { checkIps, listingOf } from '../service/service.ts';
 import { context } from '../test-helpers.ts';
@@ -32,6 +34,12 @@ interface Case {
 	periodsEnUS?: string[];
 	consentEnUS?: string;
 	unresolvedResults?: number;
+	documentStatus?: string;
+	notToBeDone?: Record<string, boolean[]>;
+	resultNames?: string[];
+	resultRanges?: string[];
+	dosageLines?: string[][];
+	dosageIncomplete?: boolean[];
 	devices?: string[];
 	allergies?: {
 		state: string;
@@ -182,6 +190,65 @@ describe.each(cases)('$name', (item) => {
 				expect(report.sourceLabel).toBeUndefined();
 				expect(flags).toEqual(item.resultsPatientAsserted);
 			}
+		});
+
+	if (item.documentStatus)
+		it('says the status of the document', () => {
+			const ctx = context();
+			expect(documentSummary(buildDocument(bundle), ctx).statusLabel).toBe(
+				ctx.t(`status.${item.documentStatus}`)
+			);
+		});
+
+	if (item.notToBeDone)
+		it('says in words what must not be given or done', () => {
+			const doc = buildDocument(bundle);
+			for (const [key, flags] of Object.entries(item.notToBeDone!)) {
+				const section = doc.sections.find((s) => s.key === key)!;
+				const rows = sectionModels(section, doc, context());
+				expect(rows.map((row) => row.notToBeDone !== undefined)).toEqual(flags);
+				const { container, unmount } = render(EntryList, { section, doc, title: key });
+				for (const row of rows)
+					if (row.notToBeDone) expect(container.textContent).toContain(row.notToBeDone);
+				unmount();
+			}
+		});
+
+	if (item.resultNames || item.resultRanges)
+		it('names every linked result and keeps each reference range', () => {
+			const doc = buildDocument(bundle);
+			const section = doc.sections.find((s) => s.key === 'results')!;
+			const reports = sectionModels(section, doc, context()).filter((m) => m.kind === 'report');
+			if (item.resultNames)
+				expect(reports[0].results.map((r) => r.title)).toEqual(item.resultNames);
+			const { container } = render(EntryList, { section, doc, title: 'results' });
+			const words = container.textContent
+				?.replace(/[\u{2066}-\u{2069}]/gu, '')
+				.replaceAll('\xa0', ' ');
+			for (const range of item.resultRanges ?? [])
+				expect(words).toContain(range.replaceAll('\xa0', ' '));
+		});
+
+	if (item.dosageLines)
+		it('words each dosage on its own, saying when part is not shown', () => {
+			const doc = buildDocument(bundle);
+			const ctx = context();
+			const section = doc.sections.find((s) => s.key === 'medications')!;
+			const unshown = ctx.t('values.dosageIncomplete');
+			const worded = sectionModels(section, doc, ctx).map((row) => {
+				const resource = row.resource as { dosage?: Dosage[]; dosageInstruction?: Dosage[] };
+				return summariseDosage(resource.dosage ?? resource.dosageInstruction, 'en-US', ctx.t);
+			});
+			expect(
+				worded.map((w) =>
+					[w.dose, w.route, w.frequency, w.text]
+						.filter(Boolean)
+						.join(', ')
+						.replace(/[\u{2066}-\u{2069}]/gu, '')
+						.replaceAll(`, ${unshown}`, '')
+				)
+			).toEqual(item.dosageLines!.map((lines) => lines.join('; ')));
+			expect(worded.map((w) => w.partial === true)).toEqual(item.dosageIncomplete);
 		});
 
 	it.runIf(allergies)('reads the allergies section the same way', () => {

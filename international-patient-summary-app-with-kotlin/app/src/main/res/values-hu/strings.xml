@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Azonosító</string>
     <string name="document_heading">Dokumentum</string>
+    <string name="document_status">Dokumentum állapota</string>
     <string name="document_untitled">Névtelen dokumentum</string>
     <string name="document_date">Dátum: %1$s</string>
     <string name="document_authors">Szerzők: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Tartalom</string>
     <string name="narrative_hide">Dokumentumszöveg elrejtése</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Nem adható</string>
+    <string name="detail_not_to_be_done">Nem végezhető el</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Állapot</string>
     <string name="detail_permit">Engedélyezve</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Beleegyezés</string>
     <string name="detail_reference_range">Referenciatartomány</string>
     <string name="detail_criticality">Kritikusság</string>
+    <string name="detail_type">Típus</string>
     <string name="detail_reactions">Reakciók</string>
     <string name="detail_dosage">Adagolás</string>
+    <string name="detail_dosage_incomplete">Az adagolás nem jelenik meg teljesen</string>
     <string name="detail_date">Dátum</string>
     <string name="detail_onset">Kezdet</string>
     <string name="detail_abatement">Megszűnés</string>
     <string name="detail_value">Érték</string>
+    <string name="detail_dose">Adag sorszáma</string>
+    <string name="detail_lot">Gyártási tétel</string>
+    <string name="result_no_value">Nincs olvasható érték</string>
     <string name="detail_interpretation">Értelmezés</string>
     <string name="code_active">Aktív</string>
     <string name="code_allergy">Allergia</string>

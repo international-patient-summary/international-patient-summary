@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">ਪਛਾਣਕਰਤਾ</string>
     <string name="document_heading">ਦਸਤਾਵੇਜ਼</string>
+    <string name="document_status">ਦਸਤਾਵੇਜ਼ ਦੀ ਸਥਿਤੀ</string>
     <string name="document_untitled">ਬਿਨਾਂ ਸਿਰਲੇਖ ਦਸਤਾਵੇਜ਼</string>
     <string name="document_date">ਮਿਤੀ: %1$s</string>
     <string name="document_authors">ਲੇਖਕ: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">ਤਤਕਰਾ</string>
     <string name="narrative_hide">ਦਸਤਾਵੇਜ਼ ਦਾ ਟੈਕਸਟ ਲੁਕਾਓ</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">ਨਹੀਂ ਦੇਣਾ</string>
+    <string name="detail_not_to_be_done">ਨਹੀਂ ਕਰਨਾ</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">ਸਥਿਤੀ</string>
     <string name="detail_permit">ਇਜਾਜ਼ਤ ਦਿੱਤੀ ਗਈ</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">ਸਹਿਮਤੀ</string>
     <string name="detail_reference_range">ਹਵਾਲਾ ਸੀਮਾ</string>
     <string name="detail_criticality">ਗੰਭੀਰਤਾ</string>
+    <string name="detail_type">ਕਿਸਮ</string>
     <string name="detail_reactions">ਪ੍ਰਤੀਕਿਰਿਆਵਾਂ</string>
     <string name="detail_dosage">ਖ਼ੁਰਾਕ</string>
+    <string name="detail_dosage_incomplete">ਖੁਰਾਕ ਪੂਰੀ ਨਹੀਂ ਦਿਖਾਈ ਗਈ</string>
     <string name="detail_date">ਮਿਤੀ</string>
     <string name="detail_onset">ਸ਼ੁਰੂਆਤ</string>
     <string name="detail_abatement">ਖ਼ਤਮ ਹੋਇਆ</string>
     <string name="detail_value">ਮੁੱਲ</string>
+    <string name="detail_dose">ਖ਼ੁਰਾਕ ਨੰਬਰ</string>
+    <string name="detail_lot">ਲਾਟ</string>
+    <string name="result_no_value">ਪੜ੍ਹਨਯੋਗ ਕੋਈ ਮੁੱਲ ਨਹੀਂ</string>
     <string name="detail_interpretation">ਵਿਆਖਿਆ</string>
     <string name="code_active">ਸਰਗਰਮ</string>
     <string name="code_allergy">ਐਲਰਜੀ</string>

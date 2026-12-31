@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikator</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Status dokumenta</string>
     <string name="document_untitled">Dokument bez naslova</string>
     <string name="document_date">Datum: %1$s</string>
     <string name="document_authors">Autori: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Sadržaj</string>
     <string name="narrative_hide">Sakrij tekst dokumenta</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Ne davati</string>
+    <string name="detail_not_to_be_done">Ne provoditi</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Dopušteno</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Pristanak</string>
     <string name="detail_reference_range">Referentni raspon</string>
     <string name="detail_criticality">Kritičnost</string>
+    <string name="detail_type">Vrsta</string>
     <string name="detail_reactions">Reakcije</string>
     <string name="detail_dosage">Doziranje</string>
+    <string name="detail_dosage_incomplete">Doziranje nije prikazano u cijelosti</string>
     <string name="detail_date">Datum</string>
     <string name="detail_onset">Početak</string>
     <string name="detail_abatement">Završetak</string>
     <string name="detail_value">Vrijednost</string>
+    <string name="detail_dose">Redni broj doze</string>
+    <string name="detail_lot">Serija</string>
+    <string name="result_no_value">Nema čitljive vrijednosti</string>
     <string name="detail_interpretation">Tumačenje</string>
     <string name="code_active">Aktivan</string>
     <string name="code_allergy">Alergija</string>

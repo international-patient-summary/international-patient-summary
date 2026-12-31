@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Идентификатор</string>
     <string name="document_heading">Документ</string>
+    <string name="document_status">Статус документа</string>
     <string name="document_untitled">Документ без названия</string>
     <string name="document_date">Дата: %1$s</string>
     <string name="document_authors">Авторы: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Содержание</string>
     <string name="narrative_hide">Скрыть текст документа</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Не давать</string>
+    <string name="detail_not_to_be_done">Не выполнять</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Статус</string>
     <string name="detail_permit">Разрешено</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Согласие</string>
     <string name="detail_reference_range">Референсный диапазон</string>
     <string name="detail_criticality">Критичность</string>
+    <string name="detail_type">Тип</string>
     <string name="detail_reactions">Реакции</string>
     <string name="detail_dosage">Дозировка</string>
+    <string name="detail_dosage_incomplete">Дозировка показана не полностью</string>
     <string name="detail_date">Дата</string>
     <string name="detail_onset">Начало</string>
     <string name="detail_abatement">Окончание</string>
     <string name="detail_value">Значение</string>
+    <string name="detail_dose">Номер дозы</string>
+    <string name="detail_lot">Серия</string>
+    <string name="result_no_value">Нет читаемого значения</string>
     <string name="detail_interpretation">Интерпретация</string>
     <string name="code_active">Активный</string>
     <string name="code_allergy">Аллергия</string>

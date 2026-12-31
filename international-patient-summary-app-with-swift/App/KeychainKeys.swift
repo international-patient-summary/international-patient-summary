@@ -7,10 +7,13 @@ import Security
 /// stays on this device (never in a backup or on another device) and can be read
 /// only while the device is unlocked.
 nonisolated struct KeychainKeys: StoreKeys {
+    /// The Keychain item's service; a test uses its own, so the app's key is left alone.
+    var service = "io.github.internationalpatientsummary.app.store"
+
     private var query: [CFString: Any] {
         [
             kSecClass: kSecClassGenericPassword,
-            kSecAttrService: "io.github.internationalpatientsummary.app.store",
+            kSecAttrService: service,
             kSecAttrAccount: "key",
             kSecUseDataProtectionKeychain: true,
         ]

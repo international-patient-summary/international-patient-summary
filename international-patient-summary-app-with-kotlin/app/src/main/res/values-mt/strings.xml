@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikatur</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Status tad-dokument</string>
     <string name="document_untitled">Dokument mingħajr titlu</string>
     <string name="document_date">Data: %1$s</string>
     <string name="document_authors">Awturi: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Kontenut</string>
     <string name="narrative_hide">Aħbi t-test tad-dokument</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Ma għandux jingħata</string>
+    <string name="detail_not_to_be_done">Ma għandux isir</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Permess</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Kunsens</string>
     <string name="detail_reference_range">Medda ta’ referenza</string>
     <string name="detail_criticality">Kritikalità</string>
+    <string name="detail_type">Tip</string>
     <string name="detail_reactions">Reazzjonijiet</string>
     <string name="detail_dosage">Dożaġġ</string>
+    <string name="detail_dosage_incomplete">Id-doża mhijiex murija kollha</string>
     <string name="detail_date">Data</string>
     <string name="detail_onset">Bidu</string>
     <string name="detail_abatement">Intemm</string>
     <string name="detail_value">Valur</string>
+    <string name="detail_dose">Numru tad-doża</string>
+    <string name="detail_lot">Lott</string>
+    <string name="result_no_value">Ebda valur li jinqara</string>
     <string name="detail_interpretation">Interpretazzjoni</string>
     <string name="code_active">Attiv</string>
     <string name="code_allergy">Allerġija</string>

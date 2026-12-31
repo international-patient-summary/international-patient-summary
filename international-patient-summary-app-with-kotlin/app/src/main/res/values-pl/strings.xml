@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identyfikator</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Status dokumentu</string>
     <string name="document_untitled">Dokument bez tytułu</string>
     <string name="document_date">Data: %1$s</string>
     <string name="document_authors">Autorzy: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Spis treści</string>
     <string name="narrative_hide">Ukryj tekst dokumentu</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Nie podawać</string>
+    <string name="detail_not_to_be_done">Nie wykonywać</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Dozwolone</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Zgoda</string>
     <string name="detail_reference_range">Zakres referencyjny</string>
     <string name="detail_criticality">Krytyczność</string>
+    <string name="detail_type">Typ</string>
     <string name="detail_reactions">Reakcje</string>
     <string name="detail_dosage">Dawkowanie</string>
+    <string name="detail_dosage_incomplete">Dawkowanie nie jest pokazane w całości</string>
     <string name="detail_date">Data</string>
     <string name="detail_onset">Początek</string>
     <string name="detail_abatement">Zakończenie</string>
     <string name="detail_value">Wartość</string>
+    <string name="detail_dose">Numer dawki</string>
+    <string name="detail_lot">Seria</string>
+    <string name="result_no_value">Brak czytelnej wartości</string>
     <string name="detail_interpretation">Interpretacja</string>
     <string name="code_active">Aktywny</string>
     <string name="code_allergy">Alergia</string>

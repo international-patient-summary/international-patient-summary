@@ -85,6 +85,12 @@ fun stateText(state: SectionState): Int? = when (state) {
 }
 
 fun detailLabel(kind: DetailKind): Int = when (kind) {
+    DetailKind.NOT_TO_BE_GIVEN -> R.string.detail_not_to_be_given
+    DetailKind.NOT_TO_BE_DONE -> R.string.detail_not_to_be_done
+    DetailKind.TYPE -> R.string.detail_type
+    DetailKind.DOSAGE_INCOMPLETE -> R.string.detail_dosage_incomplete
+    DetailKind.DOSE -> R.string.detail_dose
+    DetailKind.LOT -> R.string.detail_lot
     DetailKind.STATUS -> R.string.detail_status
     DetailKind.CRITICALITY -> R.string.detail_criticality
     DetailKind.REACTIONS -> R.string.detail_reactions

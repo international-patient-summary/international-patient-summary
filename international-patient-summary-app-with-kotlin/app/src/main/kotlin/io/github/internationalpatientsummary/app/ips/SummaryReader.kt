@@ -7,6 +7,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
 object SummaryReader {
+    /** How far a role's practitioner or organisation is followed, as in the iOS app. */
+    private const val AUTHOR_DEPTH = 4
+
     /**
      * Parse, check and read a document.
      *
@@ -40,6 +43,7 @@ object SummaryReader {
                 title = composition.text("title"),
                 date = composition.text("date"),
                 authors = composition.list("author").mapNotNull { authorName(it, index, compositionFullUrl, composition) },
+                status = composition.text("status"),
             ),
             sections = sections + missing,
             allergyAlert = AllergyAlert(
@@ -77,23 +81,24 @@ object SummaryReader {
     ): String? {
         val hit = index.resolveEntry(reference.string("reference"), fromFullUrl, from)
             ?: return reference.text("display")
-        return nameOf(hit.resource, index, hit.fullUrl, mutableSetOf()) ?: reference.text("display")
+        return nameOf(hit.resource, index, hit.fullUrl, AUTHOR_DEPTH) ?: reference.text("display")
     }
 
     private fun nameOf(
         resource: JsonObject,
         index: BundleIndex,
         fromFullUrl: String?,
-        visited: MutableSet<JsonObject>,
+        remainingDepth: Int,
     ): String? {
-        if (!visited.add(resource)) return null
+        // Roles may name roles: a long or circular chain is not followed to its end.
+        if (remainingDepth <= 0) return null
         return when (resource.string("resourceType")) {
             "Practitioner", "Patient", "RelatedPerson" -> Format.humanName(resource.list("name"))
             "Organization" -> resource.text("name")
             "Device" -> resource.list("deviceName").firstNotNullOfOrNull { it.text("name") }
             "PractitionerRole" -> listOf("practitioner", "organization").firstNotNullOfOrNull { field ->
                 val hit = index.resolveEntry(resource.obj(field).string("reference"), fromFullUrl, resource)
-                hit?.let { nameOf(it.resource, index, it.fullUrl, visited) } ?: resource.obj(field).text("display")
+                hit?.let { nameOf(it.resource, index, it.fullUrl, remainingDepth - 1) } ?: resource.obj(field).text("display")
             }
             else -> null
         }
@@ -101,7 +106,9 @@ object SummaryReader {
 
     private fun sectionCodeInfo(section: JsonElement): Pair<String, Boolean> {
         val codings = section.obj("code").list("coding")
-        val loinc = codings.firstOrNull { it.string("system") == IpsCheck.LOINC_SYSTEM && it.string("code") != null }?.string("code")
+        val loincCodes = codings.filter { it.string("system") == IpsCheck.LOINC_SYSTEM }.mapNotNull { it.string("code") }
+        // The first LOINC code the registry knows names the section (M-READ-3); else the first.
+        val loinc = loincCodes.firstOrNull { SectionKey.byCode(it) != null } ?: loincCodes.firstOrNull()
         if (loinc != null) return loinc to true
         val bare = codings.firstOrNull { it.string("system") == null && it.string("code") != null }?.string("code")
         if (bare != null) return bare to true

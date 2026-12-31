@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikators</string>
     <string name="document_heading">Dokuments</string>
+    <string name="document_status">Dokumenta statuss</string>
     <string name="document_untitled">Dokuments bez nosaukuma</string>
     <string name="document_date">Datums: %1$s</string>
     <string name="document_authors">Autori: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Saturs</string>
     <string name="narrative_hide">Paslēpt dokumenta tekstu</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Nedot</string>
+    <string name="detail_not_to_be_done">Neveikt</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Statuss</string>
     <string name="detail_permit">Atļauts</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Piekrišana</string>
     <string name="detail_reference_range">Atsauces intervāls</string>
     <string name="detail_criticality">Kritiskums</string>
+    <string name="detail_type">Veids</string>
     <string name="detail_reactions">Reakcijas</string>
     <string name="detail_dosage">Dozēšana</string>
+    <string name="detail_dosage_incomplete">Devas nav parādītas pilnībā</string>
     <string name="detail_date">Datums</string>
     <string name="detail_onset">Sākums</string>
     <string name="detail_abatement">Beigas</string>
     <string name="detail_value">Vērtība</string>
+    <string name="detail_dose">Devas numurs</string>
+    <string name="detail_lot">Sērija</string>
+    <string name="result_no_value">Nav nolasāmas vērtības</string>
     <string name="detail_interpretation">Interpretācija</string>
     <string name="code_active">Aktīvs</string>
     <string name="code_allergy">Alerģija</string>

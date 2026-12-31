@@ -103,6 +103,33 @@ import Testing
                 }
                 #expect(actual == expected.map { $0.items.compactMap { $0.string?.filter { !$0.isWhitespace } } }, name)
             }
+            if let expected = item["documentStatus"]?.string {
+                #expect(document.status == expected, name)
+            }
+            if let flags = item["notToBeDone"] {
+                for key in SectionKey.allCases {
+                    guard let expected = flags[key.rawValue]?.items.compactMap(\.bool) else { continue }
+                    let section = try #require(document.sections.first { $0.key == key })
+                    let marked = section.entries.map { entry in
+                        entry.details.contains { ["notToBeGiven", "notToBeDone"].contains($0.kind.rawValue) }
+                    }
+                    #expect(marked == expected, name)
+                }
+            }
+            if item["resultNames"] != nil || item["resultRanges"] != nil {
+                let section = try #require(document.sections.first { $0.key == .results })
+                let value = try #require(section.entries.first?.detail(.value), name)
+                for words in (item["resultNames"]?.items ?? []) + (item["resultRanges"]?.items ?? []) {
+                    #expect(value.contains(try #require(words.string)), name)
+                }
+            }
+            if let expected = item["dosageLines"]?.items {
+                let section = try #require(document.sections.first { $0.key == .medications })
+                let lines = section.entries.map { $0.details.filter { $0.kind == .dosage }.map(\.value) }
+                #expect(lines == expected.map { $0.items.compactMap(\.string) }, name)
+                let incomplete = section.entries.map { $0.details.contains { $0.kind == .dosageIncomplete } }
+                #expect(incomplete == item["dosageIncomplete"]?.items.compactMap(\.bool), name)
+            }
             guard let allergies = item["allergies"] else { continue }
             let section = try #require(document.sections.first { $0.key == .allergies })
             #expect(Self.states[section.state] == allergies["state"]?.string, name)

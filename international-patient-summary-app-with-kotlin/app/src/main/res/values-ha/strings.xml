@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Lambar shaida</string>
     <string name="document_heading">Takarda</string>
+    <string name="document_status">Matsayin takarda</string>
     <string name="document_untitled">Takarda mara suna</string>
     <string name="document_date">Kwanan wata: %1$s</string>
     <string name="document_authors">Marubuta: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Abubuwan ciki</string>
     <string name="narrative_hide">Ɓoye rubutun takarda</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Kada a bayar</string>
+    <string name="detail_not_to_be_done">Kada a yi</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Matsayi</string>
     <string name="detail_permit">An amince</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Yarda</string>
     <string name="detail_reference_range">Iyakar al\'ada</string>
     <string name="detail_criticality">Tsananin haɗari</string>
+    <string name="detail_type">Iri</string>
     <string name="detail_reactions">Martani</string>
     <string name="detail_dosage">Yadda ake sha</string>
+    <string name="detail_dosage_incomplete">Ba a nuna adadin maganin gaba ɗaya ba</string>
     <string name="detail_date">Kwanan wata</string>
     <string name="detail_onset">Farawa</string>
     <string name="detail_abatement">Ƙarshe</string>
     <string name="detail_value">Ƙima</string>
+    <string name="detail_dose">Lambar allura</string>
+    <string name="detail_lot">Lambar rukuni</string>
+    <string name="result_no_value">Babu ƙimar da za a iya karantawa</string>
     <string name="detail_interpretation">Fassara</string>
     <string name="code_active">Mai aiki</string>
     <string name="code_allergy">Alerji</string>

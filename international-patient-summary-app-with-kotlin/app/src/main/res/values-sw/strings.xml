@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Kitambulisho</string>
     <string name="document_heading">Hati</string>
+    <string name="document_status">Hali ya hati</string>
     <string name="document_untitled">Hati isiyo na jina</string>
     <string name="document_date">Tarehe: %1$s</string>
     <string name="document_authors">Waandishi: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Yaliyomo</string>
     <string name="narrative_hide">Ficha maandishi ya hati</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Usipewe</string>
+    <string name="detail_not_to_be_done">Usifanywe</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Hali</string>
     <string name="detail_permit">Imeruhusiwa</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Idhini</string>
     <string name="detail_reference_range">Kiwango cha kawaida</string>
     <string name="detail_criticality">Kiwango cha hatari</string>
+    <string name="detail_type">Aina</string>
     <string name="detail_reactions">Mimenyuko</string>
     <string name="detail_dosage">Kipimo</string>
+    <string name="detail_dosage_incomplete">Kipimo cha dawa hakijaonyeshwa chote</string>
     <string name="detail_date">Tarehe</string>
     <string name="detail_onset">Ilianza</string>
     <string name="detail_abatement">Iliisha</string>
     <string name="detail_value">Thamani</string>
+    <string name="detail_dose">Namba ya dozi</string>
+    <string name="detail_lot">Namba ya bechi</string>
+    <string name="result_no_value">Hakuna thamani inayosomeka</string>
     <string name="detail_interpretation">Tafsiri</string>
     <string name="code_active">Hai</string>
     <string name="code_allergy">Mzio</string>

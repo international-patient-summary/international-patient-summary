@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifier</string>
     <string name="document_heading">Document</string>
+    <string name="document_status">Dokument status</string>
     <string name="document_untitled">Document wey no get title</string>
     <string name="document_date">Date: %1$s</string>
     <string name="document_authors">Authors: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Wetin dey inside</string>
     <string name="narrative_hide">Hide document text</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Make dem no give am</string>
+    <string name="detail_not_to_be_done">Make dem no do am</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Dem allow am</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Consent</string>
     <string name="detail_reference_range">Reference range</string>
     <string name="detail_criticality">How dangerous</string>
+    <string name="detail_type">Type</string>
     <string name="detail_reactions">Reactions</string>
     <string name="detail_dosage">Dosage</string>
+    <string name="detail_dosage_incomplete">Dose no show finish</string>
     <string name="detail_date">Date</string>
     <string name="detail_onset">E start</string>
     <string name="detail_abatement">E end</string>
     <string name="detail_value">Value</string>
+    <string name="detail_dose">Dose number</string>
+    <string name="detail_lot">Lot</string>
+    <string name="result_no_value">No value wey pesin fit read</string>
     <string name="detail_interpretation">Interpretation</string>
     <string name="code_active">Active</string>
     <string name="code_allergy">Allergy</string>

@@ -47,7 +47,10 @@
   words are longer for a child.
 - **M-VIEW-2 Document.** Title, date, and authors' names. Prefer a
   resolved author's readable name to the reference display. Use the
-  display when the target is missing or has no readable name.
+  display when the target is missing or has no readable name. A
+  `Composition.status` other than `final` is shown in words with them, and
+  in the PDF's header; on screen `entered-in-error` also stands out by
+  colour.
 - **M-VIEW-3 Sections.** In Composition order, then any required section
   the Composition lacks, labelled "Section missing from document".
   Allergies are never collapsed. A known section is headed with the app's
@@ -77,10 +80,25 @@
   concept first. If it has no nonblank display, text or code, try the
   referenced Medication. Use the same concept for the name and absence
   check so a competing reference cannot hide an inline medicine.
-  Detail lines, when present: status (clinical, verification, or `status`); criticality and
-  reactions (allergies); dosage text (medications); onset or effective or
-  occurrence date, else `date` or `recordedDate`; value with unit, or value text, and interpretation
-  (observations). Label allergy and condition onset and condition abatement
+  A resource with no concept of its own is named by its `title`, then
+  `description`, then `category`.
+  Detail lines, when present: first, for a resource with `doNotPerform: true`,
+  "Do not give" (a medication statement or request) or "Do not do" (any
+  other), and such a medicine is never counted as a current one; status
+  (clinical, verification, or `status`); criticality, type and
+  reactions (allergies); dosage (medications); onset or effective
+  (`effectiveDateTime`, `effectivePeriod` or `effectiveInstant`) or
+  occurrence date, else `date`, `recordedDate` or `issued`; value with unit, or value text, and interpretation
+  (observations); dose number and lot number (immunizations).
+  Each dosage is a line of its own, in order, and parts of two are never put
+  on one line. A dosage with `text` is that text, followed by its
+  `patientInstruction` when that says something else. Otherwise it is the
+  parts that need no words of the app's own, in this order: the dose
+  (`doseAndRate`'s `doseQuantity` or `doseRange`), `route`, `timing.code`,
+  `site`, `method`, `additionalInstruction` and `patientInstruction`. When
+  such a dosage says anything more (a repeating timing, a rate, a maximum,
+  "as needed", a second dose and rate), or holds a part that cannot be read,
+  a line says "Dosage not shown in full". Label allergy and condition onset and condition abatement
   separately, including in the PDF. Keep dates at the supplied precision,
   timestamps with their offsets, and both written period bounds (use “…” for a
   missing bound). Show an age or range with its units, digits and any
@@ -103,7 +121,10 @@
   without linked measurements. Follow DiagnosticReport.result and Observation.hasMember
   to Observations with the M-READ-1 resolver at each step. Include each
   resolved observation once per row in reference order, with its name,
-  interpretations and any non-final status. Keep all readable
+  interpretations and any non-final status, in the app's words (M-VIEW-7).
+  One with no value, component or member to show is still named, with "No
+  readable value". Each component and linked observation keeps its own
+  reference ranges. Keep all readable
   interpretations in order on their own observation or component, even
   without a measured value. Show each direct reference range as text or
   as the supplied bounds. The PDF carries the same details.

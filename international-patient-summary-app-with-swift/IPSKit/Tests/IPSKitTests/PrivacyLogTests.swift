@@ -61,6 +61,28 @@ import Testing
     }
     """#
 
+    /// M-PRIV-4: the apps write no logs. A check of the messages alone cannot see one written to the
+    /// console or the system log, so no source file may call anything that writes there.
+    @Test func noSourceFileWritesToAConsoleOrLog() throws {
+        var app = URL(filePath: #filePath)
+        // IPSKitTests, Tests, IPSKit, then the app's folder.
+        for _ in 0..<4 { app.deleteLastPathComponent() }
+        let logging = try Regex(
+            #"\b(print|debugPrint|dump|NSLog|NSLogv|os_log|os_signpost|printf|fputs|puts|Logger|OSLog|OSSignposter)\s*\(|^\s*import\s+(os|OSLog)\b|\bstandard(Error|Output)\b"#
+        ).anchorsMatchLineEndings()
+        var read = 0
+        for folder in ["App", "IPSKit/Sources"] {
+            let files = try #require(
+                FileManager.default.enumerator(at: app.appending(path: folder), includingPropertiesForKeys: nil))
+            for case let file as URL in files where file.pathExtension == "swift" {
+                read += 1
+                let source = try String(contentsOf: file, encoding: .utf8)
+                #expect(try logging.firstMatch(in: source) == nil, "\(file.lastPathComponent) writes a log")
+            }
+        }
+        #expect(read > 15, "the sources were read")
+    }
+
     @Test func refusalsAndStoreErrorsNeverQuotePatientData() throws {
         let doc = try Document.open(Data(Self.canaryBundle.utf8)).get()
         var texts: [String] = []

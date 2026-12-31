@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
@@ -139,7 +140,10 @@ class PrivacyLogTest {
             dir.deleteRecursively()
         }
 
-        val captured = (texts + outBuf.toString(Charsets.UTF_8) + errBuf.toString(Charsets.UTF_8)).joinToString("\n")
+        // Under Robolectric android.util.Log goes to ShadowLog, never to standard output.
+        val logged = ShadowLog.getLogs().map { "${it.tag} ${it.msg} ${it.throwable?.stackTraceToString().orEmpty()}" }
+        val captured =
+            (texts + logged + outBuf.toString(Charsets.UTF_8) + errBuf.toString(Charsets.UTF_8)).joinToString("\n")
         for (canary in canaries) {
             assertFalse("leaked $canary", captured.contains(canary))
         }

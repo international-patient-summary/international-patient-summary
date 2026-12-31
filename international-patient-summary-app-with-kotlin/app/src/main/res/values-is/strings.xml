@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Auðkenni</string>
     <string name="document_heading">Skjal</string>
+    <string name="document_status">Staða skjals</string>
     <string name="document_untitled">Skjal án titils</string>
     <string name="document_date">Dagsetning: %1$s</string>
     <string name="document_authors">Höfundar: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Efnisyfirlit</string>
     <string name="narrative_hide">Fela texta skjals</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Má ekki gefa</string>
+    <string name="detail_not_to_be_done">Má ekki framkvæma</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Staða</string>
     <string name="detail_permit">Heimilt</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Samþykki</string>
     <string name="detail_reference_range">Viðmiðunarbil</string>
     <string name="detail_criticality">Alvarleiki</string>
+    <string name="detail_type">Tegund</string>
     <string name="detail_reactions">Viðbrögð</string>
     <string name="detail_dosage">Skömmtun</string>
+    <string name="detail_dosage_incomplete">Skömmtun er ekki sýnd að fullu</string>
     <string name="detail_date">Dagsetning</string>
     <string name="detail_onset">Upphaf</string>
     <string name="detail_abatement">Lauk</string>
     <string name="detail_value">Gildi</string>
+    <string name="detail_dose">Númer skammts</string>
+    <string name="detail_lot">Lotunúmer</string>
+    <string name="result_no_value">Ekkert læsilegt gildi</string>
     <string name="detail_interpretation">Túlkun</string>
     <string name="code_active">Virkt</string>
     <string name="code_allergy">Ofnæmi</string>

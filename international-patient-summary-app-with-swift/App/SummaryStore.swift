@@ -9,9 +9,13 @@ import IPSKit
 /// and `retry()` tries again (M-STORE-5).
 @MainActor
 final class SummaryStore {
+    /// The app's store (M-STORE-2): the Keychain's key, and files sealed away while the device is locked.
+    static func encryptedStore() -> EncryptedStore {
+        EncryptedStore(directory: directory, keys: KeychainKeys(), writing: .completeFileProtection)
+    }
+
     static let shared: SummaryStore = {
-        let saving = EncryptedStore(
-            directory: SummaryStore.directory, keys: KeychainKeys(), writing: .completeFileProtection)
+        let saving = encryptedStore()
         // The UI tests start each run empty.
         if CommandLine.arguments.contains("-startEmpty") { try? saving.clear() }
         return SummaryStore(saving: saving)

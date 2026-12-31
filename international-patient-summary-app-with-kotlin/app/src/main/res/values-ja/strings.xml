@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s：%2$s</string>
     <string name="identifier_no_system">識別子</string>
     <string name="document_heading">文書</string>
+    <string name="document_status">文書のステータス</string>
     <string name="document_untitled">無題の文書</string>
     <string name="document_date">日付：%1$s</string>
     <string name="document_authors">作成者：%1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">目次</string>
     <string name="narrative_hide">文書のテキストを隠す</string>
     <string name="detail_line">%1$s：%2$s</string>
+    <string name="detail_not_to_be_given">投与しないこと</string>
+    <string name="detail_not_to_be_done">実施しないこと</string>
     <string name="list_pair">%1$s、%2$s</string>
     <string name="detail_status">ステータス</string>
     <string name="detail_permit">許可</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">同意</string>
     <string name="detail_reference_range">基準範囲</string>
     <string name="detail_criticality">重篤度</string>
+    <string name="detail_type">種類</string>
     <string name="detail_reactions">反応</string>
     <string name="detail_dosage">用法・用量</string>
+    <string name="detail_dosage_incomplete">用法・用量はすべて表示されていません</string>
     <string name="detail_date">日付</string>
     <string name="detail_onset">発症</string>
     <string name="detail_abatement">終了日</string>
     <string name="detail_value">値</string>
+    <string name="detail_dose">接種回数</string>
+    <string name="detail_lot">ロット番号</string>
+    <string name="result_no_value">読み取れる値がありません</string>
     <string name="detail_interpretation">判定</string>
     <string name="code_active">活動性</string>
     <string name="code_allergy">アレルギー</string>

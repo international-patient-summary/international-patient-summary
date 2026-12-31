@@ -37,7 +37,10 @@ data class PatientInfo(
  */
 data class IdentifierLabel(val system: String, val value: String, val type: String?, val systemUri: String? = null)
 
-data class DocumentInfo(val title: String?, val date: String?, val authors: List<String>)
+data class DocumentInfo(val title: String?, val date: String?, val authors: List<String>, val status: String? = null) {
+    /** The status to show (M-VIEW-2): the Composition's, unless it is final or not given. */
+    val statusToShow: String? get() = status?.takeUnless { it == "final" }
+}
 
 /** The banner alert (M-VIEW-1): high-criticality allergies, or the allergies section is missing. */
 data class AllergyAlert(val sectionMissing: Boolean, val highCriticality: List<Entry.Resolved>) {
@@ -73,6 +76,10 @@ sealed interface Entry {
         /** An allergy without a name still raises the alert. */
         val alertName: String get() = text ?: resourceType
 
+        /** An order not to give or not to do something (`doNotPerform`). */
+        val isProhibition: Boolean
+            get() = details.any { it.kind == DetailKind.NOT_TO_BE_GIVEN || it.kind == DetailKind.NOT_TO_BE_DONE }
+
         /** Individual result parts with per-observation patient attribution (M-VIEW-4). */
         val resultValues: List<ResultValue>
             get() = details.firstOrNull { it.kind == DetailKind.VALUE }?.resultValues.orEmpty()
@@ -83,12 +90,47 @@ sealed interface Entry {
 }
 
 enum class DetailKind {
-    STATUS, CRITICALITY, REACTIONS, DOSAGE, DATE, ONSET, ABATEMENT, VALUE, INTERPRETATION,
-    REFERENCE_RANGE, PERMIT, DENY, CONSENT,
+    /** `doNotPerform`, said as the label alone (M-VIEW-4). */
+    NOT_TO_BE_GIVEN, NOT_TO_BE_DONE,
+    STATUS, CRITICALITY, TYPE, REACTIONS, DOSAGE,
+    /** A dosage that cannot be worded in full, said as the label alone. */
+    DOSAGE_INCOMPLETE,
+    DATE, ONSET, ABATEMENT, VALUE, INTERPRETATION,
+    REFERENCE_RANGE, PERMIT, DENY, CONSENT, DOSE, LOT,
 }
 
+/** A value, or a labelled component, with its own reference ranges. */
+data class Measure(val text: String, val ranges: List<String> = emptyList())
+
 /** One displayed result part (a report conclusion, direct observation or linked observation). */
-data class ResultValue(val text: String, val patientAsserted: Boolean = false)
+data class ResultValue(
+    /** A linked observation's name. */
+    val name: String?,
+    val measures: List<Measure>,
+    /** A linked observation's status code when it is not `final`. */
+    val status: String?,
+    /** True for a linked observation with no value, components or members to show. */
+    val hasNoValue: Boolean,
+    val patientAsserted: Boolean,
+) {
+    constructor(text: String, patientAsserted: Boolean = false) :
+        this(null, listOf(Measure(text)), null, false, patientAsserted)
+
+    /** The document's words alone. */
+    val text: String get() = written(range = { it }, statusWords = { it }, noValue = "")
+
+    /** The part with the app's words for a reference range, a status and a missing value. */
+    fun written(range: (String) -> String, statusWords: (String) -> String, noValue: String): String {
+        val shown = if (measures.isEmpty() && hasNoValue) listOf(Measure("")) else measures
+        val parts = shown.map { measure ->
+            val value = measure.text.ifEmpty { if (hasNoValue) noValue else "" }
+            (listOf(value) + measure.ranges.map { "(${range(it)})" }).filter { it.isNotEmpty() }.joinToString(" ")
+        } + listOfNotNull(status?.let(statusWords))
+        val body = parts.filter { it.isNotEmpty() }.joinToString("; ")
+        val label = name ?: return body
+        return if (body.isEmpty()) label else "$label: $body"
+    }
+}
 
 /**
  * A detail line. Calendar dates use the reader’s locale. Periods keep both

@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">식별자</string>
     <string name="document_heading">문서</string>
+    <string name="document_status">문서 상태</string>
     <string name="document_untitled">제목 없는 문서</string>
     <string name="document_date">날짜: %1$s</string>
     <string name="document_authors">작성자: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">목차</string>
     <string name="narrative_hide">문서 텍스트 숨기기</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">투여하지 말 것</string>
+    <string name="detail_not_to_be_done">시행하지 말 것</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">상태</string>
     <string name="detail_permit">허용됨</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">동의</string>
     <string name="detail_reference_range">참고 범위</string>
     <string name="detail_criticality">위험도</string>
+    <string name="detail_type">유형</string>
     <string name="detail_reactions">반응</string>
     <string name="detail_dosage">용법·용량</string>
+    <string name="detail_dosage_incomplete">용법이 전부 표시되지 않았습니다</string>
     <string name="detail_date">날짜</string>
     <string name="detail_onset">발병</string>
     <string name="detail_abatement">종료</string>
     <string name="detail_value">값</string>
+    <string name="detail_dose">접종 차수</string>
+    <string name="detail_lot">로트 번호</string>
+    <string name="result_no_value">읽을 수 있는 값 없음</string>
     <string name="detail_interpretation">판정</string>
     <string name="code_active">활성</string>
     <string name="code_allergy">알레르기</string>

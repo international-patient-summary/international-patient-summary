@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">المعرّف</string>
     <string name="document_heading">المستند</string>
+    <string name="document_status">حالة المستند</string>
     <string name="document_untitled">مستند بلا عنوان</string>
     <string name="document_date">التاريخ: %1$s</string>
     <string name="document_authors">المؤلفون: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">المحتويات</string>
     <string name="narrative_hide">إخفاء نص المستند</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">يُمنع إعطاؤه</string>
+    <string name="detail_not_to_be_done">يُمنع تنفيذه</string>
     <string name="list_pair">%1$s، %2$s</string>
     <string name="detail_status">الحالة</string>
     <string name="detail_permit">مسموح</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">الموافقة</string>
     <string name="detail_reference_range">المدى المرجعي</string>
     <string name="detail_criticality">الخطورة</string>
+    <string name="detail_type">النوع</string>
     <string name="detail_reactions">التفاعلات</string>
     <string name="detail_dosage">الجرعات</string>
+    <string name="detail_dosage_incomplete">الجرعة غير معروضة بالكامل</string>
     <string name="detail_date">التاريخ</string>
     <string name="detail_onset">البداية</string>
     <string name="detail_abatement">الانتهاء</string>
     <string name="detail_value">القيمة</string>
+    <string name="detail_dose">رقم الجرعة</string>
+    <string name="detail_lot">رقم التشغيلة</string>
+    <string name="result_no_value">لا توجد قيمة قابلة للقراءة</string>
     <string name="detail_interpretation">التفسير</string>
     <string name="code_active">نشط</string>
     <string name="code_allergy">حساسية</string>

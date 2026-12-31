@@ -9,6 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -127,6 +128,28 @@ class SharedFixturesTest {
                 assertEquals(name, expected.map { pair ->
                     (pair as JsonArray).map { it.jsonPrimitive.content.filterNot(Char::isWhitespace) }
                 }, actual)
+            }
+            (case["documentStatus"])?.let { assertEquals(name, it.jsonPrimitive.content, summary.document.status) }
+            (case["notToBeDone"] as? JsonObject)?.forEach { (key, flags) ->
+                val section = summary.sections.first { it.key?.key == key }
+                val marked = section.entries.map { entry ->
+                    (entry as Entry.Resolved).details.any { it.kind.name.startsWith("NOT_TO_BE_") }
+                }
+                assertEquals(name, (flags as JsonArray).map { it.jsonPrimitive.content.toBooleanStrict() }, marked)
+            }
+            val words = listOf("resultNames", "resultRanges").flatMap { (case[it] as? JsonArray).orEmpty() }
+            if (words.isNotEmpty()) {
+                val row = summary.sections.first { it.key == SectionKey.RESULTS }.entries.first() as Entry.Resolved
+                val value = row.details.single { it.kind == DetailKind.VALUE }.value
+                words.forEach { assertTrue("$name: $value", it.jsonPrimitive.content in value) }
+            }
+            (case["dosageLines"] as? JsonArray)?.let { expected ->
+                val rows = summary.sections.first { it.key == SectionKey.MEDICATIONS }.entries.map { it as Entry.Resolved }
+                val lines = rows.map { row -> row.details.filter { it.kind == DetailKind.DOSAGE }.map { it.value } }
+                assertEquals(name, expected.map { list -> (list as JsonArray).map { it.jsonPrimitive.content } }, lines)
+                val incomplete = rows.map { row -> row.details.any { it.kind == DetailKind.DOSAGE_INCOMPLETE } }
+                val flags = (case["dosageIncomplete"] as JsonArray).map { it.jsonPrimitive.content.toBooleanStrict() }
+                assertEquals(name, flags, incomplete)
             }
             val allergies = case["allergies"] as? JsonObject ?: continue
             val section = summary.sections.first { it.key == SectionKey.ALLERGIES }

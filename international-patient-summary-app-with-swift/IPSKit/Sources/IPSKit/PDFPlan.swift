@@ -81,14 +81,18 @@ public enum PDFLayout {
         var prepared: [(order: Int, section: PDFSection)] = []
         for (order, section) in document.sections.enumerated() where section.key != .alerts && section.key != .allergies {
             // A section state alone cannot say who reported an absence.
-            let entries = section.state == .known ? section.entries : section.entries.filter(\.patientAsserted)
+            // An entry that cannot be found is never dropped (M-READ-1).
+            let entries =
+                section.state == .known ? section.entries : section.entries.filter { !$0.resolved || $0.patientAsserted }
             var mustShow: [Entry] = []
             var others: [(position: Int, entry: Entry)] = []
             for (position, entry) in entries.enumerated() {
-                if entry.absent == nil,
-                    entry.resourceType == "MedicationStatement" || entry.resourceType == "MedicationRequest",
-                    currentStatuses.contains(entry.detail(.status) ?? "")
-                {
+                // A current medicine, or an order not to give or do something: never trimmed.
+                let isCurrentMedicine =
+                    entry.absent == nil && !entry.isProhibition
+                    && (entry.resourceType == "MedicationStatement" || entry.resourceType == "MedicationRequest")
+                    && currentStatuses.contains(entry.detail(.status) ?? "")
+                if isCurrentMedicine || entry.isProhibition {
                     mustShow.append(entry)
                 } else {
                     others.append((position, entry))

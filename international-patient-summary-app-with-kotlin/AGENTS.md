@@ -62,7 +62,9 @@ edit and a test edit in the same commit, and updates `tasks.md`.
 The app depends on Lily Design System from a local checkout (composite build, spec
 `android.md`, "Lily Design System"). Put it at `~/git/lilydesignsystem/lily-design-system`
 or pass `-Plily.dir=<path to lily-design-system-kotlin>`. The Android SDK it needs is found
-through `ANDROID_HOME`, not Lily's `local.properties`.
+through `ANDROID_HOME`, not Lily's `local.properties`. If the checkout is ahead of the
+revision CI pins and Gradle refuses the build, see the root
+[AGENTS.md](../AGENTS.md) Verify section.
 
 ## Verify before you finish
 

@@ -132,20 +132,35 @@ class OnePagePdf(
 
     private fun list(items: List<String>): String = items.reduce { first, second -> string(R.string.list_pair, first, second) }
 
+    /** A FHIR code in the reader's words; an unknown one as written. */
+    private fun codeWords(code: String): String = CODE_WORDS[code]?.let { string(it) } ?: isolate(code)
+
+    private fun documentStatus(): Pair<CharSequence, Float>? = summary.document.statusToShow?.let {
+        bold(string(R.string.detail_line, string(R.string.document_status), codeWords(it))) to 0f
+    }
+
     private fun detailWords(detail: Detail): String = when (detail.kind) {
+        // Labelled, so two dosages never read as one instruction.
+        DetailKind.NOT_TO_BE_GIVEN, DetailKind.NOT_TO_BE_DONE, DetailKind.DOSAGE, DetailKind.DOSAGE_INCOMPLETE,
+        DetailKind.DOSE, DetailKind.LOT,
         DetailKind.ONSET, DetailKind.ABATEMENT, DetailKind.PERMIT, DetailKind.DENY, DetailKind.CONSENT,
         DetailKind.REFERENCE_RANGE, DetailKind.INTERPRETATION -> {
             val label = string(detailLabel(detail.kind))
             if (detail.value.isEmpty()) label else string(R.string.detail_line, label, isolate(detail.displayValue(locale)))
         }
-        DetailKind.STATUS, DetailKind.CRITICALITY -> list(detail.codes.map { code -> CODE_WORDS[code]?.let { string(it) } ?: isolate(code) })
+        DetailKind.STATUS, DetailKind.CRITICALITY, DetailKind.TYPE -> list(detail.codes.map(::codeWords))
         DetailKind.VALUE ->
             if (detail.resultValues.isEmpty()) {
                 isolate(detail.displayValue(locale))
             } else {
                 val stated = string(R.string.entry_patient_stated)
                 detail.resultValues.joinToString("; ") { part ->
-                    if (part.patientAsserted) "${isolate(part.text)} ($stated)" else isolate(part.text)
+                    val words = part.written(
+                        range = { string(R.string.detail_line, string(R.string.detail_reference_range), it) },
+                        statusWords = ::codeWords,
+                        noValue = string(R.string.result_no_value),
+                    )
+                    if (part.patientAsserted) "${isolate(words)} ($stated)" else isolate(words)
                 }
             }
         else -> isolate(detail.displayValue(locale))
@@ -169,7 +184,8 @@ class OnePagePdf(
     }
 
     private fun headerLines(): List<Pair<CharSequence, Float>> {
-        val patient = summary.patient ?: return listOf(bold(string(R.string.patient_not_in_document)) to NAME_STEP)
+        val patient = summary.patient
+            ?: return listOfNotNull(bold(string(R.string.patient_not_in_document)) to NAME_STEP, documentStatus())
         val facts = buildList {
             Format.date(patient.birthDate, locale)?.let(::isolate)?.let { born ->
                 val age = if (patient.deceased) null else Format.ageText(patient.birthDate, now.toLocalDate(), locale)
@@ -190,6 +206,7 @@ class OnePagePdf(
         return listOfNotNull(
             bold(patient.name?.let(::isolate) ?: string(R.string.patient_unnamed)) to NAME_STEP,
             facts.takeIf { it.isNotEmpty() }?.let { it.joinToString("    ") to 0f },
+            documentStatus(),
         )
     }
 

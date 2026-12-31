@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Dynodydd</string>
     <string name="document_heading">Dogfen</string>
+    <string name="document_status">Statws y ddogfen</string>
     <string name="document_untitled">Dogfen heb deitl</string>
     <string name="document_date">Dyddiad: %1$s</string>
     <string name="document_authors">Awduron: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Cynnwys</string>
     <string name="narrative_hide">Cuddio testun y ddogfen</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Peidiwch â rhoi</string>
+    <string name="detail_not_to_be_done">Peidiwch â gwneud</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Statws</string>
     <string name="detail_permit">Caniatawyd</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Cydsyniad</string>
     <string name="detail_reference_range">Amrediad cyfeirio</string>
     <string name="detail_criticality">Critigolrwydd</string>
+    <string name="detail_type">Math</string>
     <string name="detail_reactions">Adweithiau</string>
     <string name="detail_dosage">Dos</string>
+    <string name="detail_dosage_incomplete">Nid yw’r dos wedi’i ddangos yn llawn</string>
     <string name="detail_date">Dyddiad</string>
     <string name="detail_onset">Dechrau</string>
     <string name="detail_abatement">Daeth i ben</string>
     <string name="detail_value">Gwerth</string>
+    <string name="detail_dose">Rhif y dos</string>
+    <string name="detail_lot">Swp</string>
+    <string name="result_no_value">Dim gwerth darllenadwy</string>
     <string name="detail_interpretation">Dehongliad</string>
     <string name="code_active">Gweithredol</string>
     <string name="code_allergy">Alergedd</string>

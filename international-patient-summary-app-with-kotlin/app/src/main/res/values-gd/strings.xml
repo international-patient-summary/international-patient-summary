@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Aithnichear</string>
     <string name="document_heading">Sgrìobhainn</string>
+    <string name="document_status">Inbhe na sgrìobhainne</string>
     <string name="document_untitled">Sgrìobhainn gun tiotal</string>
     <string name="document_date">Ceann-là: %1$s</string>
     <string name="document_authors">Ùghdaran: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Clàr-innse</string>
     <string name="narrative_hide">Falaich teacsa na sgrìobhainne</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Na toir seachad</string>
+    <string name="detail_not_to_be_done">Na dèan seo</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Staid</string>
     <string name="detail_permit">Ceadaichte</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Cead</string>
     <string name="detail_reference_range">Raon iomraidh</string>
     <string name="detail_criticality">Ìre cunnairt</string>
+    <string name="detail_type">Seòrsa</string>
     <string name="detail_reactions">Freagairtean</string>
     <string name="detail_dosage">Dòsachadh</string>
+    <string name="detail_dosage_incomplete">Chan eil an dòs air a shealltainn gu lèir</string>
     <string name="detail_date">Ceann-là</string>
     <string name="detail_onset">Toiseach</string>
     <string name="detail_abatement">Thàinig gu crìch</string>
     <string name="detail_value">Luach</string>
+    <string name="detail_dose">Àireamh na dòsa</string>
+    <string name="detail_lot">Baidse</string>
+    <string name="result_no_value">Chan eil luach so-leughte ann</string>
     <string name="detail_interpretation">Mìneachadh</string>
     <string name="code_active">Gnìomhach</string>
     <string name="code_allergy">Aileardsaidh</string>

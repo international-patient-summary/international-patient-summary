@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikaator</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Dokumendi olek</string>
     <string name="document_untitled">Nimetu dokument</string>
     <string name="document_date">Kuupäev: %1$s</string>
     <string name="document_authors">Autorid: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Sisukord</string>
     <string name="narrative_hide">Peida dokumendi tekst</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Mitte manustada</string>
+    <string name="detail_not_to_be_done">Mitte teha</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Olek</string>
     <string name="detail_permit">Lubatud</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Nõusolek</string>
     <string name="detail_reference_range">Referentsvahemik</string>
     <string name="detail_criticality">Kriitilisus</string>
+    <string name="detail_type">Tüüp</string>
     <string name="detail_reactions">Reaktsioonid</string>
     <string name="detail_dosage">Annustamine</string>
+    <string name="detail_dosage_incomplete">Annustamine pole täielikult näidatud</string>
     <string name="detail_date">Kuupäev</string>
     <string name="detail_onset">Algus</string>
     <string name="detail_abatement">Lõppenud</string>
     <string name="detail_value">Väärtus</string>
+    <string name="detail_dose">Annuse number</string>
+    <string name="detail_lot">Partii</string>
+    <string name="result_no_value">Loetav väärtus puudub</string>
     <string name="detail_interpretation">Tõlgendus</string>
     <string name="code_active">Aktiivne</string>
     <string name="code_allergy">Allergia</string>

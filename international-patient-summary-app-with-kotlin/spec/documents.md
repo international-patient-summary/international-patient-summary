@@ -79,7 +79,9 @@ banner says the patient is not in the document.
 | alerts         | `104605-1` | optional    | Flag                                     |
 | patientStory   | `81338-6`  | optional    | (narrative only)                         |
 
-A section with another code is shown with its own title ("generic").
+A section takes the first of its LOINC codings whose code is in this table,
+wherever it comes among them. A section with none is shown with its own title
+("generic"), under its first LOINC code, or else its first code.
 
 ## 3.3 Loading
 

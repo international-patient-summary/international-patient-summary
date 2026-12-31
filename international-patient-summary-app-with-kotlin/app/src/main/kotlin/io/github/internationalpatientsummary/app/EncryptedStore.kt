@@ -74,6 +74,9 @@ class KeyInvalidatedException(cause: Throwable? = null) : GeneralSecurityExcepti
 
 class EncryptedStore(private val dir: File, private val keys: KeyProvider) : SummaryDisk {
     private val summaries = File(dir, "summaries")
+
+    /** The summaries whose files this store has read or written: any other file is a leftover. */
+    private val known = mutableSetOf<Long>()
     private val indexFile = File(dir, "index.bin")
 
     /** Test seams for a temporary read failure, a failed write, or a failed clear. */
@@ -163,6 +166,8 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         damaged.forEach { it.delete() }
         val listed = kept.map { fileOf(it.id).name }.toSet()
         summaries.listFiles()?.filter { it.name !in listed }?.forEach { it.delete() }
+        known.clear()
+        kept.mapTo(known) { it.id }
         val result = index.copy(entries = kept)
         // If this write fails, the next load drops the same entries again.
         if (kept.size != index.entries.size) runCatching { saveIndex(result) }
@@ -177,13 +182,18 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
     override fun save(index: StoreIndex, added: Map<Long, ByteArray>, removed: Collection<Long>) {
         if (added.isNotEmpty()) {
             summaries.mkdirs()
-            val missing = added.filterKeys { !fileOf(it).exists() }
+            // A file of the same name that this store did not write holds some other summary.
+            val missing = added.filter { (id, bytes) -> !holds(id, bytes) }
             if (missing.isNotEmpty()) {
                 val key = keys.key()
-                missing.forEach { (id, bytes) -> write(fileOf(id), encrypt(key, bytes, summaryAad(id))) }
+                missing.forEach { (id, bytes) ->
+                    write(fileOf(id), encrypt(key, bytes, summaryAad(id)))
+                    known.add(id)
+                }
             }
         }
         saveIndex(index)
+        known.retainAll(index.entries.map { it.id }.toSet())
         // Only remove files after the new index is durable. Retry can therefore
         // always write the complete current state after any earlier failure.
         val kept = index.entries.map { fileOf(it.id).name }.toSet()
@@ -200,6 +210,7 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
 
     /** Delete every file and the key (M-PRIV-3, M-STORE-4); the next save makes a new key. */
     override fun clear() {
+        known.clear()
         val filesCleared = !dir.exists() || deleteTree(dir)
         val keyFailure = runCatching { keys.delete() }.exceptionOrNull()
         if (!filesCleared || dir.exists() || keyFailure != null) {
@@ -245,6 +256,16 @@ class EncryptedStore(private val dir: File, private val keys: KeyProvider) : Sum
         } catch (error: ProviderException) {
             throw StoreUnavailable(error)
         }
+    }
+
+    /** Whether [id]'s file is there and holds [bytes]; a file this store has not seen is read to find out. */
+    private fun holds(id: Long, bytes: ByteArray): Boolean {
+        val file = fileOf(id)
+        if (!file.exists()) return false
+        if (id in known) return true
+        val same = runCatching { decrypt(keys.key(), file.readBytes(), summaryAad(id)).contentEquals(bytes) }.getOrDefault(false)
+        if (same) known.add(id)
+        return same
     }
 
     private fun fileOf(id: Long) = File(summaries, "$id.bin")

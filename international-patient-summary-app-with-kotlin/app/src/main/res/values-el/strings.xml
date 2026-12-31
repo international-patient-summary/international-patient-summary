@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Αναγνωριστικό</string>
     <string name="document_heading">Έγγραφο</string>
+    <string name="document_status">Κατάσταση εγγράφου</string>
     <string name="document_untitled">Έγγραφο χωρίς τίτλο</string>
     <string name="document_date">Ημερομηνία: %1$s</string>
     <string name="document_authors">Συντάκτες: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Περιεχόμενα</string>
     <string name="narrative_hide">Απόκρυψη κειμένου εγγράφου</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Να μη χορηγηθεί</string>
+    <string name="detail_not_to_be_done">Να μη γίνει</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Κατάσταση</string>
     <string name="detail_permit">Επιτρέπεται</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Συναίνεση</string>
     <string name="detail_reference_range">Τιμές αναφοράς</string>
     <string name="detail_criticality">Κρισιμότητα</string>
+    <string name="detail_type">Τύπος</string>
     <string name="detail_reactions">Αντιδράσεις</string>
     <string name="detail_dosage">Δοσολογία</string>
+    <string name="detail_dosage_incomplete">Η δοσολογία δεν εμφανίζεται πλήρως</string>
     <string name="detail_date">Ημερομηνία</string>
     <string name="detail_onset">Έναρξη</string>
     <string name="detail_abatement">Λήξη</string>
     <string name="detail_value">Τιμή</string>
+    <string name="detail_dose">Αριθμός δόσης</string>
+    <string name="detail_lot">Παρτίδα</string>
+    <string name="result_no_value">Δεν υπάρχει αναγνώσιμη τιμή</string>
     <string name="detail_interpretation">Ερμηνεία</string>
     <string name="code_active">Ενεργό</string>
     <string name="code_allergy">Αλλεργία</string>

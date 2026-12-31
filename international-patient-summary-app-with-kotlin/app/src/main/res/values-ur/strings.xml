@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">شناخت کنندہ</string>
     <string name="document_heading">دستاویز</string>
+    <string name="document_status">دستاویز کی حالت</string>
     <string name="document_untitled">بلا عنوان دستاویز</string>
     <string name="document_date">تاریخ: %1$s</string>
     <string name="document_authors">مصنفین: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">فہرست</string>
     <string name="narrative_hide">دستاویز کا متن چھپائیں</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">نہیں دینا ہے</string>
+    <string name="detail_not_to_be_done">نہیں کرنا ہے</string>
     <string name="list_pair">%1$s، %2$s</string>
     <string name="detail_status">حیثیت</string>
     <string name="detail_permit">اجازت دی گئی</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">رضامندی</string>
     <string name="detail_reference_range">حوالہ جاتی حد</string>
     <string name="detail_criticality">خطرے کی شدت</string>
+    <string name="detail_type">قسم</string>
     <string name="detail_reactions">ردعمل</string>
     <string name="detail_dosage">خوراک کی ہدایات</string>
+    <string name="detail_dosage_incomplete">خوراک مکمل طور پر نہیں دکھائی گئی</string>
     <string name="detail_date">تاریخ</string>
     <string name="detail_onset">آغاز</string>
     <string name="detail_abatement">اختتام</string>
     <string name="detail_value">قدر</string>
+    <string name="detail_dose">خوراک نمبر</string>
+    <string name="detail_lot">لاٹ</string>
+    <string name="result_no_value">پڑھنے کے قابل کوئی قدر نہیں</string>
     <string name="detail_interpretation">تشریح</string>
     <string name="code_active">فعال</string>
     <string name="code_allergy">الرجی</string>

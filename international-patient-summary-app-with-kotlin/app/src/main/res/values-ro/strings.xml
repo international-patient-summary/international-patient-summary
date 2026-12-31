@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identificator</string>
     <string name="document_heading">Document</string>
+    <string name="document_status">Starea documentului</string>
     <string name="document_untitled">Document fără titlu</string>
     <string name="document_date">Data: %1$s</string>
     <string name="document_authors">Autori: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Cuprins</string>
     <string name="narrative_hide">Ascundeți textul documentului</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">A nu se administra</string>
+    <string name="detail_not_to_be_done">A nu se efectua</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Stare</string>
     <string name="detail_permit">Permis</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Consimțământ</string>
     <string name="detail_reference_range">Interval de referință</string>
     <string name="detail_criticality">Criticitate</string>
+    <string name="detail_type">Tip</string>
     <string name="detail_reactions">Reacții</string>
     <string name="detail_dosage">Dozaj</string>
+    <string name="detail_dosage_incomplete">Dozajul nu este afișat integral</string>
     <string name="detail_date">Data</string>
     <string name="detail_onset">Debut</string>
     <string name="detail_abatement">Încheiere</string>
     <string name="detail_value">Valoare</string>
+    <string name="detail_dose">Numărul dozei</string>
+    <string name="detail_lot">Lot</string>
+    <string name="result_no_value">Nicio valoare lizibilă</string>
     <string name="detail_interpretation">Interpretare</string>
     <string name="code_active">Activ</string>
     <string name="code_allergy">Alergie</string>

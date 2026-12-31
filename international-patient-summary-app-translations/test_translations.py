@@ -183,6 +183,16 @@ class TwoSmallApps(unittest.TestCase):
         project = self.read(f"{IOS}/IPSApp.xcodeproj/project.pbxproj")
         self.assertEqual(project, PROJECT.replace("\t\t\t\ten,\n", "\t\t\t\tcy,\n\t\t\t\ten,\n\t\t\t\the,\n"))
 
+    def test_generate_removes_a_removed_language_from_android(self):
+        self.write("res/values-night/strings.xml", "<resources/>")
+        self.run_command("generate")
+        os.remove(os.path.join(self.repo, "languages/he.json"))
+        self.assertEqual(self.run_command("generate")[0], 0)
+        self.assertFalse(os.path.exists(os.path.join(self.repo, "res/values-iw")))
+        # Only what this script wrote is its to remove.
+        self.assertTrue(os.path.exists(os.path.join(self.repo, "res/values-night/strings.xml")))
+        self.assertTrue(os.path.exists(os.path.join(self.repo, "res/values-cy/strings.xml")))
+
     def test_a_review_lasts_until_the_translation_changes(self):
         self.run_command("generate")
         path = f"{IOS}/App/Localizable.xcstrings"

@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">గుర్తింపు సంఖ్య</string>
     <string name="document_heading">డాక్యుమెంట్</string>
+    <string name="document_status">పత్రం స్థితి</string>
     <string name="document_untitled">శీర్షిక లేని డాక్యుమెంట్</string>
     <string name="document_date">తేదీ: %1$s</string>
     <string name="document_authors">రచయితలు: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">విషయ సూచిక</string>
     <string name="narrative_hide">డాక్యుమెంట్ టెక్స్ట్‌ను దాచండి</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">ఇవ్వకూడదు</string>
+    <string name="detail_not_to_be_done">చేయకూడదు</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">స్థితి</string>
     <string name="detail_permit">అనుమతించబడింది</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">సమ్మతి</string>
     <string name="detail_reference_range">సూచన పరిధి</string>
     <string name="detail_criticality">తీవ్రత</string>
+    <string name="detail_type">రకం</string>
     <string name="detail_reactions">ప్రతిచర్యలు</string>
     <string name="detail_dosage">మోతాదు విధానం</string>
+    <string name="detail_dosage_incomplete">మోతాదు పూర్తిగా చూపబడలేదు</string>
     <string name="detail_date">తేదీ</string>
     <string name="detail_onset">ప్రారంభం</string>
     <string name="detail_abatement">ముగిసింది</string>
     <string name="detail_value">విలువ</string>
+    <string name="detail_dose">డోస్ సంఖ్య</string>
+    <string name="detail_lot">లాట్</string>
+    <string name="result_no_value">చదవగలిగే విలువ లేదు</string>
     <string name="detail_interpretation">వివరణ</string>
     <string name="code_active">యాక్టివ్</string>
     <string name="code_allergy">అలర్జీ</string>

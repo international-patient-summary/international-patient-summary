@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikatioun</string>
     <string name="document_heading">Dokument</string>
+    <string name="document_status">Status vum Dokument</string>
     <string name="document_untitled">Dokument ouni Titel</string>
     <string name="document_date">Datum: %1$s</string>
     <string name="document_authors">Auteuren: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Inhalt</string>
     <string name="narrative_hide">Dokumententext verstoppen</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Net verabreechen</string>
+    <string name="detail_not_to_be_done">Net duerchféieren</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Erlaabt</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Zoustëmmung</string>
     <string name="detail_reference_range">Referenzberäich</string>
     <string name="detail_criticality">Kritikalitéit</string>
+    <string name="detail_type">Typ</string>
     <string name="detail_reactions">Reaktiounen</string>
     <string name="detail_dosage">Doséierung</string>
+    <string name="detail_dosage_incomplete">Doséierung net ganz ugewisen</string>
     <string name="detail_date">Datum</string>
     <string name="detail_onset">Ufank</string>
     <string name="detail_abatement">Op en Enn</string>
     <string name="detail_value">Wäert</string>
+    <string name="detail_dose">Dosisnummer</string>
+    <string name="detail_lot">Charge</string>
+    <string name="result_no_value">Kee liesbare Wäert</string>
     <string name="detail_interpretation">Interpretatioun</string>
     <string name="code_active">Aktiv</string>
     <string name="code_allergy">Allergie</string>

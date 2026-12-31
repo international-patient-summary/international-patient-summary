@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Say "Do not give" or "Do not do" for `doNotPerform`, and never count such a medicine as current or trim it from the PDF.
+- Word each dosage on its own line, add a different patient instruction after its text, and say when a dosage is not shown in full.
+- Show a document status that is not final. Name linked results with no value, and keep their reference ranges.
+- Keep missing entries, with the section's narrative, in the PDF. Recognise a section by the first LOINC code the app knows.
+- Order entries by instants and issue dates. Show descriptions, allergy type, dose and lot numbers, and fix three rare import and storage faults.
+
 ## 0.2.9 — 2026-12-29
 
 - Show "Stated by the patient" for `PATAST`-marked section entries, alerts, statements of absence and individual linked observations (including nested `hasMember` results) on screen and in PDFs, preserving written decimal precision and omitting section state when an entire section is omitted from the PDF.

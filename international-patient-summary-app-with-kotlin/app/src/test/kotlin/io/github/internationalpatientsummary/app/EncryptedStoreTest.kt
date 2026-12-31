@@ -59,6 +59,16 @@ class EncryptedStoreTest {
 
     private fun summaryFiles() = File(dir, "summaries").listFiles().orEmpty().map { it.name }.toSet()
 
+    /** A file a failed delete left behind must not be read as the new summary that takes its id. */
+    @Test fun aLeftoverFileIsOverwrittenNotReadAsANewSummary() {
+        val old = Fixtures.bytes("bundle-minimal")
+        val new = Fixtures.bytes("bundle-ips-all-sections")
+        val index = StoreIndex(2, listOf(StoreIndex.Entry(1, Relationship.NONE)))
+        newStore().save(index, mapOf(1L to old))
+        newStore().save(index, mapOf(1L to new))
+        assertArrayEquals(new, load().items.single().bytes)
+    }
+
     @Test fun aRoundTripKeepsOrderIdsRelationshipsAndBytes() {
         val memory = saved("IPS-examples-Bundle-01", "bundle-ips-all-sections", "bundle-minimal")
         val martha = memory.all().first { it.bytes.contentEquals(Fixtures.bytes("IPS-examples-Bundle-01")) }

@@ -179,6 +179,8 @@ public struct Document: Sendable, Identifiable {
     // MARK: Document details (M-VIEW-2)
 
     public var title: String? { composition["title"]?.text }
+    /// The Composition's own status; anything but `final` is shown (M-VIEW-2).
+    public var status: String? { composition["status"]?.text }
     public var date: String? { composition["date"]?.text }
 
     /// Use the resolved author's name when available, then the reference display.
@@ -271,8 +273,10 @@ public struct Document: Sendable, Identifiable {
 
     static func sectionCode(of section: JSON) -> (code: String?, isLoincOrBare: Bool) {
         let codings = section["code"]?["coding"]?.items ?? []
-        if let loinc = codings.first(where: { $0["system"]?.text == "http://loinc.org" && $0["code"]?.text != nil }) {
-            return (loinc["code"]?.text, true)
+        let loinc = codings.filter { $0["system"]?.text == "http://loinc.org" && $0["code"]?.text != nil }
+        // The first LOINC code the registry knows names the section (M-READ-3); else the first.
+        if let coding = loinc.first(where: { $0["code"]?.text.flatMap(SectionKey.init(code:)) != nil }) ?? loinc.first {
+            return (coding["code"]?.text, true)
         }
         if let bare = codings.first(where: { $0["system"]?.text == nil && $0["code"]?.text != nil }) {
             return (bare["code"]?.text, true)
@@ -347,9 +351,20 @@ public struct Section: Sendable {
     public let emptyReason: String?
 }
 
+private extension JSON {
+    /// An object with no member beyond `keys`.
+    func hasOnly(_ keys: Set<String>) -> Bool {
+        if case .object(let members) = self { members.keys.allSatisfy(keys.contains) } else { false }
+    }
+}
+
 /// What a detail line is, so the app can label it.
 public enum DetailKind: String, Sendable, CaseIterable {
+    /// `doNotPerform`, said as the label alone (M-VIEW-4).
+    case notToBeGiven, notToBeDone
     case status, verification, type, criticality, reaction, dosage
+    /// A dosage that cannot be worded in full, said as the label alone.
+    case dosageIncomplete
     case onset, abatement, effective, occurrence, recorded
     case value, interpretation, referenceRange, dose, lot, permit, deny, consent
 
@@ -359,13 +374,51 @@ public enum DetailKind: String, Sendable, CaseIterable {
 
 /// One displayed result part (a report conclusion, direct observation or linked observation).
 public struct ResultValue: Sendable, Equatable {
-    public let text: String
+    /// A value, or a labelled component, with its own reference ranges.
+    public struct Measure: Sendable, Equatable {
+        public let text: String
+        public let ranges: [String]
+    }
+
+    /// A linked observation's name.
+    public let name: String?
+    public let measures: [Measure]
+    /// A linked observation's status code when it is not `final`.
+    public let status: String?
+    /// True for a linked observation with no value, components or members to show.
+    public let hasNoValue: Bool
     /// True when this individual linked observation carries the `PATAST` security label.
     public let patientAsserted: Bool
 
-    public init(text: String, patientAsserted: Bool = false) {
-        self.text = text
+    public init(
+        name: String? = nil, measures: [Measure], status: String? = nil, hasNoValue: Bool = false,
+        patientAsserted: Bool = false
+    ) {
+        self.name = name
+        self.measures = measures
+        self.status = status
+        self.hasNoValue = hasNoValue
         self.patientAsserted = patientAsserted
+    }
+
+    public init(text: String, patientAsserted: Bool = false) {
+        self.init(measures: [Measure(text: text, ranges: [])], patientAsserted: patientAsserted)
+    }
+
+    /// The document's words alone.
+    public var text: String { written(range: { $0 }, status: { $0 }, noValue: "") }
+
+    /// The part with the app's words for a reference range, a status and a missing value.
+    public func written(range: (String) -> String, status: (String) -> String, noValue: String) -> String {
+        let shown = measures.isEmpty && hasNoValue ? [Measure(text: "", ranges: [])] : measures
+        var parts = shown.map { measure in
+            let value = measure.text.isEmpty && hasNoValue ? noValue : measure.text
+            return ([value] + measure.ranges.map { "(\(range($0)))" }).filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        if let code = self.status { parts.append(status(code)) }
+        let body = parts.filter { !$0.isEmpty }.joined(separator: "; ")
+        guard let name else { return body }
+        return body.isEmpty ? name : "\(name): \(body)"
     }
 }
 
@@ -388,6 +441,8 @@ public struct Entry: Sendable {
     public let absent: SectionState?
     public let criticality: String?
     public let isInactiveOrRefuted: Bool
+    /// An order not to give or not to do something (`doNotPerform`).
+    public var isProhibition: Bool { details.contains { $0.kind == .notToBeGiven || $0.kind == .notToBeDone } }
     /// The entry's own date as the document writes it (ISO 8601), for "most recent
     /// first" (M-PDF-2): effective, occurrence, performed, onset, timing, or date.
     public let date: String?
@@ -432,13 +487,14 @@ public struct Entry: Sendable {
         patientAsserted = Self.isPatientAsserted(r)
         criticality = type == "AllergyIntolerance" ? r["criticality"]?.text : nil
         let dated: [JSON?] = [
-            r["effectiveDateTime"], r["effectivePeriod"]?["start"], r["occurrenceDateTime"],
+            r["effectiveDateTime"], r["effectivePeriod"]?["start"], r["effectiveInstant"], r["occurrenceDateTime"],
             r["occurrencePeriod"]?["start"], r["performedDateTime"], r["performedPeriod"]?["start"],
             r["onsetDateTime"],
             r["onsetPeriod"]?["start"], r["timingDateTime"], r["timingPeriod"]?["start"],
-            r["date"], r["recordedDate"],
+            r["date"], r["recordedDate"], r["issued"],
         ]
-        date = dated.lazy.compactMap { $0?.text }.first
+        // Text that is not a date must not sort as the most recent.
+        date = dated.lazy.compactMap { $0?.text }.first { FHIRDate(String($0.prefix { $0 != "T" })) != nil }
 
         let concept: JSON?
         switch type {
@@ -502,6 +558,10 @@ public struct Entry: Sendable {
         func add(_ kind: DetailKind, _ value: String?) {
             if let value, !value.isEmpty { details.append((kind, value)) }
         }
+        if r["doNotPerform"]?.bool == true {
+            let isMedicine = type == "MedicationRequest" || type == "MedicationStatement"
+            details.append((isMedicine ? .notToBeGiven : .notToBeDone, ""))
+        }
         add(.status, clinicalCode ?? displayOf(r["clinicalStatus"]) ?? r["status"]?.text)
         add(.verification, verificationCode ?? displayOf(r["verificationStatus"]))
         add(.criticality, criticality)
@@ -512,18 +572,23 @@ public struct Entry: Sendable {
             let severity = reaction["severity"]?.text
             add(.reaction, [manifestation, severity.map { "(\($0))" }].compactMap { $0 }.joined(separator: " "))
         }
-        let dosages = (r["dosage"]?.items ?? r["dosageInstruction"]?.items ?? []).compactMap { $0["text"]?.text }
-        add(.dosage, dosages.isEmpty ? nil : dosages.joined(separator: "; "))
+        // Each dosage on its own line, so parts of two are never mixed (M-VIEW-4).
+        for dosage in r["dosage"]?.items ?? r["dosageInstruction"]?.items ?? [] {
+            let (words, complete) = Self.words(ofDosage: dosage)
+            add(.dosage, words)
+            if !complete { details.append((.dosageIncomplete, "")) }
+        }
         add(.onset, Self.timing(r, "onset"))
         add(.abatement, Self.timing(r, "abatement"))
         let effective = formatFHIRDate(r["effectiveDateTime"]?.text) ?? Self.periodText(r["effectivePeriod"])
+            ?? formatFHIRDate(r["effectiveInstant"]?.text)
         add(.effective, effective ?? formatFHIRDate(r["timingDateTime"]?.text) ?? Self.periodText(r["timingPeriod"]))
         let occurrence = formatFHIRDate(r["occurrenceDateTime"]?.text) ?? Self.periodText(r["occurrencePeriod"])
         let performed = formatFHIRDate(r["performedDateTime"]?.text) ?? Self.periodText(r["performedPeriod"])
         add(.occurrence, occurrence ?? performed ?? r["occurrenceString"]?.text ?? r["performedString"]?.text)
         // With none of those, the date it was written, as a vaccine forecast has.
         if !details.contains(where: { [.onset, .effective, .occurrence].contains($0.kind) }) {
-            add(.effective, formatFHIRDate(r["date"]?.text ?? r["recordedDate"]?.text))
+            add(.effective, formatFHIRDate(r["date"]?.text ?? r["recordedDate"]?.text ?? r["issued"]?.text))
         }
         let results = Self.results(entry, index: index)
         unresolvedResults = results.unresolved
@@ -543,6 +608,44 @@ public struct Entry: Sendable {
 
     /// The value of the first detail of `kind`.
     public func detail(_ kind: DetailKind) -> String? { details.first { $0.kind == kind }?.value }
+
+    /// The author's `text` and then any different `patientInstruction`; else the parts that need no words of the
+    /// app's own, false when something is left out.
+    private static func words(ofDosage dosage: JSON) -> (words: String?, complete: Bool) {
+        let instruction = dosage["patientInstruction"]?.text
+        // The instruction for the patient follows the text when it says something else.
+        if let text = dosage["text"]?.text {
+            return ([text, instruction == text ? nil : instruction].compactMap { $0 }.joined(separator: ", "), true)
+        }
+        var complete = dosage.hasOnly([
+            "id", "sequence", "doseAndRate", "route", "site", "method", "timing", "additionalInstruction",
+            "patientInstruction", "asNeededBoolean",
+        ]) && dosage["asNeededBoolean"]?.bool != true
+        var parts: [String] = []
+        func add(_ node: JSON?, _ words: String?) {
+            guard node != nil else { return }
+            if let words { parts.append(words) } else { complete = false }
+        }
+        // One of these that is not a list cannot be shown.
+        for key in ["doseAndRate", "additionalInstruction"] {
+            if let node = dosage[key] { if case .array = node {} else { complete = false } }
+        }
+        let amounts = dosage["doseAndRate"]?.items ?? []
+        if let amount = amounts.first {
+            if amounts.count > 1 || !amount.hasOnly(["type", "doseQuantity", "doseRange"]) { complete = false }
+            add(amount["doseQuantity"], formatQuantity(amount["doseQuantity"]))
+            add(amount["doseRange"], formatRange(amount["doseRange"]))
+        }
+        add(dosage["route"], displayOf(dosage["route"]))
+        if let timing = dosage["timing"] {
+            if !timing.hasOnly(["id", "code"]) { complete = false }
+            add(timing["code"], displayOf(timing["code"]))
+        }
+        for key in ["site", "method"] { add(dosage[key], displayOf(dosage[key])) }
+        for instruction in dosage["additionalInstruction"]?.items ?? [] { add(instruction, displayOf(instruction)) }
+        add(dosage["patientInstruction"], instruction)
+        return (parts.isEmpty ? nil : parts.joined(separator: ", "), complete)
+    }
 
     private static func forecasts(_ resource: JSON) -> String? {
         let rows = (resource["recommendation"]?.items ?? []).compactMap { rec -> String? in
@@ -603,24 +706,30 @@ public struct Entry: Sendable {
         while let (entry, linked) = pending.popLast() {
             if !visited.insert(entry.location).inserted { continue }
             let node = entry.resource
-            var values: [String] = []
+            var measures: [ResultValue.Measure] = []
             let own = [observationValue(of: node), linked ? interpretations(node) : nil].compactMap { $0 }
-            if !own.isEmpty { values.append(own.joined(separator: " ")) }
+            // A linked result carries its own ranges; the row's own are a detail of their own.
+            let ownRanges = linked ? ranges(of: node) : []
+            if !own.isEmpty || !ownRanges.isEmpty {
+                measures.append(.init(text: own.joined(separator: " "), ranges: ownRanges))
+            }
+            var hasComponent = false
             for component in node["component"]?.items ?? [] {
                 let parts = [observationValue(of: component), interpretations(component)].compactMap { $0 }
                 guard !parts.isEmpty else { continue }
+                hasComponent = true
                 let value = parts.joined(separator: " ")
                 let label = displayOf(component["code"])
-                values.append(label.map { "\($0): \(value)" } ?? value)
+                measures.append(.init(text: label.map { "\($0): \(value)" } ?? value, ranges: ranges(of: component)))
             }
-            if linked {
-                if let status = node["status"]?.text, status != "final" { values.append(status) }
-            }
-            if !values.isEmpty {
-                let text = values.joined(separator: "; ")
-                let label = linked ? displayOf(node["code"]) : nil
+            let status = linked ? node["status"]?.text.flatMap { $0 == "final" ? nil : $0 } : nil
+            // A named result without a value is still named (M-VIEW-4).
+            let hasNoValue =
+                linked && own.isEmpty && !hasComponent && (node["hasMember"]?.items ?? []).isEmpty
+            if !measures.isEmpty || status != nil || hasNoValue {
+                let name = linked ? displayOf(node["code"]) ?? (hasNoValue ? "Observation" : nil) : nil
                 parts.append(ResultValue(
-                    text: label.map { "\($0): \(text)" } ?? text,
+                    name: name, measures: measures, status: status, hasNoValue: hasNoValue,
                     patientAsserted: linked && isPatientAsserted(node)))
             }
             let field: String
@@ -640,6 +749,10 @@ public struct Entry: Sendable {
             }
         }
         return (parts.isEmpty ? nil : parts.map(\.text).joined(separator: "; "), parts, unresolved)
+    }
+
+    private static func ranges(of node: JSON) -> [String] {
+        (node["referenceRange"]?.items ?? []).compactMap { $0["text"]?.text ?? formatRange($0) }
     }
 
     private static func timing(_ resource: JSON, _ key: String) -> String? {

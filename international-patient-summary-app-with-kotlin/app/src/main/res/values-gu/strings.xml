@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">ઓળખકર્તા</string>
     <string name="document_heading">દસ્તાવેજ</string>
+    <string name="document_status">દસ્તાવેજની સ્થિતિ</string>
     <string name="document_untitled">શીર્ષક વિનાનો દસ્તાવેજ</string>
     <string name="document_date">તારીખ: %1$s</string>
     <string name="document_authors">લેખકો: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">અનુક્રમણિકા</string>
     <string name="narrative_hide">દસ્તાવેજનું લખાણ છુપાવો</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">આપવું નહીં</string>
+    <string name="detail_not_to_be_done">કરવું નહીં</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">સ્થિતિ</string>
     <string name="detail_permit">મંજૂર</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">સંમતિ</string>
     <string name="detail_reference_range">સંદર્ભ શ્રેણી</string>
     <string name="detail_criticality">ગંભીરતા</string>
+    <string name="detail_type">પ્રકાર</string>
     <string name="detail_reactions">પ્રતિક્રિયાઓ</string>
     <string name="detail_dosage">ડોઝ</string>
+    <string name="detail_dosage_incomplete">ડોઝ પૂરો બતાવ્યો નથી</string>
     <string name="detail_date">તારીખ</string>
     <string name="detail_onset">શરૂઆત</string>
     <string name="detail_abatement">સમાપ્ત</string>
     <string name="detail_value">મૂલ્ય</string>
+    <string name="detail_dose">ડોઝ ક્રમાંક</string>
+    <string name="detail_lot">લોટ</string>
+    <string name="result_no_value">વાંચી શકાય તેવું કોઈ મૂલ્ય નથી</string>
     <string name="detail_interpretation">અર્થઘટન</string>
     <string name="code_active">સક્રિય</string>
     <string name="code_allergy">એલર્જી</string>

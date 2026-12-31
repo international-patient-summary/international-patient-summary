@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identitas</string>
     <string name="document_heading">Dokumen</string>
+    <string name="document_status">Status dokumen</string>
     <string name="document_untitled">Dokumen tanpa judul</string>
     <string name="document_date">Tanggal: %1$s</string>
     <string name="document_authors">Penulis: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Daftar isi</string>
     <string name="narrative_hide">Sembunyikan teks dokumen</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Jangan diberikan</string>
+    <string name="detail_not_to_be_done">Jangan dilakukan</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Status</string>
     <string name="detail_permit">Diizinkan</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Persetujuan</string>
     <string name="detail_reference_range">Rentang rujukan</string>
     <string name="detail_criticality">Kekritisan</string>
+    <string name="detail_type">Jenis</string>
     <string name="detail_reactions">Reaksi</string>
     <string name="detail_dosage">Dosis</string>
+    <string name="detail_dosage_incomplete">Dosis tidak ditampilkan lengkap</string>
     <string name="detail_date">Tanggal</string>
     <string name="detail_onset">Awal</string>
     <string name="detail_abatement">Berakhir</string>
     <string name="detail_value">Nilai</string>
+    <string name="detail_dose">Nomor dosis</string>
+    <string name="detail_lot">Lot</string>
+    <string name="result_no_value">Tidak ada nilai yang dapat dibaca</string>
     <string name="detail_interpretation">Interpretasi</string>
     <string name="code_active">Aktif</string>
     <string name="code_allergy">Alergi</string>

@@ -4698,6 +4698,787 @@
 				true,
 				false
 			]
+		},
+		{
+			"name": "RR-4: an order not to give or not to do something says so",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Medications",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:m1"
+										},
+										{
+											"reference": "urn:uuid:m2"
+										}
+									]
+								},
+								{
+									"title": "Plan of care",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "18776-5"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:s1"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:m1",
+						"resource": {
+							"resourceType": "MedicationRequest",
+							"status": "active",
+							"intent": "order",
+							"doNotPerform": true,
+							"medicationCodeableConcept": {
+								"text": "Aspirin"
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:m2",
+						"resource": {
+							"resourceType": "MedicationRequest",
+							"status": "active",
+							"intent": "order",
+							"medicationCodeableConcept": {
+								"text": "Metformin"
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:s1",
+						"resource": {
+							"resourceType": "ServiceRequest",
+							"status": "active",
+							"intent": "order",
+							"doNotPerform": true,
+							"code": {
+								"text": "Blood transfusion"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"medications": [
+				"Aspirin",
+				"Metformin"
+			],
+			"planOfCare": [
+				"Blood transfusion"
+			],
+			"notToBeDone": {
+				"medications": [
+					true,
+					false
+				],
+				"planOfCare": [
+					true
+				]
+			}
+		},
+		{
+			"name": "a linked result with no value is still named",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Results",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:r",
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"status": "final",
+							"code": {
+								"text": "Example report"
+							},
+							"result": [
+								{
+									"reference": "urn:uuid:hb"
+								},
+								{
+									"reference": "urn:uuid:cu"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:hb",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Hemoglobin"
+							},
+							"valueQuantity": {
+								"value": 13.20,
+								"unit": "g/dL"
+							}
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:cu",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Culture"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"resultNames": [
+				"Hemoglobin",
+				"Culture"
+			]
+		},
+		{
+			"name": "a document entered in error says so",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"status": "entered-in-error",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"code": {
+								"text": "Penicillin"
+							},
+							"patient": {
+								"reference": "urn:uuid:p"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"documentStatus": "entered-in-error"
+		},
+		{
+			"name": "linked results and components keep their own reference ranges",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Results",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "30954-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:r"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:r",
+						"resource": {
+							"resourceType": "DiagnosticReport",
+							"status": "final",
+							"code": {
+								"text": "Example report"
+							},
+							"result": [
+								{
+									"reference": "urn:uuid:k"
+								},
+								{
+									"reference": "urn:uuid:bp"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:k",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Potassium"
+							},
+							"valueQuantity": {
+								"value": 6.50,
+								"unit": "mmol/L"
+							},
+							"referenceRange": [
+								{
+									"text": "3.5 to 5.1 mmol/L"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:bp",
+						"resource": {
+							"resourceType": "Observation",
+							"status": "final",
+							"code": {
+								"text": "Blood pressure"
+							},
+							"component": [
+								{
+									"code": {
+										"text": "Systolic"
+									},
+									"valueQuantity": {
+										"value": 150,
+										"unit": "mm[Hg]"
+									},
+									"referenceRange": [
+										{
+											"text": "90 to 120 mm[Hg]"
+										}
+									]
+								},
+								{
+									"code": {
+										"text": "Diastolic"
+									},
+									"valueQuantity": {
+										"value": 95,
+										"unit": "mm[Hg]"
+									},
+									"referenceRange": [
+										{
+											"text": "60 to 80 mm[Hg]"
+										}
+									]
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"resultNames": [
+				"Potassium",
+				"Blood pressure"
+			],
+			"resultRanges": [
+				"3.5 to 5.1 mmol/L",
+				"90 to 120 mm[Hg]",
+				"60 to 80 mm[Hg]"
+			]
+		},
+		{
+			"name": "an allergies section is recognised when another LOINC code comes first",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "99999-9"
+											},
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"code": {
+								"text": "Penicillin"
+							},
+							"patient": {
+								"reference": "urn:uuid:p"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Penicillin"
+				],
+				"alert": [
+					"Penicillin"
+				]
+			}
+		},
+		{
+			"name": "an allergies section is recognised when another LOINC code comes second",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Allergies",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "48765-2"
+											},
+											{
+												"system": "http://loinc.org",
+												"code": "99999-9"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "AllergyIntolerance",
+							"criticality": "high",
+							"code": {
+								"text": "Penicillin"
+							},
+							"patient": {
+								"reference": "urn:uuid:p"
+							}
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"allergies": {
+				"state": "known",
+				"entries": [
+					"Penicillin"
+				],
+				"alert": [
+					"Penicillin"
+				]
+			}
+		},
+		{
+			"name": "RR-6: each dosage is worded on its own, with the patient instruction after its text",
+			"bundle": {
+				"resourceType": "Bundle",
+				"type": "document",
+				"entry": [
+					{
+						"fullUrl": "urn:uuid:c",
+						"resource": {
+							"resourceType": "Composition",
+							"title": "Shared fixture",
+							"type": {
+								"coding": [
+									{
+										"system": "http://loinc.org",
+										"code": "60591-5"
+									}
+								]
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"section": [
+								{
+									"title": "Medications",
+									"code": {
+										"coding": [
+											{
+												"system": "http://loinc.org",
+												"code": "10160-0"
+											}
+										]
+									},
+									"entry": [
+										{
+											"reference": "urn:uuid:a"
+										},
+										{
+											"reference": "urn:uuid:b"
+										},
+										{
+											"reference": "urn:uuid:d"
+										}
+									]
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:p",
+						"resource": {
+							"resourceType": "Patient",
+							"name": [
+								{
+									"family": "Alpha"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:a",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Drug a"
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"dosage": [
+								{
+									"text": "Take one daily",
+									"patientInstruction": "Take with food"
+								},
+								{
+									"text": "Inject 4 units at bedtime",
+									"patientInstruction": "Inject 4 units at bedtime"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:b",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Drug b"
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"dosage": [
+								{
+									"route": {
+										"text": "topical"
+									},
+									"timing": {
+										"code": {
+											"text": "Every morning"
+										}
+									},
+									"site": {
+										"text": "left arm"
+									},
+									"method": {
+										"text": "applied"
+									},
+									"additionalInstruction": [
+										{
+											"text": "Rotate the site"
+										}
+									],
+									"patientInstruction": "Wash first"
+								}
+							]
+						}
+					},
+					{
+						"fullUrl": "urn:uuid:d",
+						"resource": {
+							"resourceType": "MedicationStatement",
+							"status": "active",
+							"medicationCodeableConcept": {
+								"text": "Drug d"
+							},
+							"subject": {
+								"reference": "urn:uuid:p"
+							},
+							"dosage": [
+								{
+									"route": {
+										"text": "oral"
+									},
+									"additionalInstruction": {
+										"text": "Not a list"
+									}
+								}
+							]
+						}
+					}
+				]
+			},
+			"patient": "Alpha",
+			"listed": "Alpha",
+			"dosageLines": [
+				[
+					"Take one daily, Take with food",
+					"Inject 4 units at bedtime"
+				],
+				[
+					"topical, Every morning, left arm, applied, Rotate the site, Wash first"
+				],
+				[
+					"oral"
+				]
+			],
+			"dosageIncomplete": [
+				false,
+				false,
+				true
+			]
 		}
 	]
 }

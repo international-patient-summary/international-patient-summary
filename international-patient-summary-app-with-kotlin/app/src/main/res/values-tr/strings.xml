@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Kimlik numarası</string>
     <string name="document_heading">Belge</string>
+    <string name="document_status">Belge durumu</string>
     <string name="document_untitled">Başlıksız belge</string>
     <string name="document_date">Tarih: %1$s</string>
     <string name="document_authors">Yazarlar: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">İçindekiler</string>
     <string name="narrative_hide">Belge metnini gizle</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Verilmemeli</string>
+    <string name="detail_not_to_be_done">Yapılmamalı</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Durum</string>
     <string name="detail_permit">İzin verildi</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Onay</string>
     <string name="detail_reference_range">Referans aralığı</string>
     <string name="detail_criticality">Kritiklik</string>
+    <string name="detail_type">Tür</string>
     <string name="detail_reactions">Reaksiyonlar</string>
     <string name="detail_dosage">Dozaj</string>
+    <string name="detail_dosage_incomplete">Doz bilgisinin tamamı gösterilmiyor</string>
     <string name="detail_date">Tarih</string>
     <string name="detail_onset">Başlangıç</string>
     <string name="detail_abatement">Bitiş</string>
     <string name="detail_value">Değer</string>
+    <string name="detail_dose">Doz numarası</string>
+    <string name="detail_lot">Lot</string>
+    <string name="result_no_value">Okunabilir değer yok</string>
     <string name="detail_interpretation">Yorum</string>
     <string name="code_active">Aktif</string>
     <string name="code_allergy">Alerji</string>

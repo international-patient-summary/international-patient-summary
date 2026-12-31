@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">מזהה</string>
     <string name="document_heading">מסמך</string>
+    <string name="document_status">סטטוס המסמך</string>
     <string name="document_untitled">מסמך ללא כותרת</string>
     <string name="document_date">תאריך: %1$s</string>
     <string name="document_authors">מחברים: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">תוכן העניינים</string>
     <string name="narrative_hide">הסתרת טקסט המסמך</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">אין לתת</string>
+    <string name="detail_not_to_be_done">אין לבצע</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">סטטוס</string>
     <string name="detail_permit">מותר</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">הסכמה</string>
     <string name="detail_reference_range">טווח תקין</string>
     <string name="detail_criticality">חומרה</string>
+    <string name="detail_type">סוג</string>
     <string name="detail_reactions">תגובות</string>
     <string name="detail_dosage">מינון</string>
+    <string name="detail_dosage_incomplete">המינון אינו מוצג במלואו</string>
     <string name="detail_date">תאריך</string>
     <string name="detail_onset">הופעה</string>
     <string name="detail_abatement">סיום</string>
     <string name="detail_value">ערך</string>
+    <string name="detail_dose">מספר מנה</string>
+    <string name="detail_lot">אצווה</string>
+    <string name="result_no_value">אין ערך קריא</string>
     <string name="detail_interpretation">פרשנות</string>
     <string name="code_active">פעיל</string>
     <string name="code_allergy">אלרגיה</string>

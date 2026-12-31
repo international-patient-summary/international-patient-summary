@@ -119,6 +119,10 @@ struct SummarySection: Equatable {
     private func documentRows() -> [SummaryRow] {
         var rows: [SummaryRow] = []
         if let title = document.title { rows.append(.fact(title, L10n.text("document.title"))) }
+        // A document withdrawn as a mistake must not read like a valid one.
+        if let status = L10n.documentStatus(document) {
+            rows.append(document.status == "entered-in-error" ? .alert(status) : .fact(status, nil))
+        }
         if let date = formatFHIRDate(document.date) { rows.append(.fact(date, L10n.text("document.date"))) }
         for author in document.authors { rows.append(.fact(author, L10n.text("document.author"))) }
         return rows

@@ -33,7 +33,8 @@ jobs:
           generated=(
             international-patient-summary-app-with-swift/App/{Localizable,InfoPlist}.xcstrings
             international-patient-summary-app-with-swift/IPSApp.xcodeproj/project.pbxproj
-            international-patient-summary-app-with-kotlin/app/src/main/res/values-*/strings.xml
+            # Quoted for git to match, so a removed language's deleted file is seen too.
+            'international-patient-summary-app-with-kotlin/app/src/main/res/values-*/strings.xml'
           )
           changes=$(git status --porcelain -- "${generated[@]}")
           if [[ -n "$changes" ]]; then

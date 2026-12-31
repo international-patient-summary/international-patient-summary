@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identifikatzailea</string>
     <string name="document_heading">Dokumentua</string>
+    <string name="document_status">Dokumentuaren egoera</string>
     <string name="document_untitled">Izenbururik gabeko dokumentua</string>
     <string name="document_date">Data: %1$s</string>
     <string name="document_authors">Egileak: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Aurkibidea</string>
     <string name="narrative_hide">Ezkutatu dokumentuaren testua</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Ez eman</string>
+    <string name="detail_not_to_be_done">Ez egin</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Egoera</string>
     <string name="detail_permit">Baimenduta</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Baimena</string>
     <string name="detail_reference_range">Erreferentzia-tartea</string>
     <string name="detail_criticality">Kritikotasuna</string>
+    <string name="detail_type">Mota</string>
     <string name="detail_reactions">Erreakzioak</string>
     <string name="detail_dosage">Dosifikazioa</string>
+    <string name="detail_dosage_incomplete">Dosia ez da osorik erakusten</string>
     <string name="detail_date">Data</string>
     <string name="detail_onset">Hasiera</string>
     <string name="detail_abatement">Amaiera</string>
     <string name="detail_value">Balioa</string>
+    <string name="detail_dose">Dosi-zenbakia</string>
+    <string name="detail_lot">Lotea</string>
+    <string name="result_no_value">Ez dago balio irakurgarririk</string>
     <string name="detail_interpretation">Interpretazioa</string>
     <string name="code_active">Aktiboa</string>
     <string name="code_allergy">Alergia</string>

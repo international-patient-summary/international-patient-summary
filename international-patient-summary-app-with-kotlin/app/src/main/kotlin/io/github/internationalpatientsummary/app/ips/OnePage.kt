@@ -113,7 +113,9 @@ class OnePage private constructor(
                 Cap.Omit -> add(PdfBlock.SectionNotShown)
                 else -> {
                     if (section.saysState) add(PdfBlock.State(section.section))
-                    val shown = if (cap is Cap.Most) section.others.take(cap.count) else section.others
+                    // A cap counts entries: the narrative of a section with none found stays.
+                    var left = (cap as? Cap.Most)?.count ?: Int.MAX_VALUE
+                    val shown = section.others.filter { it !is PdfRow.Item || left-- > 0 }
                     (section.mustShow + shown).forEach { add(PdfBlock.Row(it)) }
                     val hidden = section.others.size - shown.size
                     if (hidden > 0) add(PdfBlock.More(hidden))
@@ -130,7 +132,7 @@ class OnePage private constructor(
         section.hasRows && when (cap) {
             null -> false
             Cap.Omit -> true
-            is Cap.Most -> section.others.size > cap.count
+            is Cap.Most -> section.others.count { it is PdfRow.Item } > cap.count
         }
     }.map { it.section }
 
@@ -147,7 +149,7 @@ class OnePage private constructor(
         val trimmable = sections.indices.filter { sections[it].others.isNotEmpty() }.sortedByDescending { sections[it].priority }
         for (limit in listOf(3, 1)) {
             for (index in trimmable) {
-                if (sections[index].others.size <= limit) continue
+                if (sections[index].others.count { it is PdfRow.Item } <= limit) continue
                 caps[index] = Cap.Most(limit)
                 yield(PdfPlan(floor, caps.toMap()))
             }
@@ -193,6 +195,7 @@ class OnePage private constructor(
         fun isCurrentMedication(entry: Entry): Boolean =
             entry is Entry.Resolved &&
                 entry.absent == null &&
+                !entry.isProhibition &&
                 (entry.resourceType == "MedicationStatement" || entry.resourceType == "MedicationRequest") &&
                 entry.details.any { it.kind == DetailKind.STATUS && it.codes.any { code -> code in CURRENT_STATUSES } }
 
@@ -208,15 +211,19 @@ class OnePage private constructor(
 
         private fun prepare(section: Section): PdfSection {
             // A section state alone cannot say who reported an absence.
-            val rows = if (section.entries.isEmpty()) {
-                listOfNotNull(section.narrative?.let { PdfRow.Text(it) })
-            } else {
-                section.entries.filter {
-                    section.state == SectionState.KNOWN || (it is Entry.Resolved && it.patientAsserted)
-                }.map { PdfRow.Item(it) }
-            }
+            // An entry that cannot be found is never dropped (M-READ-1), and the narrative is
+            // printed when no entry can be shown (M-VIEW-6).
+            val entries: List<PdfRow> = section.entries.filter {
+                section.state == SectionState.KNOWN || it == Entry.NotFound || (it is Entry.Resolved && it.patientAsserted)
+            }.map { PdfRow.Item(it) }
+            val narrative = section.narrative?.takeIf { section.entries.none { it is Entry.Resolved } }
+            val rows = entries + listOfNotNull(narrative?.let { PdfRow.Text(it) })
             val inBox = section.key in IN_BOX
-            val (mustShow, others) = rows.partition { !inBox && isCurrentMedication(it.entryOrNull()) }
+            // A current medicine, or an order not to give or do something: never trimmed.
+            val (mustShow, others) = rows.partition {
+                val entry = it.entryOrNull()
+                !inBox && (isCurrentMedication(entry) || (entry as? Entry.Resolved)?.isProhibition == true)
+            }
             // The box keeps the document's order; elsewhere the most recent come first.
             return PdfSection(section, mustShow, if (inBox) others else others.sortedByDescending(::dateOf))
         }

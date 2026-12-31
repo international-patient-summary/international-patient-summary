@@ -2,6 +2,7 @@
 // detail lines that are present. Values are shown as written.
 package io.github.internationalpatientsummary.app.ips
 
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import java.util.Collections
@@ -13,9 +14,14 @@ object EntryReader {
         val (statusCodes, inactiveOrRefuted) = status(resource, type)
         val results = readResults(resource, index, fullUrl)
         val details = buildList {
+            if (resource.boolean("doNotPerform") == true) {
+                val medicine = type == "MedicationRequest" || type == "MedicationStatement"
+                add(Detail(if (medicine) DetailKind.NOT_TO_BE_GIVEN else DetailKind.NOT_TO_BE_DONE, ""))
+            }
             statusCodes.takeIf { it.isNotEmpty() }?.let { add(Detail(DetailKind.STATUS, it.joinToString(", "), it)) }
             if (type == "AllergyIntolerance") {
                 resource.text("criticality")?.let { add(Detail(DetailKind.CRITICALITY, it)) }
+                resource.text("type")?.let { add(Detail(DetailKind.TYPE, it)) }
                 val reactions = resource.list("reaction").mapNotNull { reaction ->
                     val manifestations = reaction.list("manifestation").mapNotNull { Format.displayOf(it) }.distinct()
                     val text = manifestations.joinToString(", ").ifEmpty { null }
@@ -24,7 +30,7 @@ object EntryReader {
                 }
                 if (reactions.isNotEmpty()) add(Detail(DetailKind.REACTIONS, reactions.distinct().joinToString("; ")))
             }
-            dosage(resource, type)?.let { add(Detail(DetailKind.DOSAGE, it)) }
+            addAll(dosages(resource, type))
             (timing(resource, "onset", DetailKind.ONSET) ?: date(resource))?.let { add(it) }
             if (type == "Condition") timing(resource, "abatement", DetailKind.ABATEMENT)?.let { add(it) }
             results.text?.let { add(Detail(DetailKind.VALUE, it, resultValues = results.values)) }
@@ -34,6 +40,9 @@ object EntryReader {
                 add(Detail(DetailKind.REFERENCE_RANGE, value))
             }
             if (type == "Consent") addAll(provisions(resource.obj("provision")))
+            resource.list("protocolApplied").firstOrNull().number("doseNumberPositiveInt")
+                ?.let { add(Detail(DetailKind.DOSE, it)) }
+            resource.text("lotNumber")?.let { add(Detail(DetailKind.LOT, it)) }
         }
         return Entry.Resolved(
             type, concept(resource, type, index, fullUrl), details, absent, inactiveOrRefuted,
@@ -76,6 +85,8 @@ object EntryReader {
         "AllergyIntolerance" -> Format.displayOf(resource.field("code"))
             ?: resource.list("reaction").firstNotNullOfOrNull { Format.displayOf(it.field("substance")) }
         else -> Format.displayOf(resource.field("code"))
+            ?: resource.text("title")
+            ?: resource.text("description")
             ?: resource.list("category").firstNotNullOfOrNull { Format.displayOf(it) }
     }
 
@@ -102,14 +113,63 @@ object EntryReader {
         return shown to inactiveOrRefuted
     }
 
-    private fun dosage(resource: JsonElement, type: String): String? {
+    /** Each dosage on its own line, so parts of two are never mixed (M-VIEW-4). */
+    private fun dosages(resource: JsonElement, type: String): List<Detail> {
         val field = when (type) {
             "MedicationStatement" -> "dosage"
             "MedicationRequest" -> "dosageInstruction"
-            else -> return null
+            else -> return emptyList()
         }
-        return resource.list(field).mapNotNull { it.text("text") }.joinToString("; ").ifEmpty { null }
+        return resource.list(field).flatMap { dosage ->
+            val (words, complete) = wordsOfDosage(dosage)
+            listOfNotNull(
+                words?.let { Detail(DetailKind.DOSAGE, it) },
+                if (complete) null else Detail(DetailKind.DOSAGE_INCOMPLETE, ""),
+            )
+        }
     }
+
+    /**
+     * The author's `text` and then any different `patientInstruction`; else the parts that need no
+     * words of the app's own, false when something is left out.
+     */
+    private fun wordsOfDosage(dosage: JsonElement): Pair<String?, Boolean> {
+        val instruction = dosage.text("patientInstruction")
+        // The instruction for the patient follows the text when it says something else.
+        dosage.text("text")?.let { text -> return listOfNotNull(text, instruction?.takeIf { it != text }).joinToString(", ") to true }
+        var complete = dosage.hasOnly(DOSAGE_WORDED) && dosage.boolean("asNeededBoolean") != true
+        val parts = mutableListOf<String>()
+        fun add(node: JsonElement?, words: String?) {
+            if (node == null) return
+            if (words != null) parts.add(words) else complete = false
+        }
+        // One of these that is not a list cannot be shown.
+        if (listOf("doseAndRate", "additionalInstruction").any { dosage.field(it) != null && dosage.field(it) !is JsonArray }) {
+            complete = false
+        }
+        val amounts = dosage.list("doseAndRate")
+        amounts.firstOrNull()?.let { amount ->
+            if (amounts.size > 1 || !amount.hasOnly(setOf("type", "doseQuantity", "doseRange"))) complete = false
+            add(amount.field("doseQuantity"), Format.quantity(amount.field("doseQuantity")))
+            add(amount.field("doseRange"), formatRange(amount.field("doseRange")))
+        }
+        add(dosage.field("route"), Format.displayOf(dosage.field("route")))
+        dosage.field("timing")?.let { timing ->
+            if (!timing.hasOnly(setOf("id", "code"))) complete = false
+            add(timing.field("code"), Format.displayOf(timing.field("code")))
+        }
+        for (key in listOf("site", "method")) add(dosage.field(key), Format.displayOf(dosage.field(key)))
+        for (further in dosage.list("additionalInstruction")) add(further, Format.displayOf(further))
+        add(dosage.field("patientInstruction"), instruction)
+        return parts.takeIf { it.isNotEmpty() }?.joinToString(", ") to complete
+    }
+
+    private fun JsonElement.hasOnly(keys: Set<String>): Boolean = (this as? JsonObject)?.keys?.all { it in keys } == true
+
+    private val DOSAGE_WORDED = setOf(
+        "id", "sequence", "doseAndRate", "route", "site", "method", "timing", "additionalInstruction",
+        "patientInstruction", "asNeededBoolean",
+    )
 
     /** Number nested exceptions in source order. Never inherit a parent's decision. */
     private fun provisions(root: JsonObject?): List<Detail> = buildList {
@@ -159,11 +219,13 @@ object EntryReader {
             periodText(period)?.let {
                 return Detail(DetailKind.DATE, it, sortDate = period.text("start"), localizeDate = false)
             }
+            if (key == "effective") resource.text("effectiveInstant")?.let { return Detail(DetailKind.DATE, it) }
         }
         (resource.text("occurrenceString") ?: resource.text("performedString"))?.let {
             return Detail(DetailKind.DATE, it, sortDate = null, localizeDate = false)
         }
-        return (resource.text("date") ?: resource.text("recordedDate"))?.let { Detail(DetailKind.DATE, it) }
+        return (resource.text("date") ?: resource.text("recordedDate") ?: resource.text("issued"))
+            ?.let { Detail(DetailKind.DATE, it) }
     }
 
     private data class Results(val text: String?, val values: List<ResultValue>, val unresolved: Int)
@@ -183,27 +245,26 @@ object EntryReader {
         while (pending.isNotEmpty()) {
             val (node, url) = pending.removeLast()
             if (!visited.add(node)) continue
-            val values = mutableListOf<String>()
-            val own = listOfNotNull(directValue(node), if (node !== root) interpretations(node) else null)
-            if (own.isNotEmpty()) values.add(own.joinToString(" "))
+            val linked = node !== root
+            val measures = mutableListOf<Measure>()
+            val own = listOfNotNull(directValue(node), if (linked) interpretations(node) else null)
+            // A linked result carries its own ranges; the row's own are a detail of their own.
+            val ownRanges = if (linked) ranges(node) else emptyList()
+            if (own.isNotEmpty() || ownRanges.isNotEmpty()) measures.add(Measure(own.joinToString(" "), ownRanges))
+            var hasComponent = false
             for (component in node.list("component")) {
                 val measured = listOfNotNull(directValue(component), interpretations(component)).joinToString(" ")
                 if (measured.isEmpty()) continue
+                hasComponent = true
                 val label = Format.displayOf(component.field("code"))
-                values.add(if (label != null) "$label: $measured" else measured)
+                measures.add(Measure(if (label != null) "$label: $measured" else measured, ranges(component)))
             }
-            if (node !== root) {
-                node.text("status")?.takeUnless { it == "final" }?.let { values.add(it) }
-            }
-            if (values.isNotEmpty()) {
-                val text = values.joinToString("; ")
-                val label = if (node !== root) Format.displayOf(node.field("code")) else null
-                parts.add(
-                    ResultValue(
-                        text = if (label != null) "$label: $text" else text,
-                        patientAsserted = node !== root && isPatientAsserted(node),
-                    ),
-                )
+            val status = if (linked) node.text("status")?.takeUnless { it == "final" } else null
+            // A named result without a value is still named (M-VIEW-4).
+            val hasNoValue = linked && own.isEmpty() && !hasComponent && node.list("hasMember").isEmpty()
+            if (measures.isNotEmpty() || status != null || hasNoValue) {
+                val name = if (linked) Format.displayOf(node.field("code")) ?: "Observation".takeIf { hasNoValue } else null
+                parts.add(ResultValue(name, measures, status, hasNoValue, linked && isPatientAsserted(node)))
             }
             val field = when (node.string("resourceType")) {
                 "Observation" -> "hasMember"
@@ -221,6 +282,9 @@ object EntryReader {
         }
         return Results(parts.joinToString("; ") { it.text }.ifEmpty { null }, parts, unresolved)
     }
+
+    private fun ranges(node: JsonElement): List<String> =
+        node.list("referenceRange").mapNotNull { it.text("text") ?: formatRange(it) }
 
     private fun directValue(node: JsonElement): String? =
         Format.quantity(node.field("valueQuantity"))

@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Tunniste</string>
     <string name="document_heading">Asiakirja</string>
+    <string name="document_status">Asiakirjan tila</string>
     <string name="document_untitled">Nimetön asiakirja</string>
     <string name="document_date">Päivämäärä: %1$s</string>
     <string name="document_authors">Laatijat: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Sisällys</string>
     <string name="narrative_hide">Piilota asiakirjan teksti</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Ei saa antaa</string>
+    <string name="detail_not_to_be_done">Ei saa tehdä</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Tila</string>
     <string name="detail_permit">Sallittu</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Suostumus</string>
     <string name="detail_reference_range">Viitearvot</string>
     <string name="detail_criticality">Kriittisyys</string>
+    <string name="detail_type">Tyyppi</string>
     <string name="detail_reactions">Reaktiot</string>
     <string name="detail_dosage">Annostus</string>
+    <string name="detail_dosage_incomplete">Annostusta ei näytetä kokonaan</string>
     <string name="detail_date">Päivämäärä</string>
     <string name="detail_onset">Alkanut</string>
     <string name="detail_abatement">Päättynyt</string>
     <string name="detail_value">Arvo</string>
+    <string name="detail_dose">Annoksen numero</string>
+    <string name="detail_lot">Eränumero</string>
+    <string name="result_no_value">Ei luettavaa arvoa</string>
     <string name="detail_interpretation">Tulkinta</string>
     <string name="code_active">Aktiivinen</string>
     <string name="code_allergy">Allergia</string>

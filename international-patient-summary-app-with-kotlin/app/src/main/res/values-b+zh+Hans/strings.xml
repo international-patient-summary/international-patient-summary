@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s：%2$s</string>
     <string name="identifier_no_system">标识符</string>
     <string name="document_heading">文档</string>
+    <string name="document_status">文档状态</string>
     <string name="document_untitled">未命名文档</string>
     <string name="document_date">日期：%1$s</string>
     <string name="document_authors">作者：%1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">目录</string>
     <string name="narrative_hide">隐藏文档文本</string>
     <string name="detail_line">%1$s：%2$s</string>
+    <string name="detail_not_to_be_given">不得给药</string>
+    <string name="detail_not_to_be_done">不得执行</string>
     <string name="list_pair">%1$s、%2$s</string>
     <string name="detail_status">状态</string>
     <string name="detail_permit">允许</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">同意</string>
     <string name="detail_reference_range">参考范围</string>
     <string name="detail_criticality">危急程度</string>
+    <string name="detail_type">类型</string>
     <string name="detail_reactions">反应</string>
     <string name="detail_dosage">用法用量</string>
+    <string name="detail_dosage_incomplete">用法用量未完整显示</string>
     <string name="detail_date">日期</string>
     <string name="detail_onset">发病</string>
     <string name="detail_abatement">结束</string>
     <string name="detail_value">值</string>
+    <string name="detail_dose">剂次</string>
+    <string name="detail_lot">批号</string>
+    <string name="result_no_value">无可读数值</string>
     <string name="detail_interpretation">解读</string>
     <string name="code_active">活动</string>
     <string name="code_allergy">过敏</string>

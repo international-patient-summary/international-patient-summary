@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Mã định danh</string>
     <string name="document_heading">Tài liệu</string>
+    <string name="document_status">Trạng thái tài liệu</string>
     <string name="document_untitled">Tài liệu không tiêu đề</string>
     <string name="document_date">Ngày: %1$s</string>
     <string name="document_authors">Tác giả: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Mục lục</string>
     <string name="narrative_hide">Ẩn văn bản tài liệu</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">Không được dùng</string>
+    <string name="detail_not_to_be_done">Không được thực hiện</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Trạng thái</string>
     <string name="detail_permit">Được phép</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Sự đồng ý</string>
     <string name="detail_reference_range">Khoảng tham chiếu</string>
     <string name="detail_criticality">Mức nguy hiểm</string>
+    <string name="detail_type">Loại</string>
     <string name="detail_reactions">Phản ứng</string>
     <string name="detail_dosage">Liều dùng</string>
+    <string name="detail_dosage_incomplete">Liều dùng chưa được hiển thị đầy đủ</string>
     <string name="detail_date">Ngày</string>
     <string name="detail_onset">Khởi phát</string>
     <string name="detail_abatement">Kết thúc</string>
     <string name="detail_value">Giá trị</string>
+    <string name="detail_dose">Mũi số</string>
+    <string name="detail_lot">Lô</string>
+    <string name="result_no_value">Không có giá trị đọc được</string>
     <string name="detail_interpretation">Diễn giải</string>
     <string name="code_active">Đang hoạt động</string>
     <string name="code_allergy">Dị ứng</string>

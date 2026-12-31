@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">அடையாளங்காட்டி</string>
     <string name="document_heading">ஆவணம்</string>
+    <string name="document_status">ஆவண நிலை</string>
     <string name="document_untitled">தலைப்பில்லாத ஆவணம்</string>
     <string name="document_date">தேதி: %1$s</string>
     <string name="document_authors">ஆசிரியர்கள்: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">பொருளடக்கம்</string>
     <string name="narrative_hide">ஆவண உரையை மறை</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">கொடுக்கக்கூடாது</string>
+    <string name="detail_not_to_be_done">செய்யக்கூடாது</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">நிலை</string>
     <string name="detail_permit">அனுமதிக்கப்பட்டது</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">ஒப்புதல்</string>
     <string name="detail_reference_range">குறிப்பு வரம்பு</string>
     <string name="detail_criticality">தீவிரம்</string>
+    <string name="detail_type">வகை</string>
     <string name="detail_reactions">எதிர்வினைகள்</string>
     <string name="detail_dosage">மருந்தளவு</string>
+    <string name="detail_dosage_incomplete">மருந்தளவு முழுமையாகக் காட்டப்படவில்லை</string>
     <string name="detail_date">தேதி</string>
     <string name="detail_onset">தொடக்கம்</string>
     <string name="detail_abatement">முடிந்தது</string>
     <string name="detail_value">மதிப்பு</string>
+    <string name="detail_dose">டோஸ் எண்</string>
+    <string name="detail_lot">லாட்</string>
+    <string name="result_no_value">படிக்கக்கூடிய மதிப்பு இல்லை</string>
     <string name="detail_interpretation">விளக்கம்</string>
     <string name="code_active">செயலில்</string>
     <string name="code_allergy">ஒவ்வாமை</string>

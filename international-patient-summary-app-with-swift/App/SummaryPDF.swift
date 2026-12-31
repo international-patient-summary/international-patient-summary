@@ -112,6 +112,9 @@ enum SummaryPDF {
             }
             if document.patient == nil { identity.append(L10n.text("banner.unknownPatient")) }
             if !identity.isEmpty { blocks.append(Block(text: text(identity.joined(separator: " · "), size: base))) }
+            if let status = L10n.documentStatus(document) {
+                blocks.append(Block(text: text(status, size: base, bold: true, color: Self.red)))
+            }
 
             // Alerts and allergies: never trimmed; Alerts before Allergies (M-PDF-1).
             blocks.append(
@@ -124,7 +127,7 @@ enum SummaryPDF {
                     blocks.append(note("\(sectionTitle(section)): \(words)", size: base, boxed: true))
                 }
                 // An allergy written only as text is still an allergy (M-VIEW-6).
-                if section.entries.isEmpty, let narrative = section.narrative {
+                if !section.entries.contains(where: \.resolved), let narrative = section.narrative {
                     blocks.append(Block(text: text(isolate(narrative), size: base), boxed: true, spaceBefore: base * 0.15))
                 }
                 for item in section.entries {
@@ -161,8 +164,8 @@ enum SummaryPDF {
                         blocks.append(note(L10n.text("entry.unresolved"), size: base))
                     }
                 }
-                // A section with narrative but no entries prints its narrative (M-VIEW-6).
-                if section.entries.isEmpty, let narrative = section.narrative {
+                // A section with narrative but no entry that can be shown prints its narrative (M-VIEW-6).
+                if !section.entries.contains(where: \.resolved), let narrative = section.narrative {
                     blocks.append(Block(text: text(narrative, size: base), spaceBefore: base * 0.15))
                 }
                 if hidden > 0 {

@@ -49,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -272,6 +273,14 @@ private fun DocumentCard(document: DocumentInfo) {
                 modifier = Modifier.semantics { heading() },
             )
             Text(document.title ?: stringResource(R.string.document_untitled), style = MaterialTheme.typography.titleMedium)
+            // M-VIEW-2: a draft, amended or withdrawn document must not read like a final one.
+            document.statusToShow?.let { status ->
+                Text(
+                    stringResource(R.string.detail_line, stringResource(R.string.document_status), codeText(status)),
+                    color = if (status == "entered-in-error") MaterialTheme.colorScheme.error else Color.Unspecified,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             Format.date(document.date, locale)?.let { Text(stringResource(R.string.document_date, it)) }
             if (document.authors.isNotEmpty()) {
                 Text(stringResource(R.string.document_authors, document.authors.joinToString(", ")))
@@ -385,15 +394,24 @@ private fun EntryRow(entry: Entry) {
 
 @Composable
 private fun detailValue(detail: Detail, locale: java.util.Locale): String = when (detail.kind) {
-    DetailKind.STATUS, DetailKind.CRITICALITY ->
+    DetailKind.STATUS, DetailKind.CRITICALITY, DetailKind.TYPE ->
         detail.codes.map { codeText(it) }.reduce { first, second -> stringResource(R.string.list_pair, first, second) }
     DetailKind.VALUE ->
         if (detail.resultValues.isEmpty()) {
             detail.displayValue(locale)
         } else {
             val stated = stringResource(R.string.entry_patient_stated)
+            val noValue = stringResource(R.string.result_no_value)
+            val line = stringResource(R.string.detail_line)
+            val rangeLabel = stringResource(R.string.detail_reference_range)
+            val statuses = detail.resultValues.mapNotNull { it.status }.associateWith { codeText(it) }
             detail.resultValues.joinToString("; ") { part ->
-                if (part.patientAsserted) "${part.text} ($stated)" else part.text
+                val words = part.written(
+                    range = { line.format(locale, rangeLabel, it) },
+                    statusWords = { statuses.getValue(it) },
+                    noValue = noValue,
+                )
+                if (part.patientAsserted) "$words ($stated)" else words
             }
         }
     else -> detail.displayValue(locale)

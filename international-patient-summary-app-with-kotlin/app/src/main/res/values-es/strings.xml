@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">Identificador</string>
     <string name="document_heading">Documento</string>
+    <string name="document_status">Estado del documento</string>
     <string name="document_untitled">Documento sin título</string>
     <string name="document_date">Fecha: %1$s</string>
     <string name="document_authors">Autores: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">Contenido</string>
     <string name="narrative_hide">Ocultar el texto del documento</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">No administrar</string>
+    <string name="detail_not_to_be_done">No realizar</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">Estado</string>
     <string name="detail_permit">Permitido</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">Consentimiento</string>
     <string name="detail_reference_range">Intervalo de referencia</string>
     <string name="detail_criticality">Criticidad</string>
+    <string name="detail_type">Tipo</string>
     <string name="detail_reactions">Reacciones</string>
     <string name="detail_dosage">Posología</string>
+    <string name="detail_dosage_incomplete">Pauta de dosificación no mostrada por completo</string>
     <string name="detail_date">Fecha</string>
     <string name="detail_onset">Inicio</string>
     <string name="detail_abatement">Fin</string>
     <string name="detail_value">Valor</string>
+    <string name="detail_dose">Número de dosis</string>
+    <string name="detail_lot">Lote</string>
+    <string name="result_no_value">Sin valor legible</string>
     <string name="detail_interpretation">Interpretación</string>
     <string name="code_active">Activo</string>
     <string name="code_allergy">Alergia</string>

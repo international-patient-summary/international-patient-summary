@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">শনাক্তকারী</string>
     <string name="document_heading">নথি</string>
+    <string name="document_status">নথির অবস্থা</string>
     <string name="document_untitled">শিরোনামহীন নথি</string>
     <string name="document_date">তারিখ: %1$s</string>
     <string name="document_authors">লেখক: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">সূচিপত্র</string>
     <string name="narrative_hide">নথির লেখা লুকান</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">দেওয়া যাবে না</string>
+    <string name="detail_not_to_be_done">করা যাবে না</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">অবস্থা</string>
     <string name="detail_permit">অনুমোদিত</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">সম্মতি</string>
     <string name="detail_reference_range">রেফারেন্স সীমা</string>
     <string name="detail_criticality">গুরুত্ব</string>
+    <string name="detail_type">ধরন</string>
     <string name="detail_reactions">প্রতিক্রিয়া</string>
     <string name="detail_dosage">ডোজের নিয়ম</string>
+    <string name="detail_dosage_incomplete">ডোজ সম্পূর্ণ দেখানো হয়নি</string>
     <string name="detail_date">তারিখ</string>
     <string name="detail_onset">শুরু</string>
     <string name="detail_abatement">শেষ</string>
     <string name="detail_value">মান</string>
+    <string name="detail_dose">ডোজ নম্বর</string>
+    <string name="detail_lot">লট</string>
+    <string name="result_no_value">পাঠযোগ্য কোনো মান নেই</string>
     <string name="detail_interpretation">ব্যাখ্যা</string>
     <string name="code_active">সক্রিয়</string>
     <string name="code_allergy">অ্যালার্জি</string>

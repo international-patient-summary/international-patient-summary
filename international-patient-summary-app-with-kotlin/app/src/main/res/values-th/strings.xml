@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">ตัวระบุ</string>
     <string name="document_heading">เอกสาร</string>
+    <string name="document_status">สถานะเอกสาร</string>
     <string name="document_untitled">เอกสารไม่มีชื่อ</string>
     <string name="document_date">วันที่: %1$s</string>
     <string name="document_authors">ผู้จัดทำ: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">สารบัญ</string>
     <string name="narrative_hide">ซ่อนข้อความในเอกสาร</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">ห้ามให้</string>
+    <string name="detail_not_to_be_done">ห้ามทำ</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">สถานะ</string>
     <string name="detail_permit">อนุญาต</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">ความยินยอม</string>
     <string name="detail_reference_range">ค่าอ้างอิง</string>
     <string name="detail_criticality">ความรุนแรง</string>
+    <string name="detail_type">ประเภท</string>
     <string name="detail_reactions">อาการแพ้</string>
     <string name="detail_dosage">วิธีใช้ยา</string>
+    <string name="detail_dosage_incomplete">แสดงขนาดยาและวิธีใช้ไม่ครบ</string>
     <string name="detail_date">วันที่</string>
     <string name="detail_onset">เริ่มเป็น</string>
     <string name="detail_abatement">สิ้นสุด</string>
     <string name="detail_value">ค่า</string>
+    <string name="detail_dose">เข็มที่</string>
+    <string name="detail_lot">เลขที่ผลิต</string>
+    <string name="result_no_value">ไม่มีค่าที่อ่านได้</string>
     <string name="detail_interpretation">การแปลผล</string>
     <string name="code_active">ยังเป็นอยู่</string>
     <string name="code_allergy">การแพ้</string>

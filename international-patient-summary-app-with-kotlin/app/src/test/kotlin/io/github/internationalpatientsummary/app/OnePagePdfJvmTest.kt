@@ -106,6 +106,33 @@ class OnePagePdfJvmTest {
         }
     }
 
+    /** M-VIEW-2, M-VIEW-4, M-READ-1: what the page must say, in the app's words. */
+    @Test fun thePageNamesTheStatusProhibitionsBrokenEntriesAndTheirNarrative() {
+        val json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+              {"resource":{"resourceType":"Composition","status":"entered-in-error","subject":{"reference":"Patient/p"},
+                "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},
+                "section":[
+                  {"code":{"coding":[{"code":"10160-0"}]},"entry":[{"reference":"MedicationRequest/m"}]},
+                  {"code":{"coding":[{"code":"48765-2"}]},"entry":[{"reference":"urn:uuid:gone"}],"text":{"div":"<div>Penicillin rash</div>"}},
+                  {"code":{"coding":[{"code":"30954-2"}]},"entry":[{"reference":"DiagnosticReport/r"}]}]}},
+              {"resource":{"resourceType":"Patient","id":"p"}},
+              {"resource":{"resourceType":"MedicationRequest","id":"m","status":"active","doNotPerform":true,
+                "medicationCodeableConcept":{"text":"Aspirin"},"dosageInstruction":[{"text":"One daily"}]}},
+              {"resource":{"resourceType":"DiagnosticReport","id":"r","result":[{"reference":"Observation/o"}]}},
+              {"resource":{"resourceType":"Observation","id":"o","status":"preliminary","code":{"text":"Culture"}}}
+            ]}
+        """
+        val (_, sink) = make("en-GB", SummaryReader.open(json.toByteArray(), 1))
+        val page = sink.words.toString().replace(Regex("[\\s\\p{Cf}]+"), " ")
+        for (words in listOf(
+            "Document status: Entered in error", "Do not give", "Dosage: One daily", "Entry not found in this document",
+            "Penicillin rash", "Culture: No readable value; Preliminary",
+        )) {
+            assertTrue("$words in $page", words in page)
+        }
+    }
+
     private fun withSection(code: String, references: String, resources: String): Summary {
         val json = """
             {"resourceType":"Bundle","type":"document","entry":[

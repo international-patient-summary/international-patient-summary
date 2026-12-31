@@ -64,6 +64,7 @@
     <string name="identifier_line">%1$s: %2$s</string>
     <string name="identifier_no_system">ओळख क्रमांक</string>
     <string name="document_heading">दस्तऐवज</string>
+    <string name="document_status">दस्तऐवजाची स्थिती</string>
     <string name="document_untitled">शीर्षक नसलेला दस्तऐवज</string>
     <string name="document_date">दिनांक: %1$s</string>
     <string name="document_authors">लेखक: %1$s</string>
@@ -79,6 +80,8 @@
     <string name="summary_contents">अनुक्रमणिका</string>
     <string name="narrative_hide">दस्तऐवजाचा मजकूर लपवा</string>
     <string name="detail_line">%1$s: %2$s</string>
+    <string name="detail_not_to_be_given">देऊ नये</string>
+    <string name="detail_not_to_be_done">करू नये</string>
     <string name="list_pair">%1$s, %2$s</string>
     <string name="detail_status">स्थिती</string>
     <string name="detail_permit">परवानगी दिली</string>
@@ -86,12 +89,17 @@
     <string name="detail_consent">संमती</string>
     <string name="detail_reference_range">संदर्भ श्रेणी</string>
     <string name="detail_criticality">गंभीरता</string>
+    <string name="detail_type">प्रकार</string>
     <string name="detail_reactions">प्रतिक्रिया</string>
     <string name="detail_dosage">डोस</string>
+    <string name="detail_dosage_incomplete">मात्रा पूर्णपणे दाखवलेली नाही</string>
     <string name="detail_date">दिनांक</string>
     <string name="detail_onset">सुरुवात</string>
     <string name="detail_abatement">संपले</string>
     <string name="detail_value">मूल्य</string>
+    <string name="detail_dose">डोस क्रमांक</string>
+    <string name="detail_lot">लॉट</string>
+    <string name="result_no_value">वाचता येईल असे मूल्य नाही</string>
     <string name="detail_interpretation">अर्थ</string>
     <string name="code_active">सक्रिय</string>
     <string name="code_allergy">अ‍ॅलर्जी</string>
