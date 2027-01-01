@@ -171,9 +171,9 @@ dependencies = [
 
 [[package]]
 name = "axa"
-version = "0.31.1"
+version = "0.33.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "437784aa6ec4fc11de1fdc94431904f8f5401c21986cb1fdfff51a3dd777675d"
+checksum = "25f2f4b023b3ae37f28d4315ff69ffa64487c499518c7cb08d68b383709a0db2"
 dependencies = [
  "async-trait",
  "axa-api-tokens",
@@ -214,17 +214,18 @@ dependencies = [
 
 [[package]]
 name = "axa-environment"
-version = "0.2.2"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3d8a5bfb9f390b7e3f02c68eb1526403294a6e852994cd66fe01d3ceae2eedb7"
+checksum = "19109fd31d2e4a18ab6c7c4d8e0cae84cc4a035c783a7a1379873b2874e0cdfe"
 
 [[package]]
 name = "axa-postgres-sqlx"
-version = "0.2.5"
+version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3f3ab3bfb086ff09856225e2743f2568a7b4f73bcd3aa0c8c04936e86dbe490"
+checksum = "fb16517f1ebfdb9905d8f6056a6de85391c20df7477282038c7e72d2569e0ea7"
 dependencies = [
  "sqlx",
+ "tokio",
 ]
 
 [[package]]
