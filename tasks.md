@@ -2,6 +2,14 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Release handoff, 1 January 2027
+
+- [x] Published [v0.2.10](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.10) (mobile build 12) from `4866550`. Verified the annotated tag on GitHub, GitLab and Codefloe, and [international-patient-summary-service-with-axum 0.2.10](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.10) on crates.io (`yanked=False`, checksum `af4deb9367b393e3...`, built from that commit).
+- [x] Verified Pages deployment of subtree `4a10be9` (`Publish site` [53172548716](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53172548716)). The home page, Thai introduction and sitemap returned HTTP 200. GitHub reported 0 open Dependabot alerts and 0 open CodeQL alerts.
+- [x] All CI workflows passed for `4866550`, including [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53172548619) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53172548728) (its Swift job passed on a rerun, after GitHub found no macOS runner).
+- [ ] Complete the [mobile release checks](#before-release) before clinical or app-store distribution. Build 12 is a source release for evaluation with fictional records; its new clinical wording and translations are not reviewed.
+- [ ] Dependabot pull requests #50 to #54 are open. On 31 December, #53 failed because the site's vendored themes were stale and #54 failed the 200 ms render budget.
+
 ## Audit, 31 December 2026
 
 - [x] Fix the findings of the [31 December audit](docs/audits/2026-12-31.md), except as listed below. All suites passed on the fixed tree.
