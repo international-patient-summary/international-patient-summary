@@ -196,6 +196,7 @@
     <string name="code_not_started">Ba a fara ba</string>
     <string name="code_scheduled">An tsara</string>
     <string name="dosage_frequency">sau %1$s duk %2$s</string>
+    <string name="dosage_frequency_once">sau %1$s duk %2$s</string>
     <string name="dosage_as_needed">idan an buƙata</string>
     <string name="patient_deceased">Ya rasu</string>
     <string name="patient_deceased_on">Ranar rasuwa: %1$s</string>

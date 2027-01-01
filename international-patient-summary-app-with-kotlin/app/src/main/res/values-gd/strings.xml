@@ -196,6 +196,7 @@
     <string name="code_not_started">Cha deach tòiseachadh</string>
     <string name="code_scheduled">Air a chlàradh</string>
     <string name="dosage_frequency">%1$s× gach %2$s</string>
+    <string name="dosage_frequency_once">%1$s× gach %2$s</string>
     <string name="dosage_as_needed">mar a bhios feum</string>
     <string name="patient_deceased">Air bàsachadh</string>
     <string name="patient_deceased_on">Ceann-latha a’ bhàis: %1$s</string>

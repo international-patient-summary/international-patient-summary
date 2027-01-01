@@ -196,6 +196,7 @@
     <string name="code_not_started">Belum dimulakan</string>
     <string name="code_scheduled">Dijadualkan</string>
     <string name="dosage_frequency">%1$s kali setiap %2$s</string>
+    <string name="dosage_frequency_once">%1$s kali setiap %2$s</string>
     <string name="dosage_as_needed">jika perlu</string>
     <string name="patient_deceased">Telah meninggal dunia</string>
     <string name="patient_deceased_on">Tarikh meninggal: %1$s</string>

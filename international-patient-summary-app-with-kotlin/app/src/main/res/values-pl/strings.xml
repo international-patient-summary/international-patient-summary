@@ -196,6 +196,7 @@
     <string name="code_not_started">Nierozpoczęte</string>
     <string name="code_scheduled">Zaplanowane</string>
     <string name="dosage_frequency">%1$s× co %2$s</string>
+    <string name="dosage_frequency_once">%1$s× co %2$s</string>
     <string name="dosage_as_needed">w razie potrzeby</string>
     <string name="patient_deceased">Osoba zmarła</string>
     <string name="patient_deceased_on">Data śmierci: %1$s</string>

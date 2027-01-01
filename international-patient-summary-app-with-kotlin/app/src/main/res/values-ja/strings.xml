@@ -196,6 +196,7 @@
     <string name="code_not_started">未開始</string>
     <string name="code_scheduled">予定</string>
     <string name="dosage_frequency">%2$sごとに%1$s回</string>
+    <string name="dosage_frequency_once">%2$sごとに%1$s回</string>
     <string name="dosage_as_needed">必要時</string>
     <string name="patient_deceased">死亡</string>
     <string name="patient_deceased_on">死亡日: %1$s</string>

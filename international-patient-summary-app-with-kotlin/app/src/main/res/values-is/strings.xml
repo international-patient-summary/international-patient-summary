@@ -196,6 +196,7 @@
     <string name="code_not_started">Ekki hafið</string>
     <string name="code_scheduled">Áætlað</string>
     <string name="dosage_frequency">%1$s× á hverjum %2$s</string>
+    <string name="dosage_frequency_once">%1$s× á hverjum %2$s</string>
     <string name="dosage_as_needed">eftir þörfum</string>
     <string name="patient_deceased">Látinn</string>
     <string name="patient_deceased_on">Dánardagur: %1$s</string>

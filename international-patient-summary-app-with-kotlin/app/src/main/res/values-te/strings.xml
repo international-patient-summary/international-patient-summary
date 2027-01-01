@@ -196,6 +196,7 @@
     <string name="code_not_started">ప్రారంభించలేదు</string>
     <string name="code_scheduled">షెడ్యూల్ చేయబడింది</string>
     <string name="dosage_frequency">ప్రతి %2$sకు %1$s సార్లు</string>
+    <string name="dosage_frequency_once">ప్రతి %2$sకు %1$s సార్లు</string>
     <string name="dosage_as_needed">అవసరమైనప్పుడు</string>
     <string name="patient_deceased">మరణించారు</string>
     <string name="patient_deceased_on">మరణించిన తేదీ: %1$s</string>

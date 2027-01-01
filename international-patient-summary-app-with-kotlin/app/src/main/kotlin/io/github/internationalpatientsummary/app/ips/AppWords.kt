@@ -1,4 +1,4 @@
-// The app's own words within a value the document supplies ("10 mg, 1 times every 1 week"):
+// The app's own words within a value the document supplies ("10 mg, 2 times every 1 week"):
 // the reader marks each as a key and its arguments, and whoever shows the value words
 // them in the reader's language (M-I18N-1).
 package io.github.internationalpatientsummary.app.ips
@@ -37,7 +37,8 @@ object AppWords {
     fun english(value: String): String = render(value) { key, arguments ->
         val first = arguments.firstOrNull().orEmpty()
         when (key) {
-            "frequency" -> "$first times every ${englishPeriod(arguments[1], arguments[2])}"
+            "frequency" ->
+                "$first ${if (first == "1") "time" else "times"} every ${englishPeriod(arguments[1], arguments[2])}"
             "asNeeded" -> "as needed"
             "severity" -> SEVERITIES[first] ?: first
             "interpretation" -> INTERPRETATIONS[first] ?: first

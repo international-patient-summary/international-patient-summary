@@ -196,6 +196,7 @@
     <string name="code_not_started">Gan tosú</string>
     <string name="code_scheduled">Sceidealaithe</string>
     <string name="dosage_frequency">%1$s× gach %2$s</string>
+    <string name="dosage_frequency_once">%1$s× gach %2$s</string>
     <string name="dosage_as_needed">de réir mar is gá</string>
     <string name="patient_deceased">Básaithe</string>
     <string name="patient_deceased_on">Dáta an bháis: %1$s</string>

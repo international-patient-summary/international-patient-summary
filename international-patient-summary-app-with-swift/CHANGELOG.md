@@ -9,6 +9,7 @@
 - Order entries by instants and issue dates.
 - Show a care plan's activities, and name a result component with no value.
 - Word a dosage's frequency, period, "when" and "as needed", reaction severity, a reaction's substance and code-only interpretations.
+- Write a frequency of one as "1 time every …" in English.
 - Warn beside the allergy alert of entries that cannot be found or are not allergies or alerts, and say when the patient has died.
 
 ## 0.2.9 — 2026-12-29

@@ -137,7 +137,7 @@ it('AU10: shows the dose and frequency of a weekly medicine on screen', () => {
 		'\u{a0}',
 		' '
 	);
-	expect(item).toContain('1 times every 1 week');
+	expect(item).toContain('1 time every 1 week');
 	expect(item).toContain('7.5 mg');
 });
 

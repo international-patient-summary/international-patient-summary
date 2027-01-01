@@ -196,6 +196,7 @@
     <string name="code_not_started">មិនទាន់ចាប់ផ្ដើម</string>
     <string name="code_scheduled">បានកំណត់ពេល</string>
     <string name="dosage_frequency">%1$s ដងរៀងរាល់ %2$s</string>
+    <string name="dosage_frequency_once">%1$s ដងរៀងរាល់ %2$s</string>
     <string name="dosage_as_needed">តាមតម្រូវការ</string>
     <string name="patient_deceased">បានទទួលមរណភាព</string>
     <string name="patient_deceased_on">កាលបរិច្ឆេទមរណភាព៖ %1$s</string>

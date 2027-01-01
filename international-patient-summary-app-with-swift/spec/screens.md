@@ -106,7 +106,8 @@
   the frequency, `timing.repeat.when` (the codes as written), "as needed"
   (with the reason `asNeededCodeableConcept` gives, in brackets), `site`,
   `method`, `additionalInstruction` and `patientInstruction`. The frequency
-  is "N times every P", from `repeat.frequency` (once when there is none),
+  is "N times every P" ("1 time" when N is 1), from `repeat.frequency` (once
+  when there is none),
   `period` and `periodUnit`, with the period in the reader's words ("1
   week", "8 hours"); it is left out when `timing.code` already says how
   often. When such a dosage says anything more (another part of a repeating

@@ -196,6 +196,7 @@
     <string name="code_not_started">ຍັງບໍ່ໄດ້ເລີ່ມ</string>
     <string name="code_scheduled">ກຳນົດເວລາແລ້ວ</string>
     <string name="dosage_frequency">%1$s ເທື່ອ ທຸກໆ %2$s</string>
+    <string name="dosage_frequency_once">%1$s ເທື່ອ ທຸກໆ %2$s</string>
     <string name="dosage_as_needed">ເມື່ອຈຳເປັນ</string>
     <string name="patient_deceased">ເສຍຊີວິດແລ້ວ</string>
     <string name="patient_deceased_on">ວັນທີເສຍຊີວິດ: %1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">טרם החל</string>
     <string name="code_scheduled">מתוזמן</string>
     <string name="dosage_frequency">%1$s פעמים בכל %2$s</string>
+    <string name="dosage_frequency_once">%1$s פעמים בכל %2$s</string>
     <string name="dosage_as_needed">לפי הצורך</string>
     <string name="patient_deceased">נפטר</string>
     <string name="patient_deceased_on">תאריך פטירה: %1$s</string>

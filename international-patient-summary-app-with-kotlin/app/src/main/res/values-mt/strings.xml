@@ -196,6 +196,7 @@
     <string name="code_not_started">Ma bdietx</string>
     <string name="code_scheduled">Skedata</string>
     <string name="dosage_frequency">%1$s× kull %2$s</string>
+    <string name="dosage_frequency_once">%1$s× kull %2$s</string>
     <string name="dosage_as_needed">skont il-bżonn</string>
     <string name="patient_deceased">Mejjet</string>
     <string name="patient_deceased_on">Data tal-mewt: %1$s</string>

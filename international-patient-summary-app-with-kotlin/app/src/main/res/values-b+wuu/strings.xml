@@ -196,6 +196,7 @@
     <string name="code_not_started">还呒没开始</string>
     <string name="code_scheduled">已经安排好</string>
     <string name="dosage_frequency">每%2$s%1$s趟</string>
+    <string name="dosage_frequency_once">每%2$s%1$s趟</string>
     <string name="dosage_as_needed">需要个辰光</string>
     <string name="patient_deceased">已经过世</string>
     <string name="patient_deceased_on">过世日脚：%1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">தொடங்கப்படவில்லை</string>
     <string name="code_scheduled">திட்டமிடப்பட்டது</string>
     <string name="dosage_frequency">ஒவ்வொரு %2$sக்கும் %1$s முறை</string>
+    <string name="dosage_frequency_once">ஒவ்வொரு %2$sக்கும் %1$s முறை</string>
     <string name="dosage_as_needed">தேவைப்படும்போது</string>
     <string name="patient_deceased">காலமானார்</string>
     <string name="patient_deceased_on">இறந்த தேதி: %1$s</string>

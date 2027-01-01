@@ -196,6 +196,7 @@
     <string name="code_not_started">Nem kezdődött el</string>
     <string name="code_scheduled">Ütemezett</string>
     <string name="dosage_frequency">%1$s× / %2$s</string>
+    <string name="dosage_frequency_once">%1$s× / %2$s</string>
     <string name="dosage_as_needed">szükség szerint</string>
     <string name="patient_deceased">Elhunyt</string>
     <string name="patient_deceased_on">Elhalálozás dátuma: %1$s</string>

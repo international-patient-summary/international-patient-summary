@@ -196,6 +196,7 @@
     <string name="code_not_started">No stairtit</string>
     <string name="code_scheduled">Scheduled</string>
     <string name="dosage_frequency">%1$s times ilka %2$s</string>
+    <string name="dosage_frequency_once">%1$s times ilka %2$s</string>
     <string name="dosage_as_needed">as needit</string>
     <string name="patient_deceased">Deid</string>
     <string name="patient_deceased_on">Deid %1$s</string>

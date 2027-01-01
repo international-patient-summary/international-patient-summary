@@ -196,6 +196,7 @@
     <string name="code_not_started">Net ugefaang</string>
     <string name="code_scheduled">Geplangt</string>
     <string name="dosage_frequency">%1$s× all %2$s</string>
+    <string name="dosage_frequency_once">%1$s× all %2$s</string>
     <string name="dosage_as_needed">bei Bedarf</string>
     <string name="patient_deceased">Verstuerwen</string>
     <string name="patient_deceased_on">Doudesdatum: %1$s</string>

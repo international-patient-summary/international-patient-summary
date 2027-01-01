@@ -196,6 +196,7 @@
     <string name="code_not_started">شروع نہیں ہوا</string>
     <string name="code_scheduled">طے شدہ</string>
     <string name="dosage_frequency">ہر %2$s میں %1$s بار</string>
+    <string name="dosage_frequency_once">ہر %2$s میں %1$s بار</string>
     <string name="dosage_as_needed">ضرورت کے مطابق</string>
     <string name="patient_deceased">وفات پا چکے</string>
     <string name="patient_deceased_on">تاریخ وفات: %1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">Nezačaté</string>
     <string name="code_scheduled">Naplánované</string>
     <string name="dosage_frequency">%1$s× za %2$s</string>
+    <string name="dosage_frequency_once">%1$s× za %2$s</string>
     <string name="dosage_as_needed">podľa potreby</string>
     <string name="patient_deceased">Zosnulý</string>
     <string name="patient_deceased_on">Dátum úmrtia: %1$s</string>

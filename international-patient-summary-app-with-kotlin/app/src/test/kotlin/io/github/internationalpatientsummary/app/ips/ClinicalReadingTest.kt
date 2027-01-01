@@ -67,7 +67,7 @@ class ClinicalReadingTest {
             dosages(first),
         )
         assertEquals(
-            listOf("DOSAGE 5\u00a0mg, 1 times every 1 week", "DOSAGE_INCOMPLETE ", "DOSAGE Then stop"),
+            listOf("DOSAGE 5\u00a0mg, 1 time every 1 week", "DOSAGE_INCOMPLETE ", "DOSAGE Then stop"),
             dosages(second),
         )
     }

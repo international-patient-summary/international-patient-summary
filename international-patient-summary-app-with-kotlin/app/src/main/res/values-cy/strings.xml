@@ -196,6 +196,7 @@
     <string name="code_not_started">Heb ddechrau</string>
     <string name="code_scheduled">Wedi’i drefnu</string>
     <string name="dosage_frequency">%1$s gwaith bob %2$s</string>
+    <string name="dosage_frequency_once">%1$s gwaith bob %2$s</string>
     <string name="dosage_as_needed">yn ôl yr angen</string>
     <string name="patient_deceased">Wedi marw</string>
     <string name="patient_deceased_on">Bu farw %1$s</string>

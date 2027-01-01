@@ -1,6 +1,6 @@
 import Foundation
 
-/// The app's own words within a value the document supplies ("10 mg, 1 times every 1 week"): the reader marks
+/// The app's own words within a value the document supplies ("10 mg, 2 times every 1 week"): the reader marks
 /// each as a key and its arguments, and whoever shows the value words them in the reader's language (M-I18N-1).
 /// The marks are private-use characters; a span that is not one of the app's keys is left as written.
 public enum AppWords {
@@ -72,7 +72,7 @@ public enum AppWords {
         switch key {
         case "frequency" where arguments.count == 3:
             let period = periodWords(arguments[1], unit: arguments[2], locale: Locale(identifier: "en_US"))
-            return "\(first) times every \(period)"
+            return "\(first) \(first == "1" ? "time" : "times") every \(period)"
         case "asNeeded": return "as needed"
         case "severity":
             return ["mild": "Mild reaction", "moderate": "Moderate reaction", "severe": "Severe reaction"][first] ?? first

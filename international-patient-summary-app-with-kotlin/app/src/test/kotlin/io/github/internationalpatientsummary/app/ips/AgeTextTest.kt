@@ -1,10 +1,12 @@
 // M-VIEW-1: the age for a clinician, at every band edge. ICU words the units, so this runs under Robolectric.
 package io.github.internationalpatientsummary.app.ips
 
+import io.github.internationalpatientsummary.app.ui.appWords
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.util.Locale
@@ -59,6 +61,15 @@ class AgeTextTest {
         assertEquals("8 heures", plain(periodWords("8", "h", Locale.FRANCE)))
         assertEquals("1.5 wk", periodWords("1.5", "wk", Locale.US))
         assertEquals("2 fortnight", periodWords("2", "fortnight", Locale.US))
+    }
+
+    @Test fun aDoseTakenOnceInItsPeriodIsNotCalledTimes() {
+        val resources = RuntimeEnvironment.getApplication().resources
+        val words = { count: String ->
+            appWords(resources, Locale.US, AppWords.token("frequency", count, "1", "wk")).replace(Regex("\\p{Z}"), " ")
+        }
+        assertEquals("1 time every 1 week", words("1"))
+        assertEquals("2 times every 1 week", words("2"))
     }
 
     @Test fun theWordsFollowTheReadersLanguage() {

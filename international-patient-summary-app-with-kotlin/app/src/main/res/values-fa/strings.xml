@@ -196,6 +196,7 @@
     <string name="code_not_started">آغاز نشده</string>
     <string name="code_scheduled">زمان‌بندی‌شده</string>
     <string name="dosage_frequency">%1$s بار در هر %2$s</string>
+    <string name="dosage_frequency_once">%1$s بار در هر %2$s</string>
     <string name="dosage_as_needed">در صورت نیاز</string>
     <string name="patient_deceased">درگذشته</string>
     <string name="patient_deceased_on">تاریخ درگذشت: %1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">Ikke startet</string>
     <string name="code_scheduled">Planlagt</string>
     <string name="dosage_frequency">%1$s× hver %2$s</string>
+    <string name="dosage_frequency_once">%1$s× hver %2$s</string>
     <string name="dosage_as_needed">ved behov</string>
     <string name="patient_deceased">Død</string>
     <string name="patient_deceased_on">Dødsdato: %1$s</string>

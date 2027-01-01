@@ -196,6 +196,7 @@
     <string name="code_not_started">Nav sākts</string>
     <string name="code_scheduled">Ieplānots</string>
     <string name="dosage_frequency">%1$s× ik pēc %2$s</string>
+    <string name="dosage_frequency_once">%1$s× ik pēc %2$s</string>
     <string name="dosage_as_needed">pēc nepieciešamības</string>
     <string name="patient_deceased">Miris</string>
     <string name="patient_deceased_on">Miršanas datums: %1$s</string>

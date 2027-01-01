@@ -8,6 +8,7 @@
 - A malformed coding no longer stops a document opening. Show procedure ages, family history, contraindicated vaccines and that sampled data is not shown; keep superscripts; print a current identifier.
 - Clearing a reaction keeps its substance. Load errors no longer quote the document.
 - Show the substance a reaction names beside an allergy's own name. Mark the status words inside list items with the interface's language. A dosage period with no stated frequency is once in it.
+- Write a frequency of one as "1 time every …" in English.
 - Limit the subject reference, patient `fullUrl` and patient id that the list reads, as the service does.
 - Remove the unused TypeScript 7 packages and the standalone CI workflow; type-check `locales/`.
 

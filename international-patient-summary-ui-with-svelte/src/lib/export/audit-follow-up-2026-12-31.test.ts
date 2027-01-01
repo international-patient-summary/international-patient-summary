@@ -80,12 +80,12 @@ describe('AU10', () => {
 
 	it('shows the dose and frequency of 7.5 mg once a week', async () => {
 		const weekly = [dose(7.5, { frequency: 1, period: 1, periodUnit: 'wk' })];
-		expect(row(weekly)).toContain('| 7.5 mg, 1 times every 1 week |');
-		expect(await pdfText(medicine(weekly))).toMatch(/7\.5\smg, 1 times every 1 week/);
+		expect(row(weekly)).toContain('| 7.5 mg, 1 time every 1 week |');
+		expect(await pdfText(medicine(weekly))).toMatch(/7\.5\smg, 1 time every 1 week/);
 	});
 	it('takes a period with no stated frequency as once in it', () => {
 		expect(row([dose(7.5, { period: 1, periodUnit: 'wk' })])).toContain(
-			'| 7.5 mg, 1 times every 1 week |'
+			'| 7.5 mg, 1 time every 1 week |'
 		);
 	});
 	it('shows both of 10 mg in the morning and 5 mg in the evening', () => {

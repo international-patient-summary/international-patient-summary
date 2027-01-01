@@ -338,7 +338,11 @@ format:
   rangeBetween: '{$low} to {$high}'
   rangeAtLeast: 'At least {$low}'
   rangeAtMost: 'At most {$high}'
-  frequency: '{$frequency} times every {$periodLabel}'
+  frequency: |-
+    .input {$frequency :number}
+    .match $frequency
+    one {{{$frequency} time every {$periodLabel}}}
+    *   {{{$frequency} times every {$periodLabel}}}
   asNeeded: as needed
   prescribedOn: 'Prescribed {$date}'
   onset: 'Since {$date}'

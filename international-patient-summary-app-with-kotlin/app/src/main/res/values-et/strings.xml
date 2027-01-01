@@ -196,6 +196,7 @@
     <string name="code_not_started">Alustamata</string>
     <string name="code_scheduled">Kavandatud</string>
     <string name="dosage_frequency">%1$s× iga %2$s järel</string>
+    <string name="dosage_frequency_once">%1$s× iga %2$s järel</string>
     <string name="dosage_as_needed">vastavalt vajadusele</string>
     <string name="patient_deceased">Surnud</string>
     <string name="patient_deceased_on">Surmakuupäev: %1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">Nepradėta</string>
     <string name="code_scheduled">Suplanuota</string>
     <string name="dosage_frequency">%1$s× kas %2$s</string>
+    <string name="dosage_frequency_once">%1$s× kas %2$s</string>
     <string name="dosage_as_needed">pagal poreikį</string>
     <string name="patient_deceased">Miręs</string>
     <string name="patient_deceased_on">Mirties data: %1$s</string>

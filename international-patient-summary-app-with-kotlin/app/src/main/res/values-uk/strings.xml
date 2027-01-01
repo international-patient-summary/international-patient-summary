@@ -196,6 +196,7 @@
     <string name="code_not_started">Не розпочато</string>
     <string name="code_scheduled">Заплановано</string>
     <string name="dosage_frequency">%1$s× кожні %2$s</string>
+    <string name="dosage_frequency_once">%1$s× кожні %2$s</string>
     <string name="dosage_as_needed">за потреби</string>
     <string name="patient_deceased">Помер</string>
     <string name="patient_deceased_on">Дата смерті: %1$s</string>

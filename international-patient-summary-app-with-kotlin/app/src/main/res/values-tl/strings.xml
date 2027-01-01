@@ -196,6 +196,7 @@
     <string name="code_not_started">Hindi pa nasisimulan</string>
     <string name="code_scheduled">Nakaiskedyul</string>
     <string name="dosage_frequency">%1$s beses kada %2$s</string>
+    <string name="dosage_frequency_once">%1$s beses kada %2$s</string>
     <string name="dosage_as_needed">kung kinakailangan</string>
     <string name="patient_deceased">Pumanaw na</string>
     <string name="patient_deceased_on">Petsa ng pagpanaw: %1$s</string>

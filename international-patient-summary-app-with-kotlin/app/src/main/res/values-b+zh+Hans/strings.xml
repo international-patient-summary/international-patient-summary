@@ -196,6 +196,7 @@
     <string name="code_not_started">未开始</string>
     <string name="code_scheduled">已安排</string>
     <string name="dosage_frequency">每 %2$s %1$s 次</string>
+    <string name="dosage_frequency_once">每 %2$s %1$s 次</string>
     <string name="dosage_as_needed">必要时</string>
     <string name="patient_deceased">已故</string>
     <string name="patient_deceased_on">死亡日期 %1$s</string>

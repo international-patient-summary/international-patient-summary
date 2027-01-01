@@ -43,6 +43,26 @@ import Testing
         #expect(line.contains("Smear: seen (\(range)); " + L10n.code("preliminary")))
     }
 
+    @Test func aDoseTakenOnceInItsPeriodIsNotCalledTimes() throws {
+        let json = """
+            {"resourceType":"Bundle","type":"document","entry":[
+            {"fullUrl":"urn:uuid:c","resource":{"resourceType":"Composition",
+             "type":{"coding":[{"system":"http://loinc.org","code":"60591-5"}]},"subject":{"reference":"urn:uuid:p"},
+             "section":[{"code":{"coding":[{"system":"http://loinc.org","code":"10160-0"}]},
+              "entry":[{"reference":"urn:uuid:m"}]}]}},
+            {"fullUrl":"urn:uuid:p","resource":{"resourceType":"Patient","name":[{"text":"Alex Example"}]}},
+            {"fullUrl":"urn:uuid:m","resource":{"resourceType":"MedicationRequest","status":"active",
+             "medicationCodeableConcept":{"text":"Drug b"},
+             "dosageInstruction":[{"timing":{"repeat":{"frequency":1,"period":1,"periodUnit":"wk"}}}]}}
+            ]}
+            """
+        let document = try Document.open(Data(json.utf8)).get()
+        let medicines = try #require(document.sections.first { $0.key == .medications })
+        let line = L10n.details(medicines.entries[0]).joined(separator: "\n")
+        #expect(line.contains("1 time every 1"))
+        #expect(!line.contains("1 times"))
+    }
+
     @Test func aDocumentEnteredInErrorSaysSoOnScreen() throws {
         let model = SummaryModel(document: try document(), store: SummaryStore(saving: nil))
         let words = L10n.text("detail.format", L10n.text("document.status"), L10n.code("entered-in-error"))

@@ -507,7 +507,7 @@ Errors block rendering; warnings and info render in a collapsible
     while showing the readable instructions. Word each dosage separately, in
     order, from its text (with a different patient instruction after it) or
     else its structured parts (a period with no stated frequency is once in it,
-    as FHIR says), and never mix parts of two dosages. Where a
+    as FHIR says; a frequency of 1 is "1 time", not "1 times"), and never mix parts of two dosages. Where a
     dosage without text says something the viewer does not word (a maximum,
     days or times of day, a rate, event dates and so on), say that part of
     it is not shown.

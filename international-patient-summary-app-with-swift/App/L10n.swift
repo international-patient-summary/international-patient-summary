@@ -56,7 +56,8 @@ enum L10n {
         let first = arguments.first ?? ""
         switch key {
         case "frequency" where arguments.count == 3:
-            return text("dosage.frequency", first, periodWords(arguments[1], unit: arguments[2], locale: .current))
+            let period = periodWords(arguments[1], unit: arguments[2], locale: .current)
+            return text(first == "1" ? "dosage.frequencyOnce" : "dosage.frequency", first, period)
         case "asNeeded": return text("dosage.asNeeded")
         case "severity": return ["mild", "moderate", "severe"].contains(first) ? text("severity.\(first)") : first
         case "interpretation": return text("interpretation.\(first)")

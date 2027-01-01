@@ -196,6 +196,7 @@
     <string name="code_not_started">Inte påbörjad</string>
     <string name="code_scheduled">Schemalagd</string>
     <string name="dosage_frequency">%1$s× var %2$s</string>
+    <string name="dosage_frequency_once">%1$s× var %2$s</string>
     <string name="dosage_as_needed">vid behov</string>
     <string name="patient_deceased">Avliden</string>
     <string name="patient_deceased_on">Avliden %1$s</string>

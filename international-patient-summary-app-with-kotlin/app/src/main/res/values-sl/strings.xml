@@ -196,6 +196,7 @@
     <string name="code_not_started">Ni začeto</string>
     <string name="code_scheduled">Načrtovano</string>
     <string name="dosage_frequency">%1$s× na %2$s</string>
+    <string name="dosage_frequency_once">%1$s× na %2$s</string>
     <string name="dosage_as_needed">po potrebi</string>
     <string name="patient_deceased">Umrl</string>
     <string name="patient_deceased_on">Datum smrti: %1$s</string>

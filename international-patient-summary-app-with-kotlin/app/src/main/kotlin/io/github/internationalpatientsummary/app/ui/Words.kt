@@ -192,7 +192,11 @@ fun appWords(resources: Resources, locale: Locale, value: String): String = AppW
     val first = arguments.firstOrNull().orEmpty()
     fun word(id: Int?) = id?.let(resources::getString) ?: first
     when (key) {
-        "frequency" -> resources.getString(R.string.dosage_frequency, first, periodWords(arguments[1], arguments[2], locale))
+        "frequency" -> resources.getString(
+            if (first == "1") R.string.dosage_frequency_once else R.string.dosage_frequency,
+            first,
+            periodWords(arguments[1], arguments[2], locale),
+        )
         "asNeeded" -> resources.getString(R.string.dosage_as_needed)
         "severity" -> word(SEVERITY_WORDS[first])
         "interpretation" -> word(INTERPRETATION_WORDS[first])

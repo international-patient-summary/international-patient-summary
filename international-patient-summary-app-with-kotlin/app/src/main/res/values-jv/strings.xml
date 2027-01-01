@@ -196,6 +196,7 @@
     <string name="code_not_started">Durung diwiwiti</string>
     <string name="code_scheduled">Dijadwalaké</string>
     <string name="dosage_frequency">ping %1$s saben %2$s</string>
+    <string name="dosage_frequency_once">ping %1$s saben %2$s</string>
     <string name="dosage_as_needed">yen perlu</string>
     <string name="patient_deceased">Wis séda</string>
     <string name="patient_deceased_on">Tanggal séda: %1$s</string>

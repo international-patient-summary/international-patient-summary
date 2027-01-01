@@ -196,6 +196,7 @@
     <string name="code_not_started">શરૂ થયેલ નથી</string>
     <string name="code_scheduled">નિર્ધારિત</string>
     <string name="dosage_frequency">દર %2$sમાં %1$s વખત</string>
+    <string name="dosage_frequency_once">દર %2$sમાં %1$s વખત</string>
     <string name="dosage_as_needed">જરૂર મુજબ</string>
     <string name="patient_deceased">અવસાન પામેલ</string>
     <string name="patient_deceased_on">અવસાનની તારીખ: %1$s</string>

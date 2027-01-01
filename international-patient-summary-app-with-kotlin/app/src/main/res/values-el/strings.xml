@@ -196,6 +196,7 @@
     <string name="code_not_started">Δεν έχει ξεκινήσει</string>
     <string name="code_scheduled">Προγραμματισμένο</string>
     <string name="dosage_frequency">%1$s× κάθε %2$s</string>
+    <string name="dosage_frequency_once">%1$s× κάθε %2$s</string>
     <string name="dosage_as_needed">όταν χρειάζεται</string>
     <string name="patient_deceased">Έχει αποβιώσει</string>
     <string name="patient_deceased_on">Ημερομηνία θανάτου: %1$s</string>

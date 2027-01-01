@@ -196,6 +196,7 @@
     <string name="code_not_started">Незапочнато</string>
     <string name="code_scheduled">Насрочено</string>
     <string name="dosage_frequency">%1$s× на всеки %2$s</string>
+    <string name="dosage_frequency_once">%1$s× на всеки %2$s</string>
     <string name="dosage_as_needed">при нужда</string>
     <string name="patient_deceased">Починал</string>
     <string name="patient_deceased_on">Дата на смъртта: %1$s</string>

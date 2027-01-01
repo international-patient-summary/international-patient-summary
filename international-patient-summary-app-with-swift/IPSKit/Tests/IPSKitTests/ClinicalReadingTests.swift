@@ -61,7 +61,7 @@ import Testing
             "dosage 10.50\u{a0}mg, oral, Every morning", "dosage Inject 4 units under the skin at bedtime",
         ])
         #expect(Self.dosages(entries[1]) == [
-            "dosage 5\u{a0}mg, 1 times every 1 week", "dosageIncomplete ", "dosage Then stop",
+            "dosage 5\u{a0}mg, 1 time every 1 week", "dosageIncomplete ", "dosage Then stop",
         ])
     }
 

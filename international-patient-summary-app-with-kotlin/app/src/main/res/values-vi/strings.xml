@@ -196,6 +196,7 @@
     <string name="code_not_started">Chưa bắt đầu</string>
     <string name="code_scheduled">Đã lên lịch</string>
     <string name="dosage_frequency">%1$s lần mỗi %2$s</string>
+    <string name="dosage_frequency_once">%1$s lần mỗi %2$s</string>
     <string name="dosage_as_needed">khi cần</string>
     <string name="patient_deceased">Đã qua đời</string>
     <string name="patient_deceased_on">Ngày mất: %1$s</string>

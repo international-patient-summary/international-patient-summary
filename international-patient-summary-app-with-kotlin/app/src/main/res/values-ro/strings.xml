@@ -196,6 +196,7 @@
     <string name="code_not_started">Neînceput</string>
     <string name="code_scheduled">Programat</string>
     <string name="dosage_frequency">%1$s dăți la fiecare %2$s</string>
+    <string name="dosage_frequency_once">%1$s dăți la fiecare %2$s</string>
     <string name="dosage_as_needed">la nevoie</string>
     <string name="patient_deceased">Decedat</string>
     <string name="patient_deceased_on">Data decesului: %1$s</string>

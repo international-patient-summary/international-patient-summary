@@ -196,6 +196,7 @@
     <string name="code_not_started">Haijaanza</string>
     <string name="code_scheduled">Imepangwa</string>
     <string name="dosage_frequency">mara %1$s kila %2$s</string>
+    <string name="dosage_frequency_once">mara %1$s kila %2$s</string>
     <string name="dosage_as_needed">inapohitajika</string>
     <string name="patient_deceased">Amefariki</string>
     <string name="patient_deceased_on">Tarehe ya kifo: %1$s</string>

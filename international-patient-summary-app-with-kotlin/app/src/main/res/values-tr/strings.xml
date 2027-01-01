@@ -196,6 +196,7 @@
     <string name="code_not_started">Başlanmadı</string>
     <string name="code_scheduled">Planlandı</string>
     <string name="dosage_frequency">her %2$s için %1$s kez</string>
+    <string name="dosage_frequency_once">her %2$s için %1$s kez</string>
     <string name="dosage_as_needed">gerektiğinde</string>
     <string name="patient_deceased">Hayatını kaybetti</string>
     <string name="patient_deceased_on">Ölüm tarihi: %1$s</string>

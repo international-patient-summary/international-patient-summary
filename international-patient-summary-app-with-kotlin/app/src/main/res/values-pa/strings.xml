@@ -196,6 +196,7 @@
     <string name="code_not_started">ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ</string>
     <string name="code_scheduled">ਨਿਰਧਾਰਤ</string>
     <string name="dosage_frequency">ਹਰ %2$s ਵਿੱਚ %1$s ਵਾਰ</string>
+    <string name="dosage_frequency_once">ਹਰ %2$s ਵਿੱਚ %1$s ਵਾਰ</string>
     <string name="dosage_as_needed">ਲੋੜ ਅਨੁਸਾਰ</string>
     <string name="patient_deceased">ਅਕਾਲ ਚਲਾਣਾ ਕਰ ਚੁੱਕੇ</string>
     <string name="patient_deceased_on">ਮੌਤ ਦੀ ਤਾਰੀਖ: %1$s</string>

@@ -196,6 +196,7 @@
     <string name="code_not_started">Hasi gabe</string>
     <string name="code_scheduled">Programatuta</string>
     <string name="dosage_frequency">%1$s aldiz %2$s bakoitzeko</string>
+    <string name="dosage_frequency_once">%1$s aldiz %2$s bakoitzeko</string>
     <string name="dosage_as_needed">behar denean</string>
     <string name="patient_deceased">Hilda</string>
     <string name="patient_deceased_on">Heriotza-data: %1$s</string>

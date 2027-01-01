@@ -196,6 +196,7 @@
     <string name="code_not_started">E neva start</string>
     <string name="code_scheduled">Dem don fix taim</string>
     <string name="dosage_frequency">%1$s taims evry %2$s</string>
+    <string name="dosage_frequency_once">%1$s taims evry %2$s</string>
     <string name="dosage_as_needed">wen yu nid am</string>
     <string name="patient_deceased">Don die</string>
     <string name="patient_deceased_on">Dai date: %1$s</string>

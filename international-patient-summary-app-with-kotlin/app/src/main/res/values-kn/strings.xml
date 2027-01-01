@@ -196,6 +196,7 @@
     <string name="code_not_started">ಪ್ರಾರಂಭವಾಗಿಲ್ಲ</string>
     <string name="code_scheduled">ನಿಗದಿಯಾಗಿದೆ</string>
     <string name="dosage_frequency">ಪ್ರತಿ %2$s ಗೆ %1$s ಬಾರಿ</string>
+    <string name="dosage_frequency_once">ಪ್ರತಿ %2$s ಗೆ %1$s ಬಾರಿ</string>
     <string name="dosage_as_needed">ಅಗತ್ಯವಿದ್ದಾಗ</string>
     <string name="patient_deceased">ನಿಧನರಾಗಿದ್ದಾರೆ</string>
     <string name="patient_deceased_on">ನಿಧನದ ದಿನಾಂಕ: %1$s</string>
