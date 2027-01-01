@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.10 — 2027-01-01
 
 - Say "Do not give" or "Do not do" for `doNotPerform`, on screen and in every export; never count such a medicine as current. Word care plan activities with their status.
 - Word each dosage separately and say when part of one is not shown. Keep "Entered in error" on a voided panel that also gives a reason for no value.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.10 — 2027-01-01
 
 - Say "Do not give" or "Do not do" for `doNotPerform`, and never count such a medicine as current or trim it from the PDF.
 - Word each dosage on its own line, add a different patient instruction after its text, and say when a dosage is not shown in full.

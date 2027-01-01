@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.10 — 2027-01-01
 
 - `health` asks the address `start` listens on, so `health --ready` in production with no `BINDING` no longer calls a healthy service down where `localhost` is `::1`.
 - A CORS origin of `*`, and a setting that is set and cannot be read, now stop the service in every environment. `task key-new` and `task key-revoke` refuse arguments.
