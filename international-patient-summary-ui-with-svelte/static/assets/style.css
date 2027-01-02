@@ -895,6 +895,13 @@ button:disabled {
 	margin: 0;
 }
 
+/* Spaces the error summary's paragraphs, in place of the theme rule that
+ * bin/vendor-lily.mjs leaves out. */
+.record-editor-error-summary {
+	display: grid;
+	gap: var(--lily-space-sm);
+}
+
 .record-editor-dialog {
 	width: min(36rem, calc(100vw - 2rem));
 	overflow-wrap: anywhere;

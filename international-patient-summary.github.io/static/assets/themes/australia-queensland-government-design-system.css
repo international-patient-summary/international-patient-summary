@@ -208,6 +208,12 @@
             var(--color-error) 22%,
             var(--color-base-content)
         );
+        /* Success as text: the success colour is a fill, often too pale to read as text on the page. */
+        --lily-success-text: color-mix(
+            in oklch,
+            var(--color-success) 22%,
+            var(--color-base-content)
+        );
         /* Muted / secondary text — mixed 70% with transparent to keep the
            hue but lower contrast for captions, helptext, placeholders. */
         --lily-text-muted: color-mix(
@@ -288,6 +294,7 @@
         :is([class$="-picker-button"], [class*="-picker-button "]),
         .button,
         .input,
+        .date-field > input,
         .select,
         .option,
         .menu-item,
@@ -298,7 +305,10 @@
         .radio-input,
         .file-upload,
         .signature-pad,
-        .editable
+        .editable,
+        summary,
+        .error-summary,
+        .record-editor-error-summary
     ):focus-visible {
         outline: 2px solid var(--lily-focus-ring);
         outline-offset: 2px;
@@ -323,7 +333,8 @@
     /* Baseline visual treatment for every textual input. */
     :where(:is(
         :is([class$="-input"], [class*="-input "]):not(:is([class$="-with-mask-input"], [class*="-with-mask-input "])):not([type="hidden"]),
-        .input
+        .input,
+        .date-field > input
     ):not([hidden])) {
         appearance: none; /* drop UA native chrome (Safari especially) */
         display: inline-block;
@@ -349,15 +360,15 @@
        users get a visual cue that the field is interactive. The `:not(:disabled)`
        guard prevents the cue from appearing on locked-out controls. */
     @media (hover: hover) {
-        :where(:is([class$="-input"], [class*="-input "]), .input):hover:not(:disabled):not([aria-disabled="true"]) {
+        :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input):hover:not(:disabled):not([aria-disabled="true"]) {
             border-color: var(--color-primary);
         }
     }
 
     /* Disabled / aria-disabled — desaturate and shift to the muted surface so
        the control reads as inactive without losing its layout footprint. */
-    :where(:is([class$="-input"], [class*="-input "]), .input):disabled,
-    :where(:is([class$="-input"], [class*="-input "]), .input)[aria-disabled="true"] {
+    :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input, .select):disabled,
+    :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input, .select)[aria-disabled="true"] {
         color: var(--lily-text-muted);
         background-color: var(--lily-surface-alt);
         cursor: not-allowed;
@@ -368,15 +379,15 @@
        state that matches only after the user has interacted, so a required
        field is not styled invalid on load. Pairing a colour change with the
        ARIA state keeps WCAG 1.4.1 (no colour-only meaning) honest. */
-    :where(:is([class$="-input"], [class*="-input "]), .input)[aria-invalid="true"],
-    :where(:is([class$="-input"], [class*="-input "]), .input):user-invalid {
+    :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input, .select)[aria-invalid="true"],
+    :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input, .select):user-invalid {
         border-color: var(--color-error);
     }
 
     /* Placeholder — match the muted text token. `opacity: 1` overrides Firefox's
        legacy default placeholder opacity, which would otherwise compound on
        our already-muted colour. */
-    :where(:is([class$="-input"], [class*="-input "]), .input)::placeholder {
+    :where(:is([class$="-input"], [class*="-input "]), .input, .date-field > input)::placeholder {
         color: var(--lily-text-muted);
         opacity: 1;
     }
@@ -507,15 +518,21 @@
         background-color: var(--lily-surface);
         color: var(--lily-text);
         border: var(--border) solid var(--lily-border-strong);
-        border-right: 0; /* drop the seam where input meets button */
-        border-radius: var(--lily-radius-md) 0 0 var(--lily-radius-md);
+        border-inline-end: 0; /* drop the seam where input meets button */
+        border-start-start-radius: var(--lily-radius-md);
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+        border-end-start-radius: var(--lily-radius-md);
     }
     :where(.password-input-or-text-input-div > button) {
         padding: 0 0.75rem;
         background-color: var(--lily-surface-alt);
         color: var(--lily-text);
         border: var(--border) solid var(--lily-border-strong);
-        border-radius: 0 var(--lily-radius-md) var(--lily-radius-md) 0;
+        border-start-start-radius: 0;
+        border-start-end-radius: var(--lily-radius-md);
+        border-end-end-radius: var(--lily-radius-md);
+        border-end-start-radius: 0;
         cursor: pointer;
     }
 
@@ -530,16 +547,16 @@
     }
     :where(.input-group > *) {
         border-radius: 0;
-        margin-left: calc(-1 * var(--border));
+        margin-inline-start: calc(-1 * var(--border));
     }
     :where(.input-group > *:first-child) {
-        border-top-left-radius: var(--lily-radius-md);
-        border-bottom-left-radius: var(--lily-radius-md);
-        margin-left: 0;
+        border-start-start-radius: var(--lily-radius-md);
+        border-end-start-radius: var(--lily-radius-md);
+        margin-inline-start: 0;
     }
     :where(.input-group > *:last-child) {
-        border-top-right-radius: var(--lily-radius-md);
-        border-bottom-right-radius: var(--lily-radius-md);
+        border-start-end-radius: var(--lily-radius-md);
+        border-end-end-radius: var(--lily-radius-md);
     }
 
     /* Masked input — monospaced font + slight letter-spacing so the mask
@@ -666,6 +683,31 @@
     }
 
     /* --- Button variants ---------------------------------------------------- */
+
+    /* Ranked actions: `data-variant="secondary"` beside the one primary button, `data-variant="warning"` for an action that
+       destroys something. The default, with no attribute, is primary. They set the button's own variables, so the disabled
+       and pressed looks above and an app's own --lily-button-* values still work. */
+    :where(.button, :is([class$="-button"], [class*="-button "]))[data-variant="secondary"] {
+        --lily-button-background: var(--lily-surface);
+        --lily-button-color: var(--lily-text);
+        border-color: var(--lily-border-strong);
+    }
+    :where(.button, :is([class$="-button"], [class*="-button "]))[data-variant="warning"] {
+        --lily-button-background: var(--color-error);
+        --lily-button-color: var(--color-error-content);
+    }
+    @media (hover: hover) {
+        :where(.button, :is([class$="-button"], [class*="-button "]))[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+            background-color: var(--lily-surface-alt);
+            color: var(--lily-text);
+        }
+        /* The fill stays, since darkening it would lower the contrast of a dark label; a line inside the edge marks it. */
+        :where(.button, :is([class$="-button"], [class*="-button "]))[data-variant="warning"]:hover:not(:disabled, [aria-disabled="true"], [aria-pressed="true"]) {
+            background-color: var(--color-error);
+            color: var(--color-error-content);
+            box-shadow: inset 0 0 0 0.125rem var(--color-error-content);
+        }
+    }
 
     /* Icon button — square; aspect-ratio keeps it from squashing when the
        icon font changes size. */
@@ -974,11 +1016,11 @@
        generic baseline above intentionally kept that. */
     :where(.check-list-item)::marker {
         content: "✓ ";
-        color: var(--color-success);
+        color: var(--lily-success-text);
     }
     :where(.do-list-item)::marker {
         content: "✓ ";
-        color: var(--color-success);
+        color: var(--lily-success-text);
     }
     :where(.dont-list-item)::marker {
         content: "✗ ";
@@ -1018,8 +1060,15 @@
         color: var(--lily-text);
         font-weight: 600;
     }
-    /* Step status variants — colour-coded badge fill. */
+    /* Step status variants: a fill, and never colour alone (WCAG 1.4.1). A finished step's number becomes a tick, a failed
+       one's an exclamation mark, and the current step is bold. The marks have empty alternative text where the browser
+       supports it; the page says the state in words. */
+    :where(.step-list-item[data-current]) {
+        font-weight: 600;
+    }
     :where(.step-list-item[data-status="finished"])::before {
+        content: "✓";
+        content: "✓" / "";
         background-color: var(--color-success);
         color: var(--color-success-content);
     }
@@ -1028,6 +1077,8 @@
         color: var(--color-primary-content);
     }
     :where(.step-list-item[data-status="error"])::before {
+        content: "!";
+        content: "!" / "";
         background-color: var(--color-error);
         color: var(--color-error-content);
     }
@@ -1045,7 +1096,7 @@
     :where(.timeline-list-item) {
         position: relative;
         padding-inline-start: 1.5rem;
-        border-left: var(--border) solid var(--lily-border-strong);
+        border-inline-start: var(--border) solid var(--lily-border-strong);
         margin-inline-start: 0.5rem;
     }
     :where(.timeline-list-item)::before {
@@ -1061,7 +1112,7 @@
 
     /* --- Validation list — pass / fail / pending status colours ------------ */
     :where(.validation-list-item[data-status="passed"]) {
-        color: var(--color-success);
+        color: var(--lily-success-text);
     }
     :where(.validation-list-item[data-status="failed"]) {
         color: var(--lily-error-text);
@@ -1429,15 +1480,15 @@
        data-type the component renders. Pattern adapted from the NHS care-card guidance. */
     :where(.care-card[data-type="urgent"]) {
         border-color: var(--color-error);
-        border-left-width: 0.375rem;
+        border-inline-start-width: 0.375rem;
     }
     :where(.care-card[data-type="non-urgent"]) {
         border-color: var(--color-info);
-        border-left-width: 0.375rem;
+        border-inline-start-width: 0.375rem;
     }
     :where(.care-card[data-type="immediate"]) {
         border-color: var(--color-primary);
-        border-left-width: 0.375rem;
+        border-inline-start-width: 0.375rem;
     }
 
     /* ==========================================================================
@@ -2096,9 +2147,17 @@
             var(--lily-surface-sunken) 0
         );
     }
-    /* Spinner / loading — classic CSS rotating partial-ring. */
+    /* Spinner / loading — a turning partial ring beside the words, never around them.
+       An adopter's own aria-hidden shape replaces the ring. */
     :where(.progress-spinner, .loading) {
-        display: inline-block;
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    :where(.progress-spinner, .loading):where(:not(:has(> [aria-hidden="true"])))::before {
+        content: "";
+        flex: none;
         width: 1.5rem;
         height: 1.5rem;
         border: 3px solid var(--lily-surface-sunken);
@@ -2136,7 +2195,8 @@
     /* Respect prefers-reduced-motion — kill the perpetual animations.
        (WCAG 2.3.3 Animation from interactions.) */
     @media (prefers-reduced-motion: reduce) {
-        :where(.progress-spinner, .loading, .skeleton, .beach-ball) {
+        :where(.skeleton, .beach-ball),
+        :where(.progress-spinner, .loading)::before {
             animation: none;
         }
     }
@@ -2303,7 +2363,8 @@
     :where(select.theme-select, .select, .select-with-extras, .tree-select) {
         width: 100%;
         min-height: 2.5rem;
-        padding: 0.5rem 2rem 0.5rem 0.75rem; /* extra right padding for caret */
+        padding-block: 0.5rem;
+        padding-inline: 0.75rem 2rem; /* extra right padding for caret */
         font: inherit;
         background-color: var(--lily-surface);
         color: var(--lily-text);
@@ -2318,6 +2379,12 @@
             calc(100% - 0.7rem) 1.1rem;
         background-size: 0.4rem 0.4rem;
         background-repeat: no-repeat;
+    }
+    /* A background has no logical side: the arrow moves to the left in a right-to-left page. */
+    :where(select.theme-select, .select, .select-with-extras, .tree-select):where(:dir(rtl)) {
+        background-position:
+            0.7rem 1.1rem,
+            1.1rem 1.1rem;
     }
     /* Options inherit the select colours so the dropdown matches the input. */
     :where(.option, .theme-select-option) {
@@ -3003,10 +3070,9 @@
 
     /* Search field with the consumer's own clear button (tasks.md P93-T6): an input marked data-lily-own-clear hides the
        browser's clear icon (Chromium and WebKit draw one, Firefox none), so there is one clear button, in the page's
-       language, in every browser. */
+       language, in every browser. WebKit on Linux draws its icon whatever `appearance` says (tasks.md P99-T3). */
     :where([data-lily-own-clear])::-webkit-search-cancel-button {
-        -webkit-appearance: none;
-        appearance: none;
+        display: none;
     }
 
     /* Record editor (tasks.md P87-T15; the Roadmaps DHCW tracker, "Record Editor fields"). The form is a stack of fields;
@@ -3023,6 +3089,45 @@
         gap: var(--lily-space-md);
         min-inline-size: 0;
     }
+    /* The errors of the form as a whole (or the consumer's error summary), above the fields. */
+    :where(.record-editor-error-summary) {
+        margin-block-end: var(--lily-space-md);
+    }
+    :where(.record-editor-error-summary > p) {
+        margin: 0;
+    }
+    :where(.record-editor-error-summary > p + p) {
+        margin-block-start: var(--lily-space-sm);
+    }
+    /* A record editor's sections: a fieldset, or a details the person opens. The legend is the group's heading; a closed
+       section with an error keeps the mark its fields would show. */
+    :where(.record-editor-fields:has(> .record-editor-section)) {
+        gap: var(--lily-space-lg);
+    }
+    :where(.record-editor-section) {
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+    :where(.record-editor-section-fields) {
+        display: grid;
+        gap: var(--lily-space-md);
+        min-inline-size: 0;
+    }
+    :where(.record-editor-section-legend) {
+        margin-block-end: var(--lily-space-sm);
+        padding: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+    :where(summary.record-editor-section-legend) {
+        cursor: pointer;
+    }
+    :where(details.record-editor-section[data-invalid]:not([open])) {
+        border-inline-start: 0.25rem solid var(--color-error);
+        padding-inline-start: var(--lily-space-sm);
+    }
     :where(.record-editor-field) {
         display: grid;
         gap: var(--lily-space-xs);
@@ -3034,6 +3139,66 @@
     :where(.record-editor-field[data-invalid]) {
         border-inline-start: 0.25rem solid var(--color-error);
         padding-inline-start: var(--lily-space-sm);
+    }
+    /* The editor's select and textarea take this theme's own select and text area look. Their class does not end in
+       `-input`, so the input rules miss them, and they drew as the browser's 13px controls beside styled ones. */
+    :where(.record-editor-textarea) {
+        appearance: none;
+        padding: 0.5rem 0.75rem;
+        font: inherit;
+        font-family: var(--lily-font-body);
+        color: var(--lily-text);
+        background-color: var(--lily-surface);
+        border: var(--border) solid var(--lily-border-strong);
+        border-radius: var(--lily-radius-md);
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+        min-height: 6rem;
+        line-height: 1.5;
+        resize: vertical;
+    }
+    :where(.record-editor-select) {
+        min-height: 2.5rem;
+        padding-block: 0.5rem;
+        padding-inline: 0.75rem 2rem;
+        font: inherit;
+        background-color: var(--lily-surface);
+        color: var(--lily-text);
+        border: var(--border) solid var(--lily-border-strong);
+        border-radius: var(--lily-radius-md);
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, var(--lily-text) 50%), linear-gradient(135deg, var(--lily-text) 50%, transparent 50%);
+        background-position: calc(100% - 1.1rem) 1.1rem, calc(100% - 0.7rem) 1.1rem;
+        background-size: 0.4rem 0.4rem;
+        background-repeat: no-repeat;
+    }
+    /* A background has no logical side: the arrow moves to the left in a right-to-left page. */
+    :where(.record-editor-select):where(:dir(rtl)) {
+        background-position:
+            0.7rem 1.1rem,
+            1.1rem 1.1rem;
+    }
+    @media (hover: hover) {
+        :where(.record-editor-select, .record-editor-textarea):hover:not(:disabled):not([aria-disabled="true"]) {
+            border-color: var(--color-primary);
+        }
+    }
+    :where(.record-editor-select, .record-editor-textarea):disabled,
+    :where(.record-editor-select, .record-editor-textarea)[aria-disabled="true"] {
+        color: var(--lily-text-muted);
+        background-color: var(--lily-surface-alt);
+        cursor: not-allowed;
+    }
+    :where(.record-editor-select, .record-editor-textarea)[aria-invalid="true"],
+    :where(.record-editor-select, .record-editor-textarea):user-invalid {
+        border-color: var(--color-error);
+    }
+    :where(.record-editor-select, .record-editor-textarea):focus-visible {
+        outline: 2px solid var(--lily-focus-ring);
+        outline-offset: 2px;
+    }
+    :where(.record-editor-textarea)::placeholder {
+        color: var(--lily-text-muted);
+        opacity: 1;
     }
     :where(.record-editor-input, .record-editor-textarea, .record-editor-select) {
         box-sizing: border-box;
@@ -3339,6 +3504,48 @@
         }
     }
 
+    /* A step button that has reached `min` or `max`, or Confirm with no day it may commit: unavailable but still focusable,
+       dimmed as a disabled button is. */
+    :where(.date-time-picker-header) > :where([aria-disabled="true"]),
+    :where(.date-time-picker-confirm[aria-disabled="true"]) {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background-color: var(--lily-surface);
+    }
+
+    :where(.date-time-picker-limit) {
+        margin: 0;
+    }
+
+    /* A narrow screen: the four steps back, the month, then the four steps on, each on its own row, so the dialog is no
+       wider than its grid. On one row, 44px targets made it 476px wide, off the side of a phone (WCAG 1.4.10). */
+    @media (max-width: 40rem) {
+        /* The dialog is placed across the page, not from the field's edge, so it is in view wherever the field sits. The
+           field then holds the tooltip. */
+        :where(.date-time-picker) {
+            position: static;
+        }
+        :where(.date-time-picker-field) {
+            position: relative;
+        }
+        :where(.date-time-picker-dialog) {
+            inset-inline: 0;
+            inline-size: min-content;
+            margin-inline: auto;
+            padding: var(--lily-space-xs);
+        }
+        :where(.date-time-picker-header) {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        :where(.date-time-picker-period) {
+            flex: 1 0 100%;
+        }
+        :where(.date-time-picker-calendar td) {
+            padding: 0;
+        }
+    }
+
     /* The commit action is the primary one on the dialog. */
     :where(.date-time-picker-confirm) {
         color: var(--color-primary-content);
@@ -3436,7 +3643,7 @@
         color: var(--lily-text-muted);
     }
 
-    :where(.date-time-picker-time-zone) {
+    :where(.date-time-picker-time-zone, .date-time-picker-month-year) {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -3444,7 +3651,7 @@
         margin-block-end: var(--lily-space-sm);
     }
 
-    :where(.date-time-picker-time-zone-label) {
+    :where(.date-time-picker-time-zone-label, .date-time-picker-month-year-label) {
         font-size: 0.8125em;
         color: var(--lily-text-muted);
     }
@@ -3453,7 +3660,9 @@
         .date-time-picker-hour,
         .date-time-picker-minute,
         .date-time-picker-meridiem,
-        .date-time-picker-time-zone-select
+        .date-time-picker-time-zone-select,
+        .date-time-picker-month-select,
+        .date-time-picker-year-select
     ) {
         padding: var(--lily-space-xs);
         font: inherit;
@@ -4158,6 +4367,13 @@
         );
         border-radius: 999px;
     }
+    :where(.slider):where(:dir(rtl)) {
+        background: linear-gradient(
+            to left,
+            var(--color-primary) calc(var(--slider-value, 50) * 1%),
+            var(--lily-surface-sunken) 0
+        );
+    }
 
     /* Timer — fixed-width digits so the display doesn't jiggle as it ticks. */
     :where(.timer) {
@@ -4769,6 +4985,9 @@
             inset-inline-start: anchor(end);
             translate: 0 -50%;
             margin-inline-start: 0.25rem;
+            /* Never flip-block: the label is centred on its link, so a flip draws it a whole label too high, and WebKit keeps
+               a flip chosen before the rail scrolled the link into view. */
+            position-try: flip-inline;
         }
     }
 
@@ -6061,6 +6280,43 @@
     max-inline-size: 100%;
 }
 
+/* A date in parts: each label above its box, the boxes in one row, then the hint and the error across the whole width. */
+:where(fieldset.date-field) {
+    display: grid;
+    grid-template-rows: auto auto;
+    grid-template-columns: repeat(3, auto);
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: var(--lily-space-xs) var(--lily-space-md);
+    min-inline-size: 0;
+}
+
+:where(fieldset.date-field > label) {
+    align-self: end;
+}
+
+/* As wide as two digits and the box's own padding; the year, four. */
+:where(.date-field > input) {
+    inline-size: calc(2ch + 2.5rem);
+    max-inline-size: 100%;
+}
+
+:where(.date-field > .date-field-year) {
+    inline-size: calc(4ch + 2.5rem);
+}
+
+:where(fieldset.date-field > p) {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+:where(fieldset.date-field > p[role="alert"]) {
+    grid-row: 4;
+    color: var(--lily-error-text);
+    font-weight: 600;
+}
+
 :where(.repeatable-fieldset) {
     display: flex;
     flex-direction: column;
@@ -6848,7 +7104,7 @@
     --lily-duration-loading: 0s;
 }
 
-:where(.progress-spinner, .loading) {
+:where(.progress-spinner, .loading)::before {
     animation-duration: var(--lily-duration-loading);
 }
 
@@ -7270,7 +7526,19 @@
  * stay, and the focused button is raised above its neighbours so its focus
  * ring is never covered. Who is pressed, and whether several may be, stays the
  * caller's. :where() keeps specificity at zero, so any consumer rule wins.
+ *
+ * A pressed button outside such a set has the same bar (tasks.md P92-T5): in 15
+ * of the 74 themes its fill alone is under 3:1 against an unpressed one. It is
+ * a background image, not a shadow, because some themes draw focus with
+ * box-shadow, and it stays under forced colours.
  * ========================================================================= */
+
+:where(.button, :is([class$="-button"], [class*="-button "]))[aria-pressed="true"]:where(:not(.button-group > *)) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 50% 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 0.1875rem;
+}
 
 :where(.button-group:has(> [aria-pressed])) {
     display: inline-flex;

@@ -13,7 +13,7 @@ specialty-agnostic health record extract meant to travel across borders:
 | --- | --- |
 | `locales/<code>/index.md` | One-page IPS introduction in 127 locales; website <https://international-patient-summary.github.io/> (per-locale search indexes, Schema.org JSON-LD) |
 | `international-patient-summary-ui-with-svelte/` | Viewer (frontend): Svelte 5, SvelteKit 3, Lily Design System; in-memory editing (patient details, allergies, problems, medication statements) and backendless tour at `/tour/` |
-| `international-patient-summary-service-with-axum/` | Service (backend): Rust 1.99+ (pinned 1.101.0), Axum 0.8, Axa 0.31, sqlx 0.9, Postgres 19; stores IPS Bundles, serves FHIR JSON |
+| `international-patient-summary-service-with-axum/` | Service (backend): Rust 1.99+ (pinned 1.101.0), Axum 0.8, Axa 0.33, sqlx 0.9, Postgres 19; stores IPS Bundles, serves FHIR JSON |
 | `international-patient-summary-app-with-swift/` | iOS/iPadOS app (Swift, SwiftUI first) |
 | `international-patient-summary-app-with-kotlin/` | Android app (Kotlin, Jetpack Compose) |
 | `international-patient-summary-app-translations/` | Both apps' translations (65 languages besides US English) |
