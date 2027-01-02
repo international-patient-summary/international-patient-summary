@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.11 — 2027-01-02
 
 - Lily `svelte-headless` 0.26.0, `svelte-picker-bar` 0.13.1, `themes` 0.18.0 and `typescript-eslint` 8.79.0.
 - Leave one theme rule (`.record-editor-error-summary > p + p`) out of the vendored themes: since themes 0.17.0 it doubled the time to render a large document. The app's stylesheet spaces those paragraphs instead.

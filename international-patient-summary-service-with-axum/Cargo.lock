@@ -1137,7 +1137,7 @@ dependencies = [
 
 [[package]]
 name = "international-patient-summary-service-with-axum"
-version = "0.2.10"
+version = "0.2.11"
 dependencies = [
  "axa",
  "axum",

@@ -260,7 +260,7 @@ tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad test
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.10` (mobile build 12). The service is published on crates.io; the
+**Versions.** Every project is `0.2.11` (mobile build 13). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 

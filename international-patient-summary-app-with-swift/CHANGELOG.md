@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.11 — 2027-01-02
+
+- No change to the app; the version moves with the other projects.
+
 ## 0.2.10 — 2027-01-01
 
 - Say "Do not give" or "Do not do" for `doNotPerform`, and never count such a medicine as current or trim it from the PDF.
