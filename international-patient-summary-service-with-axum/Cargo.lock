@@ -214,15 +214,15 @@ dependencies = [
 
 [[package]]
 name = "axa-environment"
-version = "0.2.4"
+version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19109fd31d2e4a18ab6c7c4d8e0cae84cc4a035c783a7a1379873b2874e0cdfe"
+checksum = "e73732df28ee3fc4cb9c77a33e6c646bf0bdeba7a5e87bc410eb2d16e11c50c6"
 
 [[package]]
 name = "axa-postgres-sqlx"
-version = "0.2.7"
+version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb16517f1ebfdb9905d8f6056a6de85391c20df7477282038c7e72d2569e0ea7"
+checksum = "b8a6614d14a10b89d6ec8f31f8411a2281acdb473d4377b044349daaa41e99ae"
 dependencies = [
  "sqlx",
  "tokio",
