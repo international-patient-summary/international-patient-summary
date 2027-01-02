@@ -2,6 +2,13 @@
 
 The audit checklist covers all projects. The mobile release tasks below track work that affects both apps. Platform-specific device steps and signing work live in the [iOS checklist](international-patient-summary-app-with-swift/tasks.md) and [Android checklist](international-patient-summary-app-with-kotlin/tasks.md).
 
+## Release handoff, 2 January 2027
+
+- [x] Published [v0.2.11](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.11) (mobile build 13) from `9f7dd16`. Verified the annotated tag on GitHub, GitLab and Codefloe, and [international-patient-summary-service-with-axum 0.2.11](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.11) on crates.io (`yanked=False`, checksum `608f2f4c14b7b412...`, built from that commit).
+- [x] Verified Pages deployment of subtree `d3dbf1a` (`Publish site` [53299497692](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497692)). The home page, Thai introduction and sitemap returned HTTP 200. GitHub reported 0 open Dependabot alerts and 0 open CodeQL alerts.
+- [x] All CI workflows passed for `9f7dd16`, including [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497640) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497778) (its Swift job passed on a rerun, after GitHub found no macOS runner).
+- [ ] Dependabot opened #56, #57 and #58 and moved #52 to a newer version after #55 merged. They are not part of 0.2.11.
+
 ## Release handoff, 1 January 2027
 
 - [x] Published [v0.2.10](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.10) (mobile build 12) from `4866550`. Verified the annotated tag on GitHub, GitLab and Codefloe, and [international-patient-summary-service-with-axum 0.2.10](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.10) on crates.io (`yanked=False`, checksum `af4deb9367b393e3...`, built from that commit).
