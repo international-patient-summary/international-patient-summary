@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update `serde_json` to 1.0.158 and `uuid` to 1.30.1. No change to the service's code.
+
 ## 0.2.11 — 2027-01-02
 
 - Update Axa to 0.33.0 (`axa-environment` 0.2.3, `axa-postgres-sqlx` 0.2.6) and Tokio to 1.55.1. No change to the service's code.
