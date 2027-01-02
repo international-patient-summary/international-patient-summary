@@ -6,7 +6,7 @@
 	"stack": [
 		"Svelte 5.63",
 		"SvelteKit 3.7",
-		"Lily Design System (svelte-headless 0.24.0, svelte-picker-bar 0.13.0, svelte-record-editor 0.4.0, themes 0.16.0)",
+		"Lily Design System (svelte-headless 0.26.0, svelte-picker-bar 0.13.1, svelte-record-editor 0.4.0, themes 0.18.0)",
 		"Sveltia I18n (MF2)",
 		"pdfmake 0.3",
 		"vitest 5",

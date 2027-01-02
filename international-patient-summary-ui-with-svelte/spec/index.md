@@ -181,10 +181,10 @@ fixtures (§9).
 
 | Package                                     | Version (pinned) | Use                                                      |
 | ------------------------------------------- | ---------------- | -------------------------------------------------------- |
-| `@lilydesignsystem/svelte-headless`         | 0.24.0           | All page components, incl. the medical components (§4.2) |
-| `@lilydesignsystem/svelte-picker-bar`       | 0.13.0           | Header row: pages, theme, locale, text size, share       |
+| `@lilydesignsystem/svelte-headless`         | 0.26.0           | All page components, incl. the medical components (§4.2) |
+| `@lilydesignsystem/svelte-picker-bar`       | 0.13.1           | Header row: pages, theme, locale, text size, share       |
 | `@lilydesignsystem/svelte-record-editor`    | 0.4.0            | Edit patient details and entries (§6.11, §6.12)          |
-| `@lilydesignsystem/themes`                  | 0.16.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
+| `@lilydesignsystem/themes`                  | 0.18.0 (dev)     | Theme stylesheets, vendored into `static/assets/themes/` |
 | `@lilydesignsystem/svelte-data-grid`        | —                | Not used: see below                                      |
 | `@lilydesignsystem/svelte-date-time-picker` | —                | Not needed: a birth date is typed, and may be partial    |
 
@@ -199,6 +199,9 @@ Its `labels` prop has **no English default** — the app must pass every
 accessible name. Theme stylesheets are served from a `themesUrl`
 (copied from the `@lilydesignsystem/themes` package into
 `static/assets/themes/` by `bin/vendor-lily.mjs`, before `dev` and `build`).
+The script leaves out one theme rule, `.record-editor-error-summary > p + p`,
+which doubles the time to render a large document (§7); `static/assets/style.css`
+spaces those paragraphs instead.
 
 Lily components are headless: they ship semantic HTML, ARIA, and
 keyboard behaviour but **no CSS**. This app owns all styling, targeting
@@ -208,7 +211,7 @@ following the pattern of `lily-design-system-svelte-sveltekit-examples`.
 ### 4.2 Lily component mapping
 
 All names below are verified exports of `@lilydesignsystem/svelte-headless`
-0.24.0 (plus `RecordEditor` from `@lilydesignsystem/svelte-record-editor`
+0.26.0 (plus `RecordEditor` from `@lilydesignsystem/svelte-record-editor`
 0.4.0). Version 0.9.0 added medical components built for the IPS (its
 healthcare pattern maps every IPS section and absent code to them); the
 viewer uses them for every section. `src/lib/fhir/models.ts` maps FHIR to
