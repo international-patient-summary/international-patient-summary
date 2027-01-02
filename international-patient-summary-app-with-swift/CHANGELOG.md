@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.12 — 2027-01-02
+
+- No change to the app; the version moves with the other projects.
+
 ## 0.2.11 — 2027-01-02
 
 - No change to the app; the version moves with the other projects.

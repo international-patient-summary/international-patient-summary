@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.12 — 2027-01-02
 
 - Lily `svelte-headless` 0.27.2, `svelte-picker-bar` 0.13.2 and `themes` 0.18.1.
 - `svelte` 5.64.0, `@sveltejs/kit` 3.7.1, `adapter-static` 4.0.3, `@sveltia/i18n` 1.7.0, `dompurify` 3.5.3, `eslint-plugin-svelte` 3.25.0 and `eslint-config-prettier` 10.3.0.
