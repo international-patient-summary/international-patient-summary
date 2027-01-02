@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update Axa to 0.33.0 (`axa-environment` 0.2.3, `axa-postgres-sqlx` 0.2.6) and Tokio to 1.55.1. No change to the service's code.
+
 ## 0.2.10 — 2027-01-01
 
 - `health` asks the address `start` listens on, so `health --ready` in production with no `BINDING` no longer calls a healthy service down where `localhost` is `::1`.
