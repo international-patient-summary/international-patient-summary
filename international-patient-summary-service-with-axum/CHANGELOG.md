@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.12 — 2027-01-02
 
 - Update `serde_json` to 1.0.158 and `uuid` to 1.30.1. No change to the service's code.
 

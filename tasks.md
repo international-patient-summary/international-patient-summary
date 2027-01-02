@@ -7,7 +7,7 @@ The audit checklist covers all projects. The mobile release tasks below track wo
 - [x] Published [v0.2.11](https://github.com/international-patient-summary/international-patient-summary/releases/tag/v0.2.11) (mobile build 13) from `9f7dd16`. Verified the annotated tag on GitHub, GitLab and Codefloe, and [international-patient-summary-service-with-axum 0.2.11](https://crates.io/crates/international-patient-summary-service-with-axum/0.2.11) on crates.io (`yanked=False`, checksum `608f2f4c14b7b412...`, built from that commit).
 - [x] Verified Pages deployment of subtree `d3dbf1a` (`Publish site` [53299497692](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497692)). The home page, Thai introduction and sitemap returned HTTP 200. GitHub reported 0 open Dependabot alerts and 0 open CodeQL alerts.
 - [x] All CI workflows passed for `9f7dd16`, including [iOS](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497640) and [CodeQL](https://github.com/international-patient-summary/international-patient-summary/actions/runs/53299497778) (its Swift job passed on a rerun, after GitHub found no macOS runner).
-- [ ] Dependabot opened #56, #57 and #58 and moved #52 to a newer version after #55 merged. They are not part of 0.2.11.
+- [x] Dependabot opened #56, #57 and #58 and moved #52 to a newer version after #55 merged. They are not part of 0.2.11; [#59](https://github.com/international-patient-summary/international-patient-summary/pull/59) combined them for 0.2.12.
 
 ## Release handoff, 1 January 2027
 
@@ -267,7 +267,7 @@ tests and the iOS app passed 46 unit tests, 10 iPhone UI tests and two iPad test
 The paste test requires iOS 26. Android passed unit tests, build and lint. The shared mobile
 specs matched and the translation and cryptography inventory checks passed.
 
-**Versions.** Every project is `0.2.11` (mobile build 13). The service is published on crates.io; the
+**Versions.** Every project is `0.2.12` (mobile build 14). The service is published on crates.io; the
 `package.json` packages stay private. Clinical and app-store distribution still wait on the owner items
 below. The website publishes on each push to `main` that changes it.
 
